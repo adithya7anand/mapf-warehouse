@@ -1,0 +1,98 @@
+{
+  "hidden_states": [
+    "FREE",
+    "CONGESTED",
+    "BLOCKED"
+  ],
+  "observations": [
+    "CLEAR",
+    "BUSY",
+    "STUCK"
+  ],
+  "initial": [
+    0.7040003772574703,
+    0.2959995467377257,
+    7.600480380071254e-08
+  ],
+  "transition": [
+    [
+      0.840440463959835,
+      0.10832916415119197,
+      0.05123037188897315
+    ],
+    [
+      0.16552955242543305,
+      0.6575576873880914,
+      0.1769127601864755
+    ],
+    [
+      0.12557736025486785,
+      0.22575721198739468,
+      0.6486654277577375
+    ]
+  ],
+  "emission": [
+    [
+      0.8297881897783014,
+      0.14163190664791248,
+      0.028579903573786147
+    ],
+    [
+      0.17939157777659842,
+      0.7189382801123415,
+      0.1016701421110602
+    ],
+    [
+      0.06900414207202232,
+      0.19883430104438365,
+      0.7321615568835941
+    ]
+  ],
+  "metadata": {
+    "training_seeds": [
+      101,
+      102,
+      103,
+      104,
+      105
+    ],
+    "heldout_seeds": [
+      10001,
+      10002,
+      10003,
+      10004,
+      10005,
+      10006,
+      10007,
+      10008,
+      10009,
+      10010
+    ],
+    "steps_per_seed_segment": 200,
+    "segments": [
+      "aisle_0",
+      "aisle_1",
+      "aisle_2",
+      "aisle_3",
+      "aisle_4",
+      "aisle_5",
+      "aisle_6",
+      "aisle_7"
+    ],
+    "robots": 2,
+    "patrol": "continuous perimeter loop, seed-specific offset, second robot half-loop offset",
+    "eligibility": "within Manhattan distance 1 of any segment cell",
+    "missing_probability_when_eligible": 0.1,
+    "restart_seeds": [
+      50101,
+      50102,
+      50103,
+      50104,
+      50105
+    ],
+    "max_iterations": 200,
+    "tolerance": 1e-06,
+    "training_runtime_seconds": 250.15343130001565,
+    "generator_parameters_used_for_training": false
+  }
+}

@@ -1,0 +1,29 @@
+M3-D5 MovingAI benchmark summary
+Rows: 24
+CBS is omitted above --cbs-max-agents; CBS/ECBS cap at 25 high-level expansions.
+Positive beta requires a per-case time-indexed risk CSV; missing cell/timestep entries are zero risk.
+
+warehouse1_r1 | CA* / prioritized planning: success 1/1, median runtime 0.0199s, mean SOC 341.00
+warehouse1_r1 | ECBS full-trip w=1.2: success 1/1, median runtime 0.0310s, mean SOC 341.00
+warehouse1_r1 | ECBS full-trip w=1.5: success 1/1, median runtime 0.0303s, mean SOC 341.00
+warehouse1_r1 | rolling whca_star w=8 h=4 beta=0: success 1/1, median runtime 1.0219s, mean SOC 341.00
+warehouse1_r1 | rolling whca_star w=8 h=4 beta=2: success 0/1, median runtime 1.3698s, mean SOC N/A
+warehouse1_r1 | rolling whca_star w=8 h=4 beta=5: success 0/1, median runtime 0.4294s, mean SOC N/A
+warehouse1_r1 | rolling ecbs w=8 h=4 ecbs=1.2 beta=0: success 1/1, median runtime 0.7163s, mean SOC 341.00
+warehouse1_r1 | rolling ecbs w=8 h=4 ecbs=1.2 beta=2: success 1/1, median runtime 10.3732s, mean SOC 341.00
+warehouse1_r1 | rolling ecbs w=8 h=4 ecbs=1.2 beta=5: success 1/1, median runtime 30.8742s, mean SOC 351.00
+warehouse1_r1 | rolling ecbs w=8 h=4 ecbs=1.5 beta=0: success 1/1, median runtime 0.6956s, mean SOC 341.00
+warehouse1_r1 | rolling ecbs w=8 h=4 ecbs=1.5 beta=2: success 1/1, median runtime 9.9949s, mean SOC 341.00
+warehouse1_r1 | rolling ecbs w=8 h=4 ecbs=1.5 beta=5: success 1/1, median runtime 31.0092s, mean SOC 351.00
+warehouse2_r1 | CA* / prioritized planning: success 1/1, median runtime 0.0173s, mean SOC 334.00
+warehouse2_r1 | ECBS full-trip w=1.2: success 1/1, median runtime 0.0335s, mean SOC 334.00
+warehouse2_r1 | ECBS full-trip w=1.5: success 1/1, median runtime 0.0343s, mean SOC 334.00
+warehouse2_r1 | rolling whca_star w=8 h=4 beta=0: success 1/1, median runtime 1.7891s, mean SOC 334.00
+warehouse2_r1 | rolling whca_star w=8 h=4 beta=2: success 1/1, median runtime 1.9204s, mean SOC 360.00
+warehouse2_r1 | rolling whca_star w=8 h=4 beta=5: success 0/1, median runtime 1.2000s, mean SOC N/A
+warehouse2_r1 | rolling ecbs w=8 h=4 ecbs=1.2 beta=0: success 1/1, median runtime 1.1344s, mean SOC 334.00
+warehouse2_r1 | rolling ecbs w=8 h=4 ecbs=1.2 beta=2: success 1/1, median runtime 9.2442s, mean SOC 350.00
+warehouse2_r1 | rolling ecbs w=8 h=4 ecbs=1.2 beta=5: success 1/1, median runtime 28.8600s, mean SOC 376.00
+warehouse2_r1 | rolling ecbs w=8 h=4 ecbs=1.5 beta=0: success 1/1, median runtime 1.1653s, mean SOC 334.00
+warehouse2_r1 | rolling ecbs w=8 h=4 ecbs=1.5 beta=2: success 1/1, median runtime 9.2568s, mean SOC 350.00
+warehouse2_r1 | rolling ecbs w=8 h=4 ecbs=1.5 beta=5: success 1/1, median runtime 29.1612s, mean SOC 376.00

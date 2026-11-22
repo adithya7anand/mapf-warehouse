@@ -1,0 +1,18 @@
+M3-D5-C2 matched segment-risk routing comparison
+Rows: 90; scenario instances: 10
+Model: results\hmm_segment_learning_m1_c3\learned_model.json; generator model: default HMM; warm-up: 10; missing probability: 0.1
+Risk weight: 5.0; rolling window/commit: 8/4; ECBS weight: 1.2
+Risk is a one-step posterior/oracle snapshot held static during each route. Simulator emits one reading per segment per warm-up step; robot proximity is not modeled.
+
+no_risk | ECBS full-trip: success 10/10, median runtime 0.0271s, mean SOC 175.30, mean oracle-risk exposure 87.70
+no_risk | rolling whca_star: success 10/10, median runtime 0.6626s, mean SOC 175.30, mean oracle-risk exposure 130.40
+no_risk | rolling ecbs: success 10/10, median runtime 0.5190s, mean SOC 175.30, mean oracle-risk exposure 130.40
+segment_hmm | ECBS full-trip: success 10/10, median runtime 0.5998s, mean SOC 180.70, mean oracle-risk exposure 18.90
+segment_hmm | rolling whca_star: success 0/10, median runtime 0.6602s, mean SOC nan, mean oracle-risk exposure nan
+segment_hmm | rolling ecbs: success 10/10, median runtime 4.5377s, mean SOC 180.70, mean oracle-risk exposure 58.60
+oracle | ECBS full-trip: success 10/10, median runtime 0.3659s, mean SOC 182.50, mean oracle-risk exposure 15.10
+oracle | rolling whca_star: success 1/10, median runtime 0.6525s, mean SOC 105.00, mean oracle-risk exposure 37.00
+oracle | rolling ecbs: success 10/10, median runtime 2.2577s, mean SOC 182.50, mean oracle-risk exposure 55.20
+
+CSV: results\m3_d5_proposal_maps\segment_risk_c2\matched_segment_risk_routing.csv
+Risk snapshots: one CSV per map and condition.

@@ -1,0 +1,52 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Local tooling and temporary files
+.idea/
+.DS_Store
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+tmp/
+*.pre_risk_backup
+*.zip
+
+# Local credentials and environment settings
+.env
+.env.*
+!.env.example
+!.env.template
+.aws/
+*.pem
+*.key
+
+# Preserve historical experiments locally; version accepted submission evidence.
+# Add an exception here when a new drop produces authoritative results.
+results/*
+!results/drop3d_baselines/
+!results/hmm_estimation_robustness_m1_c2/
+!results/hmm_segment_learning_m1_c3/
+!results/m1_c4_learned_routing/
+!results/m1_sparse_report_revalidation/
+!results/m1_sparse_proposal_maps/
+!results/assignment_experiments/
+results/assignment_experiments/*
+!results/assignment_experiments/m2_d4_multiseed_reward_fix/
+!results/assignment_experiments/m2_d5_proposal_maps_reward_fix/
+!results/assignment_experiments/m2_d6_integrated_whca_balanced_risk/
+!results/assignment_experiments/m2_step6_shared_simulation/
+!results/m3_d5_proposal_maps/
+results/m3_d5_proposal_maps/segment_risk_c2_smoke/
+!results/m3_d6_integration/
+!results/m3_congested_execution/
+!results/end_to_end_step7/

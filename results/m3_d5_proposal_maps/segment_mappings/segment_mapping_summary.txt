@@ -1,0 +1,7 @@
+M3-D5-C1 proposal-map aisle-segment mappings
+Rule: assign each cell to its longer uninterrupted horizontal or vertical passable run; ties go horizontal. Split at obstacles and axis changes.
+IDs encode axis and row-major coordinates, stable for an unchanged map.
+Every traversable cell is assigned exactly once; obstacles are excluded.
+
+warehouse-10-20-10-2-1: 63x161, 5699 passable, 4444 obstacles, 1201 segments (21 horizontal, 1180 vertical), segment size min/median/max=2/2/159, single-cell segments=0
+warehouse-10-20-10-2-2: 84x170, 9776 passable, 4504 obstacles, 1402 segments (42 horizontal, 1360 vertical), segment size min/median/max=2/2.0/168, single-cell segments=0

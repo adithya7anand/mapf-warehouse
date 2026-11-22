@@ -1,0 +1,126 @@
+{
+  "config": {
+    "map": "6x6_with_4_obstacles",
+    "arrival_rate": 0.5,
+    "arrival_horizon": 20,
+    "candidate_count": 2,
+    "training_episodes": 100,
+    "training_seeds": [
+      101,
+      202,
+      303
+    ],
+    "evaluation_seeds": [
+      3000,
+      3001,
+      3002,
+      3003,
+      3004,
+      3005,
+      3006,
+      3007,
+      3008,
+      3009
+    ]
+  },
+  "learning_signal_by_training_seed": {
+    "tabular_q": [
+      {
+        "train_seed": 101,
+        "early_mean": -197.43333333333334,
+        "late_mean": -175.03333333333333
+      },
+      {
+        "train_seed": 202,
+        "early_mean": -204.63333333333333,
+        "late_mean": -211.36666666666667
+      },
+      {
+        "train_seed": 303,
+        "early_mean": -240.7,
+        "late_mean": -198.2
+      }
+    ],
+    "dqn": [
+      {
+        "train_seed": 101,
+        "early_mean": -255.83333333333334,
+        "late_mean": -263.6666666666667
+      },
+      {
+        "train_seed": 202,
+        "early_mean": -254.06666666666666,
+        "late_mean": -352.6
+      },
+      {
+        "train_seed": 303,
+        "early_mean": -307.03333333333336,
+        "late_mean": -292.93333333333334
+      }
+    ],
+    "double_dqn": [
+      {
+        "train_seed": 101,
+        "early_mean": -267.1,
+        "late_mean": -314.1666666666667
+      },
+      {
+        "train_seed": 202,
+        "early_mean": -266.0,
+        "late_mean": -335.0
+      },
+      {
+        "train_seed": 303,
+        "early_mean": -313.8666666666667,
+        "late_mean": -338.6
+      }
+    ]
+  },
+  "evaluation_aggregate": {
+    "nearest_greedy": {
+      "episodes": 30,
+      "mean_reward": -140.2,
+      "mean_completed": 8.6,
+      "mean_throughput_per_tick": 0.20437003258894318,
+      "mean_service_time": 14.58219696969697,
+      "mean_remaining": 0,
+      "truncated_runs": 0
+    },
+    "risk_aware_greedy": {
+      "episodes": 30,
+      "mean_reward": -140.2,
+      "mean_completed": 8.6,
+      "mean_throughput_per_tick": 0.20437003258894318,
+      "mean_service_time": 14.58219696969697,
+      "mean_remaining": 0,
+      "truncated_runs": 0
+    },
+    "tabular_q": {
+      "episodes": 30,
+      "mean_reward": -156.03333333333333,
+      "mean_completed": 8.6,
+      "mean_throughput_per_tick": 0.20107958011933322,
+      "mean_service_time": 15.791386483886484,
+      "mean_remaining": 0,
+      "truncated_runs": 0
+    },
+    "dqn": {
+      "episodes": 30,
+      "mean_reward": -216.53333333333333,
+      "mean_completed": 8.6,
+      "mean_throughput_per_tick": 0.16410395124953345,
+      "mean_service_time": 21.252977392977392,
+      "mean_remaining": 0,
+      "truncated_runs": 0
+    },
+    "double_dqn": {
+      "episodes": 30,
+      "mean_reward": -228.66666666666666,
+      "mean_completed": 8.6,
+      "mean_throughput_per_tick": 0.1558134489252844,
+      "mean_service_time": 22.384006734006732,
+      "mean_remaining": 0,
+      "truncated_runs": 0
+    }
+  }
+}

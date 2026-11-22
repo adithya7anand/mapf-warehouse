@@ -1,0 +1,53 @@
+{
+  "config": {
+    "eval_seeds": [
+      6000,
+      6001
+    ],
+    "fleet_size": 4,
+    "arrival_horizon": 5,
+    "candidate_count": 3,
+    "warmup_steps": 10,
+    "missing_probability": 0.1,
+    "assignment_risk_weight": 5.0,
+    "planning_risk_weight": 0.3,
+    "risk_wait_penalty": 1.3,
+    "rolling_planner": "whca_star",
+    "rolling_window": 5,
+    "oracle_risk_policy_visible": false,
+    "max_eval_steps": 250,
+    "learned_model": "results\\hmm_segment_learning_m1_c3\\learned_model.json",
+    "dqn_checkpoints": [
+      "results\\assignment_experiments\\m2_d4_multiseed_reward_fix\\dqn_seed101.npz",
+      "results\\assignment_experiments\\m2_d4_multiseed_reward_fix\\dqn_seed202.npz",
+      "results\\assignment_experiments\\m2_d4_multiseed_reward_fix\\dqn_seed303.npz"
+    ],
+    "double_dqn_checkpoints": [
+      "results\\assignment_experiments\\m2_d4_multiseed_reward_fix\\double_dqn_seed101.npz",
+      "results\\assignment_experiments\\m2_d4_multiseed_reward_fix\\double_dqn_seed202.npz",
+      "results\\assignment_experiments\\m2_d4_multiseed_reward_fix\\double_dqn_seed303.npz"
+    ]
+  },
+  "runs": [
+    {
+      "label": "warehouse_a_light",
+      "map": "warehouse-10-20-10-2-1",
+      "arrival_rate": 0.3,
+      "risk_aware_greedy_mean_reward_by_condition": {
+        "no_risk": -169.0,
+        "hmm_risk": -169.0,
+        "oracle": -169.0
+      }
+    },
+    {
+      "label": "warehouse_b_light",
+      "map": "warehouse-10-20-10-2-2",
+      "arrival_rate": 0.3,
+      "risk_aware_greedy_mean_reward_by_condition": {
+        "no_risk": -171.0,
+        "hmm_risk": -171.0,
+        "oracle": -171.0
+      }
+    }
+  ]
+}

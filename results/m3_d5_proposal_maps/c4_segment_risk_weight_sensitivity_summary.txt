@@ -1,0 +1,135 @@
+M3-D5 MovingAI benchmark summary
+Rows: 130
+CBS is omitted above --cbs-max-agents; CBS/ECBS cap at 25 high-level expansions.
+Positive beta requires a per-case time-indexed risk CSV; missing time entries hold that cell's t=1 snapshot, or use zero if absent.
+
+warehouse-10-20-10-2-1-set1 | CA* / prioritized planning: success 1/1, median runtime 0.0158s, mean SOC 239.00
+warehouse-10-20-10-2-1-set1 | CBS reference: success 1/1, median runtime 0.0294s, mean SOC 239.00
+warehouse-10-20-10-2-1-set1 | ECBS full-trip w=1.2: success 1/1, median runtime 0.0265s, mean SOC 239.00
+warehouse-10-20-10-2-1-set1 | rolling whca_star w=8 h=4 beta=0: success 1/1, median runtime 0.7323s, mean SOC 239.00
+warehouse-10-20-10-2-1-set1 | rolling whca_star w=8 h=4 beta=1: success 1/1, median runtime 0.7391s, mean SOC 239.00
+warehouse-10-20-10-2-1-set1 | rolling whca_star w=8 h=4 beta=3: success 0/1, median runtime 0.8555s, mean SOC N/A
+warehouse-10-20-10-2-1-set1 | rolling whca_star w=8 h=4 beta=5: success 0/1, median runtime 0.8640s, mean SOC N/A
+warehouse-10-20-10-2-1-set1 | rolling whca_star w=8 h=4 beta=8: success 0/1, median runtime 0.9202s, mean SOC N/A
+warehouse-10-20-10-2-1-set1 | rolling ecbs w=8 h=4 ecbs=1.2 beta=0: success 1/1, median runtime 0.6923s, mean SOC 239.00
+warehouse-10-20-10-2-1-set1 | rolling ecbs w=8 h=4 ecbs=1.2 beta=1: success 1/1, median runtime 1.4866s, mean SOC 239.00
+warehouse-10-20-10-2-1-set1 | rolling ecbs w=8 h=4 ecbs=1.2 beta=3: success 1/1, median runtime 3.7820s, mean SOC 245.00
+warehouse-10-20-10-2-1-set1 | rolling ecbs w=8 h=4 ecbs=1.2 beta=5: success 1/1, median runtime 6.6037s, mean SOC 245.00
+warehouse-10-20-10-2-1-set1 | rolling ecbs w=8 h=4 ecbs=1.2 beta=8: success 1/1, median runtime 26.8913s, mean SOC 253.00
+warehouse-10-20-10-2-1-set2 | CA* / prioritized planning: success 1/1, median runtime 0.0192s, mean SOC 272.00
+warehouse-10-20-10-2-1-set2 | CBS reference: success 1/1, median runtime 0.0275s, mean SOC 272.00
+warehouse-10-20-10-2-1-set2 | ECBS full-trip w=1.2: success 1/1, median runtime 0.0254s, mean SOC 272.00
+warehouse-10-20-10-2-1-set2 | rolling whca_star w=8 h=4 beta=0: success 1/1, median runtime 0.8302s, mean SOC 272.00
+warehouse-10-20-10-2-1-set2 | rolling whca_star w=8 h=4 beta=1: success 1/1, median runtime 0.8247s, mean SOC 272.00
+warehouse-10-20-10-2-1-set2 | rolling whca_star w=8 h=4 beta=3: success 0/1, median runtime 0.7938s, mean SOC N/A
+warehouse-10-20-10-2-1-set2 | rolling whca_star w=8 h=4 beta=5: success 0/1, median runtime 0.5484s, mean SOC N/A
+warehouse-10-20-10-2-1-set2 | rolling whca_star w=8 h=4 beta=8: success 0/1, median runtime 0.5484s, mean SOC N/A
+warehouse-10-20-10-2-1-set2 | rolling ecbs w=8 h=4 ecbs=1.2 beta=0: success 1/1, median runtime 0.6066s, mean SOC 272.00
+warehouse-10-20-10-2-1-set2 | rolling ecbs w=8 h=4 ecbs=1.2 beta=1: success 1/1, median runtime 2.3836s, mean SOC 272.00
+warehouse-10-20-10-2-1-set2 | rolling ecbs w=8 h=4 ecbs=1.2 beta=3: success 1/1, median runtime 6.0687s, mean SOC 278.00
+warehouse-10-20-10-2-1-set2 | rolling ecbs w=8 h=4 ecbs=1.2 beta=5: success 1/1, median runtime 10.6263s, mean SOC 278.00
+warehouse-10-20-10-2-1-set2 | rolling ecbs w=8 h=4 ecbs=1.2 beta=8: success 1/1, median runtime 18.6215s, mean SOC 278.00
+warehouse-10-20-10-2-1-set3 | CA* / prioritized planning: success 1/1, median runtime 0.0101s, mean SOC 235.00
+warehouse-10-20-10-2-1-set3 | CBS reference: success 1/1, median runtime 0.0247s, mean SOC 235.00
+warehouse-10-20-10-2-1-set3 | ECBS full-trip w=1.2: success 1/1, median runtime 0.0205s, mean SOC 235.00
+warehouse-10-20-10-2-1-set3 | rolling whca_star w=8 h=4 beta=0: success 1/1, median runtime 0.7010s, mean SOC 235.00
+warehouse-10-20-10-2-1-set3 | rolling whca_star w=8 h=4 beta=1: success 1/1, median runtime 0.7220s, mean SOC 235.00
+warehouse-10-20-10-2-1-set3 | rolling whca_star w=8 h=4 beta=3: success 0/1, median runtime 1.0399s, mean SOC N/A
+warehouse-10-20-10-2-1-set3 | rolling whca_star w=8 h=4 beta=5: success 0/1, median runtime 1.0658s, mean SOC N/A
+warehouse-10-20-10-2-1-set3 | rolling whca_star w=8 h=4 beta=8: success 0/1, median runtime 1.0557s, mean SOC N/A
+warehouse-10-20-10-2-1-set3 | rolling ecbs w=8 h=4 ecbs=1.2 beta=0: success 1/1, median runtime 0.5991s, mean SOC 235.00
+warehouse-10-20-10-2-1-set3 | rolling ecbs w=8 h=4 ecbs=1.2 beta=1: success 1/1, median runtime 1.3782s, mean SOC 235.00
+warehouse-10-20-10-2-1-set3 | rolling ecbs w=8 h=4 ecbs=1.2 beta=3: success 1/1, median runtime 3.5816s, mean SOC 247.00
+warehouse-10-20-10-2-1-set3 | rolling ecbs w=8 h=4 ecbs=1.2 beta=5: success 1/1, median runtime 5.6392s, mean SOC 247.00
+warehouse-10-20-10-2-1-set3 | rolling ecbs w=8 h=4 ecbs=1.2 beta=8: success 1/1, median runtime 8.9244s, mean SOC 247.00
+warehouse-10-20-10-2-1-set4 | CA* / prioritized planning: success 1/1, median runtime 0.0122s, mean SOC 252.00
+warehouse-10-20-10-2-1-set4 | CBS reference: success 1/1, median runtime 0.0235s, mean SOC 252.00
+warehouse-10-20-10-2-1-set4 | ECBS full-trip w=1.2: success 1/1, median runtime 0.0221s, mean SOC 252.00
+warehouse-10-20-10-2-1-set4 | rolling whca_star w=8 h=4 beta=0: success 1/1, median runtime 0.7699s, mean SOC 252.00
+warehouse-10-20-10-2-1-set4 | rolling whca_star w=8 h=4 beta=1: success 1/1, median runtime 0.7834s, mean SOC 254.00
+warehouse-10-20-10-2-1-set4 | rolling whca_star w=8 h=4 beta=3: success 0/1, median runtime 0.9730s, mean SOC N/A
+warehouse-10-20-10-2-1-set4 | rolling whca_star w=8 h=4 beta=5: success 0/1, median runtime 0.9498s, mean SOC N/A
+warehouse-10-20-10-2-1-set4 | rolling whca_star w=8 h=4 beta=8: success 0/1, median runtime 0.8874s, mean SOC N/A
+warehouse-10-20-10-2-1-set4 | rolling ecbs w=8 h=4 ecbs=1.2 beta=0: success 1/1, median runtime 0.5776s, mean SOC 252.00
+warehouse-10-20-10-2-1-set4 | rolling ecbs w=8 h=4 ecbs=1.2 beta=1: success 1/1, median runtime 1.7623s, mean SOC 254.00
+warehouse-10-20-10-2-1-set4 | rolling ecbs w=8 h=4 ecbs=1.2 beta=3: success 1/1, median runtime 5.7547s, mean SOC 254.00
+warehouse-10-20-10-2-1-set4 | rolling ecbs w=8 h=4 ecbs=1.2 beta=5: success 1/1, median runtime 16.0054s, mean SOC 254.00
+warehouse-10-20-10-2-1-set4 | rolling ecbs w=8 h=4 ecbs=1.2 beta=8: success 1/1, median runtime 50.8915s, mean SOC 254.00
+warehouse-10-20-10-2-1-set5 | CA* / prioritized planning: success 1/1, median runtime 0.0124s, mean SOC 232.00
+warehouse-10-20-10-2-1-set5 | CBS reference: success 1/1, median runtime 0.0239s, mean SOC 232.00
+warehouse-10-20-10-2-1-set5 | ECBS full-trip w=1.2: success 1/1, median runtime 0.0206s, mean SOC 232.00
+warehouse-10-20-10-2-1-set5 | rolling whca_star w=8 h=4 beta=0: success 1/1, median runtime 0.7106s, mean SOC 232.00
+warehouse-10-20-10-2-1-set5 | rolling whca_star w=8 h=4 beta=1: success 1/1, median runtime 0.7316s, mean SOC 236.00
+warehouse-10-20-10-2-1-set5 | rolling whca_star w=8 h=4 beta=3: success 0/1, median runtime 0.8271s, mean SOC N/A
+warehouse-10-20-10-2-1-set5 | rolling whca_star w=8 h=4 beta=5: success 0/1, median runtime 0.8333s, mean SOC N/A
+warehouse-10-20-10-2-1-set5 | rolling whca_star w=8 h=4 beta=8: success 0/1, median runtime 0.8414s, mean SOC N/A
+warehouse-10-20-10-2-1-set5 | rolling ecbs w=8 h=4 ecbs=1.2 beta=0: success 1/1, median runtime 0.5470s, mean SOC 232.00
+warehouse-10-20-10-2-1-set5 | rolling ecbs w=8 h=4 ecbs=1.2 beta=1: success 1/1, median runtime 1.2727s, mean SOC 236.00
+warehouse-10-20-10-2-1-set5 | rolling ecbs w=8 h=4 ecbs=1.2 beta=3: success 1/1, median runtime 2.8418s, mean SOC 238.00
+warehouse-10-20-10-2-1-set5 | rolling ecbs w=8 h=4 ecbs=1.2 beta=5: success 1/1, median runtime 4.8210s, mean SOC 238.00
+warehouse-10-20-10-2-1-set5 | rolling ecbs w=8 h=4 ecbs=1.2 beta=8: success 1/1, median runtime 8.6122s, mean SOC 238.00
+warehouse-10-20-10-2-2-set1 | CA* / prioritized planning: success 1/1, median runtime 0.0071s, mean SOC 108.00
+warehouse-10-20-10-2-2-set1 | CBS reference: success 1/1, median runtime 0.0300s, mean SOC 108.00
+warehouse-10-20-10-2-2-set1 | ECBS full-trip w=1.2: success 1/1, median runtime 0.0287s, mean SOC 108.00
+warehouse-10-20-10-2-2-set1 | rolling whca_star w=8 h=4 beta=0: success 1/1, median runtime 0.5971s, mean SOC 108.00
+warehouse-10-20-10-2-2-set1 | rolling whca_star w=8 h=4 beta=1: success 1/1, median runtime 0.6009s, mean SOC 110.00
+warehouse-10-20-10-2-2-set1 | rolling whca_star w=8 h=4 beta=3: success 0/1, median runtime 0.5725s, mean SOC N/A
+warehouse-10-20-10-2-2-set1 | rolling whca_star w=8 h=4 beta=5: success 0/1, median runtime 0.6101s, mean SOC N/A
+warehouse-10-20-10-2-2-set1 | rolling whca_star w=8 h=4 beta=8: success 0/1, median runtime 0.1772s, mean SOC N/A
+warehouse-10-20-10-2-2-set1 | rolling ecbs w=8 h=4 ecbs=1.2 beta=0: success 1/1, median runtime 0.4093s, mean SOC 108.00
+warehouse-10-20-10-2-2-set1 | rolling ecbs w=8 h=4 ecbs=1.2 beta=1: success 1/1, median runtime 0.5853s, mean SOC 108.00
+warehouse-10-20-10-2-2-set1 | rolling ecbs w=8 h=4 ecbs=1.2 beta=3: success 1/1, median runtime 1.0944s, mean SOC 110.00
+warehouse-10-20-10-2-2-set1 | rolling ecbs w=8 h=4 ecbs=1.2 beta=5: success 1/1, median runtime 1.7818s, mean SOC 112.00
+warehouse-10-20-10-2-2-set1 | rolling ecbs w=8 h=4 ecbs=1.2 beta=8: success 1/1, median runtime 2.8949s, mean SOC 112.00
+warehouse-10-20-10-2-2-set2 | CA* / prioritized planning: success 1/1, median runtime 0.0025s, mean SOC 102.00
+warehouse-10-20-10-2-2-set2 | CBS reference: success 1/1, median runtime 0.0247s, mean SOC 102.00
+warehouse-10-20-10-2-2-set2 | ECBS full-trip w=1.2: success 1/1, median runtime 0.0236s, mean SOC 102.00
+warehouse-10-20-10-2-2-set2 | rolling whca_star w=8 h=4 beta=0: success 1/1, median runtime 0.5482s, mean SOC 102.00
+warehouse-10-20-10-2-2-set2 | rolling whca_star w=8 h=4 beta=1: success 1/1, median runtime 0.5606s, mean SOC 102.00
+warehouse-10-20-10-2-2-set2 | rolling whca_star w=8 h=4 beta=3: success 0/1, median runtime 0.7485s, mean SOC N/A
+warehouse-10-20-10-2-2-set2 | rolling whca_star w=8 h=4 beta=5: success 0/1, median runtime 0.7396s, mean SOC N/A
+warehouse-10-20-10-2-2-set2 | rolling whca_star w=8 h=4 beta=8: success 0/1, median runtime 0.7405s, mean SOC N/A
+warehouse-10-20-10-2-2-set2 | rolling ecbs w=8 h=4 ecbs=1.2 beta=0: success 1/1, median runtime 0.4096s, mean SOC 102.00
+warehouse-10-20-10-2-2-set2 | rolling ecbs w=8 h=4 ecbs=1.2 beta=1: success 1/1, median runtime 0.4210s, mean SOC 102.00
+warehouse-10-20-10-2-2-set2 | rolling ecbs w=8 h=4 ecbs=1.2 beta=3: success 1/1, median runtime 0.4884s, mean SOC 102.00
+warehouse-10-20-10-2-2-set2 | rolling ecbs w=8 h=4 ecbs=1.2 beta=5: success 1/1, median runtime 0.5704s, mean SOC 102.00
+warehouse-10-20-10-2-2-set2 | rolling ecbs w=8 h=4 ecbs=1.2 beta=8: success 1/1, median runtime 0.6925s, mean SOC 102.00
+warehouse-10-20-10-2-2-set3 | CA* / prioritized planning: success 1/1, median runtime 0.0076s, mean SOC 108.00
+warehouse-10-20-10-2-2-set3 | CBS reference: success 1/1, median runtime 0.0285s, mean SOC 108.00
+warehouse-10-20-10-2-2-set3 | ECBS full-trip w=1.2: success 1/1, median runtime 0.0291s, mean SOC 108.00
+warehouse-10-20-10-2-2-set3 | rolling whca_star w=8 h=4 beta=0: success 1/1, median runtime 0.5765s, mean SOC 108.00
+warehouse-10-20-10-2-2-set3 | rolling whca_star w=8 h=4 beta=1: success 1/1, median runtime 0.6040s, mean SOC 112.00
+warehouse-10-20-10-2-2-set3 | rolling whca_star w=8 h=4 beta=3: success 0/1, median runtime 0.3458s, mean SOC N/A
+warehouse-10-20-10-2-2-set3 | rolling whca_star w=8 h=4 beta=5: success 0/1, median runtime 0.3549s, mean SOC N/A
+warehouse-10-20-10-2-2-set3 | rolling whca_star w=8 h=4 beta=8: success 0/1, median runtime 0.3514s, mean SOC N/A
+warehouse-10-20-10-2-2-set3 | rolling ecbs w=8 h=4 ecbs=1.2 beta=0: success 1/1, median runtime 0.4376s, mean SOC 108.00
+warehouse-10-20-10-2-2-set3 | rolling ecbs w=8 h=4 ecbs=1.2 beta=1: success 1/1, median runtime 0.7266s, mean SOC 108.00
+warehouse-10-20-10-2-2-set3 | rolling ecbs w=8 h=4 ecbs=1.2 beta=3: success 1/1, median runtime 1.5730s, mean SOC 108.00
+warehouse-10-20-10-2-2-set3 | rolling ecbs w=8 h=4 ecbs=1.2 beta=5: success 1/1, median runtime 2.6965s, mean SOC 108.00
+warehouse-10-20-10-2-2-set3 | rolling ecbs w=8 h=4 ecbs=1.2 beta=8: success 1/1, median runtime 4.6072s, mean SOC 108.00
+warehouse-10-20-10-2-2-set4 | CA* / prioritized planning: success 1/1, median runtime 0.0022s, mean SOC 87.00
+warehouse-10-20-10-2-2-set4 | CBS reference: success 1/1, median runtime 0.0260s, mean SOC 87.00
+warehouse-10-20-10-2-2-set4 | ECBS full-trip w=1.2: success 1/1, median runtime 0.0244s, mean SOC 87.00
+warehouse-10-20-10-2-2-set4 | rolling whca_star w=8 h=4 beta=0: success 1/1, median runtime 0.4778s, mean SOC 87.00
+warehouse-10-20-10-2-2-set4 | rolling whca_star w=8 h=4 beta=1: success 1/1, median runtime 0.4826s, mean SOC 87.00
+warehouse-10-20-10-2-2-set4 | rolling whca_star w=8 h=4 beta=3: success 0/1, median runtime 0.4594s, mean SOC N/A
+warehouse-10-20-10-2-2-set4 | rolling whca_star w=8 h=4 beta=5: success 0/1, median runtime 0.4426s, mean SOC N/A
+warehouse-10-20-10-2-2-set4 | rolling whca_star w=8 h=4 beta=8: success 0/1, median runtime 0.1953s, mean SOC N/A
+warehouse-10-20-10-2-2-set4 | rolling ecbs w=8 h=4 ecbs=1.2 beta=0: success 1/1, median runtime 0.5498s, mean SOC 87.00
+warehouse-10-20-10-2-2-set4 | rolling ecbs w=8 h=4 ecbs=1.2 beta=1: success 1/1, median runtime 0.9473s, mean SOC 95.00
+warehouse-10-20-10-2-2-set4 | rolling ecbs w=8 h=4 ecbs=1.2 beta=3: success 1/1, median runtime 1.5770s, mean SOC 97.00
+warehouse-10-20-10-2-2-set4 | rolling ecbs w=8 h=4 ecbs=1.2 beta=5: success 1/1, median runtime 2.3220s, mean SOC 97.00
+warehouse-10-20-10-2-2-set4 | rolling ecbs w=8 h=4 ecbs=1.2 beta=8: success 1/1, median runtime 3.4928s, mean SOC 97.00
+warehouse-10-20-10-2-2-set5 | CA* / prioritized planning: success 1/1, median runtime 0.0062s, mean SOC 118.00
+warehouse-10-20-10-2-2-set5 | CBS reference: success 1/1, median runtime 0.0318s, mean SOC 118.00
+warehouse-10-20-10-2-2-set5 | ECBS full-trip w=1.2: success 1/1, median runtime 0.0301s, mean SOC 118.00
+warehouse-10-20-10-2-2-set5 | rolling whca_star w=8 h=4 beta=0: success 1/1, median runtime 0.6432s, mean SOC 118.00
+warehouse-10-20-10-2-2-set5 | rolling whca_star w=8 h=4 beta=1: success 1/1, median runtime 0.6432s, mean SOC 120.00
+warehouse-10-20-10-2-2-set5 | rolling whca_star w=8 h=4 beta=3: success 0/1, median runtime 0.4277s, mean SOC N/A
+warehouse-10-20-10-2-2-set5 | rolling whca_star w=8 h=4 beta=5: success 0/1, median runtime 0.4041s, mean SOC N/A
+warehouse-10-20-10-2-2-set5 | rolling whca_star w=8 h=4 beta=8: success 0/1, median runtime 0.4042s, mean SOC N/A
+warehouse-10-20-10-2-2-set5 | rolling ecbs w=8 h=4 ecbs=1.2 beta=0: success 1/1, median runtime 0.4333s, mean SOC 118.00
+warehouse-10-20-10-2-2-set5 | rolling ecbs w=8 h=4 ecbs=1.2 beta=1: success 1/1, median runtime 0.8057s, mean SOC 118.00
+warehouse-10-20-10-2-2-set5 | rolling ecbs w=8 h=4 ecbs=1.2 beta=3: success 1/1, median runtime 2.1314s, mean SOC 126.00
+warehouse-10-20-10-2-2-set5 | rolling ecbs w=8 h=4 ecbs=1.2 beta=5: success 1/1, median runtime 4.0778s, mean SOC 126.00
+warehouse-10-20-10-2-2-set5 | rolling ecbs w=8 h=4 ecbs=1.2 beta=8: success 1/1, median runtime 7.6529s, mean SOC 126.00

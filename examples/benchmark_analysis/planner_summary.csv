@@ -1,0 +1,8 @@
+planner,scenarios,total_runs,successful_runs,overall_success_rate_pct,mean_scenario_runtime_ms,mean_moves_across_successful_scenarios,mean_makespan_across_successful_scenarios
+A* (independent),5,15,0,0.0,0.43315332926188904,,
+Prioritized Planning,5,15,15,100.0,2.079726666367302,64.0,17.6
+CBS,5,15,15,100.0,238.8484333214971,62.8,18.4
+ECBS (weight=1.5),5,15,15,100.0,9.403086659343293,64.0,18.8
+PBS,5,15,15,100.0,2.183713329335054,64.0,17.6
+Pure WHCA* (window=10),5,15,12,80.0,7.209820005421837,100.0,27.5
+Hybrid WHCA* + CBS (window=10),5,15,15,100.0,178.42695999424905,102.4,28.2

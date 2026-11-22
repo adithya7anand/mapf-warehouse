@@ -1,0 +1,15 @@
+M3-D5 MovingAI benchmark summary
+Rows: 20
+CBS is omitted above --cbs-max-agents; CBS/ECBS are bounded to 1000 high-level expansions.
+Positive beta requires a per-case time-indexed risk CSV; missing cell/timestep entries are zero risk.
+
+warehouse1_random1 | CA* / prioritized planning: success 2/2, median runtime 0.0095s, mean SOC 170.50
+warehouse1_random1 | CBS reference: success 2/2, median runtime 0.0234s, mean SOC 170.50
+warehouse1_random1 | ECBS full-trip w=1.2: success 2/2, median runtime 0.0196s, mean SOC 170.50
+warehouse1_random1 | rolling whca_star w=8 h=2 beta=0: success 2/2, median runtime 0.9994s, mean SOC 170.50
+warehouse1_random1 | rolling ecbs w=8 h=2 ecbs=1.2 beta=0: success 2/2, median runtime 0.9518s, mean SOC 170.50
+warehouse2_random1 | CA* / prioritized planning: success 2/2, median runtime 0.0070s, mean SOC 167.00
+warehouse2_random1 | CBS reference: success 2/2, median runtime 0.0293s, mean SOC 167.00
+warehouse2_random1 | ECBS full-trip w=1.2: success 2/2, median runtime 0.0290s, mean SOC 167.00
+warehouse2_random1 | rolling whca_star w=8 h=2 beta=0: success 2/2, median runtime 1.6807s, mean SOC 167.00
+warehouse2_random1 | rolling ecbs w=8 h=2 ecbs=1.2 beta=0: success 2/2, median runtime 1.5465s, mean SOC 167.00

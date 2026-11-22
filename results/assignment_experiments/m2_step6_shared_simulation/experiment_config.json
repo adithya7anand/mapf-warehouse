@@ -1,0 +1,78 @@
+{
+  "map": "generated_6x6_with_four_center_obstacles",
+  "configs": [
+    {
+      "name": "baseline",
+      "arrival_rate": 0.5,
+      "fleet_size": 4,
+      "candidate_count": 2,
+      "delay_probability": 0.2,
+      "missing_probability": 0.1
+    },
+    {
+      "name": "load_high",
+      "arrival_rate": 0.8,
+      "fleet_size": 4,
+      "candidate_count": 2,
+      "delay_probability": 0.2,
+      "missing_probability": 0.1
+    },
+    {
+      "name": "fleet_small",
+      "arrival_rate": 0.5,
+      "fleet_size": 2,
+      "candidate_count": 2,
+      "delay_probability": 0.2,
+      "missing_probability": 0.1
+    },
+    {
+      "name": "candidates_high",
+      "arrival_rate": 0.5,
+      "fleet_size": 4,
+      "candidate_count": 4,
+      "delay_probability": 0.2,
+      "missing_probability": 0.1
+    },
+    {
+      "name": "delay_high",
+      "arrival_rate": 0.5,
+      "fleet_size": 4,
+      "candidate_count": 2,
+      "delay_probability": 0.4,
+      "missing_probability": 0.1
+    },
+    {
+      "name": "missing_high",
+      "arrival_rate": 0.5,
+      "fleet_size": 4,
+      "candidate_count": 2,
+      "delay_probability": 0.2,
+      "missing_probability": 0.3
+    },
+    {
+      "name": "combined_stress",
+      "arrival_rate": 0.8,
+      "fleet_size": 4,
+      "candidate_count": 4,
+      "delay_probability": 0.4,
+      "missing_probability": 0.3
+    }
+  ],
+  "arrival_horizon": 20,
+  "train_episodes_per_config": 25,
+  "train_step_cap": 150,
+  "evaluation_seeds": [
+    6200,
+    6201
+  ],
+  "evaluation_step_cap": 250,
+  "rolling_planner": "whca_star",
+  "rolling_window": 5,
+  "risk_weight_assignment": 5.0,
+  "risk_weight_planning": 0.3,
+  "learned_hmm_model": "results\\hmm_segment_learning_m1_c3\\learned_model.json",
+  "dqn_checkpoint": "results\\assignment_experiments\\m2_d4_multiseed_reward_fix\\dqn_seed101.npz",
+  "double_dqn_checkpoint": "results\\assignment_experiments\\m2_d4_multiseed_reward_fix\\double_dqn_seed101.npz",
+  "oracle_visibility": "true hidden state is used only by planner callback",
+  "run_count": 210
+}

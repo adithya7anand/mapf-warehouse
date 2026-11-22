@@ -1,0 +1,8 @@
+planner,runs,success_runs,failures,success_rate_pct,avg_runtime_s,median_runtime_s,avg_total_moves_successful,avg_makespan_successful,avg_conflicts_successful,errors
+A* (independent),10,0,10,0.0,0.0005401800037361682,0.0005356000037863851,,,,run 1: Detected 4 conflict(s) | run 2: Detected 4 conflict(s) | run 3: Detected 4 conflict(s) | run 4: Detected 4 conflict(s) | run 5: Detected 4 conflict(s)
+Prioritized Planning,10,10,0,100.0,0.005601420003222302,0.005551550013478845,118,28,0,
+CBS,10,10,0,100.0,0.8493111499992665,0.8490426499920432,112,31,0,
+ECBS (weight=1.5),10,10,0,100.0,0.02202977000270039,0.02201539999805391,114,31,0,
+PBS,10,10,0,100.0,0.005659160006325692,0.005631399981211871,118,28,0,
+Pure WHCA* (window=10),10,0,10,0.0,0.016674480005167424,0.01653545000590384,,,,run 1: Planner returned no paths | run 2: Planner returned no paths | run 3: Planner returned no paths | run 4: Planner returned no paths | run 5: Planner returned no paths
+Hybrid WHCA* + CBS (window=10),10,10,0,100.0,0.8658064200018998,0.8633750499866437,112,31,0,

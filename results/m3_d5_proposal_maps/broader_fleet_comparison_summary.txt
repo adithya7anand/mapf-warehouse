@@ -1,0 +1,30 @@
+M3-D5 broader fleet-size comparison
+
+Scope: 20 instances at each fleet size (4, 8, 12 agents), one instance from each of random scenario sets 1-10 on both proposal maps. 60 distinct fleet/map/scenario instances total.
+Configuration: CA* prioritized planning; full-trip ECBS weight 1.2; rolling WHCA* and rolling ECBS with window 16, commit interval 4; risk weight beta=0. ECBS high-level expansion cap=25. CBS omitted because all fleet sizes exceed its configured 3-agent limit.
+
+Fleet | Planner | Success | Mean sum of arrival costs among successes | Median runtime (s)
+4 | CA* / prioritized planning | 18/20 | 353.83 | 0.040
+4 | ECBS full-trip w=1.2 | 20/20 | 353.90 | 0.040
+4 | rolling ECBS w=16 h=4, ECBS=1.2 | 20/20 | 353.90 | 1.170
+4 | rolling WHCA* w=16 h=4 | 20/20 | 354.20 | 2.420
+8 | CA* / prioritized planning | 17/20 | 694.29 | 0.100
+8 | ECBS full-trip w=1.2 | 20/20 | 668.00 | 0.080
+8 | rolling ECBS w=16 h=4, ECBS=1.2 | 20/20 | 668.00 | 1.470
+8 | rolling WHCA* w=16 h=4 | 20/20 | 668.50 | 6.000
+12 | CA* / prioritized planning | 16/20 | 1071.12 | 0.190
+12 | ECBS full-trip w=1.2 | 20/20 | 1037.50 | 0.110
+12 | rolling ECBS w=16 h=4, ECBS=1.2 | 20/20 | 1037.50 | 2.140
+12 | rolling WHCA* w=16 h=4 | 20/20 | 1038.65 | 9.910
+
+CA* failures were rejected because the returned paths contained vertex or edge-swap conflicts (2, 3, and 4 failures at 4, 8, and 12 agents, respectively). All ECBS and rolling planner outputs passed the runner's path and conflict validation in these samples.
+
+Interpretation: success decreased for prioritized planning as fleet size rose. ECBS full-trip and rolling ECBS had matching mean arrival cost here; WHCA* was slightly higher and its median runtime increased with fleet size. These are descriptive results from one instance per scenario file, not statistical significance claims or broad guarantees. The run did not include HMM risk (beta=0), scenarios 11-25, or CBS comparisons at these fleet sizes.
+
+Files: broader_4_agents.csv, broader_4_agents_summary.txt; broader_8_agents.csv, broader_8_agents_summary.txt; broader_12_agents.csv, broader_12_agents_summary.txt.
+
+Median runtime (seconds)
+Fleet | CA* | Full-trip ECBS | Rolling ECBS | Rolling WHCA*
+4 | 0.030 | 0.040 | 1.140 | 2.270
+8 | 0.090 | 0.080 | 1.440 | 4.920
+12 | 0.150 | 0.110 | 1.910 | 8.030

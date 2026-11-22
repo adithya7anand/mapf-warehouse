@@ -1,0 +1,115 @@
+{
+  "config": {
+    "tabq_train_episodes": 20,
+    "dqn_checkpoints": [
+      "results\\assignment_experiments\\m2_d4_multiseed_reward_fix\\dqn_seed101.npz",
+      "results\\assignment_experiments\\m2_d4_multiseed_reward_fix\\dqn_seed202.npz",
+      "results\\assignment_experiments\\m2_d4_multiseed_reward_fix\\dqn_seed303.npz"
+    ],
+    "double_dqn_checkpoints": [
+      "results\\assignment_experiments\\m2_d4_multiseed_reward_fix\\double_dqn_seed101.npz",
+      "results\\assignment_experiments\\m2_d4_multiseed_reward_fix\\double_dqn_seed202.npz",
+      "results\\assignment_experiments\\m2_d4_multiseed_reward_fix\\double_dqn_seed303.npz"
+    ],
+    "arrival_horizon": 30,
+    "candidate_count": 3,
+    "load_configs": {
+      "light": 0.3,
+      "heavy": 1.0
+    },
+    "fleet_sizes": [
+      4,
+      8
+    ],
+    "eval_seeds": [
+      5000,
+      5001,
+      5002,
+      5003,
+      5004
+    ],
+    "max_eval_steps": 300
+  },
+  "runs": [
+    {
+      "run_label": "warehouse_a_k4_light",
+      "map": "warehouse-10-20-10-2-1",
+      "fleet_size": 4,
+      "arrival_rate": 0.3,
+      "tabq_training": {
+        "early_mean": -2302.95,
+        "late_mean": -2302.95,
+        "improved": false
+      }
+    },
+    {
+      "run_label": "warehouse_a_k4_heavy",
+      "map": "warehouse-10-20-10-2-1",
+      "fleet_size": 4,
+      "arrival_rate": 1.0,
+      "tabq_training": {
+        "note": "untrained \u2014 heavy-load training skipped"
+      }
+    },
+    {
+      "run_label": "warehouse_a_k8_light",
+      "map": "warehouse-10-20-10-2-1",
+      "fleet_size": 8,
+      "arrival_rate": 0.3,
+      "tabq_training": {
+        "early_mean": -1397.75,
+        "late_mean": -1397.75,
+        "improved": false
+      }
+    },
+    {
+      "run_label": "warehouse_a_k8_heavy",
+      "map": "warehouse-10-20-10-2-1",
+      "fleet_size": 8,
+      "arrival_rate": 1.0,
+      "tabq_training": {
+        "note": "untrained \u2014 heavy-load training skipped"
+      }
+    },
+    {
+      "run_label": "warehouse_b_k4_light",
+      "map": "warehouse-10-20-10-2-2",
+      "fleet_size": 4,
+      "arrival_rate": 0.3,
+      "tabq_training": {
+        "early_mean": -2598.1,
+        "late_mean": -2598.1,
+        "improved": false
+      }
+    },
+    {
+      "run_label": "warehouse_b_k4_heavy",
+      "map": "warehouse-10-20-10-2-2",
+      "fleet_size": 4,
+      "arrival_rate": 1.0,
+      "tabq_training": {
+        "note": "untrained \u2014 heavy-load training skipped"
+      }
+    },
+    {
+      "run_label": "warehouse_b_k8_light",
+      "map": "warehouse-10-20-10-2-2",
+      "fleet_size": 8,
+      "arrival_rate": 0.3,
+      "tabq_training": {
+        "early_mean": -1509.75,
+        "late_mean": -1509.75,
+        "improved": false
+      }
+    },
+    {
+      "run_label": "warehouse_b_k8_heavy",
+      "map": "warehouse-10-20-10-2-2",
+      "fleet_size": 8,
+      "arrival_rate": 1.0,
+      "tabq_training": {
+        "note": "untrained \u2014 heavy-load training skipped"
+      }
+    }
+  ]
+}

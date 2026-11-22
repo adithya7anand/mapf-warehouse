@@ -1,0 +1,19 @@
+scenario,warehouse_size,obstacles,robots,planner,runs,success_runs,failures,success_rate_pct,avg_runtime_s,median_runtime_s,avg_sum_of_costs_arrival_successful,avg_goal_arrival_makespan_successful,avg_physical_moves_successful,avg_pre_goal_waits_successful,errors
+narrow_corridor,7x11,9,5,A* (independent),3,0,3,0.0,0.00041959999998653075,0.0004102000002603745,,,,,run 1: Detected 3 conflict(s) | run 2: Detected 3 conflict(s) | run 3: Detected 3 conflict(s)
+narrow_corridor,7x11,9,5,Prioritized Planning,3,3,0,100.0,0.0011104666664323304,0.0010867999999391031,55,15,54,1,
+narrow_corridor,7x11,9,5,CBS (max 1000 nodes),3,3,0,100.0,0.007116066666943273,0.007087099999807833,54,14,54,0,
+narrow_corridor,7x11,9,5,ECBS (weight=1.5),3,3,0,100.0,0.0031759666665796735,0.0031512999994447455,55,15,54,1,
+narrow_corridor,7x11,9,5,PBS,3,3,0,100.0,0.001145166666295457,0.001144400000157475,55,15,54,1,
+narrow_corridor,7x11,9,5,Pure WHCA* (window=10),3,3,0,100.0,0.004328266666561831,0.004300900000089314,71,25,70,1,
+storage_aisles,10x12,18,6,A* (independent),3,0,3,0.0,0.001010399999965254,0.0010107999996762373,,,,,run 1: Detected 11 conflict(s) | run 2: Detected 11 conflict(s) | run 3: Detected 11 conflict(s)
+storage_aisles,10x12,18,6,Prioritized Planning,3,0,3,0.0,0.0028354333332269257,0.002818199999637727,,,,,run 1: Detected 3 conflict(s) | run 2: Detected 3 conflict(s) | run 3: Detected 3 conflict(s)
+storage_aisles,10x12,18,6,CBS (max 1000 nodes),3,0,3,0.0,0.9284649999999601,0.9306217000003016,,,,,run 1: Planner returned no paths | run 2: Planner returned no paths | run 3: Planner returned no paths
+storage_aisles,10x12,18,6,ECBS (weight=1.5),3,3,0,100.0,0.1922452000001916,0.19292630000018107,102,20,101,1,
+storage_aisles,10x12,18,6,PBS,3,3,0,100.0,0.030675300000136,0.030524699999659788,96,20,95,1,
+storage_aisles,10x12,18,6,Pure WHCA* (window=10),3,3,0,100.0,0.02176956666668654,0.02178820000062842,168,45,137,31,
+single_cell_bottleneck,9x11,10,6,A* (independent),3,0,3,0.0,0.000681300000299719,0.0006777000007787137,,,,,run 1: Detected 15 conflict(s) | run 2: Detected 15 conflict(s) | run 3: Detected 15 conflict(s)
+single_cell_bottleneck,9x11,10,6,Prioritized Planning,3,3,0,100.0,0.003554400000211899,0.0035233000007792725,87,21,84,3,
+single_cell_bottleneck,9x11,10,6,CBS (max 1000 nodes),3,0,3,0.0,0.7793790666667822,0.7786298999999417,,,,,run 1: Planner returned no paths | run 2: Planner returned no paths | run 3: Planner returned no paths
+single_cell_bottleneck,9x11,10,6,ECBS (weight=1.5),3,3,0,100.0,0.013317933333382825,0.013229799999862735,87,21,84,3,
+single_cell_bottleneck,9x11,10,6,PBS,3,3,0,100.0,0.0036661000003732624,0.00367759999971895,87,21,84,3,
+single_cell_bottleneck,9x11,10,6,Pure WHCA* (window=10),3,3,0,100.0,0.014242766666332804,0.014269299999796203,104,25,102,2,
