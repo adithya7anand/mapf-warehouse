@@ -4,7 +4,7 @@
 
 **Date:** 2026-11-01  
 **Repository:** `D:\Adi_Boston\proj\mapf-warehouse`  
-**Proposal:** `D:\Adi_Boston\proj\CS5100_Project_Proposal_Anand_Bagayatkar_Kim (2).pdf`
+**Proposal:** [`docs/proposal.pdf`](proposal.pdf)
 
 ## Baseline checkpoint
 

@@ -2,7 +2,7 @@
 
 **Audit date:** 2026-11-21  
 **Repository:** `D:\Adi_Boston\proj\mapf-warehouse`  
-**Proposal:** `D:\Adi_Boston\proj\CS5100_Project_Proposal_Anand_Bagayatkar_Kim (2).pdf`
+**Proposal:** [`docs/proposal.pdf`](proposal.pdf)
 
 This is a file and evidence inventory for the current working folder. It does not treat older chat summaries or completion labels as proof. Git status was intentionally not inspected; current workspace changes are outside this inventory's scope.
 

@@ -126,25 +126,25 @@ def main() -> None:
                     elif planner_name == "fixed_risk_astar":
                         risk_at = fixed_risks.__getitem__
 
-                        def planner(risk_fn=risk_at):
+                        def planner(risk_fn=risk_at, weight=risk_weight):
                             return risk_aware_astar(
                                 warehouse,
                                 START,
                                 GOAL,
                                 risk_at=risk_fn,
-                                risk_weight=risk_weight,
+                                risk_weight=weight,
                             )
 
                     else:
                         risk_at = environment.risk_map.risk
 
-                        def planner(risk_fn=risk_at):
+                        def planner(risk_fn=risk_at, weight=risk_weight):
                             return risk_aware_astar(
                                 warehouse,
                                 START,
                                 GOAL,
                                 risk_at=risk_fn,
-                                risk_weight=risk_weight,
+                                risk_weight=weight,
                             )
 
                     started = time.perf_counter()

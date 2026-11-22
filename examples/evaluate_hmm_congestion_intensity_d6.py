@@ -176,8 +176,8 @@ def summarize(intensity: str, rows: list[dict[str, object]]) -> list[str]:
         "The whole grid advances one step per route move.",
         "Congestion counts non-FREE destination states at arrival.",
         "",
-        "planner,success_rate,mean_moves,sd_moves,mean_congested_destinations,"
-        "mean_congestion_rate,mean_predicted_risk,mean_planning_time_ms",
+        ("planner,success_rate,mean_moves,sd_moves,mean_congested_destinations,"
+        "mean_congestion_rate,mean_predicted_risk,mean_planning_time_ms"),
     ]
     for planner_name in PLANNERS:
         subset = [
@@ -267,8 +267,8 @@ def main() -> None:
         f"Seeds per setting: {len(SEEDS)}",
         "Intensity-specific HMMs are matched to their simulated processes.",
         "",
-        "intensity,stationary_non_free_occupancy,planner,success_rate,"
-        "mean_moves,mean_congestion_rate,mean_predicted_risk,mean_planning_time_ms",
+        ("intensity,stationary_non_free_occupancy,planner,success_rate,"
+        "mean_moves,mean_congestion_rate,mean_predicted_risk,mean_planning_time_ms"),
     ]
     for intensity, model in INTENSITY_MODELS.items():
         stationary = stationary_distribution(model)

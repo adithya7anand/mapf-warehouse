@@ -169,8 +169,8 @@ def summarize(mismatch: str, rows: list[dict[str, object]]) -> list[str]:
         f"Risk weight: {RISK_WEIGHT}",
         f"Observation warm-up steps: {OBSERVATION_STEPS}",
         f"True model stationary non-FREE occupancy: {stationary_non_free(TRUE_MODEL):.6f}",
-        "Assumed model stationary non-FREE occupancy: "
-        f"{stationary_non_free(assumed_model):.6f}",
+        ("Assumed model stationary non-FREE occupancy: "
+        f"{stationary_non_free(assumed_model):.6f}"),
         "The true congestion process stays at the medium/default model.",
         "Only the HMM risk estimator's assumed transition model varies.",
         "The fixed-risk and standard planners replay the same true scenarios.",
@@ -178,8 +178,8 @@ def summarize(mismatch: str, rows: list[dict[str, object]]) -> list[str]:
         "The whole grid advances one step per route move.",
         "Congestion counts non-FREE destination states at arrival.",
         "",
-        "planner,success_rate,mean_moves,sd_moves,mean_congested_destinations,"
-        "mean_congestion_rate,mean_predicted_risk,mean_planning_time_ms",
+        ("planner,success_rate,mean_moves,sd_moves,mean_congested_destinations,"
+        "mean_congestion_rate,mean_predicted_risk,mean_planning_time_ms"),
     ]
     for planner_name in PLANNERS:
         subset = [
@@ -269,8 +269,8 @@ def main() -> None:
         f"Seeds per setting: {len(SEEDS)}",
         "Only the estimator's transition model varies; emission assumptions stay fixed.",
         "",
-        "mismatch,assumed_stationary_non_free_occupancy,planner,success_rate,"
-        "mean_moves,mean_congestion_rate,mean_predicted_risk,mean_planning_time_ms",
+        ("mismatch,assumed_stationary_non_free_occupancy,planner,success_rate,"
+        "mean_moves,mean_congestion_rate,mean_predicted_risk,mean_planning_time_ms"),
     ]
     for mismatch, model in ASSUMED_MODELS.items():
         occupancy = stationary_non_free(model)

@@ -3,7 +3,7 @@
 # Module 2 implementation context
 
 **Repository:** `D:\Adi_Boston\proj\mapf-warehouse`  
-**Proposal:** `D:\Adi_Boston\proj\CS5100_Project_Proposal_Anand_Bagayatkar_Kim (2).pdf`  
+**Proposal:** [`docs/proposal.pdf`](proposal.pdf)  
 **Audit basis:** source, reports, configuration, and saved artifacts inspected on 2026-11-01. No tests or experiments were run for this audit.
 
 ## Project and proposal

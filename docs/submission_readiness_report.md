@@ -1,5 +1,9 @@
 # Submission readiness assessment
 
+> **Superseded.** Remaining work is tracked in
+> [`completion_plan.md`](completion_plan.md). Paths starting with `D:\` refer
+> to the Windows machine this assessment was written on.
+
 **Assessment date:** 2026-11-21  
 **Repository:** `D:\Adi_Boston\proj\mapf-warehouse`  
 **Evidence basis:** current source, reports, experiment outputs, and the full

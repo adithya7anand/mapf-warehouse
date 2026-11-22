@@ -52,6 +52,10 @@ state-visibility contracts.
 - **Consolidated assessment:** see
   [`docs/submission_readiness_report.md`](docs/submission_readiness_report.md)
   for current completion status, reproducibility, and open gaps.
+- **Completion plan:** the remaining work toward the final paper (due
+  15 December 2026) is tracked drop by drop in
+  [`docs/completion_plan.md`](docs/completion_plan.md). The original proposal
+  is [`docs/proposal.pdf`](docs/proposal.pdf).
 
 ## Setup
 
@@ -59,24 +63,24 @@ Requires Python 3.11 or later and `uv`. Dependencies are declared in
 `pyproject.toml` and locked in `uv.lock`. DQN/Double-DQN use the project's
 NumPy implementation; PyTorch is not required.
 
-```powershell
+The commands below work unchanged in bash, zsh and PowerShell.
+
+```bash
 # From the repository root
 uv sync
 uv run pytest -q -p no:cacheprovider
-uv run ruff check src tests
+uv run ruff check .
 ```
 
 For an already provisioned offline environment:
 
-```powershell
+```bash
 uv sync --offline
 uv run --offline --no-sync pytest -q -p no:cacheprovider
 ```
 
-The last full regression recorded for the current implementation passed **245
-tests**. Scoped Ruff passed on the Step 6/7 runners, assignment environment,
-and assignment tests. Repository-wide `ruff check .` currently reports 14
-findings in older experiment scripts; see the submission-readiness report.
+The full test suite passes (245 tests) and `ruff check .` reports no findings
+across the repository.
 
 ## Data and saved artifacts
 
@@ -100,7 +104,7 @@ traceability; their dated banners identify claims superseded by later runs.
 
 ## Reproduce key evaluations
 
-```powershell
+```bash
 # M1 sparse proposal-map revalidation
 uv run --offline --no-sync python examples/evaluate_m1_sparse_proposal_maps.py
 
@@ -108,26 +112,25 @@ uv run --offline --no-sync python examples/evaluate_m1_sparse_proposal_maps.py
 uv run --offline --no-sync python examples/run_m2_step6_shared_simulation.py
 
 # M3 congestion execution benchmark
-uv run --offline --no-sync python examples/evaluate_m3_congested_execution.py `
-  --scenario-sets 1 --agents 2 --delay-probability 0.2 `
-  --missing-probability 0.1 --risk-weights 0 5 --window-sizes 8 16 `
-  --max-steps 500 --ecbs-max-high-level-nodes 25 `
+uv run --offline --no-sync python examples/evaluate_m3_congested_execution.py \
+  --scenario-sets 1 --agents 2 --delay-probability 0.2 \
+  --missing-probability 0.1 --risk-weights 0 5 --window-sizes 8 16 \
+  --max-steps 500 --ecbs-max-high-level-nodes 25 \
   --output-dir results/m3_congested_execution
 
 # Full M1 + M2 + M3 comparison on both proposal maps
 uv run --offline --no-sync python examples/run_submission_step7_end_to_end.py
 ```
 
+In PowerShell, replace each trailing `\` with a backtick.
+
 These commands may take several minutes. The scripts write CSV/JSON outputs to
 the result directories listed above. Seeds and parameters are recorded in
 `experiment_config.json` where applicable. Capped episodes are censored; read
 the report and per-episode files before comparing means.
 
-## Legacy files
+## Repository history
 
-`src/mapf_warehouse/simulation/metrics.py` and
-`src/mapf_warehouse/simulation/report_generator.py` are empty placeholders and
-have no call sites. The root-level `apply_*_fix.py` and
-`fix_reporting_ruff.py` files are one-off source-edit scripts, not project
-commands. They are preserved in the working tree for traceability but are not
-part of the tested runtime or recommended release archive.
+Backup copies of experiment scripts and empty placeholder files were removed
+in Drop 1 of the completion plan. They remain available at the
+`baseline-pre-drops` tag.

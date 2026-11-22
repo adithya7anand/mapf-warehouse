@@ -65,7 +65,7 @@ def collect_sequences(
         environment.step()
         for position, observation in environment.last_observations.items():
             cell_observations[position].append(observation)
-        for segment_id in segment_observations:
+        for segment_id, segment_history in segment_observations.items():
             member_observations = {
                 cell_observations[position][-1]
                 for position, mapped_segment in CELL_TO_SEGMENT.items()
@@ -75,9 +75,7 @@ def collect_sequences(
                 raise ValueError(
                     f"Cells mapped to {segment_id!r} did not share an observation"
                 )
-            segment_observations[segment_id].append(
-                next(iter(member_observations))
-            )
+            segment_history.append(next(iter(member_observations)))
 
     return (
         {key: tuple(values) for key, values in segment_observations.items()},
@@ -244,8 +242,8 @@ def main() -> None:
         "The naive fit treats each cell projection as an independent trajectory.",
         "The naive fit therefore repeats the same segment history per cell.",
         "",
-        "condition,mean_training_sequences,mean_nominal_observations,"
-        "mean_initial_mae,mean_transition_mae,mean_emission_mae,mean_combined_mae",
+        ("condition,mean_training_sequences,mean_nominal_observations,"
+        "mean_initial_mae,mean_transition_mae,mean_emission_mae,mean_combined_mae"),
     ]
     for condition in ("segment_aligned", "naive_per_cell"):
         subset = [row for row in rows if row["condition"] == condition]

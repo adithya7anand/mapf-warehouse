@@ -58,15 +58,6 @@ class CongestionGenerator:
                 return index
         return len(probabilities) - 1
 
-    def _sample_emission(self, probabilities: tuple[float, ...]) -> int:
-        value = self._emission_random.random()
-        cumulative = 0.0
-        for index, probability in enumerate(probabilities):
-            cumulative += probability
-            if value < cumulative:
-                return index
-        return len(probabilities) - 1
-
     def advance(self, position: Position) -> str:
         """Advance one hidden state by a single simulation tick."""
         state_key = self._state_key(position)

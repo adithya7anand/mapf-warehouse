@@ -196,8 +196,8 @@ def summarize(scenario_name: str, rows: list[dict[str, object]]) -> list[str]:
         "The whole grid advances one step per route move.",
         "Congestion counts non-FREE destination states at arrival.",
         "",
-        "planner,success_rate,mean_moves,sd_moves,mean_congested_destinations,"
-        "mean_congestion_rate,mean_predicted_risk,mean_planning_time_ms",
+        ("planner,success_rate,mean_moves,sd_moves,mean_congested_destinations,"
+        "mean_congestion_rate,mean_predicted_risk,mean_planning_time_ms"),
     ]
     for planner_name in PLANNERS:
         subset = [
@@ -286,9 +286,9 @@ def main() -> None:
         "The combined stress adds an underestimating HMM to high congestion and 50% missing observations.",
         "The matched high-stress condition isolates the added model-mismatch effect.",
         "",
-        "scenario,missing_probability,true_non_free_occupancy,"
+        ("scenario,missing_probability,true_non_free_occupancy,"
         "assumed_non_free_occupancy,planner,success_rate,mean_moves,"
-        "mean_congestion_rate,mean_predicted_risk,mean_planning_time_ms",
+        "mean_congestion_rate,mean_predicted_risk,mean_planning_time_ms"),
     ]
     for scenario_name, scenario in SCENARIOS.items():
         for planner_name in PLANNERS:

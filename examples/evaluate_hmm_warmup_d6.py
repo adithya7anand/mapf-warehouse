@@ -157,8 +157,8 @@ def summarize(warmup_steps: int, rows: list[dict[str, object]]) -> list[str]:
         "The whole grid advances one step per route move.",
         "Congestion counts non-FREE destination states at arrival.",
         "",
-        "planner,success_rate,mean_moves,sd_moves,mean_congested_destinations,"
-        "mean_congestion_rate,mean_predicted_risk,mean_planning_time_ms",
+        ("planner,success_rate,mean_moves,sd_moves,mean_congested_destinations,"
+        "mean_congestion_rate,mean_predicted_risk,mean_planning_time_ms"),
     ]
     for planner_name in PLANNERS:
         subset = [
@@ -249,8 +249,8 @@ def main() -> None:
         f"Common scenario time: {COMMON_PRE_ROLL_STEPS} steps",
         "The D6.3 20-step row is not a direct replication of D6.2's 20-step run.",
         "",
-        "warmup_steps,planner,success_rate,mean_moves,mean_congestion_rate,"
-        "mean_predicted_risk,mean_planning_time_ms",
+        ("warmup_steps,planner,success_rate,mean_moves,mean_congestion_rate,"
+        "mean_predicted_risk,mean_planning_time_ms"),
     ]
     for warmup_steps in WARMUP_DURATIONS:
         for planner_name in PLANNERS:

@@ -214,10 +214,7 @@ def main():
         }
 
         for hidden_sequence in state_sequences:
-            for source, target in zip(
-                hidden_sequence[:-1],
-                hidden_sequence[1:]
-            ):
+            for source, target in itertools.pairwise(hidden_sequence):
                 transition_counts[source][target] += 1
 
         for source, targets in transition_counts.items():

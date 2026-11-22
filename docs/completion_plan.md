@@ -9,7 +9,7 @@
 
 | Drop | Theme | Owner | Target | Status |
 |---|---|---|---|---|
-| 1 | Repository hygiene | Adithya | Nov 21–22 | in progress |
+| 1 | Repository hygiene | Adithya | Nov 21–22 | done (`drop-01`) |
 | 2 | Routing correctness and deadlock metric | Minseong | Nov 23–24 | pending |
 | 3 | Shared experiment harness and statistics | all | Nov 25–26 | pending |
 | 4 | M1 estimation experiments | Adithya | Nov 27–28 | pending |
