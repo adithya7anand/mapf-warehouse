@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "seed_splits": {
+    "training": [
+      10000,
+      10001,
+      10002
+    ],
+    "validation": [
+      9000,
+      9001,
+      9002,
+      9003,
+      9004
+    ],
+    "evaluation": [
+      20000,
+      20001,
+      20002,
+      20003,
+      20004,
+      20005,
+      20006,
+      20007,
+      20008,
+      20009
+    ]
+  },
+  "smoke_seeds": [
+    9000
+  ],
+  "unit_of_inference": "paired task/congestion seed within one map/load/configuration; average nested training repeats before seed-level inference",
+  "measurement": {
+    "warmup_steps": 100,
+    "measurement_steps": 600,
+    "arrival_horizon": 700,
+    "drain_steps": 0,
+    "service_time": "conditional on completions during measurement; report backlog and completion fractions"
+  },
+  "primary_system_conditions": [
+    "no_risk",
+    "hmm_risk",
+    "oracle_system"
+  ],
+  "oracle_planner": "separate diagnostic, not the primary full-system oracle",
+  "experiment_budget_runner_hours": 12,
+  "drop03_pilot_budget_seconds": 3600,
+  "module_grids": "M1 learning/calibration, RL training and routing sweep grids are finalized in Drops 4-6 using validation seeds only; smoke profiles exercise the common harness, not those unfinished scientific sweeps.",
+  "status": "Protocol v1 frozen for review on 2026-11-23 after validation-only capacity pilots. Final evaluation is unrun; local commit and later module/model review remain required.",
+  "system_loads": {
+    "lower": 0.005,
+    "higher": 0.05
+  },
+  "system_grid": "e9_system.json: 120 cases; validation checks in drop03_capacity_pilot.json; no held-out case has run",
+  "risk_model": "Existing dense-trained M1 C3 model; preserve its provenance. Any replacement from Drop 4 must be validation-selected and frozen before evaluation.",
+  "pilot_report": "results/paper/drop03/summary/summary.json",
+  "runtime_projection_seconds": {
+    "mean_for_120_cases": 2327.2050312592182,
+    "twice_p95_for_120_cases": 5985.245574559551,
+    "system_batch_cap": 7200
+  }
+}

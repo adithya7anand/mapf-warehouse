@@ -1,0 +1,126 @@
+{
+  "purpose": "Isolate historical WHCA adapter behavior using the same current harness",
+  "legacy_revision": "3a1da4e",
+  "legacy_module_sha256": "c865533463730477aa6b6bdc5decb37e6166623df3d698a90e7dc9d999400936",
+  "config": {
+    "map_name": "warehouse-10-20-10-2-1",
+    "scenario": 1,
+    "fleet_size": 4,
+    "arrival_rate": 0.3,
+    "warmup_steps": 0,
+    "measurement_steps": 10,
+    "drain_steps": 490,
+    "max_steps": 500,
+    "candidate_count": 3,
+    "seed": 7300,
+    "policy_seed": 19000,
+    "policy": "risk_aware",
+    "policy_checkpoint": null,
+    "policy_hidden_size": 32,
+    "policy_risk_weight": 5.0,
+    "planner": "whca_star",
+    "window_size": 8,
+    "commit_steps": 1,
+    "ecbs_weight": 1.5,
+    "ecbs_max_high_level_nodes": 25,
+    "risk_weight": 0.3,
+    "risk_wait_penalty": 1.3,
+    "condition": "no_risk",
+    "missing_probability": 0.1,
+    "delay_probability": 0.2,
+    "stall_threshold": 20,
+    "planning_timeout_seconds": 5,
+    "episode_timeout_seconds": 120,
+    "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+    "transition": [
+      [
+        0.8,
+        0.17,
+        0.03
+      ],
+      [
+        0.2,
+        0.65,
+        0.15
+      ],
+      [
+        0.1,
+        0.25,
+        0.65
+      ]
+    ],
+    "emission": [
+      [
+        0.85,
+        0.12,
+        0.03
+      ],
+      [
+        0.15,
+        0.7,
+        0.15
+      ],
+      [
+        0.05,
+        0.15,
+        0.8
+      ]
+    ],
+    "initial": [
+      0.7,
+      0.2,
+      0.1
+    ],
+    "score_estimator": false
+  },
+  "metrics": {
+    "status": "complete",
+    "error": null,
+    "steps": 297,
+    "measurement_complete": true,
+    "observed_measurement_steps": 10,
+    "tasks_generated": 4,
+    "tasks_completed": 4,
+    "tasks_remaining": 0,
+    "measurement_arrivals": 4,
+    "measurement_completions": 0,
+    "measurement_backlog": 4,
+    "measurement_backlog_area": 10.0,
+    "throughput_per_tick": 0.0,
+    "observed_throughput_per_tick": 0.0,
+    "cohort_completion_fraction": 0.0,
+    "mean_service_time_completed": null,
+    "p95_service_time_completed": null,
+    "service_time_sample_size": 0,
+    "mean_planning_seconds_per_step": 0.0036804125062189995,
+    "total_reward": -715.0,
+    "eligible_segment_ticks": 96,
+    "segment_ticks": 12010,
+    "sensor_reports": 81,
+    "eligibility_rate": 0.007993338884263113,
+    "report_rate_when_eligible": 0.84375,
+    "estimator_accuracy": null,
+    "estimator_log_loss": null,
+    "estimator_brier_score": null,
+    "episode_stall_events": 0,
+    "episode_stalled_robot_steps": 0,
+    "max_no_progress_streak": 8,
+    "stall_threshold": 20,
+    "hit_step_cap": false,
+    "hit_drain_cap": false,
+    "timed_out": false,
+    "episode_wall_seconds": 5.315665166010149,
+    "oracle_assignment_input": false,
+    "oracle_planning_input": false,
+    "measurement_planning_time_seconds": 0.036804125062189996,
+    "measurement_planner_called": 10,
+    "measurement_planning_failed": 0,
+    "measurement_movement_delays": 2,
+    "measurement_blocked_move_attempts": 2,
+    "measurement_execution_conflicts": 0,
+    "measurement_committed_vertex_collisions": 0,
+    "measurement_committed_edge_swap_collisions": 0,
+    "measurement_stall_event": 0,
+    "measurement_stalled_robot_count": 0
+  }
+}

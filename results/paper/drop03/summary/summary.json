@@ -1,0 +1,316 @@
+{
+  "purpose": "Validation-only timing and workload pilot; not a hypothesis test or final evidence",
+  "held_out_evaluation_cases_run": 0,
+  "pilot_cases": 24,
+  "runner_seconds": 244.03485104232095,
+  "capacity_episode_seconds_mean": 19.393375260493485,
+  "capacity_episode_seconds_p95": 24.938523227331462,
+  "projected_120_case_seconds_at_mean": 2327.2050312592182,
+  "projected_120_case_seconds_twice_p95": 5985.245574559551,
+  "projection_limit": "Measured WHCA*/HMM pilots; other conditions may cost more. Batch cap remains 7200 seconds.",
+  "capacity": [
+    {
+      "map": "warehouse-10-20-10-2-1",
+      "seed": 9002,
+      "arrival_rate": 0.005,
+      "measurement_arrivals": 4,
+      "measurement_completions": 4,
+      "measurement_backlog": 1,
+      "episode_stall_events": 0
+    },
+    {
+      "map": "warehouse-10-20-10-2-1",
+      "seed": 9002,
+      "arrival_rate": 0.05,
+      "measurement_arrivals": 34,
+      "measurement_completions": 8,
+      "measurement_backlog": 28,
+      "episode_stall_events": 1
+    },
+    {
+      "map": "warehouse-10-20-10-2-1",
+      "seed": 9003,
+      "arrival_rate": 0.005,
+      "measurement_arrivals": 1,
+      "measurement_completions": 1,
+      "measurement_backlog": 0,
+      "episode_stall_events": 0
+    },
+    {
+      "map": "warehouse-10-20-10-2-1",
+      "seed": 9003,
+      "arrival_rate": 0.05,
+      "measurement_arrivals": 28,
+      "measurement_completions": 8,
+      "measurement_backlog": 25,
+      "episode_stall_events": 0
+    },
+    {
+      "map": "warehouse-10-20-10-2-2",
+      "seed": 9002,
+      "arrival_rate": 0.005,
+      "measurement_arrivals": 4,
+      "measurement_completions": 3,
+      "measurement_backlog": 2,
+      "episode_stall_events": 0
+    },
+    {
+      "map": "warehouse-10-20-10-2-2",
+      "seed": 9002,
+      "arrival_rate": 0.05,
+      "measurement_arrivals": 34,
+      "measurement_completions": 7,
+      "measurement_backlog": 29,
+      "episode_stall_events": 0
+    },
+    {
+      "map": "warehouse-10-20-10-2-2",
+      "seed": 9003,
+      "arrival_rate": 0.005,
+      "measurement_arrivals": 1,
+      "measurement_completions": 1,
+      "measurement_backlog": 0,
+      "episode_stall_events": 0
+    },
+    {
+      "map": "warehouse-10-20-10-2-2",
+      "seed": 9003,
+      "arrival_rate": 0.05,
+      "measurement_arrivals": 28,
+      "measurement_completions": 9,
+      "measurement_backlog": 24,
+      "episode_stall_events": 0
+    }
+  ],
+  "historical_comparison": [
+    {
+      "condition": "no_risk",
+      "seed": 7300,
+      "historical": {
+        "steps": 297.0,
+        "tasks_generated": 4.0,
+        "tasks_completed": 4.0,
+        "tasks_remaining": 0.0,
+        "total_reward": -715.0
+      },
+      "current": {
+        "steps": 310,
+        "tasks_generated": 4,
+        "tasks_completed": 4,
+        "tasks_remaining": 0,
+        "total_reward": -715.0
+      },
+      "identical_counts": false
+    },
+    {
+      "condition": "hmm_risk",
+      "seed": 7300,
+      "historical": {
+        "steps": 271.0,
+        "tasks_generated": 4.0,
+        "tasks_completed": 4.0,
+        "tasks_remaining": 0.0,
+        "total_reward": -676.0
+      },
+      "current": {
+        "steps": 271,
+        "tasks_generated": 4,
+        "tasks_completed": 4,
+        "tasks_remaining": 0,
+        "total_reward": -676.0
+      },
+      "identical_counts": true
+    }
+  ],
+  "paired_load_diagnostics": [
+    {
+      "group": {
+        "candidate_count": 3,
+        "commit_steps": 1,
+        "condition": "hmm_risk",
+        "delay_probability": 0.2,
+        "drain_steps": 0,
+        "ecbs_max_high_level_nodes": 25,
+        "ecbs_weight": 1.5,
+        "emission": [
+          [
+            0.85,
+            0.12,
+            0.03
+          ],
+          [
+            0.15,
+            0.7,
+            0.15
+          ],
+          [
+            0.05,
+            0.15,
+            0.8
+          ]
+        ],
+        "episode_timeout_seconds": 120,
+        "fleet_size": 4,
+        "initial": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "map_name": "warehouse-10-20-10-2-1",
+        "max_steps": 700,
+        "measurement_steps": 600,
+        "missing_probability": 0.1,
+        "planner": "whca_star",
+        "planning_timeout_seconds": 5,
+        "policy": "risk_aware",
+        "policy_checkpoint": null,
+        "policy_hidden_size": 32,
+        "policy_risk_weight": 5.0,
+        "policy_seed": 19000,
+        "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+        "risk_wait_penalty": 1.3,
+        "risk_weight": 0.3,
+        "scenario": 1,
+        "score_estimator": false,
+        "stall_threshold": 20,
+        "transition": [
+          [
+            0.8,
+            0.17,
+            0.03
+          ],
+          [
+            0.2,
+            0.65,
+            0.15
+          ],
+          [
+            0.1,
+            0.25,
+            0.65
+          ]
+        ],
+        "warmup_steps": 100,
+        "window_size": 8
+      },
+      "dimension": "arrival_rate",
+      "reference": 0.005,
+      "treatment": 0.05,
+      "metric": "throughput_per_tick",
+      "expected_pairs": 2,
+      "unusable_seeds": [],
+      "n_pairs": 2,
+      "mean_difference": 0.009166666666666667,
+      "confidence": 0.95,
+      "bootstrap_interval": [
+        0.006666666666666667,
+        0.011666666666666667
+      ],
+      "bootstrap_seed": 5100,
+      "resamples": 10000,
+      "positive": 2,
+      "negative": 0,
+      "ties": 0,
+      "sign_test_p": 0.5,
+      "status": "ok"
+    },
+    {
+      "group": {
+        "candidate_count": 3,
+        "commit_steps": 1,
+        "condition": "hmm_risk",
+        "delay_probability": 0.2,
+        "drain_steps": 0,
+        "ecbs_max_high_level_nodes": 25,
+        "ecbs_weight": 1.5,
+        "emission": [
+          [
+            0.85,
+            0.12,
+            0.03
+          ],
+          [
+            0.15,
+            0.7,
+            0.15
+          ],
+          [
+            0.05,
+            0.15,
+            0.8
+          ]
+        ],
+        "episode_timeout_seconds": 120,
+        "fleet_size": 4,
+        "initial": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "map_name": "warehouse-10-20-10-2-2",
+        "max_steps": 700,
+        "measurement_steps": 600,
+        "missing_probability": 0.1,
+        "planner": "whca_star",
+        "planning_timeout_seconds": 5,
+        "policy": "risk_aware",
+        "policy_checkpoint": null,
+        "policy_hidden_size": 32,
+        "policy_risk_weight": 5.0,
+        "policy_seed": 19000,
+        "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+        "risk_wait_penalty": 1.3,
+        "risk_weight": 0.3,
+        "scenario": 1,
+        "score_estimator": false,
+        "stall_threshold": 20,
+        "transition": [
+          [
+            0.8,
+            0.17,
+            0.03
+          ],
+          [
+            0.2,
+            0.65,
+            0.15
+          ],
+          [
+            0.1,
+            0.25,
+            0.65
+          ]
+        ],
+        "warmup_steps": 100,
+        "window_size": 8
+      },
+      "dimension": "arrival_rate",
+      "reference": 0.005,
+      "treatment": 0.05,
+      "metric": "throughput_per_tick",
+      "expected_pairs": 2,
+      "unusable_seeds": [],
+      "n_pairs": 2,
+      "mean_difference": 0.01,
+      "confidence": 0.95,
+      "bootstrap_interval": [
+        0.006666666666666667,
+        0.013333333333333332
+      ],
+      "bootstrap_seed": 5100,
+      "resamples": 10000,
+      "positive": 2,
+      "negative": 0,
+      "ties": 0,
+      "sign_test_p": 0.5,
+      "status": "ok"
+    }
+  ],
+  "analysis_script_sha256": "13344451eacfc3d436ae1551f4a7f6bb0855068c05bf75f29b46f65baefb787e",
+  "manifest_sha256": {
+    "load-pilot": "4a79d48ed684b55242ae65711af601f50cb83317ba35d05b43a4b42c0b61b971",
+    "capacity-pilot": "e229d8fb8c1558328311ec89e1b295c92f46f6757bcea56bcc1398305d9a0f85",
+    "historical-check": "20f5afa25fbd13b1a2797c503ebed2867632c038aa31fda4fa653de56348a6aa",
+    "map-probe": "20aa3dbf96eff7ea819698a324b53623aba93bdb2fb8d6a2c53c431167748d20"
+  }
+}
