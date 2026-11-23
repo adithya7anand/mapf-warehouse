@@ -35,9 +35,10 @@ state-visibility contracts.
   integration, and sparse-report revalidation are documented in
   [`docs/module1_handoff.md`](docs/module1_handoff.md) and
   [`docs/m1_sparse_report_revalidation.md`](docs/m1_sparse_report_revalidation.md).
-  Proposal-map sparse sensing reaches fewer than 1% of segment-ticks; real
-  sensor calibration is not available, and sparse Baum–Welch convergence is
-  weak.
+  In Step 7 task-driven runs, fewer than 1% of segment-ticks are eligible for
+  reports; the separate random-walk patrol fixture reaches 3.25–3.90% eligibility.
+  Real sensor calibration is not available, and sparse Baum–Welch convergence
+  is weak.
 - **Module 2:** policy comparisons, reward correction, proposal-map experiments,
   live simulation sensitivity, and limitations are indexed in
   [`docs/submission_inventory.md`](docs/submission_inventory.md). DQN and
@@ -56,6 +57,24 @@ state-visibility contracts.
   15 December 2026) is tracked drop by drop in
   [`docs/completion_plan.md`](docs/completion_plan.md). The original proposal
   is [`docs/proposal.pdf`](docs/proposal.pdf).
+- **Drop 1 planning:** the [proposal checklist](docs/proposal_traceability.md),
+  [experiment scope and budget](docs/experiment_budget.md), and
+  [paper outline](paper/outline.md) define the next work. The
+  [Drop 1 acceptance record](docs/drop01_acceptance.md) separates the already
+  committed hygiene pass from the separately committed planning supplement.
+- **Drop 2 routing:** goal reservations are corrected, ECBS now has a bounded
+  window backend, and execution records operational stalls and checks committed
+  collisions. All 110 historical CA* cases return valid solutions. The
+  [Drop 2 acceptance record](docs/drop02_acceptance.md) defines the objective,
+  limits and verification. Broader performance evaluations remain pending.
+- **Drop 3 harness:** shared metrics, timeouts, resumable manifests, paired
+  statistics and plotting are verified. See the [harness guide](docs/experiment_harness.md)
+  and [acceptance record](docs/drop03_acceptance.md). The 24-case timing pilot
+  is saved; the 120-case held-out system grid is prepared but has not run.
+- **Drop 4 M1:** matched estimator, learning and coverage studies now share
+  saved observations and seed-level analysis. See the [methods](docs/m1_experiments.md)
+  and [acceptance record](docs/drop04_acceptance.md). Validation and one bounded
+  EM refinement are retained; the frozen five-seed held-out study is next.
 
 ## Setup
 
@@ -79,7 +98,7 @@ uv sync --offline
 uv run --offline --no-sync pytest -q -p no:cacheprovider
 ```
 
-The full test suite passes (245 tests) and `ruff check .` reports no findings
+The full test suite passes (347 tests) and `ruff check .` reports no findings
 across the repository.
 
 ## Data and saved artifacts
@@ -96,13 +115,34 @@ Key current result directories:
 | M1 baselines, robustness, learning, and sparse reports | `results/drop3d_baselines/`, `results/hmm_estimation_robustness_m1_c2/`, `results/hmm_segment_learning_m1_c3/`, `results/m1_sparse_proposal_maps/` |
 | M2 policy evaluation and live shared simulation | `results/assignment_experiments/m2_d4_multiseed_reward_fix/`, `results/assignment_experiments/m2_d5_proposal_maps_reward_fix/`, `results/assignment_experiments/m2_step6_shared_simulation/` |
 | M3 proposal maps and congestion execution | `results/m3_d5_proposal_maps/`, `results/m3_congested_execution/` |
+| Drop 2 CA* correctness regression | `results/drop02_routing/` |
+| Drop 3 validation pilots and provenance | `results/paper/drop03/` |
+| Drop 4 matched M1 studies, models and figures | `results/paper/m1/` |
 | End-to-end proposal-map runs | `results/end_to_end_step7/` |
 
 `docs/submission_inventory.md` distinguishes authoritative results, older
 snapshots, and incomplete exploratory outputs. Historical reports are kept for
 traceability; their dated banners identify claims superseded by later runs.
+Drop 2 changes routing semantics: `planner="ecbs"` now searches a finite window;
+`"ecbs_full_trip"` names the older solve-to-goal approach. Historical outputs
+remain tied to their earlier source, and must not be labeled as new-backend results.
 
 ## Reproduce key evaluations
+
+Use the new harness for shared-simulator experiments:
+
+```bash
+uv run python -m mapf_warehouse.experiments system --smoke
+uv run python -m mapf_warehouse.experiments assignment --smoke
+uv run python -m mapf_warehouse.experiments routing --smoke
+uv run python -m mapf_warehouse.experiments sensing --smoke
+```
+
+These create fresh directories under `results/paper/`. See the
+[harness guide](docs/experiment_harness.md) for config files, resume and final-run
+gates. The older commands below reproduce historical runner workflows and
+may overwrite their named output directories; use a separate checkout when
+retaining historical evidence.
 
 ```bash
 # M1 sparse proposal-map revalidation

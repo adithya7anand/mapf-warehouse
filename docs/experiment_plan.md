@@ -1,5 +1,23 @@
 # Experiment and reproduction plan
 
+This page indexes existing baseline evidence. For new submission experiments,
+use the [completion plan](completion_plan.md) and its
+[scope/budget supplement](experiment_budget.md); the configuration below is a
+historical integration sample, not the frozen final-paper experiment.
+
+Drop 3 adds the [shared harness](experiment_harness.md),
+[validated pilot report](drop03_acceptance.md),
+[seed protocol](../configs/experiments/protocol.json), and
+[120-case system configuration](../configs/experiments/e9_system.json).
+The new system grid has not been executed on held-out seeds. The baseline
+commands below remain historical evidence sources.
+
+Drop 4 adds the [M1 E1–E3 methods](m1_experiments.md),
+[study configuration](../configs/experiments/m1_study.json), and
+[acceptance record](drop04_acceptance.md). Its four estimators use identical
+observed logs; validation artifacts and the bounded refinement remain separate
+from the held-out study under `results/paper/m1/`.
+
 This project evaluates probabilistic estimation, task assignment, and MAPF
 routing with synthetic hidden aisle congestion and MovingAI warehouse maps.
 Result files retain configuration, seeds, per-run measurements, and aggregate
@@ -19,7 +37,7 @@ completed missions.
 | M3 congestion execution | `examples/evaluate_m3_congested_execution.py`; `docs/m3_congested_execution_step5.md` | `results/m3_congested_execution/` |
 | End-to-end comparison | `examples/run_submission_step7_end_to_end.py`; `docs/end_to_end_step7.md` | `results/end_to_end_step7/` |
 
-## Final end-to-end configuration
+## Historical Step 7 configuration
 
 The recorded Step 7 run uses both proposal maps, seeds 7300 and 7301, four
 robots, `arrival_rate=0.3`, 10 arrival ticks, three candidates, 10% report

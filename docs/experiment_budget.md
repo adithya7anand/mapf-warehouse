@@ -1,7 +1,7 @@
 # Submission scope and experiment budget
 
 **Prepared:** 2026-11-21; **updated:** 2026-11-23. **Execution:** Drop 3 pilot complete;
-Drop 4 validation/refinement underway; held-out system evaluation has not started.
+Drop 4 validation/refinement complete; held-out system evaluation has not started.
 These are proposed local compute limits, not measurements of required runtime.
 The timing pilot in Drop 3 will select the final configurations before held-out
 evaluation. The drop numbering follows [the completion plan](completion_plan.md).

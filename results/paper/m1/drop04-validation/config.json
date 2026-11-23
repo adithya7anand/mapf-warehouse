@@ -1,0 +1,117 @@
+{
+  "training_seeds": [
+    10000,
+    10001,
+    10002
+  ],
+  "selection_seed": 9000,
+  "validation_seeds": [
+    9000,
+    9001,
+    9002,
+    9003,
+    9004
+  ],
+  "evaluation_seeds": [
+    20000,
+    20001,
+    20002,
+    20003,
+    20004
+  ],
+  "restart_seeds": [
+    31000,
+    31001,
+    31002,
+    31003,
+    31004
+  ],
+  "noise_levels": [
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0
+  ],
+  "missing_probabilities": [
+    0.0,
+    0.25,
+    0.5,
+    0.75
+  ],
+  "training_missing_probability": 0.1,
+  "training_length": 200,
+  "training_segments": 8,
+  "learning_lengths": [
+    50,
+    200
+  ],
+  "learning_segments": [
+    2,
+    8,
+    24
+  ],
+  "max_iterations": 80,
+  "tolerance_per_tick": 1e-06,
+  "fit_timeout_seconds": 120,
+  "evaluation_steps": 200,
+  "synthetic_segments": 8,
+  "maps": [
+    "warehouse-10-20-10-2-1",
+    "warehouse-10-20-10-2-2"
+  ],
+  "fleets": [
+    4,
+    8,
+    16
+  ],
+  "report_radii": [
+    0,
+    1,
+    2
+  ],
+  "map_missing_probability": 0.1,
+  "map_steps": 200,
+  "calibration_bins": 10,
+  "evaluation_timeout_seconds": 120,
+  "budget_seconds": 7200,
+  "transition": [
+    [
+      0.8,
+      0.17,
+      0.03
+    ],
+    [
+      0.2,
+      0.65,
+      0.15
+    ],
+    [
+      0.1,
+      0.25,
+      0.65
+    ]
+  ],
+  "emission": [
+    [
+      0.85,
+      0.12,
+      0.03
+    ],
+    [
+      0.15,
+      0.7,
+      0.15
+    ],
+    [
+      0.05,
+      0.15,
+      0.8
+    ]
+  ],
+  "initial": [
+    0.7,
+    0.2,
+    0.1
+  ]
+}

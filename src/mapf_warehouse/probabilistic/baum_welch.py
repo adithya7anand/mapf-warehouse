@@ -117,13 +117,13 @@ def fit_baum_welch(
     tolerance: float = 1e-6,
     pseudocount: float = 1e-6,
 ) -> BaumWelchResult:
-    """Learn transition and emission probabilities from observation sequences.
+    """Learn initial, transition and emission probabilities from observations.
 
     None denotes a missing report: it contributes no emission count, but its
     position still participates in hidden-state transition inference.
 
-    The initial-state distribution is kept fixed. A positive pseudocount
-    prevents learned transition/emission rows from becoming all zero.
+    The initial distribution is estimated from the first-state posteriors.
+    A positive pseudocount prevents learned rows from becoming all zero.
     """
     if max_iterations < 1:
         raise ValueError("max_iterations must be at least 1")

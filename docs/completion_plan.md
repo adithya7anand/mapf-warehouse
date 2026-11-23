@@ -6,8 +6,7 @@
 **Working branch:** `submission-drops`. Merge into `main` at three checkpoints: after Drops 3, 7 and 10.
 
 **Drop 1 planning supplement (2026-11-21):** repository hygiene is already
-committed at `3a1da4e` / `drop-01`. Scope/evidence planning is prepared separately
-and awaits the user's local commit approval. See the
+committed at `3a1da4e` / `drop-01`. The scope/evidence planning supplement is committed at `9d17b56`. See the
 [acceptance record](drop01_acceptance.md),
 [proposal traceability matrix](proposal_traceability.md),
 [experiment budget](experiment_budget.md), and [paper outline](../paper/outline.md).
@@ -18,9 +17,9 @@ sweeps are targets, not an obligation to exceed the bounded compute budget.
 
 | Drop | Theme | Owner | Target | Status |
 |---|---|---|---|---|
-| 1 | Repository hygiene and scope/evidence freeze | Adithya | Nov 21–22 | hygiene done (`drop-01`); planning supplement awaiting local commit approval |
-| 2 | Routing correctness and stall metric | Minseong | Nov 23–24 | implemented and verified Nov 22; local commit approval pending |
-| 3 | Shared experiment harness and statistics | all | Nov 25–26 | implemented and verified Nov 23; local commit approval pending |
+| 1 | Repository hygiene and scope/evidence freeze | Adithya | Nov 21–22 | hygiene done (`drop-01`); planning supplement committed (`9d17b56`) |
+| 2 | Routing correctness and stall metric | Minseong | Nov 23–24 | implemented and verified Nov 22; locally committed (`5f03c62`) |
+| 3 | Shared experiment harness and statistics | all | Nov 25–26 | implemented and verified Nov 23; locally committed (`bb4e073`) |
 | 4 | M1 estimation experiments | Adithya | Nov 27–28 | implementation and validation ready Nov 23; approved source commit and held-out study next |
 | 5 | M2 assignment experiments | Soham | Nov 29–Dec 1 | pending |
 | 6 | M3 routing experiments | Minseong | Dec 2–3 | pending |
@@ -76,7 +75,7 @@ Dec 15 is kept free as a buffer. Drops 4, 5 and 6 touch separate modules, so the
 for the finite-window objective, stall definition and evidence. All 110 historical
 CA* cases now return valid solutions; 108 exhaustive small-grid comparisons pass;
 the full suite passes 295 tests. Final-paper performance experiments remain in
-Drop 6. Local commit approval is pending.
+Drop 6. The reviewed changes are committed locally; no merge or push has run.
 
 - **CA\* goal conflicts.** A robot planned later must not park on a cell that an earlier robot's reserved path enters after the later robot arrives. Add regression tests built from the failing instances in the `m3_d5` benchmark.
 - **Windowed ECBS.** Audit the current full-trip-then-truncate behavior. Define the window objective and implement or explicitly scope the intended bounded-horizon variant; document whether low-level search is exact or focal. Keep the current full-horizon variant identifiable. Do not assume truncating a full-trip solution proves a window-level bound.
@@ -93,7 +92,7 @@ prepared 120-case system grid. Pilots support a 100-step warm-up and 600-step
 measurement window at lower/higher loads of 0.005/0.05 tasks per tick. These
 settings do not prove stability or statistical power; final evaluation is
 unrun and requires committed source/configs. Module-specific E1–E8 experiments
-remain in Drops 4–6. Local commit approval is pending.
+remain in Drops 4–6. The reviewed changes are committed locally; no merge or push has run.
 
 - Add a `mapf_warehouse.experiments` package with:
   - one config dataclass covering the map, fleet size k, task rate λ, A, B, π, delay probability q, w, h, β, policy, planner and seeds;

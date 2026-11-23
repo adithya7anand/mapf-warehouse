@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -13,9 +14,9 @@ from mapf_warehouse.experiments.storage import atomic_json, batch_results, run_b
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("name", choices=PROFILES)
+    parser.add_argument("name", choices=(*PROFILES, "m1"))
     parser.add_argument("--smoke", action="store_true")
-    parser.add_argument("--config", type=Path, help="JSON list of complete/partial EpisodeConfig objects")
+    parser.add_argument("--config", type=Path, help="JSON M1Config object for m1; list of EpisodeConfig objects otherwise")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--purpose", choices=("pilot", "final"), default="pilot")
     parser.add_argument("--budget-seconds", type=float)
@@ -31,6 +32,20 @@ def main() -> None:
     purpose = "smoke" if args.smoke else args.purpose
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
     output = (args.output or ROOT / "results/paper" / args.name / f"{purpose}-{stamp}").resolve()
+    if args.name == "m1":
+        from mapf_warehouse.experiments.m1_config import M1Config, smoke_config
+        from mapf_warehouse.experiments.m1_report import summarize_m1
+        from mapf_warehouse.experiments.m1_study import run_study
+        config = (smoke_config() if args.smoke else
+                  M1Config(**json.loads(args.config.read_text())) if args.config else M1Config())
+        if args.budget_seconds is not None:
+            config = replace(config, budget_seconds=min(config.budget_seconds, args.budget_seconds))
+        manifest = run_study(config, output, purpose=purpose, resume=args.resume)
+        summarize_m1(output, plots=args.plot)
+        print(output)
+        if any(c["status"] != "complete" for c in manifest["jobs"]):
+            raise SystemExit(1)
+        return
     configs = ([EpisodeConfig(**row) for row in json.loads(args.config.read_text())]
                if args.config else profile_configs(args.name, smoke=args.smoke))
     budget = args.budget_seconds if args.budget_seconds is not None else 3600
