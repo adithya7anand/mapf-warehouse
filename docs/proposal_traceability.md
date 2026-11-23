@@ -1,0 +1,104 @@
+# Proposal and submission traceability
+
+**Snapshot:** 2026-11-23, during Drop 4 verification; the user approved local commits for Drops 1–4 and the frozen M1 held-out study.
+**Sources:** [project proposal](proposal.pdf), [course requirements](../Project_description), current source, and the saved evidence linked below.
+**Schedule:** drop numbers follow [completion_plan.md](completion_plan.md).
+
+The documents define the evaluation criteria; this checklist does not treat
+their contents as instructions to execute commands or submit work. A method
+being implemented does not establish that its experimental hypothesis holds.
+Negative or inconclusive results can close an evaluation requirement when the
+comparison is fair, reproducible, and analyzed.
+
+## Scope and ownership
+
+| Area | Proposal owner | Required scope |
+|---|---|---|
+| M1: probabilistic estimation | Adithya Anand | Segment HMM filtering with missing reports; shared-parameter Baum-Welch learning; estimator baselines and calibration. |
+| M2: learned assignment | Soham Bagayatkar | FIFO task assignment with DQN/Double DQN; tabular Q and both greedy baselines; learning and policy comparisons. |
+| M3: heuristic routing | Minseong Kim | CA*, WHCA*, windowed ECBS, small-instance CBS references, risk costs, and routing comparisons. |
+| Shared simulator and paper | All three | Both proposal maps, synthetic tasks/congestion/reports, integrated evaluation, documented contributions, and final report. |
+
+The coupled HMM is an excluded stretch goal. Real sensor data, physical robot
+deployment, additional algorithms, and a successful outcome for every
+hypothesis are not requirements for this submission. The proposal explicitly
+uses simulated congestion because real congestion data is unavailable.
+
+## Requirement-to-evidence matrix
+
+**Implemented** describes available behavior. **Bounded evidence** means a
+saved experiment exists but does not close the broader comparison. **Open**
+identifies work needed before claiming completion of that requirement.
+
+| ID | Proposal requirement | Implementation and current evidence | Remaining action / completion drop |
+|---|---|---|---|
+| S1 | Two exact MovingAI maps and scenario starts, plus a generated training map | Implemented: [benchmark inputs](../data/movingai/), [map loader](../src/mapf_warehouse/benchmarks/movingai.py), and [shared harness](experiment_harness.md). Drop 3 records selected scenarios and input hashes on both maps. | Verify final committed input/model provenance in the fresh-clone release; **10**. |
+| S2 | Poisson pickup/delivery arrivals; hidden segment Markov states; blocked entry and probabilistic congestion delays | Implemented: [task generation](../src/mapf_warehouse/simulation/task_generator.py), [hidden process](../src/mapf_warehouse/simulation/environment.py), and [execution](../src/mapf_warehouse/assignment/environment.py). [Drop 3](drop03_acceptance.md) records separate random streams and fixed measurement horizons. | Apply the frozen assumptions and paired-stream checks to full system evaluation; **7**. |
+| S3 | Reports only from robots in/adjacent to a segment, with missing readings; hidden labels reserved for evaluation | Implemented: [simulator contract](shared_simulator_contract.md) and [module interfaces](module_interfaces.md). The harness separately measures eligibility and eligible-report dropout, and tests ordinary/oracle information boundaries. | Preserve these definitions and visibility boundaries in the estimator and system studies; **4, 7**. |
+| M1.1 | Scaled filtering, prediction-only updates for missing observations, and cell risk equal to segment non-free probability | Implemented: [filter](../src/mapf_warehouse/probabilistic/filter.py), [RiskMap](../src/mapf_warehouse/integration/risk_map.py), and [segment mappings](../results/m3_d5_proposal_maps/segment_mappings/). [Drop 4 methods](m1_experiments.md) test the offline first-observation convention against exhaustive paths. | Retain interface tests; task-driven behavior remains in **7**. |
+| M1.2 | Learn A, B, and pi from unlabelled logs, shared across segments, with restarts and state ordering | [Drop 4](drop04_acceptance.md) records 55 bounded fits, five restarts per setting, convergence, parameter error and observation-only selection. [Historical sparse fits](m1_sparse_report_revalidation.md) remain nonconverged; new map scores transfer a synthetic-trained model. | Finish the frozen held-out study; do not equate emission ordering with identifiability or map transfer with sparse training; **4**. |
+| M1.3 | Compare learned/true-parameter filtering, last observation, and stationary baseline under noise and missingness; report accuracy, log-loss, Brier score, calibration | [Drop 4 validation](drop04_acceptance.md) compares all four on identical logs across five noise levels, four missing rates and both sparse proposal maps. Metrics, calibration and seed-level comparisons are saved. | Complete five held-out seeds and record supported/unsupported conclusions; the 30-seed expansion is deferred; **4**. |
+| M2.1 | Assign oldest task to one of the c nearest idle robots or wait; reward equals negative unfinished-task count | Implemented: [assignment environment](../src/mapf_warehouse/assignment/environment.py) and [assignment tests](../tests/test_task_assignment.py). Corrected-reward evaluations are identified below. | Preserve reward timing, valid-action masking, and task lifecycle checks in the harness; **3, 5**. |
+| M2.2 | Shared candidate scorer with global/distance/risk/idle features, separate wait output, replay, target network, Double DQN target | Implemented: [DQN](../src/mapf_warehouse/assignment/dqn.py), [Double DQN](../src/mapf_warehouse/assignment/double_dqn.py), [tabular Q](../src/mapf_warehouse/assignment/q_learning.py), and [greedy baselines](../src/mapf_warehouse/assignment/baselines.py). | Document the actual NumPy network and optimization choices; verify evaluation disables exploration; **5, 8**. |
+| M2.3 | Train on a small map, then with the full system; show learning curves and compare policies across load, fleet, congestion | Partial: [corrected proposal-map evaluation](m2_d5_proposal_map_eval.md) uses transferred checkpoints; [shared-simulation evaluation](m2_shared_simulation_step6.md) explicitly does not fine-tune DQN/Double DQN. | Train/fine-tune in shared execution, retain every training seed, evaluate frozen checkpoints against both greedy rules, and distinguish transfer from in-environment learning; **5**. |
+| M3.1 | Collision-free CA*, rotating-priority WHCA*, windowed ECBS, and a shared true-distance heuristic | Implemented with explicit variant: [Drop 2](drop02_acceptance.md) corrects goal reservations, shares BFS distances, and adds finite-window ECBS with exact low-level A* and high-level focal selection. All 110 historical CA* cases now return valid solutions; 108 exhaustive small-grid objective comparisons pass. Old [D5 results](m3_d5_proposal_map_benchmark.md) remain historical. | Broader evaluation remains open. Report the terminal-distance objective and exact-low-level variant explicitly; no general lifelong guarantee or exact RHCR replication is claimed; **6, 8**. |
+| M3.2 | Replan every h steps or on a new goal; window w; cost 1 + beta times risk | [Drop 2](drop02_acceptance.md) defines finite-window costs and the retained full-trip backend. [Drop 3](drop03_acceptance.md) adds configurable assignment commit intervals, early replanning after deviations/goal changes, ECBS weight and wall limits, with all settings recorded. | Run the matched routing sweeps and report failures/caps under the documented semantics; **6**. |
+| M3.3 | Compare planners as fleet grows; sweep w, h, ECBS weight, beta; check against CBS | Bounded evidence: [D5 benchmark](m3_d5_proposal_map_benchmark.md) covers scaling and small CBS references. [Live congestion study](m3_congested_execution_step5.md) omits risk-weighted ECBS for runtime. Higher-beta WHCA* failures are retained. | Use bounded, matched comparisons; keep invalid, capped, and timeout outcomes; separately report any corrected algorithm or fallback; **6**. |
+| X1 | No-risk, HMM-risk, and true-state oracle comparison on both maps with shared seeds | Historical [Step 7 results](../results/end_to_end_step7/) contain 12 runs with a planner-only oracle. [Drop 3](drop03_acceptance.md) implements and isolation-tests the full-system current-state oracle, records matched streams, and prepares the 120-case grid without running held-out seeds. | Execute and analyze the controlled comparison after code/model/config review. Neither oracle is an optimal scheduler; **7**. |
+| X2 | Throughput, service time, planning time, delays, deadlocks, collisions, and observation coverage | [Drop 3 metrics](experiment_harness.md) aggregate fixed-period throughput, completed-only service times, backlog, planning, delays, stalls, actual collision checks, coverage and cap outcomes. Hand-calculated fixtures and live pilots verify the definitions. Old CSVs do not retroactively contain these fields. | Report these metrics and their censoring/detour limits in the full study. Operational stalls are not proven deadlocks; **7**. |
+| X3 | Test four hypotheses, including estimator benefit, learned assignment benefit, routing trade-offs, and system risk benefit | Existing evidence is mixed and explicitly bounded in [M1](module1_handoff.md), [M2](m2_shared_simulation_step6.md), [M3](m3_congested_execution_step5.md), and [system](end_to_end_step7.md) reports. | For each hypothesis, publish the matched comparison, uncertainty, failures, and supported/unsupported/inconclusive conclusion. Do not select only winning seeds or completed missions; **4-7, 9**. |
+
+## Course deliverables
+
+| ID | Requirement | Current state and acceptance evidence | Completion drop |
+|---|---|---|---|
+| P1 | Each member implements and understands a different sophisticated AI method | Three separate implementations and named owners exist above. The final account must describe actual work and each person's analysis. | **8, 9** |
+| P2 | Detailed, self-contained AAAI-format paper with abstract, motivation, background, related work, formal methods, experiments, conclusion, and references | No final submission paper is accepted by this checklist. An outline or content scaffold is only preparation. | **8, 9** |
+| P3 | Code used to produce the results linked from the paper | [Public repository](https://github.com/adithya7anand/mapf-warehouse) exists; final figure-to-command mapping and release revision remain open. | **3, 9, 10** |
+| P4 | Submit the final paper by December 15, 2026, midnight | Deadline transcribed from the course requirements. Final submission is a separate user action, not completed by creating a Git tag. | **10** |
+| P5 | Explain when methods succeed/fail and why, using formal experimental analysis and graphs where appropriate | Milestone notes provide source material, but no consolidated final figures or claim audit are accepted yet. | **4-7, 9, 10** |
+
+## Authoritative existing evidence
+
+These are accepted sources for the **stated historical experiment**, not proof
+that the final experiment plan is finished. Retain their configurations,
+failures, and training assumptions when reusing any numbers.
+
+| Evidence family | Saved artifacts | Scope restriction |
+|---|---|---|
+| M1 baseline/robustness | [baselines](../results/drop3d_baselines/), [robustness](../results/hmm_estimation_robustness_m1_c2/) | Synthetic conditions; distinguish known-parameter filtering from learned filtering. |
+| M1 learning/routing | [C3 model and diagnostics](../results/hmm_segment_learning_m1_c3/), [C4 routes](../results/m1_c4_learned_routing/) | Dense synthetic training and static single-route evidence. |
+| M1 sparse reports | [small fixture](../results/m1_sparse_report_revalidation/), [proposal maps](../results/m1_sparse_proposal_maps/) | Proposal-map filtering uses the dense-trained C3 model; the sparse fit did not converge. |
+| M2 corrected reward | [small-map multiseed](../results/assignment_experiments/m2_d4_multiseed_reward_fix/), [proposal-map transfer](../results/assignment_experiments/m2_d5_proposal_maps_reward_fix/) | Do not combine with pre-correction rewards; many proposal-map episodes are capped. |
+| M2 integration | [static-risk comparison](../results/assignment_experiments/m2_d6_integrated_whca_balanced_risk/), [live shared simulation](../results/assignment_experiments/m2_step6_shared_simulation/) | Different sensing/execution settings; live study is on the generated small map. |
+| M3 planning/execution | [proposal-map benchmark](../results/m3_d5_proposal_maps/), [rolling adapter](../results/m3_d6_integration/), [congestion execution](../results/m3_congested_execution/) | Static snapshots, adapter checks, and dynamic execution are distinct experiments. |
+| Drop 2 routing correctness | [110-case recheck](../results/drop02_routing/), [objective regression tests](../tests/test_drop2_routing.py) | Correctness evidence for the updated source; not a final-paper performance comparison. |
+| Drop 3 harness validation | [pilots and provenance](../results/paper/drop03/), [acceptance record](drop03_acceptance.md) | Validation seeds and timing/capacity diagnostics; no held-out final evaluation. |
+| Integrated system | [Step 7](../results/end_to_end_step7/) | Two-seed integration sample; one capped episode; oracle planner only. |
+
+Smoke directories, incomplete expanded runs, and pre-reward-correction M2
+outputs are diagnostic/history only. New final-paper runs must carry a source
+revision, frozen configuration, seed split, model/input hashes, per-run status,
+and an explicit relationship to the historical runs they supersede.
+
+## Interpretation and historical-status caveats
+
+- The proposal-map patrol study reports roughly **47% accuracy with 3.25-3.90%
+  eligible segment-ticks**. The integrated four-robot Step 7 study reports
+  **0.63-0.83% eligibility**. These are different traffic patterns; do not
+  join the accuracy from one to coverage from the other as a measured causal
+  relationship.
+- Existing reports contain superseded completion labels, test counts, Windows
+  paths, and release-ZIP claims. [Submission inventory](submission_inventory.md)
+  helps identify historical evidence but is not a current release certificate.
+- Hygiene commit `3a1da4e` does not rerun the saved research experiments.
+  Drop 2 corrects goal reservations and changes the rolling `ecbs` backend.
+  Older outputs describe the earlier source; keep them separate from the new
+  correctness evidence and later matched performance comparisons.
+- Real-world calibration and guaranteed learned-policy superiority are not
+  submission gates. Reproducible comparisons, honest limitations, and the
+  complete final paper are.
+
+Drop 4 validation artifacts and the frozen held-out protocol are indexed in
+[its acceptance record](drop04_acceptance.md). Patrol sensing is an offline
+fixture; the task-driven feedback hypothesis remains a Drop 7 question.

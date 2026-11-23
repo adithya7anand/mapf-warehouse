@@ -5,14 +5,23 @@
 **Starting point:** tag `baseline-pre-drops` (commit `210ac70`)
 **Working branch:** `submission-drops`. Merge into `main` at three checkpoints: after Drops 3, 7 and 10.
 
+**Drop 1 planning supplement (2026-11-21):** repository hygiene is already
+committed at `3a1da4e` / `drop-01`. Scope/evidence planning is prepared separately
+and awaits the user's local commit approval. See the
+[acceptance record](drop01_acceptance.md),
+[proposal traceability matrix](proposal_traceability.md),
+[experiment budget](experiment_budget.md), and [paper outline](../paper/outline.md).
+The budget document governs core versus optional experiment sizes below; broad
+sweeps are targets, not an obligation to exceed the bounded compute budget.
+
 ## Progress
 
 | Drop | Theme | Owner | Target | Status |
 |---|---|---|---|---|
-| 1 | Repository hygiene | Adithya | Nov 21–22 | done (`drop-01`) |
-| 2 | Routing correctness and deadlock metric | Minseong | Nov 23–24 | pending |
-| 3 | Shared experiment harness and statistics | all | Nov 25–26 | pending |
-| 4 | M1 estimation experiments | Adithya | Nov 27–28 | pending |
+| 1 | Repository hygiene and scope/evidence freeze | Adithya | Nov 21–22 | hygiene done (`drop-01`); planning supplement awaiting local commit approval |
+| 2 | Routing correctness and stall metric | Minseong | Nov 23–24 | implemented and verified Nov 22; local commit approval pending |
+| 3 | Shared experiment harness and statistics | all | Nov 25–26 | implemented and verified Nov 23; local commit approval pending |
+| 4 | M1 estimation experiments | Adithya | Nov 27–28 | implementation and validation ready Nov 23; approved source commit and held-out study next |
 | 5 | M2 assignment experiments | Soham | Nov 29–Dec 1 | pending |
 | 6 | M3 routing experiments | Minseong | Dec 2–3 | pending |
 | 7 | System-level experiment | all | Dec 4–6 | pending |
@@ -25,7 +34,8 @@ Dec 15 is kept free as a buffer. Drops 4, 5 and 6 touch separate modules, so the
 ## Git conventions
 
 - Commit messages start with the drop number: `drop-02: fix CA* goal conflicts`. A drop may have several commits.
-- Each drop ends with passing `pytest`, a clean `ruff check .`, an updated row in the progress table above, and an annotated tag `drop-NN`.
+- Code drops end with appropriate tests, a clean `ruff check .`, and an updated progress row. Documentation-only supplements use link/diff checks; full regression is required again when code changes or at release. Annotated tags mark accepted milestones and are never moved to hide follow-up changes.
+- Present the reviewed diff/checks and ask before staging or making local commits. On Nov 23 the user approved local commits for the reviewed Drops 1–4 changes and the frozen M1 held-out study. This approval does not include merging, tagging, or pushing. The existing `drop-01` tag remains the hygiene checkpoint.
 - Final paper results live under `results/paper/<experiment>/`, which is version-controlled. Each run writes CSV files, a `config.json` with its seeds and parameters, and the git commit it ran from.
 - Experiment runs saved anywhere else under `results/` stay local unless `.gitignore` names them.
 
@@ -40,15 +50,15 @@ Dec 15 is kept free as a buffer. Drops 4, 5 and 6 touch separate modules, so the
 | "Windowed ECBS" plans to the goal and then truncates | 2 |
 | No deadlock metric, although two hypotheses depend on it | 2, 3 |
 | M1: baselines not compared across the noise × missing grid | 4 |
-| M1: about 47% accuracy on proposal maps because sensing covers under 1% of segment-steps | 4 (coverage sweep and analysis) |
+| M1: about 47% accuracy in the sparse patrol fixture (3.25–3.90% eligible); under 1% eligibility in the separate Step 7 task-driven runs | 4 (matched baselines, coverage sweep and analysis; causality not established) |
 | M2: short training; DQN and Double DQN lose to greedy; learning curves never plotted | 5 |
 | M3: tiny sweeps of w, h and the ECBS bound; CBS check with 2 agents; WHCA* finds no solution at β = 5 | 6 |
 | System: 12 runs, 2 seeds, about 3 tasks per run | 7 |
-| Results reproducible only on the original Windows machine | 3, 10 |
+| Historical Windows paths and no verified fresh-clone reproduction of final experiments | 3, 10 |
 
 ## Drops
 
-### Drop 1: Repository hygiene (Nov 21–22)
+### Drop 1: Repository hygiene and scope/evidence freeze (Nov 21–22)
 
 - Create the `submission-drops` branch.
 - Delete the tracked backup and copy files in `examples/` (`* - Copy.py`, `* - backup_1.py`, `*.bak`, `old_*.py`, `*.baseline.py`, `*_v1_backup.py`) and the empty `tests/test_reports.py` and `examples/run_congestion_demo.py`. All of them remain recoverable from `baseline-pre-drops`.
@@ -56,45 +66,67 @@ Dec 15 is kept free as a buffer. Drops 4, 5 and 6 touch separate modules, so the
 - Fix the 14 ruff findings. Check each implicit string concatenation for a missing comma, and each late-bound loop variable for a real bug.
 - README: remove references to files that don't exist, add macOS/Linux (bash) commands, and link this plan.
 - Move the proposal PDF to `docs/proposal.pdf` and fill in the `pyproject.toml` description.
-- **Done when:** all tests pass, `ruff check .` is clean, tag `drop-01` exists.
+- Add a requirement-to-evidence matrix, bounded experiment plan, and early paper outline; mark untested claims and scope reductions explicitly.
+- **Hygiene gate:** all tests pass, `ruff check .` is clean, tag `drop-01` exists (already satisfied).
+- **Planning supplement gate:** every proposal commitment has an owner, evidence or a gap, and a planned action; budget and claim boundaries are recorded; the paper outline is linked. Ask the user before its local commit.
 
-### Drop 2: Routing correctness and deadlock metric (Nov 23–24)
+### Drop 2: Routing correctness and stall metric (Nov 23–24)
+
+**Verified early on Nov 22:** see the [Drop 2 acceptance record](drop02_acceptance.md)
+for the finite-window objective, stall definition and evidence. All 110 historical
+CA* cases now return valid solutions; 108 exhaustive small-grid comparisons pass;
+the full suite passes 295 tests. Final-paper performance experiments remain in
+Drop 6. Local commit approval is pending.
 
 - **CA\* goal conflicts.** A robot planned later must not park on a cell that an earlier robot's reserved path enters after the later robot arrives. Add regression tests built from the failing instances in the `m3_d5` benchmark.
-- **Windowed ECBS.** Resolve conflicts only for time steps up to w, as in Rolling-Horizon Collision Resolution (Li et al. 2021), with a focal low-level search bounded by `w_ECBS`. Keep the current full-horizon version under a separate name for comparison.
+- **Windowed ECBS.** Audit the current full-trip-then-truncate behavior. Define the window objective and implement or explicitly scope the intended bounded-horizon variant; document whether low-level search is exact or focal. Keep the current full-horizon variant identifiable. Do not assume truncating a full-trip solution proves a window-level bound.
 - **Shared heuristic.** Give CA\*, CBS and ECBS the same true-distance (BFS) heuristic WHCA\* already uses, as the proposal states.
-- **Deadlock metric.** Count an episode-level deadlock event when two or more robots with goals make no progress toward them for D consecutive steps (default D = 20). Also count robot-steps spent stuck. Record it in the lifelong execution loop (`assignment/environment.py`). Collisions remain zero because the execution step blocks them; record the blocked attempts instead.
-- **Done when:** CA\* returns no colliding solutions on the benchmark instance set; windowed ECBS stays within w_ECBS of CBS cost inside the window on small instances; new tests pass.
+- **Stall metric.** Define a configurable no-progress indicator (initial D = 20 steps), record episode events and robot-steps, and distinguish it from proven deadlock, planner failure, and a time cap. Progress definitions must account for valid temporary detours. Check committed vertex/edge-swap collisions separately from blocked conflict attempts rather than assuming zero.
+- **Done when:** CA\* returns no colliding solutions on the benchmark instance set and new tests pass. For a new windowed variant, check its documented objective/bound against exact small-instance references (empirical tests are not a general proof). If retaining only full-horizon ECBS with truncated execution, explicitly record that scope reduction and leave the proposal's windowed-ECBS requirement partial; do not claim a window-level guarantee.
 
 ### Drop 3: Shared experiment harness and statistics (Nov 25–26)
 
+**Verified early on Nov 23:** the [harness guide](experiment_harness.md) and
+[acceptance record](drop03_acceptance.md) describe the implemented interfaces,
+326 passing tests, four smoke profiles, 24 validation pilot cases, and the
+prepared 120-case system grid. Pilots support a 100-step warm-up and 600-step
+measurement window at lower/higher loads of 0.005/0.05 tasks per tick. These
+settings do not prove stability or statistical power; final evaluation is
+unrun and requires committed source/configs. Module-specific E1–E8 experiments
+remain in Drops 4–6. Local commit approval is pending.
+
 - Add a `mapf_warehouse.experiments` package with:
   - one config dataclass covering the map, fleet size k, task rate λ, A, B, π, delay probability q, w, h, β, policy, planner and seeds;
-  - one `run_episode(config)` that returns every metric the proposal lists: throughput, service time (mean and 95th percentile), planning time per step, movement delays, deadlocks, blocked conflict attempts, observation coverage and step-cap hits.
+  - one `run_episode(config)` that returns throughput, service time (mean and 95th percentile), planning time per step, movement delays, operational stalls, committed collisions, blocked conflict attempts, observation coverage and step-cap hits. Address the proposal's deadlock question using the explicitly defined stall diagnostic and its limitations.
 - Add a command line, `uv run python -m mapf_warehouse.experiments <name> [--smoke]`, that writes to `results/paper/<name>/`.
 - Add statistics helpers: paired bootstrap confidence intervals and a sign test across shared seeds, in NumPy so no new dependency is needed.
 - Add plotting helpers with one figure style shared by the whole paper.
 - Add a smoke test for every experiment (`--smoke` finishes in under 30 s) and allow `results/paper/` in `.gitignore`.
-- **Done when:** the step-7 end-to-end comparison reruns through the harness and reproduces its earlier numbers for the same seeds.
+- **Done when:** controlled fixtures reproduce deterministic counts under unchanged semantics; any differences from historical Step 7 due to routing fixes are explained. Do not require identical wall-clock runtimes. Freeze final configs and seed splits after a timing pilot within [the budget](experiment_budget.md).
 
 ### Drop 4: M1 estimation experiments (Nov 27–28), owner Adithya
 
-- **E1, estimator comparison.** Compare four estimators: the filter with true parameters, the filter with Baum–Welch parameters, the last reading, and the stationary distribution. Run 5 noise levels × 4 missing rates × 30 seeds and report accuracy, multiclass log-loss, Brier score and calibration (expected calibration error and a reliability diagram). This tests the hypothesis "filtering beats the baselines by more as readings get sparser and noisier".
+The [methods](m1_experiments.md), [frozen configuration](../configs/experiments/m1_study.json)
+and [acceptance record](drop04_acceptance.md) define the bounded study. The
+five-seed core and one 80-to-300-iteration refinement were selected using
+validation only. The user approved local commits and held-out execution on Nov 23.
+
+- **E1, estimator comparison.** Compare four estimators: the filter with true parameters, the filter with Baum–Welch parameters, the last reading, and the stationary distribution. The frozen core is 5 noise levels × 4 missing rates × 5 held-out seeds; the earlier 30-seed target is deferred. Report accuracy, multiclass log-loss, Brier score and calibration (expected calibration error and a reliability diagram). Evaluate whether filtering's advantage changes with sparsity and noise without assuming that it improves monotonically.
 - **E2, Baum–Welch learning.** Measure parameter error against log length and number of pooled segments, the convergence rate across restarts, and check that the emission-based state ordering handles label switching.
-- **E3, sensing coverage on the proposal maps.** Sweep fleet size and report radius, and plot accuracy against the fraction of segment-steps observed. This explains the under-1% coverage and the feedback loop the proposal predicted.
-- **Coupled HMM:** dropped as a stretch goal. The paper says so, and Drop 10 picks it up only if time remains.
+- **E3, sensing coverage on the proposal maps.** Sweep fleets 4/8/16 and report radii 0/1/2 on both maps, and plot accuracy against eligible segment-ticks. Independent patrols isolate sensing coverage; they do not establish the task-driven feedback loop or explain under-1% coverage causally. Those questions remain in Drop 7.
+- **Coupled HMM:** excluded from this submission as a stretch goal. Do not add new algorithms during the release buffer.
 - **Figures:** each metric against missing rate per estimator; reliability diagram; Baum–Welch error against data size; accuracy against coverage.
 
 ### Drop 5: M2 assignment experiments (Nov 29–Dec 1), owner Soham
 
-- **Training.** Train longer (target 1,000–2,000 episodes), confirm inputs are normalised, use a Huber loss or gradient clipping, and run 5 seeds. Evaluate with exploration turned off (ε = 0); the audit suggested ε may keep decaying during evaluation.
-- **E4, learning curves.** Plot tabular Q-learning, DQN and Double DQN on the small map: mean return with confidence bands over 5 seeds.
-- **E5, policy comparison.** Compare DQN and Double DQN with nearest-robot greedy and risk-aware greedy across three task rates λ, k ∈ {4, 8} and two congestion levels, on the small map and proposal map 1, with 10 seeds.
+- **Training.** Train/fine-tune in the actual shared simulator, starting on the small map. Begin with three training seeds under the fixed wall budget; expand toward five seeds and 1,000–2,000 episodes only if the pilot permits. Verify normalization and exploration-disabled evaluation; diagnose instability before choosing a loss/clipping change. Do not assume evaluation mutates epsilon without checking the implementation.
+- **E4, learning curves.** Plot tabular Q-learning, DQN and Double DQN on the small map: mean return with uncertainty bands across the actual frozen training-seed count (core three; optional five).
+- **E5, policy comparison.** Compare tabular Q, DQN and Double DQN with both greedy baselines on the small map and evaluate transfer on both proposal maps. The core uses at least five held-out task seeds and light/heavy conditions; the three-rate, k ∈ {4, 8}, two-congestion-level, ten-seed grid is an optional expansion within budget. Report all training seeds, not just the luckiest checkpoint.
 - **Analysis.** Show which decisions differ between DQN and greedy, and when each wins. A negative result is acceptable if the paper explains it.
 
 ### Drop 6: M3 routing experiments (Dec 2–3), owner Minseong
 
-- **E6, scaling.** Compare CA\*, WHCA\* and windowed ECBS for k ∈ {4, 8, 12, 16, 20} on both maps, using all 25 scenario files. Report success rate, sum of costs, runtime and deadlocks.
+- **E6, scaling.** Compare CA\*, WHCA\* and the documented ECBS variant on both maps. Core fleets are 4 and 8 with selected scenarios; expansion toward k ∈ {4, 8, 12, 16, 20} and all 25 scenario files is subject to budget. Report success rate, sum of costs, runtime, and defined stall diagnostics; do not call timeouts or finite stalls proven deadlocks.
 - **E7, parameter sweeps.** Sweep w ∈ {4, 8, 16}, h ∈ {1, 2, 4}, w_ECBS ∈ {1.1, 1.2, 1.5} and β ∈ {0, 1, 2, 5}. Find out why rolling WHCA\* returns no solution at β = 5.
 - **E8, optimality check.** Compute the suboptimality ratio against CBS for k = 2 to 6 over many small instances.
 - **Figures:** success and runtime against k; sweep heatmaps; suboptimality distribution.
@@ -102,16 +134,17 @@ Dec 15 is kept free as a buffer. Drops 4, 5 and 6 touch separate modules, so the
 ### Drop 7: System-level experiment (Dec 4–6)
 
 - **E9, main comparison.** Compare no risk map, the HMM risk map and the true congestion state (oracle) on both maps:
-  - 20 shared seeds;
-  - task arrivals over at least 200 steps, with λ high enough to load the system without letting the backlog grow unboundedly;
+  - core target: 10 shared seeds x 2 maps x 2 loads x 3 conditions = 120 episodes; expand to 20 seeds only within budget;
+  - pilot-calibrated light/heavy loads, common measurement horizons, and a target of at least 200 arrival steps; report backlog growth when heavy load exceeds capacity;
   - risk-aware greedy assignment with rolling WHCA\* routing.
+- The main oracle is a planned evaluation-only current-state input to assignment and routing, isolated from ordinary training/replay. Existing `oracle_planner` informs routing only and remains a separately labelled diagnostic. Implement and verify the extension before claiming the full comparison.
 - **Secondary factors** on fewer seeds: planner (WHCA\* vs. windowed ECBS) and policy (greedy vs. DQN).
-- **Analysis.** Report every system metric with paired confidence intervals. Measure the cost of uncertainty as the gap between oracle and HMM performance. Explain any case where the oracle does worse.
+- **Analysis.** Report every system metric with paired seed-level confidence intervals, failures, and censoring. Treat oracle/HMM differences as information-sensitivity comparisons: current-state oracle heuristics are not optimal schedulers or guaranteed upper bounds. Explain any case where the oracle does worse.
 - **Output:** the paper's main figure and results table.
 
 ### Drop 8: Paper template, background and methods (Dec 7–9)
 
-- Add a `paper/` folder with the AAAI-27 author kit (<https://aaai.org/authorkit27/>), `main.tex`, `references.bib` seeded from the proposal, and a `latexmk` build. Downloading the kit needs your OK; alternatively, add it yourself.
+- Expand the Drop 1 `paper/` outline into the official AAAI-27 template (<https://aaai.org/authorkit27/>), `main.tex`, verified `references.bib`, and a reproducible build. Downloading the official author kit is part of the planned work; request tool-level approval only if the environment requires it.
 - Write the abstract (draft), introduction, background (HMM filtering, MDPs and Q-learning, MAPF and CBS) and related work.
 - Write the project description: the formal problem, each module's algorithm with equations and pseudocode written by its owner, and the integration loop.
 - Put the code link to the repository in the paper.
