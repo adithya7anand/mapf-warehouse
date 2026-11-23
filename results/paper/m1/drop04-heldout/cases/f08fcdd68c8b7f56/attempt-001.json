@@ -1,0 +1,800 @@
+{
+  "status": "complete",
+  "parameters": {
+    "kind": "score",
+    "study": "E3",
+    "seed": 20001,
+    "map_name": "warehouse-10-20-10-2-2",
+    "fleet": 8,
+    "radius": 1,
+    "noise": 0.0,
+    "missing": 0.1
+  },
+  "estimators": [
+    {
+      "estimator": "known_hmm",
+      "status": "complete",
+      "samples": 280400,
+      "accuracy": 0.4622432239657632,
+      "log_loss": 1.0338974671780008,
+      "brier": 0.6257018689590631,
+      "ece": 0.0020891526612145314,
+      "risk_ece": 0.002307634510004548,
+      "calibration": [
+        {
+          "kind": "top_label",
+          "bin": 0,
+          "lower": 0.0,
+          "upper": 0.1,
+          "count": 0,
+          "predicted_sum": 0.0,
+          "actual_sum": 0.0
+        },
+        {
+          "kind": "top_label",
+          "bin": 1,
+          "lower": 0.1,
+          "upper": 0.2,
+          "count": 0,
+          "predicted_sum": 0.0,
+          "actual_sum": 0.0
+        },
+        {
+          "kind": "top_label",
+          "bin": 2,
+          "lower": 0.2,
+          "upper": 0.3,
+          "count": 0,
+          "predicted_sum": 0.0,
+          "actual_sum": 0.0
+        },
+        {
+          "kind": "top_label",
+          "bin": 3,
+          "lower": 0.3,
+          "upper": 0.4,
+          "count": 552,
+          "predicted_sum": 211.4637154011387,
+          "actual_sum": 217.0
+        },
+        {
+          "kind": "top_label",
+          "bin": 4,
+          "lower": 0.4,
+          "upper": 0.5,
+          "count": 269322,
+          "predicted_sum": 121937.6368665682,
+          "actual_sum": 122467.0
+        },
+        {
+          "kind": "top_label",
+          "bin": 5,
+          "lower": 0.5,
+          "upper": 0.6,
+          "count": 4072,
+          "predicted_sum": 2205.9422598165693,
+          "actual_sum": 2199.0
+        },
+        {
+          "kind": "top_label",
+          "bin": 6,
+          "lower": 0.6,
+          "upper": 0.7,
+          "count": 2322,
+          "predicted_sum": 1457.07862458053,
+          "actual_sum": 1460.0
+        },
+        {
+          "kind": "top_label",
+          "bin": 7,
+          "lower": 0.7,
+          "upper": 0.8,
+          "count": 2334,
+          "predicted_sum": 1677.426747695632,
+          "actual_sum": 1661.0
+        },
+        {
+          "kind": "top_label",
+          "bin": 8,
+          "lower": 0.8,
+          "upper": 0.9,
+          "count": 942,
+          "predicted_sum": 806.5214644813835,
+          "actual_sum": 794.0
+        },
+        {
+          "kind": "top_label",
+          "bin": 9,
+          "lower": 0.9,
+          "upper": 1.0,
+          "count": 856,
+          "predicted_sum": 802.9128592391668,
+          "actual_sum": 815.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 0,
+          "lower": 0.0,
+          "upper": 0.1,
+          "count": 761,
+          "predicted_sum": 44.37408048927346,
+          "actual_sum": 35.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 1,
+          "lower": 0.1,
+          "upper": 0.2,
+          "count": 393,
+          "predicted_sum": 56.77820268880737,
+          "actual_sum": 67.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 2,
+          "lower": 0.2,
+          "upper": 0.3,
+          "count": 1843,
+          "predicted_sum": 530.8983312360606,
+          "actual_sum": 558.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 3,
+          "lower": 0.3,
+          "upper": 0.4,
+          "count": 1873,
+          "predicted_sum": 711.5674536300354,
+          "actual_sum": 713.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 4,
+          "lower": 0.4,
+          "upper": 0.5,
+          "count": 3489,
+          "predicted_sum": 1610.2890423903987,
+          "actual_sum": 1617.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 5,
+          "lower": 0.5,
+          "upper": 0.6,
+          "count": 268885,
+          "predicted_sum": 147145.1716400258,
+          "actual_sum": 146611.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 6,
+          "lower": 0.6,
+          "upper": 0.7,
+          "count": 865,
+          "predicted_sum": 553.7406312536077,
+          "actual_sum": 588.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 7,
+          "lower": 0.7,
+          "upper": 0.8,
+          "count": 614,
+          "predicted_sum": 459.39506583022086,
+          "actual_sum": 470.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 8,
+          "lower": 0.8,
+          "upper": 0.9,
+          "count": 547,
+          "predicted_sum": 465.67398511031416,
+          "actual_sum": 470.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 9,
+          "lower": 0.9,
+          "upper": 1.0,
+          "count": 1130,
+          "predicted_sum": 1077.1422917703544,
+          "actual_sum": 1086.0
+        }
+      ]
+    },
+    {
+      "estimator": "learned_hmm",
+      "status": "complete",
+      "samples": 280400,
+      "accuracy": 0.4623038516405136,
+      "log_loss": 1.0394579616127135,
+      "brier": 0.6288583135842095,
+      "ece": 0.03793857379444181,
+      "risk_ece": 0.03792372452814459,
+      "calibration": [
+        {
+          "kind": "top_label",
+          "bin": 0,
+          "lower": 0.0,
+          "upper": 0.1,
+          "count": 0,
+          "predicted_sum": 0.0,
+          "actual_sum": 0.0
+        },
+        {
+          "kind": "top_label",
+          "bin": 1,
+          "lower": 0.1,
+          "upper": 0.2,
+          "count": 0,
+          "predicted_sum": 0.0,
+          "actual_sum": 0.0
+        },
+        {
+          "kind": "top_label",
+          "bin": 2,
+          "lower": 0.2,
+          "upper": 0.3,
+          "count": 0,
+          "predicted_sum": 0.0,
+          "actual_sum": 0.0
+        },
+        {
+          "kind": "top_label",
+          "bin": 3,
+          "lower": 0.3,
+          "upper": 0.4,
+          "count": 1421,
+          "predicted_sum": 543.171179693977,
+          "actual_sum": 576.0
+        },
+        {
+          "kind": "top_label",
+          "bin": 4,
+          "lower": 0.4,
+          "upper": 0.5,
+          "count": 267228,
+          "predicted_sum": 111334.46557631757,
+          "actual_sum": 121526.0
+        },
+        {
+          "kind": "top_label",
+          "bin": 5,
+          "lower": 0.5,
+          "upper": 0.6,
+          "count": 5138,
+          "predicted_sum": 2804.531419029206,
+          "actual_sum": 2718.0
+        },
+        {
+          "kind": "top_label",
+          "bin": 6,
+          "lower": 0.6,
+          "upper": 0.7,
+          "count": 2333,
+          "predicted_sum": 1556.9350630666586,
+          "actual_sum": 1436.0
+        },
+        {
+          "kind": "top_label",
+          "bin": 7,
+          "lower": 0.7,
+          "upper": 0.8,
+          "count": 1119,
+          "predicted_sum": 842.8816622853054,
+          "actual_sum": 830.0
+        },
+        {
+          "kind": "top_label",
+          "bin": 8,
+          "lower": 0.8,
+          "upper": 0.9,
+          "count": 2319,
+          "predicted_sum": 1932.1462012648492,
+          "actual_sum": 1745.0
+        },
+        {
+          "kind": "top_label",
+          "bin": 9,
+          "lower": 0.9,
+          "upper": 1.0,
+          "count": 842,
+          "predicted_sum": 792.8814976729939,
+          "actual_sum": 799.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 0,
+          "lower": 0.0,
+          "upper": 0.1,
+          "count": 727,
+          "predicted_sum": 39.28391888156297,
+          "actual_sum": 32.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 1,
+          "lower": 0.1,
+          "upper": 0.2,
+          "count": 1766,
+          "predicted_sum": 315.27592089543356,
+          "actual_sum": 492.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 2,
+          "lower": 0.2,
+          "upper": 0.3,
+          "count": 409,
+          "predicted_sum": 102.45652310652193,
+          "actual_sum": 111.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 3,
+          "lower": 0.3,
+          "upper": 0.4,
+          "count": 1837,
+          "predicted_sum": 602.7998885748676,
+          "actual_sum": 695.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 4,
+          "lower": 0.4,
+          "upper": 0.5,
+          "count": 4711,
+          "predicted_sum": 2139.8477656431955,
+          "actual_sum": 2214.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 5,
+          "lower": 0.5,
+          "upper": 0.6,
+          "count": 266763,
+          "predicted_sum": 155633.5661150554,
+          "actual_sum": 145431.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 6,
+          "lower": 0.6,
+          "upper": 0.7,
+          "count": 1597,
+          "predicted_sum": 1020.482112155066,
+          "actual_sum": 1000.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 7,
+          "lower": 0.7,
+          "upper": 0.8,
+          "count": 620,
+          "predicted_sum": 465.11277500911143,
+          "actual_sum": 453.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 8,
+          "lower": 0.8,
+          "upper": 0.9,
+          "count": 655,
+          "predicted_sum": 558.7637667135144,
+          "actual_sum": 538.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 9,
+          "lower": 0.9,
+          "upper": 1.0,
+          "count": 1315,
+          "predicted_sum": 1267.9837680970977,
+          "actual_sum": 1249.0
+        }
+      ]
+    },
+    {
+      "estimator": "last_observation",
+      "status": "complete",
+      "samples": 280400,
+      "accuracy": 0.4560271041369472,
+      "log_loss": 1.1997317903073608,
+      "brier": 0.7282787446775304,
+      "ece": 0.24962877880381482,
+      "risk_ece": 0.24331768177267948,
+      "calibration": [
+        {
+          "kind": "top_label",
+          "bin": 0,
+          "lower": 0.0,
+          "upper": 0.1,
+          "count": 0,
+          "predicted_sum": 0.0,
+          "actual_sum": 0.0
+        },
+        {
+          "kind": "top_label",
+          "bin": 1,
+          "lower": 0.1,
+          "upper": 0.2,
+          "count": 0,
+          "predicted_sum": 0.0,
+          "actual_sum": 0.0
+        },
+        {
+          "kind": "top_label",
+          "bin": 2,
+          "lower": 0.2,
+          "upper": 0.3,
+          "count": 0,
+          "predicted_sum": 0.0,
+          "actual_sum": 0.0
+        },
+        {
+          "kind": "top_label",
+          "bin": 3,
+          "lower": 0.3,
+          "upper": 0.4,
+          "count": 0,
+          "predicted_sum": 0.0,
+          "actual_sum": 0.0
+        },
+        {
+          "kind": "top_label",
+          "bin": 4,
+          "lower": 0.4,
+          "upper": 0.5,
+          "count": 0,
+          "predicted_sum": 0.0,
+          "actual_sum": 0.0
+        },
+        {
+          "kind": "top_label",
+          "bin": 5,
+          "lower": 0.5,
+          "upper": 0.6,
+          "count": 10197,
+          "predicted_sum": 5973.138075313812,
+          "actual_sum": 4206.0
+        },
+        {
+          "kind": "top_label",
+          "bin": 6,
+          "lower": 0.6,
+          "upper": 0.7,
+          "count": 5543,
+          "predicted_sum": 3385.0381679389316,
+          "actual_sum": 1667.0
+        },
+        {
+          "kind": "top_label",
+          "bin": 7,
+          "lower": 0.7,
+          "upper": 0.8,
+          "count": 251382,
+          "predicted_sum": 175967.4000000036,
+          "actual_sum": 115177.0
+        },
+        {
+          "kind": "top_label",
+          "bin": 8,
+          "lower": 0.8,
+          "upper": 0.9,
+          "count": 0,
+          "predicted_sum": 0.0,
+          "actual_sum": 0.0
+        },
+        {
+          "kind": "top_label",
+          "bin": 9,
+          "lower": 0.9,
+          "upper": 1.0,
+          "count": 13278,
+          "predicted_sum": 12540.333333333323,
+          "actual_sum": 6820.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 0,
+          "lower": 0.0,
+          "upper": 0.1,
+          "count": 13278,
+          "predicted_sum": 737.6666666666654,
+          "actual_sum": 6458.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 1,
+          "lower": 0.1,
+          "upper": 0.2,
+          "count": 0,
+          "predicted_sum": 0.0,
+          "actual_sum": 0.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 2,
+          "lower": 0.2,
+          "upper": 0.3,
+          "count": 248633,
+          "predicted_sum": 74589.90000000173,
+          "actual_sum": 135008.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 3,
+          "lower": 0.3,
+          "upper": 0.4,
+          "count": 2749,
+          "predicted_sum": 824.7000000000198,
+          "actual_sum": 1197.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 4,
+          "lower": 0.4,
+          "upper": 0.5,
+          "count": 0,
+          "predicted_sum": 0.0,
+          "actual_sum": 0.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 5,
+          "lower": 0.5,
+          "upper": 0.6,
+          "count": 0,
+          "predicted_sum": 0.0,
+          "actual_sum": 0.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 6,
+          "lower": 0.6,
+          "upper": 0.7,
+          "count": 10197,
+          "predicted_sum": 6613.117154811706,
+          "actual_sum": 5972.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 7,
+          "lower": 0.7,
+          "upper": 0.8,
+          "count": 0,
+          "predicted_sum": 0.0,
+          "actual_sum": 0.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 8,
+          "lower": 0.8,
+          "upper": 0.9,
+          "count": 5543,
+          "predicted_sum": 4654.427480916028,
+          "actual_sum": 3580.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 9,
+          "lower": 0.9,
+          "upper": 1.0,
+          "count": 0,
+          "predicted_sum": 0.0,
+          "actual_sum": 0.0
+        }
+      ]
+    },
+    {
+      "estimator": "stationary",
+      "status": "complete",
+      "samples": 280400,
+      "accuracy": 0.45715049928673324,
+      "log_loss": 1.0418489743843657,
+      "brier": 0.6309069224007736,
+      "ece": 0.005022839707325823,
+      "risk_ece": 0.005022839707317831,
+      "calibration": [
+        {
+          "kind": "top_label",
+          "bin": 0,
+          "lower": 0.0,
+          "upper": 0.1,
+          "count": 0,
+          "predicted_sum": 0.0,
+          "actual_sum": 0.0
+        },
+        {
+          "kind": "top_label",
+          "bin": 1,
+          "lower": 0.1,
+          "upper": 0.2,
+          "count": 0,
+          "predicted_sum": 0.0,
+          "actual_sum": 0.0
+        },
+        {
+          "kind": "top_label",
+          "bin": 2,
+          "lower": 0.2,
+          "upper": 0.3,
+          "count": 0,
+          "predicted_sum": 0.0,
+          "actual_sum": 0.0
+        },
+        {
+          "kind": "top_label",
+          "bin": 3,
+          "lower": 0.3,
+          "upper": 0.4,
+          "count": 0,
+          "predicted_sum": 0.0,
+          "actual_sum": 0.0
+        },
+        {
+          "kind": "top_label",
+          "bin": 4,
+          "lower": 0.4,
+          "upper": 0.5,
+          "count": 280400,
+          "predicted_sum": 126776.59574606584,
+          "actual_sum": 128185.0
+        },
+        {
+          "kind": "top_label",
+          "bin": 5,
+          "lower": 0.5,
+          "upper": 0.6,
+          "count": 0,
+          "predicted_sum": 0.0,
+          "actual_sum": 0.0
+        },
+        {
+          "kind": "top_label",
+          "bin": 6,
+          "lower": 0.6,
+          "upper": 0.7,
+          "count": 0,
+          "predicted_sum": 0.0,
+          "actual_sum": 0.0
+        },
+        {
+          "kind": "top_label",
+          "bin": 7,
+          "lower": 0.7,
+          "upper": 0.8,
+          "count": 0,
+          "predicted_sum": 0.0,
+          "actual_sum": 0.0
+        },
+        {
+          "kind": "top_label",
+          "bin": 8,
+          "lower": 0.8,
+          "upper": 0.9,
+          "count": 0,
+          "predicted_sum": 0.0,
+          "actual_sum": 0.0
+        },
+        {
+          "kind": "top_label",
+          "bin": 9,
+          "lower": 0.9,
+          "upper": 1.0,
+          "count": 0,
+          "predicted_sum": 0.0,
+          "actual_sum": 0.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 0,
+          "lower": 0.0,
+          "upper": 0.1,
+          "count": 0,
+          "predicted_sum": 0.0,
+          "actual_sum": 0.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 1,
+          "lower": 0.1,
+          "upper": 0.2,
+          "count": 0,
+          "predicted_sum": 0.0,
+          "actual_sum": 0.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 2,
+          "lower": 0.2,
+          "upper": 0.3,
+          "count": 0,
+          "predicted_sum": 0.0,
+          "actual_sum": 0.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 3,
+          "lower": 0.3,
+          "upper": 0.4,
+          "count": 0,
+          "predicted_sum": 0.0,
+          "actual_sum": 0.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 4,
+          "lower": 0.4,
+          "upper": 0.5,
+          "count": 0,
+          "predicted_sum": 0.0,
+          "actual_sum": 0.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 5,
+          "lower": 0.5,
+          "upper": 0.6,
+          "count": 280400,
+          "predicted_sum": 153623.40425393192,
+          "actual_sum": 152215.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 6,
+          "lower": 0.6,
+          "upper": 0.7,
+          "count": 0,
+          "predicted_sum": 0.0,
+          "actual_sum": 0.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 7,
+          "lower": 0.7,
+          "upper": 0.8,
+          "count": 0,
+          "predicted_sum": 0.0,
+          "actual_sum": 0.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 8,
+          "lower": 0.8,
+          "upper": 0.9,
+          "count": 0,
+          "predicted_sum": 0.0,
+          "actual_sum": 0.0
+        },
+        {
+          "kind": "nonfree_risk",
+          "bin": 9,
+          "lower": 0.9,
+          "upper": 1.0,
+          "count": 0,
+          "predicted_sum": 0.0,
+          "actual_sum": 0.0
+        }
+      ]
+    }
+  ],
+  "selected_model_sha256": "9502dbb2f40b5d0cd8e79cececaddd3ec85383ae0fe218bbb9abb3c8ebe5c093",
+  "selected_model_converged": true,
+  "potential_log": "logs/e3-warehouse-10-20-10-2-2-20001.npz",
+  "potential_hashes": {
+    "states": "a8b56e9f0687038341b09541c7dc182c74e13d95515c879d818cf27ef2b249c6",
+    "reports": "ab08c765f3b1dd062fbe4e901228fc22f3e74d7ff807421022db06aa58beb01b",
+    "dropout_draws": "21e2d0bcf7629a309a625c6d9ecab0a8d0b4bdb1b112140678dd37db629bc248"
+  },
+  "observed_sha256": "f08a655ccf9454b95a4684accea133faa107f3ca3f63b3463eebb0678071064a",
+  "patrol_sha256": "332d64f5b1502f9060ee19b734baa2dae2a2ded2166dc3bce120c3d880d4e2d2",
+  "segment_ticks": 280400,
+  "segments": 1402,
+  "eligible_segment_ticks": 3845,
+  "reports": 3462,
+  "eligibility_rate": 0.013712553495007133,
+  "report_rate_when_eligible": 0.9003901170351105,
+  "wall_seconds": 0.13103683304507285
+}

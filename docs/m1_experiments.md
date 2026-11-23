@@ -23,7 +23,7 @@ uv run python -m mapf_warehouse.experiments m1 \
 # After local commit approval and committing the reviewed code/configuration:
 uv run python -m mapf_warehouse.experiments m1 \
   --config configs/experiments/m1_study.json \
-  --purpose final --output results/paper/m1/heldout-v1 --plot
+  --purpose final --output results/paper/m1/heldout-reproduction --plot
 ```
 
 The final command refuses dirty source/configurations and requires the exact
@@ -37,6 +37,10 @@ The original [80-iteration configuration](../configs/experiments/m1_pilot80.json
 is retained. The [reviewed study configuration](../configs/experiments/m1_study.json)
 uses one bounded refinement to 300 iterations, with the same data, seeds and
 other parameters. No additional tuning cycle is planned for this drop.
+
+The submission run is `results/paper/m1/drop04-heldout`, launched from clean
+source commit `1409f35`. The [acceptance record](drop04_acceptance.md) records
+its outcome. Reproduction uses a fresh output directory to preserve that run.
 
 ## E1: four estimators on the same logs
 
@@ -94,6 +98,11 @@ with pooled segments per training seed `{2, 8, 24}`, again with five restarts.
 That produces **55 fits** across E1 training and E2 diagnostics. The learning
 grid slices common maximum-size pools, so smaller datasets are nested within
 larger ones. Training observes only report strings and missing values.
+
+The E2 length=200/segments=8 reference repeats the same five data/initialization
+combinations as E1 noise=0. Thus 55 fitting jobs cover 50 distinct combinations;
+job-level convergence counts include that repeated reference and must not be
+described as 55 independent training experiments.
 
 The implementation learns A, B **and pi**. This drop corrects an old docstring
 that incorrectly said pi was fixed; it does not change the fitting algorithm.
@@ -170,6 +179,9 @@ To regenerate tables and figures from an existing run without retraining:
 ```bash
 uv run python -c 'from pathlib import Path; from mapf_warehouse.experiments.m1_report import summarize_m1; summarize_m1(Path("results/paper/m1/drop04-refinement"), plots=True)'
 ```
+
+Replace the directory with `results/paper/m1/drop04-heldout` to regenerate the
+submission figures. Training and evaluation do not rerun in this command.
 
 The tests include exhaustive three-tick latent-path references, hand-calculated
 metrics, calibration edge bins, missingness/fleet/radius nesting, label

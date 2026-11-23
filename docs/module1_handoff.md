@@ -1,5 +1,10 @@
 # Module 1 — Final acceptance and handoff (M1-C5)
 
+> This is the historical C1–C5 handoff. The submission's newer matched E1–E3
+> studies, convergence diagnostics and reproducible figures are documented in
+> [Drop 4 acceptance](drop04_acceptance.md) and [M1 methods](m1_experiments.md).
+> Historical test counts and lint observations below describe that earlier run.
+
 **Owner:** Adithya Anand  
 **Scope:** Probabilistic congestion estimation, segment-level risk projection, and single-route risk-aware planning.
 

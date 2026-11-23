@@ -50,9 +50,9 @@ state-visibility contracts.
 - **End-to-end:** the two-seed result and one censored oracle run are in
   [`docs/end_to_end_step7.md`](docs/end_to_end_step7.md). Do not interpret these
   small samples as statistical evidence or deployment validation.
-- **Consolidated assessment:** see
+- **Original assessment:** see
   [`docs/submission_readiness_report.md`](docs/submission_readiness_report.md)
-  for current completion status, reproducibility, and open gaps.
+  for the pre-drop findings. The completion plan below tracks current gaps.
 - **Completion plan:** the remaining work toward the final paper (due
   15 December 2026) is tracked drop by drop in
   [`docs/completion_plan.md`](docs/completion_plan.md). The original proposal
@@ -73,8 +73,9 @@ state-visibility contracts.
   is saved; the 120-case held-out system grid is prepared but has not run.
 - **Drop 4 M1:** matched estimator, learning and coverage studies now share
   saved observations and seed-level analysis. See the [methods](docs/m1_experiments.md)
-  and [acceptance record](docs/drop04_acceptance.md). Validation and one bounded
-  EM refinement are retained; the frozen five-seed held-out study is next.
+  and [acceptance record](docs/drop04_acceptance.md). The five-seed held-out
+  study completed all 245 jobs on both maps, with nine PNG/PDF figures.
+  Validation, nonconvergence and high-noise failures remain recorded.
 
 ## Setup
 

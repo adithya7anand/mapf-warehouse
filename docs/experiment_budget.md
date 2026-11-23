@@ -1,7 +1,7 @@
 # Submission scope and experiment budget
 
 **Prepared:** 2026-11-21; **updated:** 2026-11-23. **Execution:** Drop 3 pilot complete;
-Drop 4 validation/refinement complete; held-out system evaluation has not started.
+Drop 4 M1 core complete; held-out system evaluation has not started.
 These are proposed local compute limits, not measurements of required runtime.
 The timing pilot in Drop 3 will select the final configurations before held-out
 evaluation. The drop numbering follows [the completion plan](completion_plan.md).
@@ -19,7 +19,10 @@ and one refinement from 80 to 300 EM iterations with unchanged data/seeds.
 The [M1 configuration](../configs/experiments/m1_study.json) uses 120-second
 fit/scoring limits, five evaluation seeds, both maps and five EM restarts.
 Validation, refinement and held-out execution all count toward its two-hour
-allocation; the [acceptance record](drop04_acceptance.md) records the total.
+allocation. The refinement consumed 546.5 seconds and held-out execution
+561.5 seconds, for **1,316.1 seconds (21.9 minutes)** across the three runs.
+All 245 final jobs completed. See the [acceptance record](drop04_acceptance.md)
+for outcomes and retained failures of convergence/parameter recovery.
 
 ## Scope decisions
 

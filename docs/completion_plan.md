@@ -20,7 +20,7 @@ sweeps are targets, not an obligation to exceed the bounded compute budget.
 | 1 | Repository hygiene and scope/evidence freeze | Adithya | Nov 21–22 | hygiene done (`drop-01`); planning supplement committed (`9d17b56`) |
 | 2 | Routing correctness and stall metric | Minseong | Nov 23–24 | implemented and verified Nov 22; locally committed (`5f03c62`) |
 | 3 | Shared experiment harness and statistics | all | Nov 25–26 | implemented and verified Nov 23; locally committed (`bb4e073`) |
-| 4 | M1 estimation experiments | Adithya | Nov 27–28 | implementation and validation ready Nov 23; approved source commit and held-out study next |
+| 4 | M1 estimation experiments | Adithya | Nov 27–28 | completed Nov 23: five-seed held-out core, 245/245 jobs; source `1409f35`, results in follow-up commit |
 | 5 | M2 assignment experiments | Soham | Nov 29–Dec 1 | pending |
 | 6 | M3 routing experiments | Minseong | Dec 2–3 | pending |
 | 7 | System-level experiment | all | Dec 4–6 | pending |
@@ -108,7 +108,9 @@ remain in Drops 4–6. The reviewed changes are committed locally; no merge or p
 The [methods](m1_experiments.md), [frozen configuration](../configs/experiments/m1_study.json)
 and [acceptance record](drop04_acceptance.md) define the bounded study. The
 five-seed core and one 80-to-300-iteration refinement were selected using
-validation only. The user approved local commits and held-out execution on Nov 23.
+validation only. The user approved local commits and held-out execution on Nov 23. All 245 jobs
+completed from source `1409f35`, with nine figures and explicit negative
+results. Total M1 runner time was 21.9 minutes of the two-hour budget.
 
 - **E1, estimator comparison.** Compare four estimators: the filter with true parameters, the filter with Baum–Welch parameters, the last reading, and the stationary distribution. The frozen core is 5 noise levels × 4 missing rates × 5 held-out seeds; the earlier 30-seed target is deferred. Report accuracy, multiclass log-loss, Brier score and calibration (expected calibration error and a reliability diagram). Evaluate whether filtering's advantage changes with sparsity and noise without assuming that it improves monotonically.
 - **E2, Baum–Welch learning.** Measure parameter error against log length and number of pooled segments, the convergence rate across restarts, and check that the emission-based state ordering handles label switching.

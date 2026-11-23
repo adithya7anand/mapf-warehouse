@@ -179,6 +179,14 @@ These are candidates, not a promised page count. Combine panels or move
 supporting material as allowed by the course's final format. Every final item
 must identify its source artifacts and regeneration command.
 
+**Drop 4 evidence handoff:** [M1 methods](../docs/m1_experiments.md) and
+[acceptance record](../docs/drop04_acceptance.md) index the matched estimator,
+learning and map-coverage results for Figures 2–3. Use the five-seed E1 core,
+its exact last-observation definition and seed-level comparisons. Keep
+validation diagnostics separate from held-out scores. Do not present an
+ordered but nonconverged EM model as a recovered true model, or patrol coverage
+as evidence for task-driven sensing feedback.
+
 ## 7. Limitations and failure analysis
 
 **Owners:** all.
