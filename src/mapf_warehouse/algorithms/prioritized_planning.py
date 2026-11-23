@@ -1,6 +1,6 @@
 import heapq
 
-from mapf_warehouse.algorithms.astar import manhattan_distance
+from mapf_warehouse.algorithms.distances import distance_map
 from mapf_warehouse.models import Agent, Position, Warehouse
 
 
@@ -23,6 +23,11 @@ def prioritized_planning(
     if len(set(agent_ids)) != len(agent_ids):
         raise ValueError("Agent IDs must be unique.")
 
+    if len({agent.start for agent in agents}) != len(agents):
+        return None
+    if len({agent.goal for agent in agents}) != len(agents):
+        return None
+
     paths: dict[str, list[Position]] = {}
 
     for agent in agents:
@@ -40,10 +45,27 @@ def _time_aware_astar(
     reserved_paths: dict[str, list[Position]],
 ) -> list[Position] | None:
     """Find a path that respects earlier robots' space-time reservations."""
+    distances = distance_map(warehouse, agent.goal)
+    if agent.start not in distances:
+        return None
+    if any(path[0] == agent.start for path in reserved_paths.values()):
+        return None
+    # Returned paths park at their final cell forever.
+    if any(path[-1] == agent.goal for path in reserved_paths.values()):
+        return None
+    last_goal_visit = max(
+        (
+            timestep
+            for path in reserved_paths.values()
+            for timestep, position in enumerate(path)
+            if position == agent.goal
+        ),
+        default=-1,
+    )
     start_state = (agent.start, 0)
     frontier = [
         (
-            manhattan_distance(agent.start, agent.goal),
+            distances[agent.start],
             0,
             agent.start,
         )
@@ -64,7 +86,7 @@ def _time_aware_astar(
         _, timestep, current = heapq.heappop(frontier)
         state = (current, timestep)
 
-        if current == agent.goal:
+        if current == agent.goal and timestep > last_goal_visit:
             path = []
             while state is not None:
                 position, _ = state
@@ -107,10 +129,7 @@ def _time_aware_astar(
             visited_states.add(next_state)
             came_from[next_state] = state
 
-            priority = next_time + manhattan_distance(
-                neighbor,
-                agent.goal,
-            )
+            priority = next_time + distances[neighbor]
             heapq.heappush(
                 frontier,
                 (priority, next_time, neighbor),

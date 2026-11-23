@@ -154,7 +154,8 @@ def test_time_varying_risk_changes_window_route(planner):
     assert detect_conflicts(plan.window_paths) == []
 
 
-def test_static_risk_wait_penalty_prevents_repeated_waiting():
+@pytest.mark.parametrize("planner", ["whca_star", "ecbs"])
+def test_static_risk_wait_penalty_prevents_repeated_waiting(planner):
     warehouse = Warehouse(rows=1, cols=3, obstacles=set())
     plan = plan_whca_window(
         warehouse,
@@ -164,6 +165,7 @@ def test_static_risk_wait_penalty_prevents_repeated_waiting():
         risk_at=lambda position, _time: 1.0 if position == (0, 1) else 0.0,
         risk_weight=5.0,
         risk_wait_penalty=6.0,
+        planner=planner,
     )
 
     assert plan is not None

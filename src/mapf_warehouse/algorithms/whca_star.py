@@ -1,14 +1,14 @@
 """Windowed Hierarchical Cooperative A* (WHCA*) for warehouse MAPF."""
 
 import heapq
-from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Literal
 
 from mapf_warehouse.algorithms.cbs import cbs
 from mapf_warehouse.algorithms.conflicts import detect_conflicts
-from mapf_warehouse.algorithms.ecbs import ecbs
+from mapf_warehouse.algorithms.distances import distance_map
+from mapf_warehouse.algorithms.ecbs import ecbs, ecbs_window
 from mapf_warehouse.models import Agent, Position, Warehouse
 
 
@@ -30,7 +30,7 @@ def plan_whca_window(
     window_size: int,
     commit_steps: int,
     priority_start: int = 0,
-    planner: Literal["whca_star", "ecbs"] = "whca_star",
+    planner: Literal["whca_star", "ecbs", "ecbs_full_trip"] = "whca_star",
     ecbs_weight: float = 1.5,
     ecbs_max_high_level_nodes: int | None = None,
     risk_at: Callable[[Position, int], float] | None = None,
@@ -41,7 +41,9 @@ def plan_whca_window(
 
     Call again with observed positions after ``commit_steps`` moves, or sooner
     when a goal changes. The returned full window is for inspection; callers
-    execute only ``committed_paths`` before replanning.
+    execute only ``committed_paths`` before replanning. ``ecbs`` resolves only
+    this window using a terminal-distance objective; ``ecbs_full_trip`` retains
+    the older solve-to-goal-then-truncate behavior for comparison.
     """
     if window_size <= 0:
         raise ValueError("window_size must be positive.")
@@ -49,8 +51,8 @@ def plan_whca_window(
         raise ValueError("commit_steps must be between 1 and window_size.")
     if priority_start < 0:
         raise ValueError("priority_start cannot be negative.")
-    if planner not in {"whca_star", "ecbs"}:
-        raise ValueError("planner must be 'whca_star' or 'ecbs'.")
+    if planner not in {"whca_star", "ecbs", "ecbs_full_trip"}:
+        raise ValueError("planner must be 'whca_star', 'ecbs', or 'ecbs_full_trip'.")
     if risk_weight < 0:
         raise ValueError("risk_weight must be non-negative.")
     if risk_wait_penalty < 0:
@@ -70,19 +72,26 @@ def plan_whca_window(
     if len({agent.goal for agent in agents}) != len(agents):
         return None
 
-    if planner == "ecbs":
-        full_paths = ecbs(
+    if planner in {"ecbs", "ecbs_full_trip"}:
+        if planner == "ecbs_full_trip" and risk_wait_penalty:
+            raise ValueError("ecbs_full_trip does not support risk_wait_penalty")
+        backend = ecbs_window if planner == "ecbs" else ecbs
+        window_options = {
+            "window_size": window_size, "risk_wait_penalty": risk_wait_penalty,
+        } if planner == "ecbs" else {}
+        full_paths = backend(
             warehouse,
             agents,
             weight=ecbs_weight,
             max_high_level_nodes=ecbs_max_high_level_nodes,
             risk_at=risk_at,
             risk_weight=risk_weight,
+            **window_options,
         )
         if full_paths is None:
             return None
-        # ECBS currently solves to each goal. Project its conflict-free route
-        # onto the requested window, holding agents at goals when they arrive.
+        # The legacy full-trip backend is explicitly named. Windowed ECBS
+        # already returns exactly w+1 positions; only legacy paths need padding.
         paths = {
             agent_id: (path[: window_size + 1]
                        + [path[-1]] * max(0, window_size + 1 - len(path)))
@@ -105,15 +114,12 @@ def plan_whca_window(
         ordered = [agents[(candidate_start + offset) % count] for offset in range(count)]
         paths: dict[str, list[Position]] = {}
         for agent in ordered:
-            if agent.start == agent.goal:
-                segment = [agent.start] * (window_size + 1)
-            else:
-                segment = _windowed_a_star(
-                    warehouse, agent, agent.start, paths, window_size,
-                    risk_at=risk_at,
-                    risk_weight=risk_weight,
-                    risk_wait_penalty=risk_wait_penalty,
-                )
+            segment = _windowed_a_star(
+                warehouse, agent, agent.start, paths, window_size,
+                risk_at=risk_at,
+                risk_weight=risk_weight,
+                risk_wait_penalty=risk_wait_penalty,
+            )
             if segment is None:
                 break
             segment.extend([segment[-1]] * (window_size + 1 - len(segment)))
@@ -277,7 +283,11 @@ def _windowed_a_star(
         if current_cost > best_cost.get(state, float("inf")):
             continue
 
-        if current == agent.goal:
+        if current == agent.goal and all(
+            reserved[min(t, len(reserved) - 1)] != current
+            for reserved in reserved_paths.values()
+            for t in range(timestep, window_size + 1)
+        ):
             return _reconstruct_path(came_from, state)
         if timestep >= window_size:
             continue
@@ -336,16 +346,8 @@ def _windowed_a_star(
 
 
 def _distance_map(warehouse: Warehouse, goal: Position) -> dict[Position, int]:
-    """Return exact static-grid distances to a goal using breadth-first search."""
-    distances = {goal: 0}
-    queue = deque([goal])
-    while queue:
-        current = queue.popleft()
-        for neighbor in warehouse.get_neighbors(current):
-            if neighbor not in distances:
-                distances[neighbor] = distances[current] + 1
-                queue.append(neighbor)
-    return distances
+    """Compatibility wrapper for the shared BFS heuristic."""
+    return distance_map(warehouse, goal)
 
 
 def _reconstruct_path(

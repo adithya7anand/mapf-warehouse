@@ -30,6 +30,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from mapf_warehouse.algorithms.conflicts import detect_conflicts
+from mapf_warehouse.algorithms.distances import distance_map
 from mapf_warehouse.models import Agent, Position, Warehouse
 
 # Escalation level -> window multiplier. Level 0 keeps parked agents fixed;
@@ -856,16 +857,8 @@ class _WindowedPlanner:
 
 
 def _distance_map(warehouse: Warehouse, goal: Position) -> dict[Position, int]:
-    """BFS true distance from every reachable cell to ``goal``."""
-    distance = {goal: 0}
-    queue = deque([goal])
-    while queue:
-        current = queue.popleft()
-        for neighbor in warehouse.get_neighbors(current):
-            if neighbor not in distance:
-                distance[neighbor] = distance[current] + 1
-                queue.append(neighbor)
-    return distance
+    """Compatibility wrapper for the shared BFS heuristic."""
+    return distance_map(warehouse, goal)
 
 
 def _pad(path: list[Position], horizon: int) -> list[Position]:

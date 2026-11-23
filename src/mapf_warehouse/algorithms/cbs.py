@@ -4,11 +4,11 @@ import time
 from dataclasses import dataclass, field
 from itertools import count
 
-from mapf_warehouse.algorithms.astar import manhattan_distance
 from mapf_warehouse.algorithms.conflicts import (
     Conflict,
     detect_conflicts,
 )
+from mapf_warehouse.algorithms.distances import distance_map
 from mapf_warehouse.models import Agent, Position, Warehouse
 
 
@@ -88,8 +88,13 @@ def _constrained_astar(
     goal: Position,
     constraints: frozenset[Constraint],
     neighbors_by_position: dict[Position, list[Position]] | None = None,
+    distances: dict[Position, int] | None = None,
 ) -> list[Position] | None:
     """Find a shortest path that respects space-time constraints."""
+    if distances is None:
+        distances = distance_map(warehouse, goal, neighbors_by_position)
+    if start not in distances:
+        return None
     agent_constraints = [
         constraint
         for constraint in constraints
@@ -121,7 +126,7 @@ def _constrained_astar(
 
     start_state = (start, 0)
 
-    frontier = [(manhattan_distance(start, goal), 0, start)]
+    frontier = [(distances[start], 0, start)]
 
     came_from = {start_state: None}
     visited = {start_state}
@@ -137,11 +142,10 @@ def _constrained_astar(
         _, timestep, current = heapq.heappop(frontier)
         state = (current, timestep)
 
-        # A path may finish at the goal only if no future vertex constraint
-        # prevents the robot from remaining there.
+        # Finishing parks forever, including all future constrained wait edges.
         future_goal_constraint = any(
-            constraint.position == goal
-            and constraint.timestep > timestep
+            (constraint.position == goal and constraint.timestep > timestep)
+            or (constraint.edge == (goal, goal) and constraint.timestep >= timestep)
             for constraint in agent_constraints
         )
 
@@ -180,7 +184,7 @@ def _constrained_astar(
             visited.add(next_state)
             came_from[next_state] = state
 
-            priority = next_timestep + manhattan_distance(next_position, goal)
+            priority = next_timestep + distances[next_position]
 
             heapq.heappush(
                 frontier,
@@ -230,6 +234,14 @@ def cbs(
         if warehouse.is_valid((row, col))
     }
 
+    if len({a.start for a in agents}) != len(agents):
+        return None
+    if len({a.goal for a in agents}) != len(agents):
+        return None
+    distances_by_goal = {
+        a.goal: distance_map(warehouse, a.goal, neighbors_by_position) for a in agents
+    }
+
     # Profiling counters cover initial paths as well as CBS replanning.
     expanded_nodes = 0
     low_level_calls = 0
@@ -251,6 +263,7 @@ def cbs(
             agent.goal,
             initial_constraints,
             neighbors_by_position,
+            distances_by_goal[agent.goal],
         )
 
         low_level_total_ms += (
@@ -364,6 +377,7 @@ def cbs(
                 agent.goal,
                 new_constraints,
                 neighbors_by_position,
+                distances_by_goal[agent.goal],
             )
 
             low_level_total_ms += (

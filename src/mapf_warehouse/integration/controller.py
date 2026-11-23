@@ -40,7 +40,7 @@ def plan_rolling_window_with_risk_map(
     *,
     window_size: int,
     commit_steps: int,
-    planner: Literal["whca_star", "ecbs"] = "whca_star",
+    planner: Literal["whca_star", "ecbs", "ecbs_full_trip"] = "whca_star",
     ecbs_weight: float = 1.5,
     ecbs_max_high_level_nodes: int | None = None,
     priority_start: int = 0,

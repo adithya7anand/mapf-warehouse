@@ -36,13 +36,42 @@ the current source.
   a conflict-free rolling window or `None`. `plan_rolling_window_with_risk_map`
   adapts a segment `RiskMap` to its cell/time risk callback.
 - Set `rolling_planner="whca_star"` or `"ecbs"` on the assignment environment
-  to route multiple robots. `planning_risk_at` is separate from `risk_at` so an
-  oracle route-cost condition cannot silently enter assignment features.
+  to route multiple robots. Since Drop 2, `"ecbs"` resolves conflicts only in
+  the window using transition costs plus a terminal BFS distance; low-level
+  search is exact and focal selection is high-level only. `"ecbs_full_trip"`
+  retains solve-to-goal then truncate. See the [objective and limits](drop02_acceptance.md).
+- `planning_risk_at` is separate from `risk_at` so an oracle route-cost condition
+  cannot silently enter assignment features. The environment supplies a risk
+  snapshot and defaults to one move before replanning. Drop 3 adds
+  `rolling_commit_steps` and `ecbs_weight`; cached moves are discarded on goal
+  changes or execution deviations. `planner_called` identifies actual solves.
+  Windowed ECBS
+  honors `planning_risk_wait_penalty`; the full-trip variant rejects a nonzero
+  wait penalty. The rolling adapter returns `w+1` positions and `h+1` committed
+  positions, including the start.
 - The environment applies true hidden blockage/delay only while executing
   movement. `execution_conflicts` counts attempted conflicts resolved before
-  committing positions; duplicate final positions raise an error.
+  committing positions. Both final vertex and edge-swap conflicts raise an
+  error before movement is committed. Valid steps report zero in
+  `committed_vertex_collisions` and `committed_edge_swap_collisions`.
 - When task goals collide, active tasks receive priority and the planner uses
   temporary yield waypoints for duplicate goals or occupied active targets.
+- `stall_threshold=20` configures the no-progress diagnostic. `AssignmentStep.info`
+  exposes per-tick group-stall flags and stalled-robot count, plus cumulative
+  event/robot-step counters and maximum streak. Progress requires a new best
+  BFS distance to the current task target. A long valid detour may trigger it;
+  it is not a proof of deadlock. Counters reset with the episode and do not
+  affect reward or policy observations. Field definitions are in the
+  [Drop 2 acceptance record](drop02_acceptance.md).
+
+## Experiment integration
+
+`mapf_warehouse.experiments.run_episode(EpisodeConfig(...))` evaluates a frozen
+policy with exploration disabled and returns metrics, task lifecycles and tick
+records. The [harness guide](experiment_harness.md) defines fixed measurement
+denominators, oracle interventions, timeouts and seed pairing. Per-call routing
+deadlines are optional in the assignment environment and configured explicitly
+by the experiment harness. The CLI adds provenance, incremental output and resume.
 
 ## Simulator input boundary
 
@@ -54,5 +83,6 @@ effects and for explicitly labeled oracle planner comparisons. Do not pass
 these labels into policy observations, candidate features, exploration, or
 replay.
 
-The regression tests for these contracts are in `tests/test_task_assignment.py`
-and the integration tests under `tests/test_integration.py`.
+The regression tests for these contracts are in `tests/test_task_assignment.py`,
+`tests/test_drop2_routing.py`, `tests/test_stall_metrics.py`, and the integration
+tests under `tests/test_integration.py`.

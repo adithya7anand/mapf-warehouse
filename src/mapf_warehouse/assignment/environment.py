@@ -10,7 +10,7 @@ import random
 from collections import deque
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from math import fsum
+from math import fsum, isfinite
 from time import perf_counter
 
 from mapf_warehouse.algorithms.astar import astar
@@ -25,7 +25,9 @@ from mapf_warehouse.assignment.state import (
     WaitAction,
 )
 from mapf_warehouse.models import Agent, Position, Warehouse
+from mapf_warehouse.simulation.deadlines import deadline
 from mapf_warehouse.simulation.environment import SimulationEnvironment
+from mapf_warehouse.simulation.progress import StallMonitor
 from mapf_warehouse.simulation.random_seeds import derive_seed
 from mapf_warehouse.simulation.task_generator import (
     PickupDeliveryTask,
@@ -85,6 +87,9 @@ class TaskAssignmentEnvironment:
         cache_static_risk_summary: bool = False,
         rolling_planner: str | None = None,
         rolling_window: int = 5,
+        rolling_commit_steps: int = 1,
+        ecbs_weight: float = 1.5,
+        planning_timeout_seconds: float | None = None,
         ecbs_max_high_level_nodes: int | None = None,
         planning_risk_weight: float = 0.0,
         planning_risk_wait_penalty: float = 0.0,
@@ -92,15 +97,28 @@ class TaskAssignmentEnvironment:
         true_state_at: Callable[[Position], str] | None = None,
         congestion_delay_probability: float = 0.0,
         simulation: SimulationEnvironment | None = None,
+        stall_threshold: int = 20,
     ) -> None:
         if arrival_horizon <= 0:
             raise ValueError("arrival_horizon must be positive")
         if candidate_count <= 0:
             raise ValueError("candidate_count must be positive")
-        if rolling_planner not in {None, "whca_star", "ecbs"}:
-            raise ValueError("rolling_planner must be None, 'whca_star', or 'ecbs'")
+        if rolling_planner not in {None, "whca_star", "ecbs", "ecbs_full_trip"}:
+            raise ValueError(
+                "rolling_planner must be None, 'whca_star', 'ecbs', or 'ecbs_full_trip'"
+            )
         if rolling_window <= 0:
             raise ValueError("rolling_window must be positive")
+        if (isinstance(rolling_commit_steps, bool)
+                or not isinstance(rolling_commit_steps, int)
+                or not 1 <= rolling_commit_steps <= rolling_window):
+            raise ValueError("rolling_commit_steps must be an integer in 1..rolling_window")
+        if not isfinite(ecbs_weight) or ecbs_weight < 1:
+            raise ValueError("ecbs_weight must be finite and >= 1")
+        if planning_timeout_seconds is not None and (
+            not isfinite(planning_timeout_seconds) or planning_timeout_seconds <= 0
+        ):
+            raise ValueError("planning_timeout_seconds must be finite and positive")
         if ecbs_max_high_level_nodes is not None and ecbs_max_high_level_nodes < 1:
             raise ValueError("ecbs_max_high_level_nodes must be positive when set")
         if planning_risk_weight < 0:
@@ -120,12 +138,16 @@ class TaskAssignmentEnvironment:
                 raise ValueError(f"invalid start position for {robot_id}: {position}")
 
         self.warehouse = warehouse
+        self._stall_monitor = StallMonitor(warehouse, stall_threshold)
         self.robot_starts = dict(sorted(robot_starts.items()))
         self.arrival_rate = arrival_rate
         self.arrival_horizon = arrival_horizon
         self.candidate_count = candidate_count
         self.rolling_planner = rolling_planner
         self.rolling_window = rolling_window
+        self.rolling_commit_steps = rolling_commit_steps
+        self.ecbs_weight = ecbs_weight
+        self.planning_timeout_seconds = planning_timeout_seconds
         self.ecbs_max_high_level_nodes = ecbs_max_high_level_nodes
         self.planning_risk_weight = planning_risk_weight
         self.planning_risk_wait_penalty = planning_risk_wait_penalty
@@ -201,6 +223,10 @@ class TaskAssignmentEnvironment:
         self.tick = 0
         self.done = False
         self._assigned_task_ids = set()
+        self._stall_monitor.reset()
+        self._committed_plan: dict[str, list[Position]] = {}
+        self._committed_goals: tuple = ()
+        self._last_planning_call = False
         self._candidate_path_cache = None
         return self.observation()
 
@@ -322,6 +348,16 @@ class TaskAssignmentEnvironment:
             robot.route_index = 0
             self._assigned_task_ids.add(assigned_task.task_id)
 
+        progress_origins = {rid: robot.position for rid, robot in self._robots.items()}
+        progress_goals = {
+            rid: (
+                robot.task.task_id,
+                robot.task.delivery if robot.at_pickup else robot.task.pickup,
+            )
+            for rid, robot in self._robots.items()
+            if robot.task is not None
+        }
+
         # Charge once after assignment and before movement. New arrivals begin
         # accruing on the next transition; a completion pays this tick's cost.
         unfinished_for_reward = self._unfinished_count()
@@ -340,6 +376,7 @@ class TaskAssignmentEnvironment:
         completed: list[PickupDeliveryTask] = []
         planning_failed = False
         planning_time_seconds = 0.0
+        self._last_planning_call = False
         proposed: dict[str, Position] = {
             robot.robot_id: robot.position for robot in self._robots.values()
         }
@@ -348,28 +385,13 @@ class TaskAssignmentEnvironment:
                 if robot.task is not None and robot.route is not None:
                     proposed[robot.robot_id] = robot.route[robot.route_index + 1]
         else:
-            agents = []
             agents = self._planning_agents()
             planning_started = perf_counter()
-            plan = plan_whca_window(
-                self.warehouse,
-                agents,
-                window_size=self.rolling_window,
-                commit_steps=1,
-                priority_start=self.tick - 1,
-                planner=self.rolling_planner,
-                ecbs_max_high_level_nodes=self.ecbs_max_high_level_nodes,
-                risk_at=(lambda pos, _time: self._checked_planning_risk(pos))
-                if self.planning_risk_weight > 0
-                else None,
-                risk_weight=self.planning_risk_weight,
-                risk_wait_penalty=self.planning_risk_wait_penalty,
-            )
+            targets = self._rolling_targets(agents)
             planning_time_seconds += perf_counter() - planning_started
-            planning_failed = plan is None
-            if plan is not None:
-                for robot_id, path in plan.committed_paths.items():
-                    proposed[robot_id] = path[-1]
+            planning_failed = targets is None
+            if targets is not None:
+                proposed.update(targets)
 
         direct_proposed = dict(proposed)
         replanned = False
@@ -386,19 +408,7 @@ class TaskAssignmentEnvironment:
                         )
                     agents.append(Agent(robot.robot_id, robot.position, goal))
                 planning_started = perf_counter()
-                recovery = plan_whca_window(
-                    self.warehouse,
-                    agents,
-                    window_size=self.rolling_window,
-                    commit_steps=1,
-                    priority_start=self.tick - 1,
-                    planner="whca_star",
-                    risk_at=(lambda pos, _time: self._checked_planning_risk(pos))
-                    if self.planning_risk_weight > 0
-                    else None,
-                    risk_weight=self.planning_risk_weight,
-                    risk_wait_penalty=self.planning_risk_wait_penalty,
-                )
+                recovery = self._call_planner(agents, "whca_star", commit_steps=1)
                 planning_time_seconds += perf_counter() - planning_started
                 if recovery is not None:
                     proposed = {
@@ -410,6 +420,9 @@ class TaskAssignmentEnvironment:
                     planning_failed = True
 
         resolved, execution = self._resolve_execution(proposed)
+        if resolved != proposed:
+            self._committed_plan = {}
+        progress = self._stall_monitor.observe(progress_goals, progress_origins, resolved)
         for robot in self._robots.values():
             origin = robot.position
             destination = resolved[robot.robot_id]
@@ -462,10 +475,47 @@ class TaskAssignmentEnvironment:
                 self.tick - task.arrival_tick for task in completed
             ),
             "planning_failed": planning_failed,
+            "planner_called": self._last_planning_call,
             "planning_time_seconds": planning_time_seconds,
             **execution,
+            **progress,
         }
         return AssignmentStep(self.observation(), reward, self.done, info)
+
+    def _call_planner(self, agents: list[Agent], planner: str, *, commit_steps: int):
+        self._last_planning_call = True
+        with deadline(self.planning_timeout_seconds, "planning_timeout"):
+            return plan_whca_window(
+                self.warehouse, agents, window_size=self.rolling_window,
+                commit_steps=commit_steps, priority_start=self.tick - 1,
+                planner=planner, ecbs_weight=self.ecbs_weight,
+                ecbs_max_high_level_nodes=self.ecbs_max_high_level_nodes,
+                risk_at=(lambda pos, _time: self._checked_planning_risk(pos))
+                if self.planning_risk_weight > 0 else None,
+                risk_weight=self.planning_risk_weight,
+                risk_wait_penalty=self.planning_risk_wait_penalty,
+            )
+
+    def _rolling_targets(self, agents: list[Agent]) -> dict[str, Position] | None:
+        """Reuse at most h moves; goal changes or observed deviations replan early."""
+        goals = tuple((agent.agent_id, agent.goal) for agent in agents)
+        reusable = goals == self._committed_goals and all(
+            len(self._committed_plan.get(agent.agent_id, [])) > 1
+            and self._committed_plan[agent.agent_id][0] == agent.start
+            for agent in agents
+        )
+        if not reusable:
+            plan = self._call_planner(
+                agents, self.rolling_planner, commit_steps=self.rolling_commit_steps,
+            )
+            if plan is None:
+                self._committed_plan = {}
+                return None
+            self._committed_plan = dict(plan.committed_paths)
+            self._committed_goals = goals
+        targets = {rid: path[1] for rid, path in self._committed_plan.items()}
+        self._committed_plan = {rid: path[1:] for rid, path in self._committed_plan.items()}
+        return targets
 
     def _resolve_execution(
         self,
@@ -533,12 +583,26 @@ class TaskAssignmentEnvironment:
                     conflicts += 1
                     changed = True
 
-        if len(set(targets.values())) != len(targets):
-            raise RuntimeError("movement resolver produced a vertex conflict")
+        vertex_collisions = sum(
+            targets[first] == targets[second]
+            for index, first in enumerate(targets)
+            for second in list(targets)[index + 1:]
+        )
+        edge_collisions = sum(
+            targets[first] == origins[second]
+            and targets[second] == origins[first]
+            and origins[first] != origins[second]
+            for index, first in enumerate(targets)
+            for second in list(targets)[index + 1:]
+        )
+        if vertex_collisions or edge_collisions:
+            raise RuntimeError("movement resolver produced a vertex or edge-swap conflict")
         return targets, {
             "movement_delays": delayed,
             "blocked_move_attempts": blocked,
             "execution_conflicts": conflicts,
+            "committed_vertex_collisions": vertex_collisions,
+            "committed_edge_swap_collisions": edge_collisions,
         }
 
     def _candidate_robots(self, task: PickupDeliveryTask) -> list[str]:
