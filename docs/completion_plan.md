@@ -21,7 +21,7 @@ sweeps are targets, not an obligation to exceed the bounded compute budget.
 | 2 | Routing correctness and stall metric | Minseong | Nov 23–24 | implemented and verified Nov 22; locally committed (`5f03c62`) |
 | 3 | Shared experiment harness and statistics | all | Nov 25–26 | implemented and verified Nov 23; locally committed (`bb4e073`) |
 | 4 | M1 estimation experiments | Adithya | Nov 27–28 | completed Nov 23: five-seed held-out core, 245/245 jobs; source `1409f35`, results in follow-up commit |
-| 5 | M2 assignment experiments | Soham | Nov 29–Dec 1 | pending |
+| 5 | M2 assignment experiments | Soham | Nov 29–Dec 1 | code and validation pilot verified Nov 24; local commits and full study approved |
 | 6 | M3 routing experiments | Minseong | Dec 2–3 | pending |
 | 7 | System-level experiment | all | Dec 4–6 | pending |
 | 8 | Paper: template, background and methods | all | Dec 7–9 | pending |
@@ -119,6 +119,13 @@ results. Total M1 runner time was 21.9 minutes of the two-hour budget.
 - **Figures:** each metric against missing rate per estimator; reliability diagram; Baum–Welch error against data size; accuracy against coverage.
 
 ### Drop 5: M2 assignment experiments (Nov 29–Dec 1), owner Soham
+
+The [methods](m2_experiments.md), [frozen configuration](../configs/experiments/m2_study.json)
+and [acceptance record](drop05_acceptance.md) record 366 passing tests and the
+completed capacity/learner pilots. The selected settings retain original DQN
+and Double-DQN defaults and tabular γ=.95. Final training and the 330-case
+held-out comparison remain unrun. On Nov 24 the user approved local source,
+checkpoint/config and results commits plus the complete frozen study.
 
 - **Training.** Train/fine-tune in the actual shared simulator, starting on the small map. Begin with three training seeds under the fixed wall budget; expand toward five seeds and 1,000–2,000 episodes only if the pilot permits. Verify normalization and exploration-disabled evaluation; diagnose instability before choosing a loss/clipping change. Do not assume evaluation mutates epsilon without checking the implementation.
 - **E4, learning curves.** Plot tabular Q-learning, DQN and Double DQN on the small map: mean return with uncertainty bands across the actual frozen training-seed count (core three; optional five).

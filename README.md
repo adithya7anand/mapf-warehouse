@@ -76,6 +76,10 @@ state-visibility contracts.
   and [acceptance record](docs/drop04_acceptance.md). The five-seed held-out
   study completed all 245 jobs on both maps, with nine PNG/PDF figures.
   Validation, nonconvergence and high-noise failures remain recorded.
+- **Drop 5 M2:** shared-simulator training and paired policy comparisons are
+  implemented and pilot-validated. See the [methods](docs/m2_experiments.md) and
+  [acceptance record](docs/drop05_acceptance.md). Final training and the frozen
+  held-out study are approved and underway.
 
 ## Setup
 
@@ -99,7 +103,7 @@ uv sync --offline
 uv run --offline --no-sync pytest -q -p no:cacheprovider
 ```
 
-The full test suite passes (347 tests) and `ruff check .` reports no findings
+The full test suite passes (366 tests) and `ruff check .` reports no findings
 across the repository.
 
 ## Data and saved artifacts

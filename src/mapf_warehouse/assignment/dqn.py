@@ -127,22 +127,59 @@ class _AdamMLP:
         hidden = np.maximum(0.0, inputs @ self.w1 + self.b1)
         return (hidden @ self.w2 + self.b2).reshape(-1)
 
-    def train_batch(self, inputs: Array, targets: Array, learning_rate: float) -> None:
+    def train_batch(
+        self,
+        inputs: Array,
+        targets: Array,
+        learning_rate: float,
+        *,
+        huber_delta: float | None = None,
+        gradient_clip_norm: float | None = None,
+    ) -> None:
+        """One Adam step on mean squared error, or Huber loss when ``huber_delta`` is set."""
+        self._apply_adam(
+            self.gradients(inputs, targets, huber_delta=huber_delta,
+                           gradient_clip_norm=gradient_clip_norm),
+            learning_rate,
+        )
+
+    def gradients(
+        self,
+        inputs: Array,
+        targets: Array,
+        *,
+        huber_delta: float | None = None,
+        gradient_clip_norm: float | None = None,
+    ) -> list[Array]:
+        """Loss gradients for ``w1, b1, w2, b2``.
+
+        Mean squared error differentiates ``mean(e**2)``. The Huber gradient is
+        ``clip(e, -delta, delta) / n``, the derivative of ``0.5 * e**2`` inside
+        the threshold. ``gradient_clip_norm`` rescales the combined gradient of
+        all parameters to at most that L2 norm.
+        """
         inputs = np.atleast_2d(inputs).astype(float, copy=False)
         targets = np.asarray(targets, dtype=float).reshape(-1, 1)
         pre_activation = inputs @ self.w1 + self.b1
         hidden = np.maximum(0.0, pre_activation)
         predictions = hidden @ self.w2 + self.b2
-        grad_output = 2.0 * (predictions - targets) / len(inputs)
+        errors = predictions - targets
+        if huber_delta is None:
+            grad_output = 2.0 * errors / len(inputs)
+        else:
+            grad_output = np.clip(errors, -huber_delta, huber_delta) / len(inputs)
         grad_w2 = hidden.T @ grad_output
         grad_b2 = grad_output.sum(axis=0)
         grad_hidden = grad_output @ self.w2.T
         grad_pre = grad_hidden * (pre_activation > 0.0)
         grad_w1 = inputs.T @ grad_pre
         grad_b1 = grad_pre.sum(axis=0)
-        self._apply_adam(
-            [grad_w1, grad_b1, grad_w2, grad_b2], learning_rate
-        )
+        gradients = [grad_w1, grad_b1, grad_w2, grad_b2]
+        if gradient_clip_norm is not None:
+            norm = float(np.sqrt(sum(float(np.sum(g * g)) for g in gradients)))
+            if norm > gradient_clip_norm:
+                gradients = [g * (gradient_clip_norm / norm) for g in gradients]
+        return gradients
 
     def copy_from(self, other: "_AdamMLP") -> None:
         if self.input_size != other.input_size or self.hidden_size != other.hidden_size:
@@ -198,7 +235,24 @@ class DQNAgent(AssignmentPolicy):
         seed: int | None = None,
         double_dqn: bool = False,
         shaping_potential: Callable[[AssignmentDecisionContext], float] | None = None,
+        reward_scale: float = 1.0,
+        huber_delta: float | None = None,
+        gradient_clip_norm: float | None = None,
     ) -> None:
+        """Defaults reproduce the original agent; stability options are opt-in.
+
+        ``reward_scale`` multiplies the (optionally shaped) reward stored in
+        replay. A positive constant leaves the optimal policy unchanged and
+        only rescales Q-values. Returned episode rewards stay unscaled.
+        """
+        if not np.isfinite(reward_scale) or reward_scale <= 0:
+            raise ValueError("reward_scale must be finite and positive")
+        if huber_delta is not None and (not np.isfinite(huber_delta) or huber_delta <= 0):
+            raise ValueError("huber_delta must be finite and positive when set")
+        if gradient_clip_norm is not None and (
+            not np.isfinite(gradient_clip_norm) or gradient_clip_norm <= 0
+        ):
+            raise ValueError("gradient_clip_norm must be finite and positive when set")
         if hidden_size <= 0:
             raise ValueError("hidden_size must be positive")
         if not 0 < learning_rate or not np.isfinite(learning_rate):
@@ -224,6 +278,12 @@ class DQNAgent(AssignmentPolicy):
         self.epsilon_decay_steps = epsilon_decay_steps
         self.double_dqn = double_dqn
         self.shaping_potential = shaping_potential
+        self.reward_scale = float(reward_scale)
+        self.huber_delta = None if huber_delta is None else float(huber_delta)
+        self.gradient_clip_norm = (
+            None if gradient_clip_norm is None else float(gradient_clip_norm)
+        )
+        # Counts exploratory (training) decisions only; it drives epsilon decay.
         self.decisions = 0
         self.updates = 0
         self.last_episode_truncated = False
@@ -247,14 +307,20 @@ class DQNAgent(AssignmentPolicy):
         *,
         explore: bool = False,
     ) -> AssignmentAction:
-        """Select from valid actions only, with a separate wait score."""
+        """Select from valid actions only, with a separate wait score.
+
+        Greedy calls (``explore=False``) leave the epsilon schedule and the
+        exploration RNG untouched, so evaluating a policy mid-training does not
+        change how training continues.
+        """
         actions = context.valid_actions
         if not actions:
             raise ValueError("decision context must include at least one valid action")
-        epsilon = self.epsilon
-        self.decisions += 1
-        if explore and self._action_rng.random() < epsilon:
-            return self._action_rng.choice(actions)
+        if explore:
+            epsilon = self.epsilon
+            self.decisions += 1
+            if self._action_rng.random() < epsilon:
+                return self._action_rng.choice(actions)
         values = self.action_values(context)
         return max(actions, key=lambda action: values[_action_token(action)])
 
@@ -368,15 +434,23 @@ class DQNAgent(AssignmentPolicy):
                 )
                 candidate_targets.append(target)
 
+        loss_options = {
+            "huber_delta": self.huber_delta,
+            "gradient_clip_norm": self.gradient_clip_norm,
+        }
         if candidate_inputs:
             self.online_candidate.train_batch(
                 np.stack(candidate_inputs),
                 np.asarray(candidate_targets),
                 self.learning_rate,
+                **loss_options,
             )
         if wait_inputs:
             self.online_wait.train_batch(
-                np.stack(wait_inputs), np.asarray(wait_targets), self.learning_rate
+                np.stack(wait_inputs),
+                np.asarray(wait_targets),
+                self.learning_rate,
+                **loss_options,
             )
         self.updates += 1
         if self.updates % self.target_update_frequency == 0:
@@ -432,14 +506,14 @@ class DQNAgent(AssignmentPolicy):
         *,
         done: bool,
     ) -> float:
-        """Apply optional policy-invariant potential shaping to training only."""
+        """Apply optional shaping, then the positive reward scale, to training only."""
         if self.shaping_potential is None:
-            return reward
+            return self.reward_scale * reward
         current = float(self.shaping_potential(context))
         following = 0.0 if done else float(self.shaping_potential(next_context))
         if not np.isfinite(current) or not np.isfinite(following):
             raise ValueError("shaping potential must be finite")
-        return reward + self.discount * following - current
+        return self.reward_scale * (reward + self.discount * following - current)
 
     def save(self, path: str | Path) -> None:
         """Save online/target weights and schedule counters to a NumPy archive."""
@@ -453,6 +527,18 @@ class DQNAgent(AssignmentPolicy):
             "epsilon_start": np.asarray(self.epsilon_start),
             "epsilon_end": np.asarray(self.epsilon_end),
             "epsilon_decay_steps": np.asarray(self.epsilon_decay_steps),
+            # Training-only settings, stored for provenance; load() ignores them.
+            "train_learning_rate": np.asarray(self.learning_rate),
+            "train_discount": np.asarray(self.discount),
+            "train_reward_scale": np.asarray(self.reward_scale),
+            "train_huber_delta": np.asarray(
+                np.nan if self.huber_delta is None else self.huber_delta
+            ),
+            "train_gradient_clip_norm": np.asarray(
+                np.nan if self.gradient_clip_norm is None else self.gradient_clip_norm
+            ),
+            "train_batch_size": np.asarray(self.batch_size),
+            "train_target_update_frequency": np.asarray(self.target_update_frequency),
         }
         for prefix, network in (
             ("online_candidate", self.online_candidate),

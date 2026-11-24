@@ -55,3 +55,11 @@ results/m3_d5_proposal_maps/segment_risk_c2_smoke/
 # Journals and locks support local resume; completed result.json/CSVs are evidence.
 results/paper/**/.run.lock
 results/paper/**/events.jsonl
+# M2 (Drop 5): per-case tick logs are regenerable from the committed source, configs and
+# seeds; episodes.csv and the manifests carry every reported metric. Only the selected
+# (best.*) checkpoints of final training runs are evidence and evaluation inputs.
+results/paper/m2/**/cases/
+results/paper/m2/**/final.json
+results/paper/m2/**/final.npz
+results/paper/m2/pilot-*/**/best*.json
+results/paper/m2/pilot-*/**/best*.npz

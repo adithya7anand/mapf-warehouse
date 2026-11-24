@@ -162,3 +162,15 @@ expected pair lacks a complete measurement. It records unusable seeds rather
 than silently dropping timeouts. Confidence intervals from two pilot seeds
 are descriptive checks, not strong research evidence. The plotting helper
 uses one Matplotlib style and exports standalone PNG/PDF files.
+
+## Module studies built on the harness
+
+M1 (Drop 4) and M2 (Drop 5) add their own stages on top of these interfaces:
+
+- `m1`: estimator, learning and sensing studies; see [m1_experiments.md](m1_experiments.md).
+- `m2 --stage train|eval-config|evaluate|report`: learner training on the small map with
+  validation-selected checkpoints, a frozen held-out case list, evaluation through
+  `run_batch` plus decision diagnostics, and E4/E5 figures. See
+  [m2_experiments.md](m2_experiments.md). Training records each run's status
+  (`complete`, `training_timeout`, `budget_timeout`, `not_run_budget`, `error`) and
+  keeps partial logs and checkpoints when a run is cut off.

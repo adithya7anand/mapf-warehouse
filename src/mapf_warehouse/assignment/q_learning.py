@@ -136,6 +136,35 @@ class TabularQLearning(AssignmentPolicy):
         self.last_episode_truncated = not environment.done
         return total_reward
 
+    def checkpoint_payload(self) -> dict[str, object]:
+        """Return the JSON checkpoint read by the experiment harness.
+
+        Rows hold ``state`` and ``action`` lists and a numeric ``value``; rows
+        are sorted so identical tables serialize identically.
+        """
+        rows = [
+            {"state": list(state), "action": list(action), "value": float(value)}
+            for (state, action), value in self.q_values.items()
+        ]
+        rows.sort(key=lambda row: (repr(row["state"]), repr(row["action"])))
+        return {
+            "format": "tabular-q-v1",
+            "learning_rate": self.learning_rate,
+            "discount": self.discount,
+            "steps": self.steps,
+            "q_values": rows,
+        }
+
+    def load_checkpoint_payload(self, payload: dict[str, object]) -> None:
+        """Replace the Q-table with rows from :meth:`checkpoint_payload`."""
+        table: dict[_TableKey, float] = {}
+        for row in payload["q_values"]:  # type: ignore[union-attr]
+            value = float(row["value"])
+            if not isfinite(value):
+                raise ValueError("tabular checkpoint values must be finite")
+            table[(tuple(row["state"]), tuple(row["action"]))] = value
+        self.q_values = table
+
     def _value(
         self,
         context: AssignmentDecisionContext,

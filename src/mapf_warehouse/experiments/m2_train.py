@@ -1,0 +1,365 @@
+"""E4 training stage: train learners on the small map; select checkpoints on validation seeds.
+
+Every run trains in the shared simulator (hidden congestion, sparse reports, live
+HMM risk, rolling WHCA* and movement delays) built by the experiment runner.
+Training episodes use seeds derived from one protocol training seed and
+alternate the configured loads. Greedy validation rollouts on the reserved
+validation seeds choose the retained checkpoint; held-out seeds are never used.
+"""
+
+import fcntl
+import json
+import logging
+import os
+import subprocess
+from datetime import UTC, datetime
+from pathlib import Path
+from time import perf_counter
+
+from mapf_warehouse.assignment.baselines import NearestRobotGreedy, RiskAwareGreedy
+from mapf_warehouse.assignment.double_dqn import DoubleDQNAgent
+from mapf_warehouse.assignment.dqn import DQNAgent
+from mapf_warehouse.assignment.q_learning import TabularQLearning
+from mapf_warehouse.assignment.state import AssignAction, WaitAction
+from mapf_warehouse.experiments.config import ROOT
+from mapf_warehouse.experiments.m2_config import M2Config
+from mapf_warehouse.experiments.runner import build_environment
+from mapf_warehouse.experiments.storage import atomic_json, provenance, write_csv
+from mapf_warehouse.simulation.deadlines import DeadlineExceeded, deadline
+
+TERMINAL = ("complete", "training_timeout", "episode_timeout", "planning_timeout",
+            "budget_timeout", "not_run_budget", "error")
+
+
+def make_learner(spec: dict, seed: int, config: M2Config):
+    """Construct a learner; epsilon decays over half the training steps unless set."""
+    hyperparameters = dict(spec["hyperparameters"])
+    decay_steps = max(1, config.episodes * config.horizon // 2)
+    if spec["algorithm"] == "tabular":
+        if "epsilon_decay" not in hyperparameters:
+            start = float(hyperparameters.get("epsilon", 1.0))
+            end = float(hyperparameters.get("epsilon_min", 0.05))
+            if not 0 < end <= start:
+                raise ValueError("automatic tabular decay needs 0 < epsilon_min <= epsilon")
+            hyperparameters["epsilon_decay"] = (end / start) ** (1.0 / decay_steps)
+        return TabularQLearning(seed=seed, **hyperparameters)
+    hyperparameters.setdefault("epsilon_decay_steps", decay_steps)
+    agent_class = DoubleDQNAgent if spec["algorithm"] == "double_dqn" else DQNAgent
+    return agent_class(seed=seed, **hyperparameters)
+
+
+def portable_path(path: Path, root: Path) -> str:
+    """Repository-relative when inside the repository (as committed configs need)."""
+    resolved = path.resolve()
+    return str(resolved.relative_to(root.resolve())) if resolved.is_relative_to(root.resolve()) \
+        else str(resolved)
+
+
+def checkpoint_suffix(algorithm: str) -> str:
+    return ".json" if algorithm == "tabular" else ".npz"
+
+
+def save_checkpoint(learner, path: Path) -> None:
+    """Atomic write, so an interrupted run never leaves a truncated checkpoint."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if isinstance(learner, TabularQLearning):
+        # Compact JSON: Q-tables reach millions of characters when indented.
+        temporary = path.with_name(path.name + ".tmp")
+        temporary.write_text(json.dumps(learner.checkpoint_payload(), separators=(",", ":"),
+                                        allow_nan=False))
+        os.replace(temporary, path)
+        return
+    temporary = path.with_name(path.name + ".tmp.npz")
+    learner.save(temporary)
+    os.replace(temporary, path)
+
+
+def table_covers(policy: TabularQLearning, context) -> bool:
+    """Whether any valid action of this decision has a learned table entry."""
+    state = policy._state_key(context)
+    return any((state, policy._action_key(context, action)) in policy.q_values
+               for action in context.valid_actions)
+
+
+def rollout(policy, environment, seed: int, steps: int, *, reference=None) -> dict:
+    """Greedy (exploration-free) episode with decision-level diagnostics.
+
+    ``assignable`` counts decisions where at least one assignment was valid.
+    ``agree`` counts assignable decisions where the policy chose the same action
+    as ``reference`` (nearest-greedy), evaluated counterfactually on the same
+    context without acting on it.
+    """
+    environment.reset(seed=seed)
+    stats = {"reward": 0.0, "ticks": 0, "assignable": 0, "waits_when_assignable": 0,
+             "agree": 0, "nearest_choice": 0, "table_covered": 0, "completed": 0}
+    for _ in range(steps):
+        context = environment.decision_context()
+        action = policy.select_action(context, explore=False)
+        if any(isinstance(candidate, AssignAction) for candidate in context.valid_actions):
+            stats["assignable"] += 1
+            stats["waits_when_assignable"] += isinstance(action, WaitAction)
+            if reference is not None:
+                stats["agree"] += reference.select_action(context) == action
+            stats["nearest_choice"] += action == context.valid_actions[0]
+            if isinstance(policy, TabularQLearning):
+                stats["table_covered"] += table_covers(policy, context)
+        transition = environment.step(action)
+        stats["reward"] += transition.reward
+        stats["ticks"] += 1
+        stats["completed"] += len(transition.info["completed_task_ids"])
+        if transition.done:
+            break
+    final = environment.observation()
+    stats["final_backlog"] = len(final.pending_tasks) + sum(not r.idle for r in final.robots)
+    return stats
+
+
+class Validator:
+    """Greedy rollouts on every validation seed under every configured load."""
+
+    def __init__(self, config: M2Config, root: Path = ROOT):
+        self.config = config
+        self.environments = {
+            name: build_environment(config.episode_config("small", rate, config.validation_seeds[0]),
+                                    root)[0]
+            for name, rate in config.loads
+        }
+
+    def score(self, policy) -> tuple[float, list[dict]]:
+        rows = []
+        reference = NearestRobotGreedy()
+        for name, _rate in self.config.loads:
+            for seed in self.config.validation_seeds:
+                with deadline(self.config.episode_timeout_seconds, "episode_timeout"):
+                    stats = rollout(policy, self.environments[name], seed, self.config.horizon,
+                                    reference=reference)
+                rows.append({"load": name, "validation_seed": seed, **stats})
+        return sum(row["reward"] for row in rows) / len(rows), rows
+
+
+def baseline_scores(config: M2Config, validator: Validator) -> list[dict]:
+    rows = []
+    for name, policy in (("nearest", NearestRobotGreedy()),
+                         ("risk_aware", RiskAwareGreedy(config.policy_risk_weight))):
+        mean, details = validator.score(policy)
+        rows.extend({"policy": name, "validation_mean_reward": mean, **row} for row in details)
+    return rows
+
+
+def train_run(config: M2Config, spec: dict, training_seed: int, directory: Path,
+              seconds: float, root: Path = ROOT) -> dict:
+    """Train one learner/seed pair; keep partial logs and checkpoints on timeout."""
+    directory.mkdir(parents=True, exist_ok=False)
+    started = perf_counter()
+    training_rows, validation_rows = [], []
+    # The best checkpoint's file name carries its episode, and the previous best is
+    # removed only after the record is updated, so an interruption at any point
+    # leaves the recorded episode and its file consistent.
+    best = {"score": None, "episode": None, "path": None}
+    status, error = "complete", None
+    suffix = checkpoint_suffix(spec["algorithm"])
+    final_path = directory / f"final{suffix}"
+    events = (directory / "events.jsonl").open("a")
+    try:
+        with deadline(seconds, "training_timeout"):
+            learner = make_learner(spec, training_seed, config)
+            first_seed = config.training_episode_seed(training_seed, 0)
+            environments = {
+                name: build_environment(config.episode_config("small", rate, first_seed), root)[0]
+                for name, rate in config.loads
+            }
+            validator = Validator(config, root)
+            for episode in range(config.episodes):
+                load, _rate = config.training_load(episode)
+                seed = config.training_episode_seed(training_seed, episode)
+                episode_started = perf_counter()
+                with deadline(config.episode_timeout_seconds, "episode_timeout"):
+                    training_return = learner.train_episode(environments[load], seed=seed,
+                                                            max_steps=config.horizon)
+                row = {
+                    "episode": episode + 1, "load": load, "training_return": training_return,
+                    "epsilon": float(learner.epsilon), "truncated": learner.last_episode_truncated,
+                    "seconds": perf_counter() - episode_started,
+                }
+                training_rows.append(row)
+                events.write(json.dumps({"training": row}) + "\n")
+                if (episode + 1) % config.validation_every == 0 or episode + 1 == config.episodes:
+                    score, details = validator.score(learner)
+                    assignable = sum(d["assignable"] for d in details)
+                    summary = {
+                        "episode": episode + 1, "validation_mean_reward": score,
+                        "wait_rate_when_assignable":
+                            sum(d["waits_when_assignable"] for d in details) / assignable
+                            if assignable else None,
+                        "agreement_with_nearest":
+                            sum(d["agree"] for d in details) / assignable if assignable else None,
+                        "validation_completed": sum(d["completed"] for d in details),
+                        "validation_final_backlog": sum(d["final_backlog"] for d in details),
+                    }
+                    validation_rows.append(summary)
+                    events.write(json.dumps({"validation": summary}) + "\n")
+                    events.flush()
+                    if best["score"] is None or score > best["score"]:
+                        path = directory / f"best-ep{episode + 1:05d}{suffix}"
+                        save_checkpoint(learner, path)
+                        previous = best["path"]
+                        best = {"score": score, "episode": episode + 1, "path": path}
+                        if previous is not None:
+                            previous.unlink(missing_ok=True)
+            save_checkpoint(learner, final_path)
+    except DeadlineExceeded as exc:
+        status, error = exc.kind, str(exc)
+    except Exception as exc:
+        # Retained as an explicit failed run (never silently retried); the CLI exits nonzero.
+        logging.getLogger(__name__).exception("M2 training run %s-%s failed",
+                                              spec["name"], training_seed)
+        status, error = "error", f"{type(exc).__name__}: {exc}"
+    finally:
+        events.close()
+    write_csv(directory / "training.csv", training_rows)
+    write_csv(directory / "validation.csv", validation_rows)
+    result = {
+        "status": status, "error": error, "learner": spec["name"], "algorithm": spec["algorithm"],
+        "training_seed": training_seed, "episodes_completed": len(training_rows),
+        "validation_points": len(validation_rows),
+        "selected_episode": best["episode"], "selected_validation_mean_reward": best["score"],
+        "final_validation_mean_reward":
+            validation_rows[-1]["validation_mean_reward"] if validation_rows else None,
+        "selected_checkpoint": portable_path(best["path"], root)
+        if best["path"] is not None and best["path"].exists() else None,
+        "final_checkpoint": portable_path(final_path, root) if final_path.exists() else None,
+        "hidden_size": spec["hyperparameters"].get("hidden_size", 32),
+        "runtime_seconds": perf_counter() - started,
+    }
+    atomic_json(directory / "result.json", result)
+    return result
+
+
+def _check_final(config: M2Config, source: dict, root: Path) -> None:
+    if source["source_dirty"]:
+        raise ValueError("final M2 training requires the approved local source/config commit")
+    for path in config.inputs(root):
+        if not path.resolve().is_relative_to(root.resolve()):
+            raise ValueError("final M2 inputs must be committed inside the repository")
+        tracked = subprocess.run(["git", "ls-files", "--error-unmatch",
+                                  str(path.resolve().relative_to(root.resolve()))],
+                                 cwd=root, capture_output=True, check=False)
+        if tracked.returncode:
+            raise ValueError("final M2 inputs must be committed inside the repository")
+    protocol = json.loads((root / "configs/experiments/protocol.json").read_text())
+    splits = protocol["seed_splits"]
+    for field, split in (("training_seeds", "training"), ("validation_seeds", "validation"),
+                         ("evaluation_seeds", "evaluation")):
+        if not set(getattr(config, field)) <= set(splits[split]):
+            raise ValueError(f"M2 {field} must come from the protocol {split} split")
+    paths = subprocess.check_output(["git", "ls-files", "configs/experiments"], cwd=root,
+                                    text=True).splitlines()
+    if not any(json.loads((root / p).read_text()) == config.to_dict()
+               for p in paths if p.endswith(".json")):
+        raise ValueError("final M2 configuration must exactly match a committed JSON file")
+
+
+def run_training(config: M2Config, output: Path, *, purpose: str = "pilot", resume: bool = False,
+                 root: Path = ROOT) -> dict:
+    """Train every learner/seed pair under one budget; resumable after interruption."""
+    if purpose not in ("smoke", "pilot", "final"):
+        raise ValueError("invalid M2 purpose")
+    source = provenance([config], root)
+    if purpose == "final":
+        _check_final(config, source, root)
+    output = output.resolve()
+    if resume:
+        if not (output / "manifest.json").exists():
+            raise ValueError("resume needs an existing M2 manifest")
+    else:
+        output.mkdir(parents=True, exist_ok=False)
+    with (output / ".run.lock").open("w") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise RuntimeError("another process is writing this M2 run") from exc
+        if resume:
+            manifest = json.loads((output / "manifest.json").read_text())
+            if manifest["config"] != config.to_dict() or manifest["purpose"] != purpose:
+                raise ValueError("resume config/purpose mismatch")
+            for key in ("source_sha256", "input_sha256", "python", "packages"):
+                if manifest["provenance"][key] != source[key]:
+                    raise ValueError(f"resume {key} mismatch; start a new run")
+        else:
+            baseline_started = perf_counter()
+            baseline_status = "complete"
+            try:
+                with deadline(config.budget_seconds, "budget_timeout"):
+                    validator = Validator(config, root)
+                    baselines = baseline_scores(config, validator)
+            except DeadlineExceeded as exc:
+                baseline_status, baselines = exc.kind, []
+            write_csv(output / "baseline_validation.csv", baselines)
+            manifest = {
+                "schema_version": 1, "purpose": purpose, "config": config.to_dict(),
+                "created_utc": datetime.now(UTC).isoformat(), "provenance": source,
+                "selection_metric": "validation_mean_reward (mean total reward over validation "
+                                    "seeds x loads; higher is better)",
+                "baseline_validation_mean_reward": {
+                    name: next((r["validation_mean_reward"] for r in baselines if r["policy"] == name), None)
+                    for name in ("nearest", "risk_aware")
+                },
+                "baseline_status": baseline_status,
+                "baseline_seconds": perf_counter() - baseline_started,
+                "spent_seconds": perf_counter() - baseline_started,
+                "runs": [{"id": f"{spec['name']}-{seed}", "learner": spec["name"],
+                          "algorithm": spec["algorithm"], "training_seed": seed,
+                          "status": "pending", "attempts": []}
+                         for spec in config.learners for seed in config.training_seeds],
+            }
+            atomic_json(output / "config.json", config.to_dict())
+        atomic_json(output / "manifest.json", manifest)
+        specs = {spec["name"]: spec for spec in config.learners}
+        for run in manifest["runs"]:
+            if run["status"] == "running":
+                # Interrupted attempt: recover a written result, otherwise charge the
+                # full run allowance (its true cost is unknown) and rerun separately.
+                last = output / run["attempts"][-1]["directory"] / "result.json"
+                if last.exists():
+                    recovered = json.loads(last.read_text())
+                    run["status"] = recovered["status"]
+                    run["attempts"][-1]["status"] = recovered["status"]
+                    for key in ("selected_checkpoint", "final_checkpoint", "selected_episode",
+                                "selected_validation_mean_reward", "final_validation_mean_reward",
+                                "hidden_size", "episodes_completed"):
+                        run[key] = recovered[key]
+                    manifest["spent_seconds"] += recovered["runtime_seconds"]
+                else:
+                    run["attempts"][-1]["status"] = "interrupted"
+                    manifest["spent_seconds"] += config.run_timeout_seconds
+                atomic_json(output / "manifest.json", manifest)
+            if run["status"] in TERMINAL:
+                continue
+            remaining = config.budget_seconds - manifest["spent_seconds"]
+            if remaining <= 0:
+                run["status"] = "not_run_budget"
+                atomic_json(output / "manifest.json", manifest)
+                continue
+            limit = min(config.run_timeout_seconds, remaining)
+            attempt = output / "runs" / run["id"] / f"attempt-{len(run['attempts']) + 1:03d}"
+            run["status"] = "running"
+            run["attempts"].append({"directory": str(attempt.relative_to(output)),
+                                    "started_utc": datetime.now(UTC).isoformat()})
+            atomic_json(output / "manifest.json", manifest)
+            result = train_run(config, specs[run["learner"]], run["training_seed"], attempt,
+                               limit, root)
+            if result["status"] == "training_timeout" and limit < config.run_timeout_seconds:
+                result["status"] = "budget_timeout"
+                atomic_json(attempt / "result.json", result)
+            run["status"] = result["status"]
+            run["attempts"][-1].update({"finished_utc": datetime.now(UTC).isoformat(),
+                                        "status": result["status"]})
+            for key in ("selected_checkpoint", "final_checkpoint", "selected_episode",
+                        "selected_validation_mean_reward", "final_validation_mean_reward",
+                        "hidden_size", "episodes_completed"):
+                run[key] = result[key]
+            manifest["spent_seconds"] += result["runtime_seconds"]
+            atomic_json(output / "manifest.json", manifest)
+        write_csv(output / "runs.csv", [{k: v for k, v in r.items() if k != "attempts"}
+                                        for r in manifest["runs"]])
+        return manifest

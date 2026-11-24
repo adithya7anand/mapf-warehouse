@@ -1,6 +1,6 @@
 # Submission scope and experiment budget
 
-**Prepared:** 2026-11-21; **updated:** 2026-11-23. **Execution:** Drop 3 pilot complete;
+**Prepared:** 2026-11-21; **updated:** 2026-11-24. **Execution:** Drop 3 pilot complete;
 Drop 4 M1 core complete; held-out system evaluation has not started.
 These are proposed local compute limits, not measurements of required runtime.
 The timing pilot in Drop 3 will select the final configurations before held-out
@@ -23,6 +23,14 @@ allocation. The refinement consumed 546.5 seconds and held-out execution
 561.5 seconds, for **1,316.1 seconds (21.9 minutes)** across the three runs.
 All 245 final jobs completed. See the [acceptance record](drop04_acceptance.md)
 for outcomes and retained failures of convergence/parameter recovery.
+
+Drop 5 completed a 12.5-second capacity pilot and 2,062.1 seconds of learner
+pilot runs. The [M2 configuration](../configs/experiments/m2_study.json) permits
+5,400 seconds for nine final training runs; the 330-case E5 stage, including
+diagnostic replays, is capped at 6,600 seconds. This leaves about 325 seconds
+for previously unmetered pilot baseline/setup work within the four-hour drop
+allocation. Pilot timing projects roughly 68 minutes of final training. The
+user approved local source/model/config/results commits and the study on Nov 24.
 
 ## Scope decisions
 

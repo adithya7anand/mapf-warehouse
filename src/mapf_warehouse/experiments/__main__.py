@@ -14,9 +14,16 @@ from mapf_warehouse.experiments.storage import atomic_json, batch_results, run_b
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("name", choices=(*PROFILES, "m1"))
+    parser.add_argument("name", choices=(*PROFILES, "m1", "m2"))
     parser.add_argument("--smoke", action="store_true")
-    parser.add_argument("--config", type=Path, help="JSON M1Config object for m1; list of EpisodeConfig objects otherwise")
+    parser.add_argument("--config", type=Path, help="JSON M1Config/M2Config object for m1/m2 "
+                        "(an EpisodeConfig list for m2 --stage evaluate); list of EpisodeConfig "
+                        "objects otherwise")
+    parser.add_argument("--stage", choices=("train", "eval-config", "evaluate", "report"),
+                        default="train", help="m2 only")
+    parser.add_argument("--training-output", type=Path, help="m2: finished training directory")
+    parser.add_argument("--evaluation-output", type=Path, help="m2 report: evaluation directory")
+    parser.add_argument("--write", type=Path, help="m2 eval-config: destination JSON")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--purpose", choices=("pilot", "final"), default="pilot")
     parser.add_argument("--budget-seconds", type=float)
@@ -46,6 +53,9 @@ def main() -> None:
         if any(c["status"] != "complete" for c in manifest["jobs"]):
             raise SystemExit(1)
         return
+    if args.name == "m2":
+        _m2(args, parser, purpose, output)
+        return
     configs = ([EpisodeConfig(**row) for row in json.loads(args.config.read_text())]
                if args.config else profile_configs(args.name, smoke=args.smoke))
     budget = args.budget_seconds if args.budget_seconds is not None else 3600
@@ -65,6 +75,50 @@ def main() -> None:
     if any(c["status"] in ("error", "episode_timeout", "planning_timeout", "budget_timeout",
                            "not_run_budget", "step_cap") for c in manifest["cases"]):
         raise SystemExit(1)
+
+
+def _m2(args, parser, purpose: str, output: Path) -> None:
+    """Training, evaluation-config generation, held-out evaluation and reporting."""
+    from mapf_warehouse.experiments.m2_config import M2Config, smoke_config
+    from mapf_warehouse.experiments.m2_eval import (
+        run_evaluation,
+        write_evaluation_config,
+    )
+    from mapf_warehouse.experiments.m2_report import summarize_m2
+    from mapf_warehouse.experiments.m2_train import run_training
+
+    def m2_config():
+        config = (smoke_config() if args.smoke else
+                  M2Config(**json.loads(args.config.read_text())) if args.config else M2Config())
+        if args.budget_seconds is not None:
+            config = replace(config, budget_seconds=min(config.budget_seconds, args.budget_seconds))
+        return config
+
+    if args.stage == "train":
+        manifest = run_training(m2_config(), output, purpose=purpose, resume=args.resume)
+        summarize_m2(output, plots=args.plot)
+        print(output)
+        if any(run["status"] != "complete" for run in manifest["runs"]):
+            raise SystemExit(1)
+    elif args.stage == "eval-config":
+        if not (args.training_output and args.write):
+            parser.error("eval-config needs --config/--smoke, --training-output and --write")
+        count = write_evaluation_config(m2_config(), args.training_output, args.write)
+        print(f"{count} cases -> {args.write}")
+    elif args.stage == "evaluate":
+        if not args.config:
+            parser.error("evaluate needs --config with an EpisodeConfig list")
+        cases = [EpisodeConfig(**row) for row in json.loads(args.config.read_text())]
+        budget = args.budget_seconds if args.budget_seconds is not None else 5400
+        manifest = run_evaluation(cases, output, purpose=purpose, budget_seconds=budget,
+                                  resume=args.resume)
+        print(output)
+        if any(c["status"] not in ("complete", "horizon_reached") for c in manifest["cases"]):
+            raise SystemExit(1)
+    else:
+        if not args.training_output:
+            parser.error("report needs --training-output")
+        print(summarize_m2(args.training_output, args.evaluation_output, plots=True))
 
 
 if __name__ == "__main__":
