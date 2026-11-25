@@ -1,8 +1,8 @@
 # Submission scope and experiment budget
 
 **Prepared:** 2026-11-21; **updated:** 2026-11-24. **Execution:** Drop 3 pilot complete;
-Drop 4 M1 and Drop 5 M2 cores complete; Drop 6 M3 pilots complete;
-held-out routing and system evaluations have not started.
+Drop 4 M1, Drop 5 M2 and Drop 6 M3 cores complete; the held-out system
+evaluation has not started.
 These are proposed local compute limits, not measurements of required runtime.
 The timing pilot in Drop 3 will select the final configurations before held-out
 evaluation. The drop numbering follows [the completion plan](completion_plan.md).
@@ -38,12 +38,11 @@ training cap and the evaluation cap remains 6,600 seconds. See the
 The user approved local source/model/config/results commits and the study on Nov 24.
 
 Drop 6 ran two validation pilots: 610.4 runner-seconds (68 jobs) and
-636.1 runner-seconds (76 jobs, final code). The
-[M3 configuration](../configs/experiments/m3_study.json) caps the held-out
-study at 5,600 seconds. The metered Drop 6 total therefore cannot exceed
-6,846.5 seconds (114.1 minutes) of its two-hour allocation. The pilots project about
-70 minutes for the 550 held-out jobs. See the
-[acceptance record](drop06_acceptance.md); the held-out study has not run.
+636.1 runner-seconds (76 jobs, final code). The held-out study used 4,372.5
+of its 5,600-second cap ([M3 configuration](../configs/experiments/m3_study.json)).
+The metered Drop 6 total is **5,619.0 seconds (93.7 minutes)** of its two-hour
+allocation. All 550 held-out jobs ran; 7 live episodes reached the step cap.
+See the [acceptance record](drop06_acceptance.md).
 
 ## Scope decisions
 

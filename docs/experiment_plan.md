@@ -31,8 +31,8 @@ separate because its training and execution settings differ.
 Drop 6 adds [M3 E6–E8 methods](m3_experiments.md), the
 [frozen configuration](../configs/experiments/m3_study.json) and the
 [acceptance record](drop06_acceptance.md). Two validation pilots are saved
-under `results/paper/m3/pilot-v1/` and `pilot-v2/`. The held-out study
-(`results/paper/m3/heldout-v1/`) waits for the local source/config commit.
+under `results/paper/m3/pilot-v1/` and `pilot-v2/`. The completed held-out
+study (550 jobs) and its five figures are under `results/paper/m3/heldout-v1/`.
 Older M3 outputs below describe the routing code before Drop 2.
 
 This project evaluates probabilistic estimation, task assignment, and MAPF

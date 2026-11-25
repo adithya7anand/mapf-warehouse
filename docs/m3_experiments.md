@@ -1,8 +1,9 @@
 # M3 routing experiments (Drop 6: E6–E8)
 
 **Owner:** Minseong Kim (module); prepared 2026-11-24 on `submission-drops`.
-**Status:** methods, validation pilot and frozen configuration prepared;
-held-out execution waits for the local source/config commit. Results go in the
+**Status:** complete. The frozen configuration ran from clean source
+`2e2f82c` on 2026-11-25: 550 held-out jobs, 543 completed and 7 live episodes
+capped. Results, figures and limits are in the
 [acceptance record](drop06_acceptance.md).
 
 The `m3` command runs three studies on the planners corrected in
@@ -24,8 +25,9 @@ uv run python -m mapf_warehouse.experiments m3 \
   --config configs/experiments/m3_pilot.json \
   --output results/paper/m3/my-pilot --budget-seconds 900 --plot
 
-# Held-out study: only after the reviewed source and configuration are committed.
-# caffeinate (macOS) keeps the machine awake; the wall-clock timers count sleep time.
+# Held-out study (completed as heldout-v1; use a new output directory to rerun).
+# It needs committed source and configuration. caffeinate (macOS) keeps the
+# machine awake, because the wall-clock timers count sleep time.
 caffeinate -i uv run python -m mapf_warehouse.experiments m3 \
   --config configs/experiments/m3_study.json --purpose final \
   --output results/paper/m3/heldout-v1 --plot

@@ -82,14 +82,15 @@ state-visibility contracts.
   [methods](docs/m2_experiments.md) and [acceptance record](docs/drop05_acceptance.md).
   DQN/Double DQN did not beat both greedy baselines under heavy load; all
   negative results and unfinished-task counts are retained.
-- **Drop 6 M3:** one-shot routing under live hidden congestion (E6), one-factor
-  routing sweeps and a replication of the historical high-`beta` WHCA* failure
-  (E7), and small-window CBS references (E8) are implemented and piloted on
-  validation seeds. See the [methods](docs/m3_experiments.md) and
-  [acceptance record](docs/drop06_acceptance.md). A lone robot with fixed risk
-  always arrives when `beta * (risk range) < 1`; above that bound, the finite
-  window can postpone a risky crossing without limit, as the high-`beta`
-  replays show. The held-out study has not run yet.
+- **Drop 6 M3:** the held-out routing core is complete: 280 live one-shot
+  episodes (E6), 160 one-factor sweep episodes and a replication of the
+  historical high-`beta` failure (E7), and 500 small-window CBS references
+  (E8), with five PNG/PDF figures. See the [methods](docs/m3_experiments.md)
+  and [acceptance record](docs/drop06_acceptance.md). Planner choice changed
+  runtime more than path cost; `beta = 0.3` with live M1 risk cut the sum of
+  costs by 6–8%. A lone robot with fixed risk always arrives when
+  `beta * (risk range) < 1`; above that bound the finite window can postpone a
+  risky crossing without limit. Seven capped episodes are retained.
 
 ## Setup
 

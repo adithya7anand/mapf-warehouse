@@ -1,0 +1,59 @@
+{
+  "audit": {
+    "jobs": 550,
+    "job_statuses": {
+      "complete": 543,
+      "step_cap": 7
+    },
+    "job_statuses_by_kind": {
+      "live": {
+        "complete": 433,
+        "step_cap": 7
+      },
+      "static": {
+        "complete": 10
+      },
+      "small": {
+        "complete": 100
+      }
+    },
+    "committed_collisions": 0,
+    "prevented_execution_conflicts": 64,
+    "hidden_digest_groups": 20,
+    "hidden_digest_checkpoints_compared": 93,
+    "hidden_digest_mismatches": 0,
+    "runner_seconds": 4372.499184927437,
+    "runner_seconds_by_study_kind": {
+      "E7_static": 73.35740704194177,
+      "E8_small": 106.21948133374099,
+      "E6_live": 2371.206034258241,
+      "E7_live": 1821.7162622935139
+    },
+    "source_commit": "2e2f82c56668035c8c9f06afa30cdf02b990f93b",
+    "source_dirty": false,
+    "purpose": "final"
+  },
+  "e7_static_check": {
+    "failed_jobs": [],
+    "runs": 200,
+    "window_runs": 160,
+    "guaranteed_window_runs": 80,
+    "guaranteed_window_runs_not_complete": 0,
+    "unguaranteed_window_runs": 80,
+    "unguaranteed_window_cycles": 76,
+    "window_cycles": 76,
+    "window_cycles_with_risk_only_lone_cycle": 76,
+    "full_trip_runs": 40,
+    "full_trip_complete": 40
+  },
+  "e8_check": {
+    "instances": 500,
+    "failed_jobs": [],
+    "cbs_statuses": {
+      "complete": 485,
+      "no_solution": 15
+    },
+    "ratio_below_one": 0,
+    "full_trip_bound_exceeded": 0
+  }
+}

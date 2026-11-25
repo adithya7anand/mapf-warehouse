@@ -22,7 +22,7 @@ sweeps are targets, not an obligation to exceed the bounded compute budget.
 | 3 | Shared experiment harness and statistics | all | Nov 25–26 | implemented and verified Nov 23; locally committed (`bb4e073`) |
 | 4 | M1 estimation experiments | Adithya | Nov 27–28 | completed Nov 23: five-seed held-out core, 245/245 jobs; source `1409f35`, results in follow-up commit |
 | 5 | M2 assignment experiments | Soham | Nov 29–Dec 1 | core complete Nov 24: nine training runs, 330/330 held-out cases, 90/90 replays; source `fd1f18c`, models/grid `0975472`, results in closing commit |
-| 6 | M3 routing experiments | Minseong | Dec 2–3 | prepared Nov 24: source, tests and two validation pilots; held-out study waits for the local source/config commit |
+| 6 | M3 routing experiments | Minseong | Dec 2–3 | core complete Nov 25: 550/550 held-out jobs (543 complete, 7 capped) from source `2e2f82c`; results in closing commit |
 | 7 | System-level experiment | all | Dec 4–6 | pending |
 | 8 | Paper: template, background and methods | all | Dec 7–9 | pending |
 | 9 | Paper: experiments, results and conclusion | all | Dec 10–12 | pending |
@@ -34,7 +34,7 @@ Dec 15 is kept free as a buffer. Drops 4, 5 and 6 touch separate modules, so the
 
 - Commit messages start with the drop number: `drop-02: fix CA* goal conflicts`. A drop may have several commits.
 - Code drops end with appropriate tests, a clean `ruff check .`, and an updated progress row. Documentation-only supplements use link/diff checks; full regression is required again when code changes or at release. Annotated tags mark accepted milestones and are never moved to hide follow-up changes.
-- Present the reviewed diff/checks and ask before staging or making local commits. On Nov 23 the user approved local commits for the reviewed Drops 1–4 changes and the frozen M1 held-out study. On Nov 24 the user approved Drop 5 source, checkpoint/config and results commits plus the full frozen study. These approvals do not include merging, tagging, or pushing. The existing `drop-01` tag remains the hygiene checkpoint.
+- Present the reviewed diff/checks and ask before staging or making local commits. On Nov 23 the user approved local commits for the reviewed Drops 1–4 changes and the frozen M1 held-out study. On Nov 24 the user approved Drop 5 source, checkpoint/config and results commits plus the full frozen study, and later the Drop 6 source/config and results commits plus its held-out run. These approvals do not include merging, tagging, or pushing. The existing `drop-01` tag remains the hygiene checkpoint.
 - Final paper results live under `results/paper/<experiment>/`, which is version-controlled. Each run writes CSV files, a `config.json` with its seeds and parameters, and the git commit it ran from.
 - Experiment runs saved anywhere else under `results/` stay local unless `.gitignore` names them.
 
@@ -145,12 +145,18 @@ and [acceptance record](drop06_acceptance.md) define a bounded study.
 E6 executes one-shot instances under live congestion (k ∈ {4, 8}, both maps,
 10 instances, no/HMM/oracle risk). E7 varies one factor at a time and
 replicates the historical high-`beta` failure on static risk. E8 compares
-planners with CBS on 500 small-window instances. Prepared Nov 24: 396 tests
-pass and two validation pilots completed. The high-`beta` failure is
-explained: the finite window has no risk in its terminal cost, so a robot can
-postpone a risky crossing without limit. A lone robot with fixed risk always
-arrives when `beta * (rho_max - rho_min) < 1`. The held-out study waits for
-the local source/config commit; k ≥ 12 is outside the budgeted core.
+planners with CBS on 500 small-window instances. 396 tests pass. All 550
+held-out jobs ran from source `2e2f82c` (543 complete, 7 capped; 93.7 metered
+minutes including two pilots). Planner choice changed runtime more than path
+cost. `beta = 0.3` with live M1 risk cut the sum of costs by 6–8%; `beta ≥ 2`
+raised it sharply. The high-`beta` failure is explained: the finite window
+has no risk in its terminal cost, so a robot can postpone a risky crossing
+without limit. A lone robot with fixed risk always arrives when
+`beta * (rho_max - rho_min) < 1`. Windowed ECBS fails the same way;
+full-trip ECBS does not. On dense small windows, rolling planners can cycle
+even without risk. k ≥ 12 stayed outside the budgeted core. On Nov 24 the
+user approved the local commits and held-out run; nothing is merged, tagged
+or pushed.
 
 - **E6, scaling.** Compare CA\*, WHCA\* and the documented ECBS variant on both maps. Core fleets are 4 and 8 with selected scenarios; expansion toward k ∈ {4, 8, 12, 16, 20} and all 25 scenario files is subject to budget. Report success rate, sum of costs, runtime, and defined stall diagnostics; do not call timeouts or finite stalls proven deadlocks.
 - **E7, parameter sweeps.** Sweep w ∈ {4, 8, 16}, h ∈ {1, 2, 4}, w_ECBS ∈ {1.1, 1.2, 1.5} and β ∈ {0, 1, 2, 5}. Find out why rolling WHCA\* returns no solution at β = 5.

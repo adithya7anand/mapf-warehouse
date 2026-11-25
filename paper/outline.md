@@ -132,8 +132,18 @@ window. State only guarantees established for the implemented variant and
 cost/objective; a small-instance test is not a proof of a general bound.
 
 **Inputs:** [routing implementation](../src/mapf_warehouse/algorithms/),
+[Drop 6 methods](../docs/m3_experiments.md),
+[Drop 6 acceptance and evidence](../docs/drop06_acceptance.md),
 [M3 benchmark](../docs/m3_d5_proposal_map_benchmark.md),
 [congested execution](../docs/m3_congested_execution_step5.md).
+
+Drop 6 supplies the matched E6 scaling study, the E7 sweeps, the explained
+high-`beta` failure and the E8 CBS references. Its
+[tables and figures](../results/paper/m3/heldout-v1/report/) support Figure 5
+and Table 2. State the arrival bound only for one robot with fixed risk. Report
+the capped episodes, the cycles of the rolling planners on dense windows and
+the conditional E8 ratios; the oracle is an information check, not an upper
+bound.
 
 ## 5. Experimental protocol
 
@@ -225,7 +235,9 @@ them with the final experiments rather than silently deleting them:
   throughput or general statistical superiority.
 - Routing timeouts, higher-risk WHCA* failures, execution conflict prevention,
   and any supported-configuration restrictions belong in the results and
-  limitations, not only in repository notes.
+  limitations, not only in repository notes. Drop 6 explains the higher-risk
+  failures (finite-window postponement, shared by windowed ECBS) and records
+  7 capped live episodes and rolling-planner cycles on dense windows.
 - Real warehouse trials and the coupled-HMM stretch goal are outside the
   planned submission scope.
 

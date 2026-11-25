@@ -343,7 +343,7 @@ CONDITION_MARKERS = {"no_risk": "o", "hmm_risk": "s", "oracle_risk": "^"}
 
 
 def plot_e6(live: list[dict], path: Path) -> None:
-    """Per-map panels; points are instance means with +/- one SD across instances."""
+    """Per-map panels; points are instance means, bars span the instance minimum to maximum."""
     rows = [r for r in live if r["study"] == "E6"]
     maps = sorted({r["map_name"] for r in rows})
     fleets = sorted({int(r["fleet"]) for r in rows})
@@ -357,7 +357,7 @@ def plot_e6(live: list[dict], path: Path) -> None:
             for column, (field, label) in enumerate(panels):
                 axis = axes[row_index][column]
                 for offset, (planner, condition) in enumerate(series):
-                    xs, means, spreads = [], [], []
+                    xs, means, lows, highs = [], [], [], []
                     for fleet in fleets:
                         cell = [r for r in rows if r["map_name"] == name and int(r["fleet"]) == fleet
                                 and (r["planner"], r["condition"]) == (planner, condition)]
@@ -367,10 +367,11 @@ def plot_e6(live: list[dict], path: Path) -> None:
                             continue
                         xs.append(fleets.index(fleet) + 0.06 * (offset - (len(series) - 1) / 2))
                         means.append(float(np.mean(values)))
-                        spreads.append(float(np.std(values, ddof=1)) if len(values) > 1
-                                       and field != "success" else 0.0)
+                        spread = field != "success"
+                        lows.append(means[-1] - min(values) if spread else 0.0)
+                        highs.append(max(values) - means[-1] if spread else 0.0)
                     if xs:
-                        axis.errorbar(xs, means, yerr=spreads, color=COLORS[planner],
+                        axis.errorbar(xs, means, yerr=[lows, highs], color=COLORS[planner],
                                       linestyle=CONDITION_STYLE[condition],
                                       marker=CONDITION_MARKERS[condition], markersize=4,
                                       capsize=2, linewidth=1,
@@ -386,6 +387,8 @@ def plot_e6(live: list[dict], path: Path) -> None:
         handles, names = axes[0][0].get_legend_handles_labels()
         fig.legend(handles, names, loc="lower center", ncol=4, fontsize=7, frameon=False,
                    bbox_to_anchor=(0.5, -0.02))
+        fig.suptitle("E6: means over instances; bars show the instance minimum to maximum; "
+                     "time and SOC use completed episodes", fontsize=8)
         fig.tight_layout(rect=(0, 0.07, 1, 1))
         _save(fig, path)
 
