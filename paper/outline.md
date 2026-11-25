@@ -100,8 +100,25 @@ Distinguish independent-motion pretraining, shared-simulator training, and
 proposal-map transfer. Describe checkpoint selection without using test seeds.
 
 **Inputs:** [assignment implementation](../src/mapf_warehouse/assignment/),
+[Drop 5 methods and frozen protocol](../docs/m2_experiments.md),
+[Drop 5 acceptance and evidence](../docs/drop05_acceptance.md),
 [corrected policy comparisons](../docs/m2_d5_proposal_map_eval.md),
 [shared-simulator evaluation](../docs/m2_shared_simulation_step6.md).
+
+Drop 5 supplies three training seeds per learner, 1,000 shared-simulator
+episodes per seed, validation-selected checkpoints and saved learning curves.
+Use those curves for the final E4 account. Historical independent-motion and
+short-training results describe different experiments. Transfer evaluation
+does not imply that the policy was trained on the proposal maps.
+
+The completed E5 grid has 330 cases on three maps/two loads, five task seeds,
+both greedy rules and all nine trained checkpoints. Its
+[tables and figures](../results/paper/m2/e5-v1/report/) support an **unsupported**
+heavy-load superiority conclusion for DQN/Double DQN: mean throughput is lower
+and backlog higher than both greedy baselines in all three heavy-load settings.
+Use the [acceptance record](../docs/drop05_acceptance.md) for conditional
+service-time limits, decision diagnostics and the distinction between bootstrap
+intervals and five-pair sign-test resolution. No held-out tuning was performed.
 
 ### 4.4 Routing and execution
 

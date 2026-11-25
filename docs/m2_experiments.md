@@ -1,9 +1,11 @@
 # M2 assignment experiments (Drop 5: E4–E5)
 
-**Owner:** Soham Bagayatkar (module); prepared for review on 2026-11-24.
-**Status:** implementation, 300-episode validation pilot and frozen final configuration ready for review. Final training and
-held-out evaluation have **not** run; they wait for local commit approval per the
-[protocol](../configs/experiments/protocol.json) and [budget](experiment_budget.md).
+**Owner:** Soham Bagayatkar (module); updated 2026-11-24.
+**Status:** all nine final training runs completed from source `fd1f18c`.
+Selected checkpoints and the 330-case held-out grid are frozen in `0975472`;
+all 330 cases and 90 decision replays completed. The
+[acceptance record](drop05_acceptance.md) records the completed bounded core,
+seven figures, evidence checks and unsupported superiority hypothesis.
 
 ## Questions
 
@@ -83,6 +85,14 @@ Those were chosen in the Drop 3 capacity pilot.
 
 Exploration decays linearly (DQN) or geometrically (tabular) from 1.0 to 0.05 over the first half of training.
 
+The frozen final neural settings are a 32-unit hidden layer in each scorer,
+Adam learning rate 0.001, discount 0.99, replay capacity 10,000, minibatch 32,
+and target synchronization every 100 updates. They use the original squared
+TD-error loss, reward scale 1 and no gradient clipping. Both neural learners
+use 350,000 exploration-decay decisions for the 1,000 × 700-tick schedule.
+Tabular Q uses learning rate 0.1 and discount 0.95. The rejected pilot variants
+are described below; their settings must not be attributed to the final models.
+
 ## Code changes in Drop 5
 
 - **Exploration counter.** `DQNAgent.select_action` previously advanced its decision counter, and therefore its ε schedule, on greedy calls too. Greedy evaluation in the old runners never resumed training, so earlier results are unaffected. Mid-training validation here would have shifted the schedule. Greedy calls now leave it unchanged; a test covers this.
@@ -160,8 +170,8 @@ The final study is [m2_study.json](../configs/experiments/m2_study.json).
   - **Grid:** the small map under both loads, plus both proposal maps under the transfer loads.
   - **Cases:** 3 settings × 2 loads × 5 held-out seeds × 11 policies = 330.
 - **Inference:** learned-policy metrics are averaged over the three training seeds
-  within each held-out seed. They are then compared with nearest-greedy on the same
-  seed against **both nearest and risk-aware greedy**: a paired bootstrap 95%
+  within each held-out seed, then compared on the same seed with
+  **both nearest and risk-aware greedy**: a paired bootstrap 95%
   interval plus an exact sign test, with n = 5 seeds per cell. A task-seed mean
   requires all three trained repeats, and any missing pair suppresses inference
   for that cell. Undefined service time (no completions) stays explicit. Tests
@@ -171,8 +181,15 @@ The final study is [m2_study.json](../configs/experiments/m2_study.json).
   fraction), and decision diagnostics on the small map. The diagnostics are the wait rate
   when an assignment was possible, agreement with nearest-greedy, and table coverage.
 
+Decision diagnostics average per-episode rates within each learner/load cell
+(three training seeds × five task seeds). Agreement compares the nearest
+choice on the learned policy's own decision context, without executing that
+counterfactual action. Table coverage means **at least one valid action** has
+a learned entry; it does not mean every action has been learned. These
+diagnostics include warm-up ticks, unlike the primary operational metrics.
+
 **Transfer caveat:** the tabular learner and both DQNs were trained only on the 6×6 map.
-On the proposal maps, pickup distances are far outside the training range. The tabular
+On the proposal maps, pickup distances can exceed the training range. The tabular
 policy may fall back to nearest-greedy through its tie-break, which is not
 learned behaviour. Table coverage and counterfactual nearest-choice agreement
 are measured on the small map; the frequency of fallback on the proposal maps
@@ -189,7 +206,7 @@ uv run python -m mapf_warehouse.experiments m2 --stage train \
   --config configs/experiments/m2_pilot.json --purpose pilot \
   --output results/paper/m2/pilot-v1 --plot
 
-# After commit approval: final training from the committed config
+# Final training from the committed config (completed; use a new output directory to rerun)
 uv run python -m mapf_warehouse.experiments m2 --stage train \
   --config configs/experiments/m2_study.json --purpose final \
   --output results/paper/m2/train-v1 --plot
@@ -216,11 +233,19 @@ Final training has a 5,400-second batch budget and 1,800 seconds per learner/see
 E5 evaluation, including diagnostic replays, has a 6,600-second budget. Together
 with the 2,074.7 metered pilot seconds, these caps leave about 325 seconds of the
 four-hour allocation for the earlier unmetered baseline/setup work. Pilot timing
-projects about 68 minutes for nine 1,000-episode training runs; this extrapolation
-is not a guarantee. The case manifests retain any timeouts or unrun cases.
+projected about 68 minutes for nine 1,000-episode training runs; actual final
+training, including baseline validation, took **3,850.4 seconds (64.2 minutes)**.
+All nine runs completed 1,000 episodes. Evaluation and decision replays used
+4,427.1 seconds of their 6,600-second cap, with all 330 cases and 90 replays
+complete. Total metered pilot/training/evaluation runtime was 172.5 minutes;
+the early pilot's unmetered baseline/setup overhead remains disclosed.
 
 Checkpoint selection uses the entire 700-tick validation return; E5 operational
 metrics exclude the 100-tick warm-up. Metrics use unscaled simulator rewards.
+`horizon_reached` means the fixed measurement window finished with unfinished
+tasks; it is distinct from a wall timeout or incomplete measurement. Service
+times include tasks completed during measurement, including any that arrived
+during warm-up. Cohort completion instead uses arrivals during measurement.
 Positive training reward scaling leaves an exact discounted objective's policy
 ordering unchanged, but can change an approximate learner's optimization.
 

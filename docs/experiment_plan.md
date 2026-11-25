@@ -18,6 +18,16 @@ Drop 4 adds the [M1 E1–E3 methods](m1_experiments.md),
 observed logs; validation artifacts and the bounded refinement remain separate
 from the held-out study under `results/paper/m1/`.
 
+Drop 5 adds [shared-simulator M2 E4–E5 methods](m2_experiments.md), the
+[training configuration](../configs/experiments/m2_study.json), the
+[frozen held-out grid](../configs/experiments/m2_e5_evaluation.json), and the
+[acceptance record](drop05_acceptance.md). Nine 1,000-episode training runs
+are saved under `results/paper/m2/train-v1/`; the completed 330-case held-out
+comparison and 90 diagnostic replays are under `results/paper/m2/e5-v1/`.
+Seven PNG/PDF figures and complete seed-level comparisons retain the negative
+learned-policy result. The older M2 evidence below remains
+separate because its training and execution settings differ.
+
 This project evaluates probabilistic estimation, task assignment, and MAPF
 routing with synthetic hidden aisle congestion and MovingAI warehouse maps.
 Result files retain configuration, seeds, per-run measurements, and aggregate
@@ -33,6 +43,7 @@ completed missions.
 | M1 sparse proposal-map reports | `examples/evaluate_m1_sparse_proposal_maps.py`; `docs/m1_sparse_report_revalidation.md` | `results/m1_sparse_proposal_maps/` |
 | M2 policy comparisons | `examples/run_m2_d4_multiseed.py`, `examples/run_m2_d5_proposal_map_eval.py`; milestone docs | `results/assignment_experiments/m2_d4_multiseed_reward_fix/`, `m2_d5_proposal_maps_reward_fix/` |
 | M2 live simulation sensitivity | `examples/run_m2_step6_shared_simulation.py`; `docs/m2_shared_simulation_step6.md` | `results/assignment_experiments/m2_step6_shared_simulation/` |
+| Drop 5 M2 final training and held-out policy comparison | `mapf_warehouse.experiments m2`; [acceptance](drop05_acceptance.md) and [methods](m2_experiments.md) | `results/paper/m2/train-v1/`, `results/paper/m2/e5-v1/` |
 | M3 proposal-map planning | D5 benchmark scripts; `docs/m3_d5_proposal_map_benchmark.md` | `results/m3_d5_proposal_maps/` |
 | M3 congestion execution | `examples/evaluate_m3_congested_execution.py`; `docs/m3_congested_execution_step5.md` | `results/m3_congested_execution/` |
 | End-to-end comparison | `examples/run_submission_step7_end_to_end.py`; `docs/end_to_end_step7.md` | `results/end_to_end_step7/` |

@@ -21,7 +21,7 @@ sweeps are targets, not an obligation to exceed the bounded compute budget.
 | 2 | Routing correctness and stall metric | Minseong | Nov 23–24 | implemented and verified Nov 22; locally committed (`5f03c62`) |
 | 3 | Shared experiment harness and statistics | all | Nov 25–26 | implemented and verified Nov 23; locally committed (`bb4e073`) |
 | 4 | M1 estimation experiments | Adithya | Nov 27–28 | completed Nov 23: five-seed held-out core, 245/245 jobs; source `1409f35`, results in follow-up commit |
-| 5 | M2 assignment experiments | Soham | Nov 29–Dec 1 | code and validation pilot verified Nov 24; local commits and full study approved |
+| 5 | M2 assignment experiments | Soham | Nov 29–Dec 1 | core complete Nov 24: nine training runs, 330/330 held-out cases, 90/90 replays; source `fd1f18c`, models/grid `0975472`, results in closing commit |
 | 6 | M3 routing experiments | Minseong | Dec 2–3 | pending |
 | 7 | System-level experiment | all | Dec 4–6 | pending |
 | 8 | Paper: template, background and methods | all | Dec 7–9 | pending |
@@ -34,7 +34,7 @@ Dec 15 is kept free as a buffer. Drops 4, 5 and 6 touch separate modules, so the
 
 - Commit messages start with the drop number: `drop-02: fix CA* goal conflicts`. A drop may have several commits.
 - Code drops end with appropriate tests, a clean `ruff check .`, and an updated progress row. Documentation-only supplements use link/diff checks; full regression is required again when code changes or at release. Annotated tags mark accepted milestones and are never moved to hide follow-up changes.
-- Present the reviewed diff/checks and ask before staging or making local commits. On Nov 23 the user approved local commits for the reviewed Drops 1–4 changes and the frozen M1 held-out study. This approval does not include merging, tagging, or pushing. The existing `drop-01` tag remains the hygiene checkpoint.
+- Present the reviewed diff/checks and ask before staging or making local commits. On Nov 23 the user approved local commits for the reviewed Drops 1–4 changes and the frozen M1 held-out study. On Nov 24 the user approved Drop 5 source, checkpoint/config and results commits plus the full frozen study. These approvals do not include merging, tagging, or pushing. The existing `drop-01` tag remains the hygiene checkpoint.
 - Final paper results live under `results/paper/<experiment>/`, which is version-controlled. Each run writes CSV files, a `config.json` with its seeds and parameters, and the git commit it ran from.
 - Experiment runs saved anywhere else under `results/` stay local unless `.gitignore` names them.
 
@@ -123,9 +123,15 @@ results. Total M1 runner time was 21.9 minutes of the two-hour budget.
 The [methods](m2_experiments.md), [frozen configuration](../configs/experiments/m2_study.json)
 and [acceptance record](drop05_acceptance.md) record 366 passing tests and the
 completed capacity/learner pilots. The selected settings retain original DQN
-and Double-DQN defaults and tabular γ=.95. Final training and the 330-case
-held-out comparison remain unrun. On Nov 24 the user approved local source,
-checkpoint/config and results commits plus the complete frozen study.
+and Double-DQN defaults and tabular γ=.95. All nine final runs completed 1,000
+episodes from source `fd1f18c`; selected models and the 330-case grid were
+committed in `0975472` before held-out execution. All 330 cases and 90 decision
+replays completed, with seven final figures and no incomplete seed groups.
+The learned-policy heavy-load superiority hypothesis is unsupported. Metered
+pilot, training and evaluation runtime was 172.5 minutes of the four-hour
+allocation. On Nov 24 the user approved the local commits and complete study;
+nothing was merged, tagged or pushed. Wider fleet/congestion sweeps and
+proposal-map fine-tuning remain outside this completed bounded core.
 
 - **Training.** Train/fine-tune in the actual shared simulator, starting on the small map. Begin with three training seeds under the fixed wall budget; expand toward five seeds and 1,000–2,000 episodes only if the pilot permits. Verify normalization and exploration-disabled evaluation; diagnose instability before choosing a loss/clipping change. Do not assume evaluation mutates epsilon without checking the implementation.
 - **E4, learning curves.** Plot tabular Q-learning, DQN and Double DQN on the small map: mean return with uncertainty bands across the actual frozen training-seed count (core three; optional five).

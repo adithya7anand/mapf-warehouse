@@ -1,0 +1,75 @@
+{
+  "status": "pass",
+  "input_files": "training manifest + 9 validation CSVs; evaluation manifest + episodes CSV + decision diagnostics CSV",
+  "case_logs_present": false,
+  "simulation_or_training_rerun": false,
+  "report_outcome": {
+    "learning_curve_points": 180,
+    "comparisons": 126,
+    "incomplete_cases": 0,
+    "incomplete_seed_groups": 0
+  },
+  "identical_artifacts": [
+    {
+      "file": "results/paper/m2/train-v1/report/fig_m2_learning_curves.png",
+      "sha256": "49feae7c1f57ccf374afd309bdeb10056e7b859a5ccc1150fa9df5319a2083c6"
+    },
+    {
+      "file": "results/paper/m2/train-v1/report/learning_curves.csv",
+      "sha256": "c34aa5873c3b74c4e3cfce405d2642601189d76310e84c7fb96e27d02687973a"
+    },
+    {
+      "file": "results/paper/m2/e5-v1/report/comparisons.csv",
+      "sha256": "b59a78e3e13689f212dc4af2aa244e2d4bca59dcdc9057ac613a5381adfa35a5"
+    },
+    {
+      "file": "results/paper/m2/e5-v1/report/comparisons.json",
+      "sha256": "c08bfc5cbfc87ee5d8c32d326873c4fc111561b22d347d620f059bd665a05f43"
+    },
+    {
+      "file": "results/paper/m2/e5-v1/report/decision_summary.csv",
+      "sha256": "76854cfb80e58a0d57fd7102c2387e7f0a77c15ce8bc1db8953b994a28a66003"
+    },
+    {
+      "file": "results/paper/m2/e5-v1/report/episodes.csv",
+      "sha256": "fb604437db8e889eec388392e7d19536c30778accbce55bb5b91253d27d7a7b2"
+    },
+    {
+      "file": "results/paper/m2/e5-v1/report/fig_m2_policy_difference_nearest_mean_service_time_completed.png",
+      "sha256": "16df6da5713731972c16cadbacbca6464fc085e176719eed8ad49c56dc0b5fad"
+    },
+    {
+      "file": "results/paper/m2/e5-v1/report/fig_m2_policy_difference_nearest_measurement_backlog_area.png",
+      "sha256": "55d4c177b95632fb37ec8908568ac5cb19527c39f7f3156841326fefc436c81b"
+    },
+    {
+      "file": "results/paper/m2/e5-v1/report/fig_m2_policy_difference_nearest_throughput_per_tick.png",
+      "sha256": "0d0c36532d3b01bbb9f08a41e68771687e8c941d17d217c15c49e9c781531557"
+    },
+    {
+      "file": "results/paper/m2/e5-v1/report/fig_m2_policy_difference_risk_aware_mean_service_time_completed.png",
+      "sha256": "078637c69cf2a3a0c4f08914ebba7ab95c1ae1b52971252832c1e80fb88294af"
+    },
+    {
+      "file": "results/paper/m2/e5-v1/report/fig_m2_policy_difference_risk_aware_measurement_backlog_area.png",
+      "sha256": "a6323d436323d6ecfaf3ff96127b879be646592e4335dc5a8f9bfe8b348ff923"
+    },
+    {
+      "file": "results/paper/m2/e5-v1/report/fig_m2_policy_difference_risk_aware_throughput_per_tick.png",
+      "sha256": "3c285dd6d8bec358024b72c40ab5e04aec82fde1fa6edd1fd247d1b909abeb16"
+    },
+    {
+      "file": "results/paper/m2/e5-v1/report/incomplete.csv",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "results/paper/m2/e5-v1/report/missing_groups.csv",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "results/paper/m2/e5-v1/report/summary.csv",
+      "sha256": "1e4218b4af6ecf8b52c17c026738a84b167e27d6ad2998bd2936d623dff9c2e5"
+    }
+  ],
+  "scope": "CSV/JSON numeric reports and PNGs are byte-identical. PDFs were regenerated but are excluded from byte comparison because of timestamp metadata. This is report regeneration in the current environment, not a fresh-clone installation test."
+}

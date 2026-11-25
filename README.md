@@ -77,9 +77,11 @@ state-visibility contracts.
   study completed all 245 jobs on both maps, with nine PNG/PDF figures.
   Validation, nonconvergence and high-noise failures remain recorded.
 - **Drop 5 M2:** shared-simulator training and paired policy comparisons are
-  implemented and pilot-validated. See the [methods](docs/m2_experiments.md) and
-  [acceptance record](docs/drop05_acceptance.md). Final training and the frozen
-  held-out study are approved and underway.
+  complete for the frozen core: nine 1,000-episode training runs, 330 held-out
+  cases, 90 decision replays and seven PNG/PDF figures. See the
+  [methods](docs/m2_experiments.md) and [acceptance record](docs/drop05_acceptance.md).
+  DQN/Double DQN did not beat both greedy baselines under heavy load; all
+  negative results and unfinished-task counts are retained.
 
 ## Setup
 
