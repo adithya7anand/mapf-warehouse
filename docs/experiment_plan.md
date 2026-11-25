@@ -28,6 +28,13 @@ Seven PNG/PDF figures and complete seed-level comparisons retain the negative
 learned-policy result. The older M2 evidence below remains
 separate because its training and execution settings differ.
 
+Drop 6 adds [M3 E6–E8 methods](m3_experiments.md), the
+[frozen configuration](../configs/experiments/m3_study.json) and the
+[acceptance record](drop06_acceptance.md). Two validation pilots are saved
+under `results/paper/m3/pilot-v1/` and `pilot-v2/`. The held-out study
+(`results/paper/m3/heldout-v1/`) waits for the local source/config commit.
+Older M3 outputs below describe the routing code before Drop 2.
+
 This project evaluates probabilistic estimation, task assignment, and MAPF
 routing with synthetic hidden aisle congestion and MovingAI warehouse maps.
 Result files retain configuration, seeds, per-run measurements, and aggregate
@@ -45,6 +52,7 @@ completed missions.
 | M2 live simulation sensitivity | `examples/run_m2_step6_shared_simulation.py`; `docs/m2_shared_simulation_step6.md` | `results/assignment_experiments/m2_step6_shared_simulation/` |
 | Drop 5 M2 final training and held-out policy comparison | `mapf_warehouse.experiments m2`; [acceptance](drop05_acceptance.md) and [methods](m2_experiments.md) | `results/paper/m2/train-v1/`, `results/paper/m2/e5-v1/` |
 | M3 proposal-map planning | D5 benchmark scripts; `docs/m3_d5_proposal_map_benchmark.md` | `results/m3_d5_proposal_maps/` |
+| Drop 6 M3 live routing, sweeps, static replication and CBS references | `mapf_warehouse.experiments m3`; [methods](m3_experiments.md) and [acceptance](drop06_acceptance.md) | `results/paper/m3/` |
 | M3 congestion execution | `examples/evaluate_m3_congested_execution.py`; `docs/m3_congested_execution_step5.md` | `results/m3_congested_execution/` |
 | End-to-end comparison | `examples/run_submission_step7_end_to_end.py`; `docs/end_to_end_step7.md` | `results/end_to_end_step7/` |
 

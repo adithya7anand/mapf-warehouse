@@ -174,3 +174,8 @@ M1 (Drop 4) and M2 (Drop 5) add their own stages on top of these interfaces:
   [m2_experiments.md](m2_experiments.md). Training records each run's status
   (`complete`, `training_timeout`, `budget_timeout`, `not_run_budget`, `error`) and
   keeps partial logs and checkpoints when a run is cut off.
+- `m3 [--stage report]`: one-shot routing under live congestion (E6), one-factor
+  routing sweeps and the static-risk replication (E7), and small-window CBS
+  references (E8). It reuses the shared execution rules, stall monitor,
+  provenance, deadline, statistics and plotting helpers. See
+  [m3_experiments.md](m3_experiments.md).

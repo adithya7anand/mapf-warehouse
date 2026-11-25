@@ -82,6 +82,14 @@ state-visibility contracts.
   [methods](docs/m2_experiments.md) and [acceptance record](docs/drop05_acceptance.md).
   DQN/Double DQN did not beat both greedy baselines under heavy load; all
   negative results and unfinished-task counts are retained.
+- **Drop 6 M3:** one-shot routing under live hidden congestion (E6), one-factor
+  routing sweeps and a replication of the historical high-`beta` WHCA* failure
+  (E7), and small-window CBS references (E8) are implemented and piloted on
+  validation seeds. See the [methods](docs/m3_experiments.md) and
+  [acceptance record](docs/drop06_acceptance.md). A lone robot with fixed risk
+  always arrives when `beta * (risk range) < 1`; above that bound, the finite
+  window can postpone a risky crossing without limit, as the high-`beta`
+  replays show. The held-out study has not run yet.
 
 ## Setup
 
@@ -125,6 +133,8 @@ Key current result directories:
 | Drop 2 CA* correctness regression | `results/drop02_routing/` |
 | Drop 3 validation pilots and provenance | `results/paper/drop03/` |
 | Drop 4 matched M1 studies, models and figures | `results/paper/m1/` |
+| Drop 5 M2 training, held-out comparison and figures | `results/paper/m2/` |
+| Drop 6 M3 routing pilots and studies | `results/paper/m3/` |
 | End-to-end proposal-map runs | `results/end_to_end_step7/` |
 
 `docs/submission_inventory.md` distinguishes authoritative results, older
@@ -143,6 +153,7 @@ uv run python -m mapf_warehouse.experiments system --smoke
 uv run python -m mapf_warehouse.experiments assignment --smoke
 uv run python -m mapf_warehouse.experiments routing --smoke
 uv run python -m mapf_warehouse.experiments sensing --smoke
+uv run python -m mapf_warehouse.experiments m3 --smoke --plot
 ```
 
 These create fresh directories under `results/paper/`. See the

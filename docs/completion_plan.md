@@ -22,7 +22,7 @@ sweeps are targets, not an obligation to exceed the bounded compute budget.
 | 3 | Shared experiment harness and statistics | all | Nov 25–26 | implemented and verified Nov 23; locally committed (`bb4e073`) |
 | 4 | M1 estimation experiments | Adithya | Nov 27–28 | completed Nov 23: five-seed held-out core, 245/245 jobs; source `1409f35`, results in follow-up commit |
 | 5 | M2 assignment experiments | Soham | Nov 29–Dec 1 | core complete Nov 24: nine training runs, 330/330 held-out cases, 90/90 replays; source `fd1f18c`, models/grid `0975472`, results in closing commit |
-| 6 | M3 routing experiments | Minseong | Dec 2–3 | pending |
+| 6 | M3 routing experiments | Minseong | Dec 2–3 | prepared Nov 24: source, tests and two validation pilots; held-out study waits for the local source/config commit |
 | 7 | System-level experiment | all | Dec 4–6 | pending |
 | 8 | Paper: template, background and methods | all | Dec 7–9 | pending |
 | 9 | Paper: experiments, results and conclusion | all | Dec 10–12 | pending |
@@ -139,6 +139,18 @@ proposal-map fine-tuning remain outside this completed bounded core.
 - **Analysis.** Show which decisions differ between DQN and greedy, and when each wins. A negative result is acceptable if the paper explains it.
 
 ### Drop 6: M3 routing experiments (Dec 2–3), owner Minseong
+
+The [methods](m3_experiments.md), [frozen configuration](../configs/experiments/m3_study.json)
+and [acceptance record](drop06_acceptance.md) define a bounded study.
+E6 executes one-shot instances under live congestion (k ∈ {4, 8}, both maps,
+10 instances, no/HMM/oracle risk). E7 varies one factor at a time and
+replicates the historical high-`beta` failure on static risk. E8 compares
+planners with CBS on 500 small-window instances. Prepared Nov 24: 396 tests
+pass and two validation pilots completed. The high-`beta` failure is
+explained: the finite window has no risk in its terminal cost, so a robot can
+postpone a risky crossing without limit. A lone robot with fixed risk always
+arrives when `beta * (rho_max - rho_min) < 1`. The held-out study waits for
+the local source/config commit; k ≥ 12 is outside the budgeted core.
 
 - **E6, scaling.** Compare CA\*, WHCA\* and the documented ECBS variant on both maps. Core fleets are 4 and 8 with selected scenarios; expansion toward k ∈ {4, 8, 12, 16, 20} and all 25 scenario files is subject to budget. Report success rate, sum of costs, runtime, and defined stall diagnostics; do not call timeouts or finite stalls proven deadlocks.
 - **E7, parameter sweeps.** Sweep w ∈ {4, 8, 16}, h ∈ {1, 2, 4}, w_ECBS ∈ {1.1, 1.2, 1.5} and β ∈ {0, 1, 2, 5}. Find out why rolling WHCA\* returns no solution at β = 5.

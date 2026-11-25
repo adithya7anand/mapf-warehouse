@@ -14,13 +14,13 @@ from mapf_warehouse.experiments.storage import atomic_json, batch_results, run_b
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("name", choices=(*PROFILES, "m1", "m2"))
+    parser.add_argument("name", choices=(*PROFILES, "m1", "m2", "m3"))
     parser.add_argument("--smoke", action="store_true")
-    parser.add_argument("--config", type=Path, help="JSON M1Config/M2Config object for m1/m2 "
+    parser.add_argument("--config", type=Path, help="JSON M1Config/M2Config/M3Config for m1/m2/m3 "
                         "(an EpisodeConfig list for m2 --stage evaluate); list of EpisodeConfig "
                         "objects otherwise")
     parser.add_argument("--stage", choices=("train", "eval-config", "evaluate", "report"),
-                        default="train", help="m2 only")
+                        default="train", help="m2 stages; m3 accepts report (with --output)")
     parser.add_argument("--training-output", type=Path, help="m2: finished training directory")
     parser.add_argument("--evaluation-output", type=Path, help="m2 report: evaluation directory")
     parser.add_argument("--write", type=Path, help="m2 eval-config: destination JSON")
@@ -55,6 +55,9 @@ def main() -> None:
         return
     if args.name == "m2":
         _m2(args, parser, purpose, output)
+        return
+    if args.name == "m3":
+        _m3(args, parser, purpose, output)
         return
     configs = ([EpisodeConfig(**row) for row in json.loads(args.config.read_text())]
                if args.config else profile_configs(args.name, smoke=args.smoke))
@@ -119,6 +122,31 @@ def _m2(args, parser, purpose: str, output: Path) -> None:
         if not args.training_output:
             parser.error("report needs --training-output")
         print(summarize_m2(args.training_output, args.evaluation_output, plots=True))
+
+
+def _m3(args, parser, purpose: str, output: Path) -> None:
+    """Run E6–E8 (or only regenerate the report of an existing study)."""
+    from mapf_warehouse.experiments.m3_config import M3Config, smoke_config
+    from mapf_warehouse.experiments.m3_report import summarize_m3
+    from mapf_warehouse.experiments.m3_study import run_study
+
+    if args.stage == "report":
+        if not args.output:
+            parser.error("m3 --stage report needs the --output of an existing study")
+        print(summarize_m3(output, plots=True))
+        return
+    config = (smoke_config() if args.smoke else
+              M3Config(**json.loads(args.config.read_text())) if args.config else M3Config())
+    # The cap is a runner setting: it never changes the configuration checked by
+    # final mode, and an explicit larger cap can finish jobs left not_run_budget.
+    manifest = run_study(config, output, purpose=purpose, resume=args.resume,
+                         budget_seconds=args.budget_seconds)
+    summarize_m3(output, plots=args.plot)
+    print(output)
+    # Caps, cycles and planning timeouts are routing outcomes; runner failures are not.
+    if any(job["status"] in ("error", "budget_timeout", "not_run_budget", "interrupted")
+           for job in manifest["jobs"]):
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
