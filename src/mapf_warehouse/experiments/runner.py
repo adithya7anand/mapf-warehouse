@@ -70,6 +70,10 @@ def build_environment(config: EpisodeConfig, root: Path = ROOT):
     policy_risk = planner_risk = simulation.risk_map.risk
     if config.condition == "no_risk":
         policy_risk = planner_risk = lambda _position: 0.0
+    elif config.condition == "hmm_assignment":
+        planner_risk = lambda _position: 0.0
+    elif config.condition == "hmm_planner":
+        policy_risk = lambda _position: 0.0
     elif config.condition == "oracle_planner":
         planner_risk = oracle
     elif config.condition == "oracle_system":
@@ -139,6 +143,9 @@ def summarize_episode(config: EpisodeConfig, ticks: list[dict], tasks: list[dict
         "tasks_remaining": len(tasks) - len(completed),
         "measurement_arrivals": len(cohort), "measurement_completions": len(measured_completions),
         "measurement_backlog": measured[-1]["unfinished_count"] if measured else None,
+        "measurement_backlog_growth": len(cohort) - len(measured_completions),
+        "measurement_backlog_growth_per_tick": (len(cohort) - len(measured_completions))
+        / config.measurement_steps if full else None,
         "measurement_backlog_area": sum(-t["reward"] for t in measured),
         "throughput_per_tick": len(measured_completions) / config.measurement_steps if full else None,
         "observed_throughput_per_tick": len(measured_completions) / len(measured) if measured else None,
@@ -241,8 +248,15 @@ def run_episode(config: EpisodeConfig, *, root: Path = ROOT,
     except DeadlineExceeded as exc:
         status, error = exc.kind, str(exc)
     tasks = list(task_rows.values())
+    metrics = summarize_episode(config, ticks, tasks, status, perf_counter() - started, error)
+    # Compact evidence survives archiving the large per-tick logs. Compare only
+    # complete equal-horizon episodes, including warm-up.
+    metrics.update({
+        "arrival_trace_sha256": _hash([t["arrival_sha256"] for t in ticks]),
+        "hidden_trace_sha256": _hash([t["hidden_state_sha256"] for t in ticks]),
+    })
     return {
         "config": config.to_dict(), "streams": config.streams(),
-        "metrics": summarize_episode(config, ticks, tasks, status, perf_counter() - started, error),
+        "metrics": metrics,
         "ticks": ticks, "tasks": tasks,
     }

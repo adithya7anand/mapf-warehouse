@@ -82,3 +82,8 @@ was censored at 500 ticks; full per-episode results are saved.
 For setup, commands, and a current status summary, see the project
 [`README`](../README.md) and
 [`submission_readiness_report.md`](submission_readiness_report.md).
+
+Drop 7 preparation is recorded in [E9 methods](system_experiments.md) and
+[acceptance](drop07_acceptance.md): 120 primary cases, 36 focused heavy-load
+cases, all-metric paired tables and archive-safe trajectory matching. Final
+execution is pending the required source/config commit approval.

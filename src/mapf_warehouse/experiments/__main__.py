@@ -14,7 +14,7 @@ from mapf_warehouse.experiments.storage import atomic_json, batch_results, run_b
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("name", choices=(*PROFILES, "m1", "m2", "m3"))
+    parser.add_argument("name", choices=(*PROFILES, "m1", "m2", "m3", "e9"))
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--config", type=Path, help="JSON M1Config/M2Config/M3Config for m1/m2/m3 "
                         "(an EpisodeConfig list for m2 --stage evaluate); list of EpisodeConfig "
@@ -29,6 +29,8 @@ def main() -> None:
     parser.add_argument("--budget-seconds", type=float)
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--plot", action="store_true")
+    parser.add_argument("--kind", choices=("primary", "secondary"), default="primary",
+                        help="e9 report/grid family")
     args = parser.parse_args()
     if args.smoke and (args.config or args.purpose == "final"):
         parser.error("--smoke cannot be combined with a custom config or final purpose")
@@ -58,6 +60,9 @@ def main() -> None:
         return
     if args.name == "m3":
         _m3(args, parser, purpose, output)
+        return
+    if args.name == "e9":
+        _e9(args, parser, purpose, output)
         return
     configs = ([EpisodeConfig(**row) for row in json.loads(args.config.read_text())]
                if args.config else profile_configs(args.name, smoke=args.smoke))
@@ -146,6 +151,30 @@ def _m3(args, parser, purpose: str, output: Path) -> None:
     # Caps, cycles and planning timeouts are routing outcomes; runner failures are not.
     if any(job["status"] in ("error", "budget_timeout", "not_run_budget", "interrupted")
            for job in manifest["jobs"]):
+        raise SystemExit(1)
+
+
+def _e9(args, parser, purpose: str, output: Path) -> None:
+    """E9 uses the shared frozen-grid runner and an archive-safe system report."""
+    from mapf_warehouse.experiments.system_report import summarize_system
+    from mapf_warehouse.experiments.system_study import smoke_configs
+
+    if args.stage == "report":
+        if not args.output:
+            parser.error("e9 report needs --output")
+        print(summarize_system(output, kind=args.kind))
+        return
+    if not args.smoke and not args.config:
+        parser.error("e9 needs --config or --smoke")
+    configs = (smoke_configs() if args.smoke else
+               [EpisodeConfig(**r) for r in json.loads(args.config.read_text())])
+    budget = args.budget_seconds if args.budget_seconds is not None else (
+        7200 if args.kind == "primary" else 1800)
+    manifest = run_batch(configs, output, purpose=purpose, budget_seconds=budget,
+                         resume=args.resume)
+    summarize_system(output, kind=args.kind, plots=args.plot)
+    print(output)
+    if any(c["status"] not in ("complete", "horizon_reached") for c in manifest["cases"]):
         raise SystemExit(1)
 
 

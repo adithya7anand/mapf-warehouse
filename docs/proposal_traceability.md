@@ -108,3 +108,8 @@ Drop 5's core is complete with 330 full measurement windows, 90 matching
 decision replays and reports regenerated from archived CSVs/manifests. Its
 negative assignment result closes the bounded evaluation requirement, not
 the remaining paper, routing/system studies or fresh-clone release check.
+
+Drop 7 implementation and validation are tracked in [its acceptance record](drop07_acceptance.md).
+The [frozen design](system_experiments.md) adds paired all-metric reports and
+focused risk-location, planner and policy comparisons. This preparation does
+not close X1–X3: final system evidence is still pending.

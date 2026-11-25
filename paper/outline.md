@@ -273,3 +273,13 @@ Drop 8 and verify the rendered PDF in Drops 9-10.
 - [ ] References verified; no unsupported positive hypothesis claims.
 - [ ] Code link and release accessible; clean-checkout reproduction completed.
 - [ ] Final PDF compiled and visually checked in the required format.
+
+## Drop 7 system evidence handoff
+
+Use the [E9 methods](../docs/system_experiments.md) and
+[acceptance record](../docs/drop07_acceptance.md) for the system comparison.
+The primary 120-case grid supplies the planned main figure and all-metric table;
+the 36-case focused grid retains all DQN training repeats and compares risk
+location, planner and assignment policy on heavy load. Final results are
+pending source/config commit approval. Do not cite validation pilot differences
+as held-out system benefits or interpret an oracle heuristic as an upper bound.

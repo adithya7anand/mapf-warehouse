@@ -10,7 +10,8 @@ from mapf_warehouse.simulation.random_seeds import derive_seed
 
 ROOT = Path(__file__).resolve().parents[3]
 MAPS = ("warehouse-10-20-10-2-1", "warehouse-10-20-10-2-2")
-CONDITIONS = ("no_risk", "hmm_risk", "oracle_planner", "oracle_system")
+CONDITIONS = ("no_risk", "hmm_risk", "oracle_planner", "oracle_system",
+              "hmm_assignment", "hmm_planner")
 POLICIES = ("nearest", "risk_aware", "tabular", "dqn", "double_dqn")
 PLANNERS = ("whca_star", "ecbs", "ecbs_full_trip")
 

@@ -59,7 +59,11 @@ def test_oracle_visibility_is_explicit_and_does_not_affect_hmm_inputs():
     p = (0, 0)
     for _, sim, _ in environments[1:]:
         assert sim.last_observations == environments[0][1].last_observations
-    none, hmm, planner, system = [row[0] for row in environments]
+    none, hmm, planner, system, assignment_only, planning_only = [row[0] for row in environments]
+    assert assignment_only.risk_at(p) == hmm.risk_at(p)
+    assert assignment_only.planning_risk_at(p) == 0
+    assert planning_only.risk_at(p) == 0
+    assert planning_only.planning_risk_at(p) == hmm.planning_risk_at(p)
     assert none.risk_at(p) == none.planning_risk_at(p) == 0
     assert hmm.risk_at(p) == planner.risk_at(p)
     assert system.risk_at(p) == system.planning_risk_at(p) == planner.planning_risk_at(p)

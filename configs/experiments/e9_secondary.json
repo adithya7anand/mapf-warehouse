@@ -1,0 +1,2558 @@
+[
+  {
+    "map_name": "warehouse-10-20-10-2-1",
+    "scenario": 1,
+    "fleet_size": 4,
+    "arrival_rate": 0.05,
+    "warmup_steps": 100,
+    "measurement_steps": 600,
+    "drain_steps": 0,
+    "max_steps": 700,
+    "candidate_count": 3,
+    "seed": 20005,
+    "policy_seed": 19000,
+    "policy": "risk_aware",
+    "policy_checkpoint": null,
+    "policy_hidden_size": 32,
+    "policy_risk_weight": 5.0,
+    "planner": "whca_star",
+    "window_size": 8,
+    "commit_steps": 1,
+    "ecbs_weight": 1.5,
+    "ecbs_max_high_level_nodes": 25,
+    "risk_weight": 0.3,
+    "risk_wait_penalty": 1.3,
+    "condition": "hmm_risk",
+    "missing_probability": 0.1,
+    "delay_probability": 0.2,
+    "stall_threshold": 20,
+    "planning_timeout_seconds": 5,
+    "episode_timeout_seconds": 120,
+    "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+    "transition": [
+      [
+        0.8,
+        0.17,
+        0.03
+      ],
+      [
+        0.2,
+        0.65,
+        0.15
+      ],
+      [
+        0.1,
+        0.25,
+        0.65
+      ]
+    ],
+    "emission": [
+      [
+        0.85,
+        0.12,
+        0.03
+      ],
+      [
+        0.15,
+        0.7,
+        0.15
+      ],
+      [
+        0.05,
+        0.15,
+        0.8
+      ]
+    ],
+    "initial": [
+      0.7,
+      0.2,
+      0.1
+    ],
+    "score_estimator": false
+  },
+  {
+    "map_name": "warehouse-10-20-10-2-1",
+    "scenario": 1,
+    "fleet_size": 4,
+    "arrival_rate": 0.05,
+    "warmup_steps": 100,
+    "measurement_steps": 600,
+    "drain_steps": 0,
+    "max_steps": 700,
+    "candidate_count": 3,
+    "seed": 20005,
+    "policy_seed": 19000,
+    "policy": "risk_aware",
+    "policy_checkpoint": null,
+    "policy_hidden_size": 32,
+    "policy_risk_weight": 5.0,
+    "planner": "ecbs",
+    "window_size": 8,
+    "commit_steps": 1,
+    "ecbs_weight": 1.5,
+    "ecbs_max_high_level_nodes": 25,
+    "risk_weight": 0.3,
+    "risk_wait_penalty": 1.3,
+    "condition": "hmm_risk",
+    "missing_probability": 0.1,
+    "delay_probability": 0.2,
+    "stall_threshold": 20,
+    "planning_timeout_seconds": 5,
+    "episode_timeout_seconds": 120,
+    "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+    "transition": [
+      [
+        0.8,
+        0.17,
+        0.03
+      ],
+      [
+        0.2,
+        0.65,
+        0.15
+      ],
+      [
+        0.1,
+        0.25,
+        0.65
+      ]
+    ],
+    "emission": [
+      [
+        0.85,
+        0.12,
+        0.03
+      ],
+      [
+        0.15,
+        0.7,
+        0.15
+      ],
+      [
+        0.05,
+        0.15,
+        0.8
+      ]
+    ],
+    "initial": [
+      0.7,
+      0.2,
+      0.1
+    ],
+    "score_estimator": false
+  },
+  {
+    "map_name": "warehouse-10-20-10-2-1",
+    "scenario": 1,
+    "fleet_size": 4,
+    "arrival_rate": 0.05,
+    "warmup_steps": 100,
+    "measurement_steps": 600,
+    "drain_steps": 0,
+    "max_steps": 700,
+    "candidate_count": 3,
+    "seed": 20005,
+    "policy_seed": 19000,
+    "policy": "nearest",
+    "policy_checkpoint": null,
+    "policy_hidden_size": 32,
+    "policy_risk_weight": 5.0,
+    "planner": "whca_star",
+    "window_size": 8,
+    "commit_steps": 1,
+    "ecbs_weight": 1.5,
+    "ecbs_max_high_level_nodes": 25,
+    "risk_weight": 0.3,
+    "risk_wait_penalty": 1.3,
+    "condition": "hmm_risk",
+    "missing_probability": 0.1,
+    "delay_probability": 0.2,
+    "stall_threshold": 20,
+    "planning_timeout_seconds": 5,
+    "episode_timeout_seconds": 120,
+    "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+    "transition": [
+      [
+        0.8,
+        0.17,
+        0.03
+      ],
+      [
+        0.2,
+        0.65,
+        0.15
+      ],
+      [
+        0.1,
+        0.25,
+        0.65
+      ]
+    ],
+    "emission": [
+      [
+        0.85,
+        0.12,
+        0.03
+      ],
+      [
+        0.15,
+        0.7,
+        0.15
+      ],
+      [
+        0.05,
+        0.15,
+        0.8
+      ]
+    ],
+    "initial": [
+      0.7,
+      0.2,
+      0.1
+    ],
+    "score_estimator": false
+  },
+  {
+    "map_name": "warehouse-10-20-10-2-1",
+    "scenario": 1,
+    "fleet_size": 4,
+    "arrival_rate": 0.05,
+    "warmup_steps": 100,
+    "measurement_steps": 600,
+    "drain_steps": 0,
+    "max_steps": 700,
+    "candidate_count": 3,
+    "seed": 20005,
+    "policy_seed": 19000,
+    "policy": "risk_aware",
+    "policy_checkpoint": null,
+    "policy_hidden_size": 32,
+    "policy_risk_weight": 5.0,
+    "planner": "whca_star",
+    "window_size": 8,
+    "commit_steps": 1,
+    "ecbs_weight": 1.5,
+    "ecbs_max_high_level_nodes": 25,
+    "risk_weight": 0.3,
+    "risk_wait_penalty": 1.3,
+    "condition": "hmm_assignment",
+    "missing_probability": 0.1,
+    "delay_probability": 0.2,
+    "stall_threshold": 20,
+    "planning_timeout_seconds": 5,
+    "episode_timeout_seconds": 120,
+    "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+    "transition": [
+      [
+        0.8,
+        0.17,
+        0.03
+      ],
+      [
+        0.2,
+        0.65,
+        0.15
+      ],
+      [
+        0.1,
+        0.25,
+        0.65
+      ]
+    ],
+    "emission": [
+      [
+        0.85,
+        0.12,
+        0.03
+      ],
+      [
+        0.15,
+        0.7,
+        0.15
+      ],
+      [
+        0.05,
+        0.15,
+        0.8
+      ]
+    ],
+    "initial": [
+      0.7,
+      0.2,
+      0.1
+    ],
+    "score_estimator": false
+  },
+  {
+    "map_name": "warehouse-10-20-10-2-1",
+    "scenario": 1,
+    "fleet_size": 4,
+    "arrival_rate": 0.05,
+    "warmup_steps": 100,
+    "measurement_steps": 600,
+    "drain_steps": 0,
+    "max_steps": 700,
+    "candidate_count": 3,
+    "seed": 20005,
+    "policy_seed": 19000,
+    "policy": "risk_aware",
+    "policy_checkpoint": null,
+    "policy_hidden_size": 32,
+    "policy_risk_weight": 5.0,
+    "planner": "whca_star",
+    "window_size": 8,
+    "commit_steps": 1,
+    "ecbs_weight": 1.5,
+    "ecbs_max_high_level_nodes": 25,
+    "risk_weight": 0.3,
+    "risk_wait_penalty": 1.3,
+    "condition": "hmm_planner",
+    "missing_probability": 0.1,
+    "delay_probability": 0.2,
+    "stall_threshold": 20,
+    "planning_timeout_seconds": 5,
+    "episode_timeout_seconds": 120,
+    "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+    "transition": [
+      [
+        0.8,
+        0.17,
+        0.03
+      ],
+      [
+        0.2,
+        0.65,
+        0.15
+      ],
+      [
+        0.1,
+        0.25,
+        0.65
+      ]
+    ],
+    "emission": [
+      [
+        0.85,
+        0.12,
+        0.03
+      ],
+      [
+        0.15,
+        0.7,
+        0.15
+      ],
+      [
+        0.05,
+        0.15,
+        0.8
+      ]
+    ],
+    "initial": [
+      0.7,
+      0.2,
+      0.1
+    ],
+    "score_estimator": false
+  },
+  {
+    "map_name": "warehouse-10-20-10-2-1",
+    "scenario": 1,
+    "fleet_size": 4,
+    "arrival_rate": 0.05,
+    "warmup_steps": 100,
+    "measurement_steps": 600,
+    "drain_steps": 0,
+    "max_steps": 700,
+    "candidate_count": 3,
+    "seed": 20005,
+    "policy_seed": 19000,
+    "policy": "risk_aware",
+    "policy_checkpoint": null,
+    "policy_hidden_size": 32,
+    "policy_risk_weight": 5.0,
+    "planner": "whca_star",
+    "window_size": 8,
+    "commit_steps": 1,
+    "ecbs_weight": 1.5,
+    "ecbs_max_high_level_nodes": 25,
+    "risk_weight": 0.3,
+    "risk_wait_penalty": 1.3,
+    "condition": "oracle_planner",
+    "missing_probability": 0.1,
+    "delay_probability": 0.2,
+    "stall_threshold": 20,
+    "planning_timeout_seconds": 5,
+    "episode_timeout_seconds": 120,
+    "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+    "transition": [
+      [
+        0.8,
+        0.17,
+        0.03
+      ],
+      [
+        0.2,
+        0.65,
+        0.15
+      ],
+      [
+        0.1,
+        0.25,
+        0.65
+      ]
+    ],
+    "emission": [
+      [
+        0.85,
+        0.12,
+        0.03
+      ],
+      [
+        0.15,
+        0.7,
+        0.15
+      ],
+      [
+        0.05,
+        0.15,
+        0.8
+      ]
+    ],
+    "initial": [
+      0.7,
+      0.2,
+      0.1
+    ],
+    "score_estimator": false
+  },
+  {
+    "map_name": "warehouse-10-20-10-2-1",
+    "scenario": 1,
+    "fleet_size": 4,
+    "arrival_rate": 0.05,
+    "warmup_steps": 100,
+    "measurement_steps": 600,
+    "drain_steps": 0,
+    "max_steps": 700,
+    "candidate_count": 3,
+    "seed": 20005,
+    "policy_seed": 19000,
+    "policy": "dqn",
+    "policy_checkpoint": "results/paper/m2/train-v1/runs/dqn-10000/attempt-001/best-ep00700.npz",
+    "policy_hidden_size": 32,
+    "policy_risk_weight": 5.0,
+    "planner": "whca_star",
+    "window_size": 8,
+    "commit_steps": 1,
+    "ecbs_weight": 1.5,
+    "ecbs_max_high_level_nodes": 25,
+    "risk_weight": 0.3,
+    "risk_wait_penalty": 1.3,
+    "condition": "hmm_risk",
+    "missing_probability": 0.1,
+    "delay_probability": 0.2,
+    "stall_threshold": 20,
+    "planning_timeout_seconds": 5,
+    "episode_timeout_seconds": 120,
+    "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+    "transition": [
+      [
+        0.8,
+        0.17,
+        0.03
+      ],
+      [
+        0.2,
+        0.65,
+        0.15
+      ],
+      [
+        0.1,
+        0.25,
+        0.65
+      ]
+    ],
+    "emission": [
+      [
+        0.85,
+        0.12,
+        0.03
+      ],
+      [
+        0.15,
+        0.7,
+        0.15
+      ],
+      [
+        0.05,
+        0.15,
+        0.8
+      ]
+    ],
+    "initial": [
+      0.7,
+      0.2,
+      0.1
+    ],
+    "score_estimator": false
+  },
+  {
+    "map_name": "warehouse-10-20-10-2-1",
+    "scenario": 1,
+    "fleet_size": 4,
+    "arrival_rate": 0.05,
+    "warmup_steps": 100,
+    "measurement_steps": 600,
+    "drain_steps": 0,
+    "max_steps": 700,
+    "candidate_count": 3,
+    "seed": 20005,
+    "policy_seed": 19000,
+    "policy": "dqn",
+    "policy_checkpoint": "results/paper/m2/train-v1/runs/dqn-10001/attempt-001/best-ep00850.npz",
+    "policy_hidden_size": 32,
+    "policy_risk_weight": 5.0,
+    "planner": "whca_star",
+    "window_size": 8,
+    "commit_steps": 1,
+    "ecbs_weight": 1.5,
+    "ecbs_max_high_level_nodes": 25,
+    "risk_weight": 0.3,
+    "risk_wait_penalty": 1.3,
+    "condition": "hmm_risk",
+    "missing_probability": 0.1,
+    "delay_probability": 0.2,
+    "stall_threshold": 20,
+    "planning_timeout_seconds": 5,
+    "episode_timeout_seconds": 120,
+    "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+    "transition": [
+      [
+        0.8,
+        0.17,
+        0.03
+      ],
+      [
+        0.2,
+        0.65,
+        0.15
+      ],
+      [
+        0.1,
+        0.25,
+        0.65
+      ]
+    ],
+    "emission": [
+      [
+        0.85,
+        0.12,
+        0.03
+      ],
+      [
+        0.15,
+        0.7,
+        0.15
+      ],
+      [
+        0.05,
+        0.15,
+        0.8
+      ]
+    ],
+    "initial": [
+      0.7,
+      0.2,
+      0.1
+    ],
+    "score_estimator": false
+  },
+  {
+    "map_name": "warehouse-10-20-10-2-1",
+    "scenario": 1,
+    "fleet_size": 4,
+    "arrival_rate": 0.05,
+    "warmup_steps": 100,
+    "measurement_steps": 600,
+    "drain_steps": 0,
+    "max_steps": 700,
+    "candidate_count": 3,
+    "seed": 20005,
+    "policy_seed": 19000,
+    "policy": "dqn",
+    "policy_checkpoint": "results/paper/m2/train-v1/runs/dqn-10002/attempt-001/best-ep01000.npz",
+    "policy_hidden_size": 32,
+    "policy_risk_weight": 5.0,
+    "planner": "whca_star",
+    "window_size": 8,
+    "commit_steps": 1,
+    "ecbs_weight": 1.5,
+    "ecbs_max_high_level_nodes": 25,
+    "risk_weight": 0.3,
+    "risk_wait_penalty": 1.3,
+    "condition": "hmm_risk",
+    "missing_probability": 0.1,
+    "delay_probability": 0.2,
+    "stall_threshold": 20,
+    "planning_timeout_seconds": 5,
+    "episode_timeout_seconds": 120,
+    "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+    "transition": [
+      [
+        0.8,
+        0.17,
+        0.03
+      ],
+      [
+        0.2,
+        0.65,
+        0.15
+      ],
+      [
+        0.1,
+        0.25,
+        0.65
+      ]
+    ],
+    "emission": [
+      [
+        0.85,
+        0.12,
+        0.03
+      ],
+      [
+        0.15,
+        0.7,
+        0.15
+      ],
+      [
+        0.05,
+        0.15,
+        0.8
+      ]
+    ],
+    "initial": [
+      0.7,
+      0.2,
+      0.1
+    ],
+    "score_estimator": false
+  },
+  {
+    "map_name": "warehouse-10-20-10-2-2",
+    "scenario": 1,
+    "fleet_size": 4,
+    "arrival_rate": 0.05,
+    "warmup_steps": 100,
+    "measurement_steps": 600,
+    "drain_steps": 0,
+    "max_steps": 700,
+    "candidate_count": 3,
+    "seed": 20005,
+    "policy_seed": 19000,
+    "policy": "risk_aware",
+    "policy_checkpoint": null,
+    "policy_hidden_size": 32,
+    "policy_risk_weight": 5.0,
+    "planner": "whca_star",
+    "window_size": 8,
+    "commit_steps": 1,
+    "ecbs_weight": 1.5,
+    "ecbs_max_high_level_nodes": 25,
+    "risk_weight": 0.3,
+    "risk_wait_penalty": 1.3,
+    "condition": "hmm_risk",
+    "missing_probability": 0.1,
+    "delay_probability": 0.2,
+    "stall_threshold": 20,
+    "planning_timeout_seconds": 5,
+    "episode_timeout_seconds": 120,
+    "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+    "transition": [
+      [
+        0.8,
+        0.17,
+        0.03
+      ],
+      [
+        0.2,
+        0.65,
+        0.15
+      ],
+      [
+        0.1,
+        0.25,
+        0.65
+      ]
+    ],
+    "emission": [
+      [
+        0.85,
+        0.12,
+        0.03
+      ],
+      [
+        0.15,
+        0.7,
+        0.15
+      ],
+      [
+        0.05,
+        0.15,
+        0.8
+      ]
+    ],
+    "initial": [
+      0.7,
+      0.2,
+      0.1
+    ],
+    "score_estimator": false
+  },
+  {
+    "map_name": "warehouse-10-20-10-2-2",
+    "scenario": 1,
+    "fleet_size": 4,
+    "arrival_rate": 0.05,
+    "warmup_steps": 100,
+    "measurement_steps": 600,
+    "drain_steps": 0,
+    "max_steps": 700,
+    "candidate_count": 3,
+    "seed": 20005,
+    "policy_seed": 19000,
+    "policy": "risk_aware",
+    "policy_checkpoint": null,
+    "policy_hidden_size": 32,
+    "policy_risk_weight": 5.0,
+    "planner": "ecbs",
+    "window_size": 8,
+    "commit_steps": 1,
+    "ecbs_weight": 1.5,
+    "ecbs_max_high_level_nodes": 25,
+    "risk_weight": 0.3,
+    "risk_wait_penalty": 1.3,
+    "condition": "hmm_risk",
+    "missing_probability": 0.1,
+    "delay_probability": 0.2,
+    "stall_threshold": 20,
+    "planning_timeout_seconds": 5,
+    "episode_timeout_seconds": 120,
+    "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+    "transition": [
+      [
+        0.8,
+        0.17,
+        0.03
+      ],
+      [
+        0.2,
+        0.65,
+        0.15
+      ],
+      [
+        0.1,
+        0.25,
+        0.65
+      ]
+    ],
+    "emission": [
+      [
+        0.85,
+        0.12,
+        0.03
+      ],
+      [
+        0.15,
+        0.7,
+        0.15
+      ],
+      [
+        0.05,
+        0.15,
+        0.8
+      ]
+    ],
+    "initial": [
+      0.7,
+      0.2,
+      0.1
+    ],
+    "score_estimator": false
+  },
+  {
+    "map_name": "warehouse-10-20-10-2-2",
+    "scenario": 1,
+    "fleet_size": 4,
+    "arrival_rate": 0.05,
+    "warmup_steps": 100,
+    "measurement_steps": 600,
+    "drain_steps": 0,
+    "max_steps": 700,
+    "candidate_count": 3,
+    "seed": 20005,
+    "policy_seed": 19000,
+    "policy": "nearest",
+    "policy_checkpoint": null,
+    "policy_hidden_size": 32,
+    "policy_risk_weight": 5.0,
+    "planner": "whca_star",
+    "window_size": 8,
+    "commit_steps": 1,
+    "ecbs_weight": 1.5,
+    "ecbs_max_high_level_nodes": 25,
+    "risk_weight": 0.3,
+    "risk_wait_penalty": 1.3,
+    "condition": "hmm_risk",
+    "missing_probability": 0.1,
+    "delay_probability": 0.2,
+    "stall_threshold": 20,
+    "planning_timeout_seconds": 5,
+    "episode_timeout_seconds": 120,
+    "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+    "transition": [
+      [
+        0.8,
+        0.17,
+        0.03
+      ],
+      [
+        0.2,
+        0.65,
+        0.15
+      ],
+      [
+        0.1,
+        0.25,
+        0.65
+      ]
+    ],
+    "emission": [
+      [
+        0.85,
+        0.12,
+        0.03
+      ],
+      [
+        0.15,
+        0.7,
+        0.15
+      ],
+      [
+        0.05,
+        0.15,
+        0.8
+      ]
+    ],
+    "initial": [
+      0.7,
+      0.2,
+      0.1
+    ],
+    "score_estimator": false
+  },
+  {
+    "map_name": "warehouse-10-20-10-2-2",
+    "scenario": 1,
+    "fleet_size": 4,
+    "arrival_rate": 0.05,
+    "warmup_steps": 100,
+    "measurement_steps": 600,
+    "drain_steps": 0,
+    "max_steps": 700,
+    "candidate_count": 3,
+    "seed": 20005,
+    "policy_seed": 19000,
+    "policy": "risk_aware",
+    "policy_checkpoint": null,
+    "policy_hidden_size": 32,
+    "policy_risk_weight": 5.0,
+    "planner": "whca_star",
+    "window_size": 8,
+    "commit_steps": 1,
+    "ecbs_weight": 1.5,
+    "ecbs_max_high_level_nodes": 25,
+    "risk_weight": 0.3,
+    "risk_wait_penalty": 1.3,
+    "condition": "hmm_assignment",
+    "missing_probability": 0.1,
+    "delay_probability": 0.2,
+    "stall_threshold": 20,
+    "planning_timeout_seconds": 5,
+    "episode_timeout_seconds": 120,
+    "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+    "transition": [
+      [
+        0.8,
+        0.17,
+        0.03
+      ],
+      [
+        0.2,
+        0.65,
+        0.15
+      ],
+      [
+        0.1,
+        0.25,
+        0.65
+      ]
+    ],
+    "emission": [
+      [
+        0.85,
+        0.12,
+        0.03
+      ],
+      [
+        0.15,
+        0.7,
+        0.15
+      ],
+      [
+        0.05,
+        0.15,
+        0.8
+      ]
+    ],
+    "initial": [
+      0.7,
+      0.2,
+      0.1
+    ],
+    "score_estimator": false
+  },
+  {
+    "map_name": "warehouse-10-20-10-2-2",
+    "scenario": 1,
+    "fleet_size": 4,
+    "arrival_rate": 0.05,
+    "warmup_steps": 100,
+    "measurement_steps": 600,
+    "drain_steps": 0,
+    "max_steps": 700,
+    "candidate_count": 3,
+    "seed": 20005,
+    "policy_seed": 19000,
+    "policy": "risk_aware",
+    "policy_checkpoint": null,
+    "policy_hidden_size": 32,
+    "policy_risk_weight": 5.0,
+    "planner": "whca_star",
+    "window_size": 8,
+    "commit_steps": 1,
+    "ecbs_weight": 1.5,
+    "ecbs_max_high_level_nodes": 25,
+    "risk_weight": 0.3,
+    "risk_wait_penalty": 1.3,
+    "condition": "hmm_planner",
+    "missing_probability": 0.1,
+    "delay_probability": 0.2,
+    "stall_threshold": 20,
+    "planning_timeout_seconds": 5,
+    "episode_timeout_seconds": 120,
+    "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+    "transition": [
+      [
+        0.8,
+        0.17,
+        0.03
+      ],
+      [
+        0.2,
+        0.65,
+        0.15
+      ],
+      [
+        0.1,
+        0.25,
+        0.65
+      ]
+    ],
+    "emission": [
+      [
+        0.85,
+        0.12,
+        0.03
+      ],
+      [
+        0.15,
+        0.7,
+        0.15
+      ],
+      [
+        0.05,
+        0.15,
+        0.8
+      ]
+    ],
+    "initial": [
+      0.7,
+      0.2,
+      0.1
+    ],
+    "score_estimator": false
+  },
+  {
+    "map_name": "warehouse-10-20-10-2-2",
+    "scenario": 1,
+    "fleet_size": 4,
+    "arrival_rate": 0.05,
+    "warmup_steps": 100,
+    "measurement_steps": 600,
+    "drain_steps": 0,
+    "max_steps": 700,
+    "candidate_count": 3,
+    "seed": 20005,
+    "policy_seed": 19000,
+    "policy": "risk_aware",
+    "policy_checkpoint": null,
+    "policy_hidden_size": 32,
+    "policy_risk_weight": 5.0,
+    "planner": "whca_star",
+    "window_size": 8,
+    "commit_steps": 1,
+    "ecbs_weight": 1.5,
+    "ecbs_max_high_level_nodes": 25,
+    "risk_weight": 0.3,
+    "risk_wait_penalty": 1.3,
+    "condition": "oracle_planner",
+    "missing_probability": 0.1,
+    "delay_probability": 0.2,
+    "stall_threshold": 20,
+    "planning_timeout_seconds": 5,
+    "episode_timeout_seconds": 120,
+    "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+    "transition": [
+      [
+        0.8,
+        0.17,
+        0.03
+      ],
+      [
+        0.2,
+        0.65,
+        0.15
+      ],
+      [
+        0.1,
+        0.25,
+        0.65
+      ]
+    ],
+    "emission": [
+      [
+        0.85,
+        0.12,
+        0.03
+      ],
+      [
+        0.15,
+        0.7,
+        0.15
+      ],
+      [
+        0.05,
+        0.15,
+        0.8
+      ]
+    ],
+    "initial": [
+      0.7,
+      0.2,
+      0.1
+    ],
+    "score_estimator": false
+  },
+  {
+    "map_name": "warehouse-10-20-10-2-2",
+    "scenario": 1,
+    "fleet_size": 4,
+    "arrival_rate": 0.05,
+    "warmup_steps": 100,
+    "measurement_steps": 600,
+    "drain_steps": 0,
+    "max_steps": 700,
+    "candidate_count": 3,
+    "seed": 20005,
+    "policy_seed": 19000,
+    "policy": "dqn",
+    "policy_checkpoint": "results/paper/m2/train-v1/runs/dqn-10000/attempt-001/best-ep00700.npz",
+    "policy_hidden_size": 32,
+    "policy_risk_weight": 5.0,
+    "planner": "whca_star",
+    "window_size": 8,
+    "commit_steps": 1,
+    "ecbs_weight": 1.5,
+    "ecbs_max_high_level_nodes": 25,
+    "risk_weight": 0.3,
+    "risk_wait_penalty": 1.3,
+    "condition": "hmm_risk",
+    "missing_probability": 0.1,
+    "delay_probability": 0.2,
+    "stall_threshold": 20,
+    "planning_timeout_seconds": 5,
+    "episode_timeout_seconds": 120,
+    "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+    "transition": [
+      [
+        0.8,
+        0.17,
+        0.03
+      ],
+      [
+        0.2,
+        0.65,
+        0.15
+      ],
+      [
+        0.1,
+        0.25,
+        0.65
+      ]
+    ],
+    "emission": [
+      [
+        0.85,
+        0.12,
+        0.03
+      ],
+      [
+        0.15,
+        0.7,
+        0.15
+      ],
+      [
+        0.05,
+        0.15,
+        0.8
+      ]
+    ],
+    "initial": [
+      0.7,
+      0.2,
+      0.1
+    ],
+    "score_estimator": false
+  },
+  {
+    "map_name": "warehouse-10-20-10-2-2",
+    "scenario": 1,
+    "fleet_size": 4,
+    "arrival_rate": 0.05,
+    "warmup_steps": 100,
+    "measurement_steps": 600,
+    "drain_steps": 0,
+    "max_steps": 700,
+    "candidate_count": 3,
+    "seed": 20005,
+    "policy_seed": 19000,
+    "policy": "dqn",
+    "policy_checkpoint": "results/paper/m2/train-v1/runs/dqn-10001/attempt-001/best-ep00850.npz",
+    "policy_hidden_size": 32,
+    "policy_risk_weight": 5.0,
+    "planner": "whca_star",
+    "window_size": 8,
+    "commit_steps": 1,
+    "ecbs_weight": 1.5,
+    "ecbs_max_high_level_nodes": 25,
+    "risk_weight": 0.3,
+    "risk_wait_penalty": 1.3,
+    "condition": "hmm_risk",
+    "missing_probability": 0.1,
+    "delay_probability": 0.2,
+    "stall_threshold": 20,
+    "planning_timeout_seconds": 5,
+    "episode_timeout_seconds": 120,
+    "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+    "transition": [
+      [
+        0.8,
+        0.17,
+        0.03
+      ],
+      [
+        0.2,
+        0.65,
+        0.15
+      ],
+      [
+        0.1,
+        0.25,
+        0.65
+      ]
+    ],
+    "emission": [
+      [
+        0.85,
+        0.12,
+        0.03
+      ],
+      [
+        0.15,
+        0.7,
+        0.15
+      ],
+      [
+        0.05,
+        0.15,
+        0.8
+      ]
+    ],
+    "initial": [
+      0.7,
+      0.2,
+      0.1
+    ],
+    "score_estimator": false
+  },
+  {
+    "map_name": "warehouse-10-20-10-2-2",
+    "scenario": 1,
+    "fleet_size": 4,
+    "arrival_rate": 0.05,
+    "warmup_steps": 100,
+    "measurement_steps": 600,
+    "drain_steps": 0,
+    "max_steps": 700,
+    "candidate_count": 3,
+    "seed": 20005,
+    "policy_seed": 19000,
+    "policy": "dqn",
+    "policy_checkpoint": "results/paper/m2/train-v1/runs/dqn-10002/attempt-001/best-ep01000.npz",
+    "policy_hidden_size": 32,
+    "policy_risk_weight": 5.0,
+    "planner": "whca_star",
+    "window_size": 8,
+    "commit_steps": 1,
+    "ecbs_weight": 1.5,
+    "ecbs_max_high_level_nodes": 25,
+    "risk_weight": 0.3,
+    "risk_wait_penalty": 1.3,
+    "condition": "hmm_risk",
+    "missing_probability": 0.1,
+    "delay_probability": 0.2,
+    "stall_threshold": 20,
+    "planning_timeout_seconds": 5,
+    "episode_timeout_seconds": 120,
+    "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+    "transition": [
+      [
+        0.8,
+        0.17,
+        0.03
+      ],
+      [
+        0.2,
+        0.65,
+        0.15
+      ],
+      [
+        0.1,
+        0.25,
+        0.65
+      ]
+    ],
+    "emission": [
+      [
+        0.85,
+        0.12,
+        0.03
+      ],
+      [
+        0.15,
+        0.7,
+        0.15
+      ],
+      [
+        0.05,
+        0.15,
+        0.8
+      ]
+    ],
+    "initial": [
+      0.7,
+      0.2,
+      0.1
+    ],
+    "score_estimator": false
+  },
+  {
+    "map_name": "warehouse-10-20-10-2-1",
+    "scenario": 1,
+    "fleet_size": 4,
+    "arrival_rate": 0.05,
+    "warmup_steps": 100,
+    "measurement_steps": 600,
+    "drain_steps": 0,
+    "max_steps": 700,
+    "candidate_count": 3,
+    "seed": 20006,
+    "policy_seed": 19000,
+    "policy": "risk_aware",
+    "policy_checkpoint": null,
+    "policy_hidden_size": 32,
+    "policy_risk_weight": 5.0,
+    "planner": "whca_star",
+    "window_size": 8,
+    "commit_steps": 1,
+    "ecbs_weight": 1.5,
+    "ecbs_max_high_level_nodes": 25,
+    "risk_weight": 0.3,
+    "risk_wait_penalty": 1.3,
+    "condition": "hmm_risk",
+    "missing_probability": 0.1,
+    "delay_probability": 0.2,
+    "stall_threshold": 20,
+    "planning_timeout_seconds": 5,
+    "episode_timeout_seconds": 120,
+    "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+    "transition": [
+      [
+        0.8,
+        0.17,
+        0.03
+      ],
+      [
+        0.2,
+        0.65,
+        0.15
+      ],
+      [
+        0.1,
+        0.25,
+        0.65
+      ]
+    ],
+    "emission": [
+      [
+        0.85,
+        0.12,
+        0.03
+      ],
+      [
+        0.15,
+        0.7,
+        0.15
+      ],
+      [
+        0.05,
+        0.15,
+        0.8
+      ]
+    ],
+    "initial": [
+      0.7,
+      0.2,
+      0.1
+    ],
+    "score_estimator": false
+  },
+  {
+    "map_name": "warehouse-10-20-10-2-1",
+    "scenario": 1,
+    "fleet_size": 4,
+    "arrival_rate": 0.05,
+    "warmup_steps": 100,
+    "measurement_steps": 600,
+    "drain_steps": 0,
+    "max_steps": 700,
+    "candidate_count": 3,
+    "seed": 20006,
+    "policy_seed": 19000,
+    "policy": "risk_aware",
+    "policy_checkpoint": null,
+    "policy_hidden_size": 32,
+    "policy_risk_weight": 5.0,
+    "planner": "ecbs",
+    "window_size": 8,
+    "commit_steps": 1,
+    "ecbs_weight": 1.5,
+    "ecbs_max_high_level_nodes": 25,
+    "risk_weight": 0.3,
+    "risk_wait_penalty": 1.3,
+    "condition": "hmm_risk",
+    "missing_probability": 0.1,
+    "delay_probability": 0.2,
+    "stall_threshold": 20,
+    "planning_timeout_seconds": 5,
+    "episode_timeout_seconds": 120,
+    "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+    "transition": [
+      [
+        0.8,
+        0.17,
+        0.03
+      ],
+      [
+        0.2,
+        0.65,
+        0.15
+      ],
+      [
+        0.1,
+        0.25,
+        0.65
+      ]
+    ],
+    "emission": [
+      [
+        0.85,
+        0.12,
+        0.03
+      ],
+      [
+        0.15,
+        0.7,
+        0.15
+      ],
+      [
+        0.05,
+        0.15,
+        0.8
+      ]
+    ],
+    "initial": [
+      0.7,
+      0.2,
+      0.1
+    ],
+    "score_estimator": false
+  },
+  {
+    "map_name": "warehouse-10-20-10-2-1",
+    "scenario": 1,
+    "fleet_size": 4,
+    "arrival_rate": 0.05,
+    "warmup_steps": 100,
+    "measurement_steps": 600,
+    "drain_steps": 0,
+    "max_steps": 700,
+    "candidate_count": 3,
+    "seed": 20006,
+    "policy_seed": 19000,
+    "policy": "nearest",
+    "policy_checkpoint": null,
+    "policy_hidden_size": 32,
+    "policy_risk_weight": 5.0,
+    "planner": "whca_star",
+    "window_size": 8,
+    "commit_steps": 1,
+    "ecbs_weight": 1.5,
+    "ecbs_max_high_level_nodes": 25,
+    "risk_weight": 0.3,
+    "risk_wait_penalty": 1.3,
+    "condition": "hmm_risk",
+    "missing_probability": 0.1,
+    "delay_probability": 0.2,
+    "stall_threshold": 20,
+    "planning_timeout_seconds": 5,
+    "episode_timeout_seconds": 120,
+    "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+    "transition": [
+      [
+        0.8,
+        0.17,
+        0.03
+      ],
+      [
+        0.2,
+        0.65,
+        0.15
+      ],
+      [
+        0.1,
+        0.25,
+        0.65
+      ]
+    ],
+    "emission": [
+      [
+        0.85,
+        0.12,
+        0.03
+      ],
+      [
+        0.15,
+        0.7,
+        0.15
+      ],
+      [
+        0.05,
+        0.15,
+        0.8
+      ]
+    ],
+    "initial": [
+      0.7,
+      0.2,
+      0.1
+    ],
+    "score_estimator": false
+  },
+  {
+    "map_name": "warehouse-10-20-10-2-1",
+    "scenario": 1,
+    "fleet_size": 4,
+    "arrival_rate": 0.05,
+    "warmup_steps": 100,
+    "measurement_steps": 600,
+    "drain_steps": 0,
+    "max_steps": 700,
+    "candidate_count": 3,
+    "seed": 20006,
+    "policy_seed": 19000,
+    "policy": "risk_aware",
+    "policy_checkpoint": null,
+    "policy_hidden_size": 32,
+    "policy_risk_weight": 5.0,
+    "planner": "whca_star",
+    "window_size": 8,
+    "commit_steps": 1,
+    "ecbs_weight": 1.5,
+    "ecbs_max_high_level_nodes": 25,
+    "risk_weight": 0.3,
+    "risk_wait_penalty": 1.3,
+    "condition": "hmm_assignment",
+    "missing_probability": 0.1,
+    "delay_probability": 0.2,
+    "stall_threshold": 20,
+    "planning_timeout_seconds": 5,
+    "episode_timeout_seconds": 120,
+    "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+    "transition": [
+      [
+        0.8,
+        0.17,
+        0.03
+      ],
+      [
+        0.2,
+        0.65,
+        0.15
+      ],
+      [
+        0.1,
+        0.25,
+        0.65
+      ]
+    ],
+    "emission": [
+      [
+        0.85,
+        0.12,
+        0.03
+      ],
+      [
+        0.15,
+        0.7,
+        0.15
+      ],
+      [
+        0.05,
+        0.15,
+        0.8
+      ]
+    ],
+    "initial": [
+      0.7,
+      0.2,
+      0.1
+    ],
+    "score_estimator": false
+  },
+  {
+    "map_name": "warehouse-10-20-10-2-1",
+    "scenario": 1,
+    "fleet_size": 4,
+    "arrival_rate": 0.05,
+    "warmup_steps": 100,
+    "measurement_steps": 600,
+    "drain_steps": 0,
+    "max_steps": 700,
+    "candidate_count": 3,
+    "seed": 20006,
+    "policy_seed": 19000,
+    "policy": "risk_aware",
+    "policy_checkpoint": null,
+    "policy_hidden_size": 32,
+    "policy_risk_weight": 5.0,
+    "planner": "whca_star",
+    "window_size": 8,
+    "commit_steps": 1,
+    "ecbs_weight": 1.5,
+    "ecbs_max_high_level_nodes": 25,
+    "risk_weight": 0.3,
+    "risk_wait_penalty": 1.3,
+    "condition": "hmm_planner",
+    "missing_probability": 0.1,
+    "delay_probability": 0.2,
+    "stall_threshold": 20,
+    "planning_timeout_seconds": 5,
+    "episode_timeout_seconds": 120,
+    "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+    "transition": [
+      [
+        0.8,
+        0.17,
+        0.03
+      ],
+      [
+        0.2,
+        0.65,
+        0.15
+      ],
+      [
+        0.1,
+        0.25,
+        0.65
+      ]
+    ],
+    "emission": [
+      [
+        0.85,
+        0.12,
+        0.03
+      ],
+      [
+        0.15,
+        0.7,
+        0.15
+      ],
+      [
+        0.05,
+        0.15,
+        0.8
+      ]
+    ],
+    "initial": [
+      0.7,
+      0.2,
+      0.1
+    ],
+    "score_estimator": false
+  },
+  {
+    "map_name": "warehouse-10-20-10-2-1",
+    "scenario": 1,
+    "fleet_size": 4,
+    "arrival_rate": 0.05,
+    "warmup_steps": 100,
+    "measurement_steps": 600,
+    "drain_steps": 0,
+    "max_steps": 700,
+    "candidate_count": 3,
+    "seed": 20006,
+    "policy_seed": 19000,
+    "policy": "risk_aware",
+    "policy_checkpoint": null,
+    "policy_hidden_size": 32,
+    "policy_risk_weight": 5.0,
+    "planner": "whca_star",
+    "window_size": 8,
+    "commit_steps": 1,
+    "ecbs_weight": 1.5,
+    "ecbs_max_high_level_nodes": 25,
+    "risk_weight": 0.3,
+    "risk_wait_penalty": 1.3,
+    "condition": "oracle_planner",
+    "missing_probability": 0.1,
+    "delay_probability": 0.2,
+    "stall_threshold": 20,
+    "planning_timeout_seconds": 5,
+    "episode_timeout_seconds": 120,
+    "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+    "transition": [
+      [
+        0.8,
+        0.17,
+        0.03
+      ],
+      [
+        0.2,
+        0.65,
+        0.15
+      ],
+      [
+        0.1,
+        0.25,
+        0.65
+      ]
+    ],
+    "emission": [
+      [
+        0.85,
+        0.12,
+        0.03
+      ],
+      [
+        0.15,
+        0.7,
+        0.15
+      ],
+      [
+        0.05,
+        0.15,
+        0.8
+      ]
+    ],
+    "initial": [
+      0.7,
+      0.2,
+      0.1
+    ],
+    "score_estimator": false
+  },
+  {
+    "map_name": "warehouse-10-20-10-2-1",
+    "scenario": 1,
+    "fleet_size": 4,
+    "arrival_rate": 0.05,
+    "warmup_steps": 100,
+    "measurement_steps": 600,
+    "drain_steps": 0,
+    "max_steps": 700,
+    "candidate_count": 3,
+    "seed": 20006,
+    "policy_seed": 19000,
+    "policy": "dqn",
+    "policy_checkpoint": "results/paper/m2/train-v1/runs/dqn-10000/attempt-001/best-ep00700.npz",
+    "policy_hidden_size": 32,
+    "policy_risk_weight": 5.0,
+    "planner": "whca_star",
+    "window_size": 8,
+    "commit_steps": 1,
+    "ecbs_weight": 1.5,
+    "ecbs_max_high_level_nodes": 25,
+    "risk_weight": 0.3,
+    "risk_wait_penalty": 1.3,
+    "condition": "hmm_risk",
+    "missing_probability": 0.1,
+    "delay_probability": 0.2,
+    "stall_threshold": 20,
+    "planning_timeout_seconds": 5,
+    "episode_timeout_seconds": 120,
+    "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+    "transition": [
+      [
+        0.8,
+        0.17,
+        0.03
+      ],
+      [
+        0.2,
+        0.65,
+        0.15
+      ],
+      [
+        0.1,
+        0.25,
+        0.65
+      ]
+    ],
+    "emission": [
+      [
+        0.85,
+        0.12,
+        0.03
+      ],
+      [
+        0.15,
+        0.7,
+        0.15
+      ],
+      [
+        0.05,
+        0.15,
+        0.8
+      ]
+    ],
+    "initial": [
+      0.7,
+      0.2,
+      0.1
+    ],
+    "score_estimator": false
+  },
+  {
+    "map_name": "warehouse-10-20-10-2-1",
+    "scenario": 1,
+    "fleet_size": 4,
+    "arrival_rate": 0.05,
+    "warmup_steps": 100,
+    "measurement_steps": 600,
+    "drain_steps": 0,
+    "max_steps": 700,
+    "candidate_count": 3,
+    "seed": 20006,
+    "policy_seed": 19000,
+    "policy": "dqn",
+    "policy_checkpoint": "results/paper/m2/train-v1/runs/dqn-10001/attempt-001/best-ep00850.npz",
+    "policy_hidden_size": 32,
+    "policy_risk_weight": 5.0,
+    "planner": "whca_star",
+    "window_size": 8,
+    "commit_steps": 1,
+    "ecbs_weight": 1.5,
+    "ecbs_max_high_level_nodes": 25,
+    "risk_weight": 0.3,
+    "risk_wait_penalty": 1.3,
+    "condition": "hmm_risk",
+    "missing_probability": 0.1,
+    "delay_probability": 0.2,
+    "stall_threshold": 20,
+    "planning_timeout_seconds": 5,
+    "episode_timeout_seconds": 120,
+    "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+    "transition": [
+      [
+        0.8,
+        0.17,
+        0.03
+      ],
+      [
+        0.2,
+        0.65,
+        0.15
+      ],
+      [
+        0.1,
+        0.25,
+        0.65
+      ]
+    ],
+    "emission": [
+      [
+        0.85,
+        0.12,
+        0.03
+      ],
+      [
+        0.15,
+        0.7,
+        0.15
+      ],
+      [
+        0.05,
+        0.15,
+        0.8
+      ]
+    ],
+    "initial": [
+      0.7,
+      0.2,
+      0.1
+    ],
+    "score_estimator": false
+  },
+  {
+    "map_name": "warehouse-10-20-10-2-1",
+    "scenario": 1,
+    "fleet_size": 4,
+    "arrival_rate": 0.05,
+    "warmup_steps": 100,
+    "measurement_steps": 600,
+    "drain_steps": 0,
+    "max_steps": 700,
+    "candidate_count": 3,
+    "seed": 20006,
+    "policy_seed": 19000,
+    "policy": "dqn",
+    "policy_checkpoint": "results/paper/m2/train-v1/runs/dqn-10002/attempt-001/best-ep01000.npz",
+    "policy_hidden_size": 32,
+    "policy_risk_weight": 5.0,
+    "planner": "whca_star",
+    "window_size": 8,
+    "commit_steps": 1,
+    "ecbs_weight": 1.5,
+    "ecbs_max_high_level_nodes": 25,
+    "risk_weight": 0.3,
+    "risk_wait_penalty": 1.3,
+    "condition": "hmm_risk",
+    "missing_probability": 0.1,
+    "delay_probability": 0.2,
+    "stall_threshold": 20,
+    "planning_timeout_seconds": 5,
+    "episode_timeout_seconds": 120,
+    "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+    "transition": [
+      [
+        0.8,
+        0.17,
+        0.03
+      ],
+      [
+        0.2,
+        0.65,
+        0.15
+      ],
+      [
+        0.1,
+        0.25,
+        0.65
+      ]
+    ],
+    "emission": [
+      [
+        0.85,
+        0.12,
+        0.03
+      ],
+      [
+        0.15,
+        0.7,
+        0.15
+      ],
+      [
+        0.05,
+        0.15,
+        0.8
+      ]
+    ],
+    "initial": [
+      0.7,
+      0.2,
+      0.1
+    ],
+    "score_estimator": false
+  },
+  {
+    "map_name": "warehouse-10-20-10-2-2",
+    "scenario": 1,
+    "fleet_size": 4,
+    "arrival_rate": 0.05,
+    "warmup_steps": 100,
+    "measurement_steps": 600,
+    "drain_steps": 0,
+    "max_steps": 700,
+    "candidate_count": 3,
+    "seed": 20006,
+    "policy_seed": 19000,
+    "policy": "risk_aware",
+    "policy_checkpoint": null,
+    "policy_hidden_size": 32,
+    "policy_risk_weight": 5.0,
+    "planner": "whca_star",
+    "window_size": 8,
+    "commit_steps": 1,
+    "ecbs_weight": 1.5,
+    "ecbs_max_high_level_nodes": 25,
+    "risk_weight": 0.3,
+    "risk_wait_penalty": 1.3,
+    "condition": "hmm_risk",
+    "missing_probability": 0.1,
+    "delay_probability": 0.2,
+    "stall_threshold": 20,
+    "planning_timeout_seconds": 5,
+    "episode_timeout_seconds": 120,
+    "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+    "transition": [
+      [
+        0.8,
+        0.17,
+        0.03
+      ],
+      [
+        0.2,
+        0.65,
+        0.15
+      ],
+      [
+        0.1,
+        0.25,
+        0.65
+      ]
+    ],
+    "emission": [
+      [
+        0.85,
+        0.12,
+        0.03
+      ],
+      [
+        0.15,
+        0.7,
+        0.15
+      ],
+      [
+        0.05,
+        0.15,
+        0.8
+      ]
+    ],
+    "initial": [
+      0.7,
+      0.2,
+      0.1
+    ],
+    "score_estimator": false
+  },
+  {
+    "map_name": "warehouse-10-20-10-2-2",
+    "scenario": 1,
+    "fleet_size": 4,
+    "arrival_rate": 0.05,
+    "warmup_steps": 100,
+    "measurement_steps": 600,
+    "drain_steps": 0,
+    "max_steps": 700,
+    "candidate_count": 3,
+    "seed": 20006,
+    "policy_seed": 19000,
+    "policy": "risk_aware",
+    "policy_checkpoint": null,
+    "policy_hidden_size": 32,
+    "policy_risk_weight": 5.0,
+    "planner": "ecbs",
+    "window_size": 8,
+    "commit_steps": 1,
+    "ecbs_weight": 1.5,
+    "ecbs_max_high_level_nodes": 25,
+    "risk_weight": 0.3,
+    "risk_wait_penalty": 1.3,
+    "condition": "hmm_risk",
+    "missing_probability": 0.1,
+    "delay_probability": 0.2,
+    "stall_threshold": 20,
+    "planning_timeout_seconds": 5,
+    "episode_timeout_seconds": 120,
+    "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+    "transition": [
+      [
+        0.8,
+        0.17,
+        0.03
+      ],
+      [
+        0.2,
+        0.65,
+        0.15
+      ],
+      [
+        0.1,
+        0.25,
+        0.65
+      ]
+    ],
+    "emission": [
+      [
+        0.85,
+        0.12,
+        0.03
+      ],
+      [
+        0.15,
+        0.7,
+        0.15
+      ],
+      [
+        0.05,
+        0.15,
+        0.8
+      ]
+    ],
+    "initial": [
+      0.7,
+      0.2,
+      0.1
+    ],
+    "score_estimator": false
+  },
+  {
+    "map_name": "warehouse-10-20-10-2-2",
+    "scenario": 1,
+    "fleet_size": 4,
+    "arrival_rate": 0.05,
+    "warmup_steps": 100,
+    "measurement_steps": 600,
+    "drain_steps": 0,
+    "max_steps": 700,
+    "candidate_count": 3,
+    "seed": 20006,
+    "policy_seed": 19000,
+    "policy": "nearest",
+    "policy_checkpoint": null,
+    "policy_hidden_size": 32,
+    "policy_risk_weight": 5.0,
+    "planner": "whca_star",
+    "window_size": 8,
+    "commit_steps": 1,
+    "ecbs_weight": 1.5,
+    "ecbs_max_high_level_nodes": 25,
+    "risk_weight": 0.3,
+    "risk_wait_penalty": 1.3,
+    "condition": "hmm_risk",
+    "missing_probability": 0.1,
+    "delay_probability": 0.2,
+    "stall_threshold": 20,
+    "planning_timeout_seconds": 5,
+    "episode_timeout_seconds": 120,
+    "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+    "transition": [
+      [
+        0.8,
+        0.17,
+        0.03
+      ],
+      [
+        0.2,
+        0.65,
+        0.15
+      ],
+      [
+        0.1,
+        0.25,
+        0.65
+      ]
+    ],
+    "emission": [
+      [
+        0.85,
+        0.12,
+        0.03
+      ],
+      [
+        0.15,
+        0.7,
+        0.15
+      ],
+      [
+        0.05,
+        0.15,
+        0.8
+      ]
+    ],
+    "initial": [
+      0.7,
+      0.2,
+      0.1
+    ],
+    "score_estimator": false
+  },
+  {
+    "map_name": "warehouse-10-20-10-2-2",
+    "scenario": 1,
+    "fleet_size": 4,
+    "arrival_rate": 0.05,
+    "warmup_steps": 100,
+    "measurement_steps": 600,
+    "drain_steps": 0,
+    "max_steps": 700,
+    "candidate_count": 3,
+    "seed": 20006,
+    "policy_seed": 19000,
+    "policy": "risk_aware",
+    "policy_checkpoint": null,
+    "policy_hidden_size": 32,
+    "policy_risk_weight": 5.0,
+    "planner": "whca_star",
+    "window_size": 8,
+    "commit_steps": 1,
+    "ecbs_weight": 1.5,
+    "ecbs_max_high_level_nodes": 25,
+    "risk_weight": 0.3,
+    "risk_wait_penalty": 1.3,
+    "condition": "hmm_assignment",
+    "missing_probability": 0.1,
+    "delay_probability": 0.2,
+    "stall_threshold": 20,
+    "planning_timeout_seconds": 5,
+    "episode_timeout_seconds": 120,
+    "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+    "transition": [
+      [
+        0.8,
+        0.17,
+        0.03
+      ],
+      [
+        0.2,
+        0.65,
+        0.15
+      ],
+      [
+        0.1,
+        0.25,
+        0.65
+      ]
+    ],
+    "emission": [
+      [
+        0.85,
+        0.12,
+        0.03
+      ],
+      [
+        0.15,
+        0.7,
+        0.15
+      ],
+      [
+        0.05,
+        0.15,
+        0.8
+      ]
+    ],
+    "initial": [
+      0.7,
+      0.2,
+      0.1
+    ],
+    "score_estimator": false
+  },
+  {
+    "map_name": "warehouse-10-20-10-2-2",
+    "scenario": 1,
+    "fleet_size": 4,
+    "arrival_rate": 0.05,
+    "warmup_steps": 100,
+    "measurement_steps": 600,
+    "drain_steps": 0,
+    "max_steps": 700,
+    "candidate_count": 3,
+    "seed": 20006,
+    "policy_seed": 19000,
+    "policy": "risk_aware",
+    "policy_checkpoint": null,
+    "policy_hidden_size": 32,
+    "policy_risk_weight": 5.0,
+    "planner": "whca_star",
+    "window_size": 8,
+    "commit_steps": 1,
+    "ecbs_weight": 1.5,
+    "ecbs_max_high_level_nodes": 25,
+    "risk_weight": 0.3,
+    "risk_wait_penalty": 1.3,
+    "condition": "hmm_planner",
+    "missing_probability": 0.1,
+    "delay_probability": 0.2,
+    "stall_threshold": 20,
+    "planning_timeout_seconds": 5,
+    "episode_timeout_seconds": 120,
+    "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+    "transition": [
+      [
+        0.8,
+        0.17,
+        0.03
+      ],
+      [
+        0.2,
+        0.65,
+        0.15
+      ],
+      [
+        0.1,
+        0.25,
+        0.65
+      ]
+    ],
+    "emission": [
+      [
+        0.85,
+        0.12,
+        0.03
+      ],
+      [
+        0.15,
+        0.7,
+        0.15
+      ],
+      [
+        0.05,
+        0.15,
+        0.8
+      ]
+    ],
+    "initial": [
+      0.7,
+      0.2,
+      0.1
+    ],
+    "score_estimator": false
+  },
+  {
+    "map_name": "warehouse-10-20-10-2-2",
+    "scenario": 1,
+    "fleet_size": 4,
+    "arrival_rate": 0.05,
+    "warmup_steps": 100,
+    "measurement_steps": 600,
+    "drain_steps": 0,
+    "max_steps": 700,
+    "candidate_count": 3,
+    "seed": 20006,
+    "policy_seed": 19000,
+    "policy": "risk_aware",
+    "policy_checkpoint": null,
+    "policy_hidden_size": 32,
+    "policy_risk_weight": 5.0,
+    "planner": "whca_star",
+    "window_size": 8,
+    "commit_steps": 1,
+    "ecbs_weight": 1.5,
+    "ecbs_max_high_level_nodes": 25,
+    "risk_weight": 0.3,
+    "risk_wait_penalty": 1.3,
+    "condition": "oracle_planner",
+    "missing_probability": 0.1,
+    "delay_probability": 0.2,
+    "stall_threshold": 20,
+    "planning_timeout_seconds": 5,
+    "episode_timeout_seconds": 120,
+    "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+    "transition": [
+      [
+        0.8,
+        0.17,
+        0.03
+      ],
+      [
+        0.2,
+        0.65,
+        0.15
+      ],
+      [
+        0.1,
+        0.25,
+        0.65
+      ]
+    ],
+    "emission": [
+      [
+        0.85,
+        0.12,
+        0.03
+      ],
+      [
+        0.15,
+        0.7,
+        0.15
+      ],
+      [
+        0.05,
+        0.15,
+        0.8
+      ]
+    ],
+    "initial": [
+      0.7,
+      0.2,
+      0.1
+    ],
+    "score_estimator": false
+  },
+  {
+    "map_name": "warehouse-10-20-10-2-2",
+    "scenario": 1,
+    "fleet_size": 4,
+    "arrival_rate": 0.05,
+    "warmup_steps": 100,
+    "measurement_steps": 600,
+    "drain_steps": 0,
+    "max_steps": 700,
+    "candidate_count": 3,
+    "seed": 20006,
+    "policy_seed": 19000,
+    "policy": "dqn",
+    "policy_checkpoint": "results/paper/m2/train-v1/runs/dqn-10000/attempt-001/best-ep00700.npz",
+    "policy_hidden_size": 32,
+    "policy_risk_weight": 5.0,
+    "planner": "whca_star",
+    "window_size": 8,
+    "commit_steps": 1,
+    "ecbs_weight": 1.5,
+    "ecbs_max_high_level_nodes": 25,
+    "risk_weight": 0.3,
+    "risk_wait_penalty": 1.3,
+    "condition": "hmm_risk",
+    "missing_probability": 0.1,
+    "delay_probability": 0.2,
+    "stall_threshold": 20,
+    "planning_timeout_seconds": 5,
+    "episode_timeout_seconds": 120,
+    "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+    "transition": [
+      [
+        0.8,
+        0.17,
+        0.03
+      ],
+      [
+        0.2,
+        0.65,
+        0.15
+      ],
+      [
+        0.1,
+        0.25,
+        0.65
+      ]
+    ],
+    "emission": [
+      [
+        0.85,
+        0.12,
+        0.03
+      ],
+      [
+        0.15,
+        0.7,
+        0.15
+      ],
+      [
+        0.05,
+        0.15,
+        0.8
+      ]
+    ],
+    "initial": [
+      0.7,
+      0.2,
+      0.1
+    ],
+    "score_estimator": false
+  },
+  {
+    "map_name": "warehouse-10-20-10-2-2",
+    "scenario": 1,
+    "fleet_size": 4,
+    "arrival_rate": 0.05,
+    "warmup_steps": 100,
+    "measurement_steps": 600,
+    "drain_steps": 0,
+    "max_steps": 700,
+    "candidate_count": 3,
+    "seed": 20006,
+    "policy_seed": 19000,
+    "policy": "dqn",
+    "policy_checkpoint": "results/paper/m2/train-v1/runs/dqn-10001/attempt-001/best-ep00850.npz",
+    "policy_hidden_size": 32,
+    "policy_risk_weight": 5.0,
+    "planner": "whca_star",
+    "window_size": 8,
+    "commit_steps": 1,
+    "ecbs_weight": 1.5,
+    "ecbs_max_high_level_nodes": 25,
+    "risk_weight": 0.3,
+    "risk_wait_penalty": 1.3,
+    "condition": "hmm_risk",
+    "missing_probability": 0.1,
+    "delay_probability": 0.2,
+    "stall_threshold": 20,
+    "planning_timeout_seconds": 5,
+    "episode_timeout_seconds": 120,
+    "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+    "transition": [
+      [
+        0.8,
+        0.17,
+        0.03
+      ],
+      [
+        0.2,
+        0.65,
+        0.15
+      ],
+      [
+        0.1,
+        0.25,
+        0.65
+      ]
+    ],
+    "emission": [
+      [
+        0.85,
+        0.12,
+        0.03
+      ],
+      [
+        0.15,
+        0.7,
+        0.15
+      ],
+      [
+        0.05,
+        0.15,
+        0.8
+      ]
+    ],
+    "initial": [
+      0.7,
+      0.2,
+      0.1
+    ],
+    "score_estimator": false
+  },
+  {
+    "map_name": "warehouse-10-20-10-2-2",
+    "scenario": 1,
+    "fleet_size": 4,
+    "arrival_rate": 0.05,
+    "warmup_steps": 100,
+    "measurement_steps": 600,
+    "drain_steps": 0,
+    "max_steps": 700,
+    "candidate_count": 3,
+    "seed": 20006,
+    "policy_seed": 19000,
+    "policy": "dqn",
+    "policy_checkpoint": "results/paper/m2/train-v1/runs/dqn-10002/attempt-001/best-ep01000.npz",
+    "policy_hidden_size": 32,
+    "policy_risk_weight": 5.0,
+    "planner": "whca_star",
+    "window_size": 8,
+    "commit_steps": 1,
+    "ecbs_weight": 1.5,
+    "ecbs_max_high_level_nodes": 25,
+    "risk_weight": 0.3,
+    "risk_wait_penalty": 1.3,
+    "condition": "hmm_risk",
+    "missing_probability": 0.1,
+    "delay_probability": 0.2,
+    "stall_threshold": 20,
+    "planning_timeout_seconds": 5,
+    "episode_timeout_seconds": 120,
+    "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+    "transition": [
+      [
+        0.8,
+        0.17,
+        0.03
+      ],
+      [
+        0.2,
+        0.65,
+        0.15
+      ],
+      [
+        0.1,
+        0.25,
+        0.65
+      ]
+    ],
+    "emission": [
+      [
+        0.85,
+        0.12,
+        0.03
+      ],
+      [
+        0.15,
+        0.7,
+        0.15
+      ],
+      [
+        0.05,
+        0.15,
+        0.8
+      ]
+    ],
+    "initial": [
+      0.7,
+      0.2,
+      0.1
+    ],
+    "score_estimator": false
+  }
+]

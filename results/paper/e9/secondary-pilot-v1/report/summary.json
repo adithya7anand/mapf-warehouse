@@ -1,0 +1,15 @@
+{
+  "purpose": "pilot",
+  "kind": "secondary",
+  "source_commit": "1917d0ea0c7eee598ae341e590b47089ec893a69",
+  "planned_cases": 18,
+  "statuses": {
+    "horizon_reached": 18
+  },
+  "runner_seconds": 399.643615916837,
+  "matching_statuses": {
+    "ok": 2
+  },
+  "inference": "95% paired percentile bootstrap, task/congestion seeds; DQN training seeds averaged within task seed. Incomplete pairs explicitly listed; available-pair intervals are conditional. Sign tests exploratory and unadjusted.",
+  "censoring": "Fixed measurement horizon; service times include only completed tasks. horizon_reached is expected censoring, not a runner failure. Oracle is current-state information, not an optimal scheduler or upper bound."
+}

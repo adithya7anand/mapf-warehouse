@@ -23,7 +23,7 @@ sweeps are targets, not an obligation to exceed the bounded compute budget.
 | 4 | M1 estimation experiments | Adithya | Nov 27–28 | completed Nov 23: five-seed held-out core, 245/245 jobs; source `1409f35`, results in follow-up commit |
 | 5 | M2 assignment experiments | Soham | Nov 29–Dec 1 | core complete Nov 24: nine training runs, 330/330 held-out cases, 90/90 replays; source `fd1f18c`, models/grid `0975472`, results in closing commit |
 | 6 | M3 routing experiments | Minseong | Dec 2–3 | core complete Nov 25: 550/550 held-out jobs (543 complete, 7 capped) from source `2e2f82c`; results in closing commit |
-| 7 | System-level experiment | all | Dec 4–6 | pending |
+| 7 | System-level experiment | all | Dec 4–6 | implemented/validated Nov 25: 405 tests, 30/30 pilot cases; source/config commit and held-out runs pending |
 | 8 | Paper: template, background and methods | all | Dec 7–9 | pending |
 | 9 | Paper: experiments, results and conclusion | all | Dec 10–12 | pending |
 | 10 | Reproducibility check, polish and release | Adithya | Dec 13–14 | pending |
@@ -164,6 +164,12 @@ or pushed.
 - **Figures:** success and runtime against k; sweep heatmaps; suboptimality distribution.
 
 ### Drop 7: System-level experiment (Dec 4–6)
+
+The [E9 methods](system_experiments.md) and [acceptance record](drop07_acceptance.md)
+track the new system CLI, archive-safe all-metric paired reports, trajectory
+matching audit and focused heavy-load ablations. The primary grid retains
+120 episodes; the secondary grid has 36, including all three saved DQN
+training seeds. Source/config commit approval and final execution remain pending.
 
 - **E9, main comparison.** Compare no risk map, the HMM risk map and the true congestion state (oracle) on both maps:
   - core target: 10 shared seeds x 2 maps x 2 loads x 3 conditions = 120 episodes; expand to 20 seeds only within budget;
