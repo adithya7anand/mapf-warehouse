@@ -1,0 +1,73 @@
+"""Build the methods draft with the unchanged AAAI-27 PDFLaTeX style."""
+
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+from pathlib import Path
+
+PAPER = Path(__file__).resolve().parent
+ROOT = PAPER.parent
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--tex-bin", type=Path, help="directory containing pdflatex and bibtex")
+    args = parser.parse_args()
+    env = os.environ.copy()
+    if args.tex_bin:
+        env["PATH"] = str(args.tex_bin.resolve()) + os.pathsep + env.get("PATH", "")
+    commands = {name: shutil.which(name, path=env.get("PATH")) for name in ("pdflatex", "bibtex")}
+    if not all(commands.values()):
+        parser.error("PDFLaTeX and BibTeX are required; see paper/README.md. Tectonic is not supported.")
+    for name in ("aaai2027.sty", "aaai2027.bst"):
+        expected = json.loads((PAPER / "vendor/provenance.json").read_text())["files"][name]
+        if hashlib.sha256((PAPER / "vendor" / name).read_bytes()).hexdigest() != expected:
+            raise SystemExit(f"Official vendor file differs from recorded hash: {name}")
+    build = PAPER / "build"
+    build.mkdir(exist_ok=True)
+    # Empty trailing path element preserves TeX's system search paths.
+    for key, directory in (("TEXINPUTS", PAPER / "vendor"), ("BSTINPUTS", PAPER / "vendor"),
+                           ("BIBINPUTS", PAPER)):
+        env[key] = str(directory) + os.pathsep + env.get(key, "")
+    env["SOURCE_DATE_EPOCH"] = "1795564800"  # 2026-11-25 00:00 UTC; stable PDF timestamps.
+    env["FORCE_SOURCE_DATE"] = "1"
+    latex = [commands["pdflatex"], "-interaction=nonstopmode", "-halt-on-error",
+             "-file-line-error", "-no-shell-escape", "-output-directory=build", "main.tex"]
+    invocations = [latex, [commands["bibtex"], "build/main"], latex, latex]
+    with (build / "build.log").open("w") as log:
+        for command in invocations:
+            print("Running", Path(command[0]).name, flush=True)
+            result = subprocess.run(command, cwd=PAPER, env=env, stdout=log,
+                                    stderr=subprocess.STDOUT, check=False)
+            if result.returncode:
+                raise SystemExit(f"Build failed; see {build / 'build.log'}")
+    log_text = (build / "main.log").read_text(errors="replace")
+    problems = [line for line in log_text.splitlines() if any(term in line for term in (
+        "Overfull", "undefined", "multiply defined", "Missing character", "Rerun to get"))]
+    problems += [line for line in (build / "main.blg").read_text().splitlines()
+                 if "Warning--" in line]
+    if problems:
+        raise SystemExit("Resolve LaTeX diagnostics before delivery:\n" + "\n".join(problems))
+    inputs = [PAPER / "main.tex", PAPER / "references.bib", PAPER / "build.py",
+              PAPER / "vendor/aaai2027.sty", PAPER / "vendor/aaai2027.bst"]
+    metadata = {
+        "source_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT,
+                                                  text=True).strip(),
+        "working_tree_dirty": bool(subprocess.check_output(["git", "status", "--porcelain"],
+                                                           cwd=ROOT, text=True)),
+        "pdflatex_version": subprocess.check_output([commands["pdflatex"], "--version"],
+                                                     env=env, text=True).splitlines()[0],
+        "inputs_sha256": {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
+                          for p in inputs},
+        "pdf_sha256": hashlib.sha256((build / "main.pdf").read_bytes()).hexdigest(),
+        "status": "methods_draft_not_final_submission",
+    }
+    (build / "build_manifest.json").write_text(json.dumps(metadata, indent=2) + "\n")
+    print(build / "main.pdf")
+
+
+if __name__ == "__main__":
+    main()
