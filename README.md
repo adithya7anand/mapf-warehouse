@@ -12,8 +12,9 @@ Module 1 filters those reports into segment beliefs and a cell-level risk map.
 Module 2 manages Poisson pickup/delivery arrivals and assigns the oldest task
 to an idle robot or waits. Module 3 plans routes and resolves multi-robot
 movement conflicts. Hidden congestion is used by simulation and evaluation;
-operational assignment policies receive the M1 risk estimate, while an oracle
-condition may provide true state to the planner cost callback only.
+operational policies receive the M1 risk estimate. Evaluation-only oracle
+conditions supply the current hidden state to the planner alone or to both
+assignment and routing.
 
 | Module | Responsibility | Main interfaces | Proposal owner |
 |---|---|---|---|
@@ -29,7 +30,76 @@ See [`docs/architecture.md`](docs/architecture.md) for the component diagram and
 [`docs/module_interfaces.md`](docs/module_interfaces.md) for callback and
 state-visibility contracts.
 
+## Paper and final results
+
+The course report is [`paper/main.tex`](paper/main.tex) (AAAI-27 format, 12
+pages). It reports nine held-out studies: M1 estimation (E1–E3), M2 assignment
+(E4–E5), M3 routing (E6–E8) and the integrated system (E9). None of the four
+proposal hypotheses holds as stated, and the paper explains each failure:
+
+- Known-parameter HMM filtering is robust and best calibrated, but Baum–Welch
+  learning from noisy unlabeled reports fails, and sparse sensing keeps
+  map-wide estimates near the prior.
+- DQN and Double DQN do not beat greedy assignment under heavy load.
+- Planner choice changes computation more than path cost. A risk weight of
+  0.3 cuts executed path cost by 6–8%; large weights make finite windows
+  postpone risky crossings without limit (a proved arrival bound explains why).
+- In the full system, the HMM risk map cuts blocked entries by 14–28% and
+  delays by 7–11% under heavy load but does not raise throughput detectably.
+
+Every figure is redrawn from frozen CSVs, and every number in the paper is
+checked against its source file:
+
+```bash
+uv run python paper/figures.py          # redraw the result figures
+uv run python paper/check_numbers.py    # check every quoted number
+python3 paper/build.py --tex-bin /path/to/texlive/bin/<platform>
+```
+
+The build needs PDFLaTeX and BibTeX from TeX Live (see
+[`paper/README.md`](paper/README.md)); it writes `paper/build/main.pdf`.
+
+| Paper item | Content | Source data | Command |
+|---|---|---|---|
+| Figure 1 | Information flow | TikZ in `paper/main.tex` | `python3 paper/build.py` |
+| Figure 2 | E1 estimator accuracy | `results/paper/m1/drop04-heldout/means.csv` | `uv run python paper/figures.py --only e1` |
+| Figure 3 | E4 learning curves | `results/paper/m2/train-v1/report/learning_curves.csv` | `uv run python paper/figures.py --only e4` |
+| Figure 4 | E7 high-`beta` failure | `results/paper/m3/heldout-v1/report/e7_static.csv` | `uv run python paper/figures.py --only e7` |
+| Figure 5 | E9 paired differences | `results/paper/e9/primary-v1/report/paired.csv` | `uv run python paper/figures.py --only e9` |
+| Table 1 | Study setup | `configs/experiments/*.json` and study manifests | `uv run python paper/check_numbers.py` |
+| Table 2 | E1 estimators | `results/paper/m1/drop04-heldout/means.csv` | M1 report below |
+| Table 3 | E5 assignment, heavy load | `results/paper/m2/e5-v1/report/summary.csv` | M2 report below |
+| Table 4 | E6 planner scaling | `results/paper/m3/heldout-v1/report/e6_summary.csv` | M3 report below |
+| Table 5 | E8 against CBS | `results/paper/m3/heldout-v1/report/e8_suboptimality.csv` | M3 report below |
+| Table 6 | E9 system, higher load | `results/paper/e9/primary-v1/report/summary.csv` | E9 report below |
+| Table 7 | Hypothesis outcomes | Tables 2–6 and the quoted results | `uv run python paper/check_numbers.py` |
+
+The report commands rebuild each source file from the archived manifests and
+CSVs without running simulations:
+
+```bash
+# M1 (E1-E3)
+uv run python -c 'from pathlib import Path; from mapf_warehouse.experiments.m1_report import summarize_m1; summarize_m1(Path("results/paper/m1/drop04-heldout"), plots=True)'
+# M2 (E4-E5)
+uv run python -m mapf_warehouse.experiments m2 --stage report --training-output results/paper/m2/train-v1 --evaluation-output results/paper/m2/e5-v1
+# M3 (E6-E8)
+uv run python -m mapf_warehouse.experiments m3 --stage report --output results/paper/m3/heldout-v1
+# E9 primary and focused studies
+uv run python -m mapf_warehouse.experiments e9 --stage report --output results/paper/e9/primary-v1
+uv run python -m mapf_warehouse.experiments e9 --stage report --kind secondary --output results/paper/e9/secondary-v1
+```
+
+The commands that ran each study from scratch, with seeds and budgets, are in
+the methods records: [M1](docs/m1_experiments.md), [M2](docs/m2_experiments.md),
+[M3](docs/m3_experiments.md) and [E9](docs/system_experiments.md). The drop
+acceptance records in [`docs/`](docs/completion_plan.md) give every outcome,
+failure and runtime.
+
 ## Current evidence and limits
+
+The module and end-to-end bullets describe evidence from before the drops;
+they are kept for traceability, and the paper supersedes them. The drop
+bullets record each completed stage.
 
 - **Module 1:** synthetic-data baselines, robustness, learned HMM, routing
   integration, and sparse-report revalidation are documented in
@@ -100,10 +170,12 @@ state-visibility contracts.
   throughput detectably; the oracle did not dominate the estimate.
 - **Drops 8–9 paper:** a full 12-page AAAI-27 draft in [`paper/`](paper/README.md)
   with methods, all study results, a discussion, limitations and conclusion.
-  `uv run python paper/figures.py` redraws its figures from the frozen CSVs and
-  `python3 paper/build.py --tex-bin <TeX Live bin>` compiles it. Contribution
-  statements await each author's confirmation; see the
+  Contribution statements await each author's confirmation; see the
   [Drop 9 record](docs/drop09_acceptance.md).
+- **Drop 10 release check:** a fresh clone passes `uv sync --frozen`, the
+  tests, every smoke run and byte-identical report and figure rebuilds; an
+  automatic check ties every number in the paper to its source file. See the
+  [Drop 10 record](docs/drop10_acceptance.md).
 
 ## Setup
 
@@ -127,8 +199,8 @@ uv sync --offline
 uv run --offline --no-sync pytest -q -p no:cacheprovider
 ```
 
-The full test suite passes (366 tests) and `ruff check .` reports no findings
-across the repository.
+The full test suite passes (413 tests) and `ruff check .` reports no
+findings across the repository.
 
 ## Data and saved artifacts
 
@@ -161,17 +233,31 @@ remain tied to their earlier source, and must not be labeled as new-backend resu
 
 ## Reproduce key evaluations
 
-Use the new harness for shared-simulator experiments:
+To check a release from scratch, the fresh-clone script clones a committed
+revision into a temporary directory and runs `uv sync --frozen`, the tests,
+Ruff, every smoke run, every report rebuild above, the paper figures and the
+number check. Rebuilt files must match the committed bytes (report PDFs may
+differ only in their timestamp). It never writes to your checkout.
+
+```bash
+scripts/fresh_clone_check.sh --tex-bin /path/to/texlive/bin/<platform>
+```
+
+Each experiment also has a seconds-long smoke run:
 
 ```bash
 uv run python -m mapf_warehouse.experiments system --smoke
 uv run python -m mapf_warehouse.experiments assignment --smoke
 uv run python -m mapf_warehouse.experiments routing --smoke
 uv run python -m mapf_warehouse.experiments sensing --smoke
+uv run python -m mapf_warehouse.experiments m1 --smoke
+uv run python -m mapf_warehouse.experiments m2 --smoke
 uv run python -m mapf_warehouse.experiments m3 --smoke --plot
+uv run python -m mapf_warehouse.experiments e9 --smoke
 ```
 
-These create fresh directories under `results/paper/`. See the
+These create fresh directories under `results/paper/` unless `--output` names
+another location. See the
 [harness guide](docs/experiment_harness.md) for config files, resume and final-run
 gates. The older commands below reproduce historical runner workflows and
 may overwrite their named output directories; use a separate checkout when

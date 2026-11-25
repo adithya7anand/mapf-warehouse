@@ -37,14 +37,22 @@ def main() -> None:
     latex = [commands["pdflatex"], "-interaction=nonstopmode", "-halt-on-error",
              "-file-line-error", "-no-shell-escape", "-recorder", "-output-directory=build",
              "main.tex"]
-    invocations = [latex, [commands["bibtex"], "build/main"], latex, latex]
     with (build / "build.log").open("w") as log:
-        for command in invocations:
+        def run(command: list[str]) -> None:
             print("Running", Path(command[0]).name, flush=True)
             result = subprocess.run(command, cwd=PAPER, env=env, stdout=log,
                                     stderr=subprocess.STDOUT, check=False)
             if result.returncode:
                 raise SystemExit(f"Build failed; see {build / 'build.log'}")
+
+        for command in (latex, [commands["bibtex"], "build/main"], latex, latex):
+            run(command)
+        # From an empty build directory, float placement can still move labels
+        # after the third pass; rerun until the cross-references settle.
+        for _ in range(3):
+            if "Rerun to get" not in (build / "main.log").read_text(errors="replace"):
+                break
+            run(latex)
     log_text = (build / "main.log").read_text(errors="replace")
     problems = [line for line in log_text.splitlines() if any(term in line for term in (
         "Overfull", "undefined", "multiply defined", "Missing character", "Rerun to get"))]

@@ -69,7 +69,7 @@ with no risk, estimated risk and current-state oracle inputs. These are
 experimental questions, not assumed benefits. We implement the algorithms,
 define their interfaces and failure accounting, and evaluate each module
 under a bounded compute budget. The repository includes the simulator,
-checkpoints, configurations and saved aggregate evidence:\footnote{Code:
+checkpoints, configurations and saved aggregate evidence.\footnote{Code:
 \url{https://github.com/adithya7anand/mapf-warehouse}.}
 
 Most findings do not support the proposal's hypotheses as stated. Filtering
@@ -229,7 +229,7 @@ assignment but before movement. A task completed on that transition incurs
 its final tick of cost; new arrivals begin accruing cost on the next
 transition. The learner does not observe hidden-state objects. The simulator
 uses them only to generate observations and movement effects; the evaluator
-can additionally construct explicitly labelled oracle inputs.
+can additionally construct explicitly labeled oracle inputs.
 
 Task generation, hidden transitions, emissions, dropout and movement delays
 use separately derived streams. A policy has its own seed. Matching seeds
@@ -474,8 +474,9 @@ If a rolling planner returns no window, the shared task environment proposes
 stationary moves and records a planning failure; it does not silently swap
 ECBS for WHCA*. Wall-time exceptions receive their own episode status.
 Finite windows can repeatedly defer an expensive crossing because future
-risk is absent from the terminal heuristic. Retained module evidence shows
-why completion must be reported alongside conditional path costs. A finite
+risk is absent from the terminal heuristic; Proposition~1 in the experiments
+makes this precise for one robot. Completion must therefore be reported
+alongside conditional path costs. A finite
 no-progress streak is a stall indicator, distinct from an infeasibility proof
 or a repeated-state cycle in a deterministic controller.
 
@@ -605,9 +606,9 @@ E3 explains why map-wide estimates stay close to the prior on the proposal
 maps. With patrolling fleets of 4--16 robots and report radius 0--2, a
 segment is eligible for a report in only 0.28--6.4\% of segment-ticks.
 About 90\% of eligible reports arrive, as the 10\% dropout prescribes.
-Learned-HMM accuracy over all segments rises with coverage from about 45.7\%
+Learned-HMM accuracy over all segments rises with coverage from 45.7--45.8\%
 at the sparsest setting to 47.9\% on Map~1 and 47.1\% on Map~2, against
-about 45.6\% for the stationary prior. The filter cannot create information
+45.6--45.7\% for the stationary prior. The filter cannot create information
 that sensing does not collect. This fixture isolates coverage; it does not
 measure how task-driven routing changes where robots sense, which E9
 reports directly.
@@ -740,9 +741,9 @@ and 8 robots, against 19.2 and 38.1~ms for WHCA* and 22.0 and 60.7~ms for
 CA*. This ranking reflects our Python implementations; for example, WHCA*
 recomputes a distance map for each robot and call. With $\beta=0.3$, live
 M1 risk lowered WHCA*'s sum of costs by 8.2\% for 4 robots (95\% CI
-$[-56.7,-27.9]$ steps; lower on 18 of 20 instances, $p=0.0004$) and by
+$[-56.7, -27.9]$ steps; lower on 18 of 20 instances, $p=0.0004$) and by
 6.3\% for 8 robots (17 of 20, $p=0.0026$). It also cut blocked entry
-attempts by 30\% and 24\% and movement delays by 19--23\%. The current-state
+attempts by 30\% and 24\% and movement delays by 19--22\%. The current-state
 oracle gave no detectable further gain at this weight: oracle minus HMM was
 $+6.5$ $[-5.9, 20.2]$ and $-2.8$ $[-19.9, 13.9]$ steps. A plausible reason is
 that robots sense only nearby segments and a small weight changes only local
@@ -915,7 +916,7 @@ load, 2.3--2.6 of 2.8 arrivals were completed.
 Table~\ref{tab:e9} and Figure~\ref{fig:e9} give the results. The HMM risk
 map did not raise throughput detectably: the differences were $+0.10$ tasks
 per 100 ticks on Map~1 (95\% CI $[-0.07, 0.27]$) and $+0.03$ on Map~2
-($[-0.08, 0.13]$), and the lower load showed no change. It did change how
+($[-0.08, 0.13]$), and the lower load showed no detectable change. It did change how
 robots lost time. At the higher load, it cut blocked entry attempts by 14\%
 on Map~1 and 28\% on Map~2 and movement delays by 7\% and 11\%, with fewer
 on all ten seeds in each case ($p=0.002$). On Map~2 it also reduced the

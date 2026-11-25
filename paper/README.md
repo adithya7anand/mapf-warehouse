@@ -18,13 +18,16 @@ The Drop 1 [outline](outline.md) records the original content plan.
 ```bash
 # Redraw the paper figures from the frozen study CSVs (no simulation).
 uv run python paper/figures.py
+# Check every number in main.tex against its source file.
+uv run python paper/check_numbers.py
 # Compile with PDFLaTeX and BibTeX; writes paper/build/main.pdf (ignored by Git).
 python3 paper/build.py --tex-bin /path/to/texlive/bin/<platform>
 ```
 
 `build.py` checks the vendor style hashes, runs PDFLaTeX/BibTeX/PDFLaTeX/PDFLaTeX
-with fixed `SOURCE_DATE_EPOCH`, and fails on overfull boxes, undefined
-references or BibTeX warnings. It writes `build/build_manifest.json` with the
+(plus up to three more PDFLaTeX passes until cross-references settle) with
+fixed `SOURCE_DATE_EPOCH`, and fails on overfull boxes, undefined references
+or BibTeX warnings. The same sources give a byte-identical PDF. It writes `build/build_manifest.json` with the
 source commit, a dirty-tree flag, the TeX version and the SHA-256 of every
 repository file that PDFLaTeX read, including each figure. Tectonic is not
 supported. The Drop 8 build used TinyTeX 2026.11 (TeX Live 2026) unpacked under
@@ -40,11 +43,13 @@ the ignored `tmp/` directory; any TeX Live 2026 PDFLaTeX should work.
 | Figure 4 (E7 static failure) | `results/paper/m3/heldout-v1/report/e7_static.csv` | `figures.py --only e7` |
 | Figure 5 (E9 paired differences) | `results/paper/e9/primary-v1/report/paired.csv` | `figures.py --only e9` |
 
-Tables are typed from the same report CSVs and acceptance records:
-[Drop 4](../docs/drop04_acceptance.md), [Drop 5](../docs/drop05_acceptance.md),
-[Drop 6](../docs/drop06_acceptance.md) and [Drop 7](../docs/drop07_acceptance.md).
-The paper rounds half up from the CSV values. Drop 10 adds an automatic check
-of every quoted number.
+Tables are typed from the same report CSVs. `check_numbers.py` rebuilds each
+results table cell by cell, recomputes every number quoted in the text from its
+source file (rounding half up), checks design values against the committed
+configurations, and fails if any number in the paper is not covered by one of
+these checks. The test suite runs it, so a paper edit that breaks a number
+fails the tests. `../scripts/fresh_clone_check.sh` repeats all of this, plus the
+report rebuilds and the build, on a fresh clone.
 
 ## Writing rules
 

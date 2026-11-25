@@ -54,9 +54,9 @@ identifies work needed before claiming completion of that requirement.
 |---|---|---|---|
 | P1 | Each member implements and understands a different sophisticated AI method | Three separate implementations and named owners exist above. The final account must describe actual work and each person's analysis. | **8, 9** |
 | P2 | Detailed, self-contained AAAI-format paper with abstract, motivation, background, related work, formal methods, experiments, conclusion, and references | A full 12-page AAAI-27 draft ([`paper/main.tex`](../paper/main.tex)) builds cleanly with every section; contribution statements await each author's confirmation. See the [Drop 9 record](drop09_acceptance.md). | Final proofreading and release build; **10**. |
-| P3 | Code used to produce the results linked from the paper | The paper links the [public repository](https://github.com/adithya7anand/mapf-warehouse); [`paper/README.md`](../paper/README.md) maps each figure to its source CSV and command. The release revision remains open. | **10** |
+| P3 | Code used to produce the results linked from the paper | The paper links the [public repository](https://github.com/adithya7anand/mapf-warehouse); the [README](../README.md) maps each figure and table to its source file and command, and a [fresh-clone check](drop10_acceptance.md) reproduces them. The release tag and push await approval. | **10** |
 | P4 | Submit the final paper by December 15, 2026, midnight | Deadline transcribed from the course requirements. Final submission is a separate user action, not completed by creating a Git tag. | **10** |
-| P5 | Explain when methods succeed/fail and why, using formal experimental analysis and graphs where appropriate | The Drop 9 draft has per-module results, a discussion of where each method succeeds and fails, a proved arrival bound for the high-`beta` failure, five figures and seven tables. An automatic number check remains. | **10** |
+| P5 | Explain when methods succeed/fail and why, using formal experimental analysis and graphs where appropriate | **Complete:** per-module results, a discussion of where each method succeeds and fails, a proved arrival bound for the high-`beta` failure, five figures and seven tables; [`paper/check_numbers.py`](../paper/check_numbers.py) ties every quoted number to its source. | **9, 10** |
 
 ## Authoritative existing evidence
 

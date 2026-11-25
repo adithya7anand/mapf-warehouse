@@ -26,7 +26,7 @@ sweeps are targets, not an obligation to exceed the bounded compute budget.
 | 7 | System-level experiment | all | Dec 4–6 | core complete Nov 25: 120/120 primary and 36/36 focused held-out cases from source `ed5b3bf`; results in closing commit |
 | 8 | Paper: template, background and methods | all | Dec 7–9 | template, hashed AAAI-27 kit, build script and methods draft (Nov 25); committed as `2b3c5bc` |
 | 9 | Paper: experiments, results and conclusion | all | Dec 10–12 | full draft Nov 25: 12 pages, all study results, 5 figures, 7 tables; clean build; 408 tests; author statements await confirmation |
-| 10 | Reproducibility check, polish and release | Adithya | Dec 13–14 | pending |
+| 10 | Reproducibility check, polish and release | Adithya | Dec 13–14 | release checks complete Nov 25: fresh clone, number check, README map, 413 tests; author statements, tag/merge/push and Canvas submission remain |
 
 Dec 15 is kept free as a buffer. Drops 4, 5 and 6 touch separate modules, so the three of you can run them in parallel once Drop 3 lands; that moves Drop 7 earlier.
 
@@ -34,7 +34,7 @@ Dec 15 is kept free as a buffer. Drops 4, 5 and 6 touch separate modules, so the
 
 - Commit messages start with the drop number: `drop-02: fix CA* goal conflicts`. A drop may have several commits.
 - Code drops end with appropriate tests, a clean `ruff check .`, and an updated progress row. Documentation-only supplements use link/diff checks; full regression is required again when code changes or at release. Annotated tags mark accepted milestones and are never moved to hide follow-up changes.
-- Present the reviewed diff/checks and ask before staging or making local commits. On Nov 23 the user approved local commits for the reviewed Drops 1–4 changes and the frozen M1 held-out study. On Nov 24 the user approved Drop 5 source, checkpoint/config and results commits plus the full frozen study, and later the Drop 6 source/config and results commits plus its held-out run. On Nov 25 the user approved the Drop 7 source/config commit, both held-out E9 runs and the Drop 7 results commit, and then separate local commits for Drop 8 and Drop 9. These approvals do not include merging, tagging, or pushing. The existing `drop-01` tag remains the hygiene checkpoint.
+- Present the reviewed diff/checks and ask before staging or making local commits. On Nov 23 the user approved local commits for the reviewed Drops 1–4 changes and the frozen M1 held-out study. On Nov 24 the user approved Drop 5 source, checkpoint/config and results commits plus the full frozen study, and later the Drop 6 source/config and results commits plus its held-out run. On Nov 25 the user approved the Drop 7 source/config commit, both held-out E9 runs and the Drop 7 results commit, and then separate local commits for Drop 8 and Drop 9 and a local Drop 10 commit; the release waits for the authors' contribution statements. These approvals do not include merging, tagging, or pushing. The existing `drop-01` tag remains the hygiene checkpoint.
 - Final paper results live under `results/paper/<experiment>/`, which is version-controlled. Each run writes CSV files, a `config.json` with its seeds and parameters, and the git commit it ran from.
 - Experiment runs saved anywhere else under `results/` stay local unless `.gitignore` names them.
 
@@ -215,6 +215,15 @@ contribution statement.
 - Compile a full draft and check the page count.
 
 ### Drop 10: Reproducibility check, polish and release (Dec 13–14)
+
+The [Drop 10 record](drop10_acceptance.md) documents the release checks.
+`scripts/fresh_clone_check.sh` reproduces the tests, all eight smoke runs,
+byte-identical report and figure rebuilds, the number check and the paper
+build from a fresh clone; its first run exposed a build-pass bug, now fixed.
+`paper/check_numbers.py` ties every number in the paper to its source and
+found two errors, now fixed. The README maps each figure and table to its
+command. Still open: author statements, the final PDF edits, the tag, merge
+and push (each needs approval) and the Canvas submission.
 
 - From a fresh clone: run `uv sync`, `pytest`, every experiment's smoke run, and regenerate all paper figures from `results/paper/`.
 - Add a script that checks every number quoted in the paper against the CSV files.
