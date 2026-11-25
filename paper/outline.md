@@ -1,9 +1,10 @@
 # Intelligent Warehouse Robots Under Uncertainty
 
-**Status:** Drop 1 outline; not a final report or a record of completed final
-experiments. Retain the active numbering in the
-[completion plan](../docs/completion_plan.md): experiments in Drops 4-7,
-template/methods in Drop 8, results/discussion in Drop 9, release in Drop 10.
+**Status:** Drop 1 content plan, kept for its claim boundaries and evidence
+map. The paper itself is [`main.tex`](main.tex): Drop 8 wrote the template and
+methods and Drop 9 the experiments, discussion and conclusion (see the
+[Drop 9 record](../docs/drop09_acceptance.md)). Release checks are Drop 10 in the
+[completion plan](../docs/completion_plan.md).
 
 **Proposed authors and module ownership:** Adithya Anand (probabilistic
 estimation), Soham Bagayatkar (learned task assignment), Minseong Kim

@@ -24,8 +24,8 @@ sweeps are targets, not an obligation to exceed the bounded compute budget.
 | 5 | M2 assignment experiments | Soham | Nov 29–Dec 1 | core complete Nov 24: nine training runs, 330/330 held-out cases, 90/90 replays; source `fd1f18c`, models/grid `0975472`, results in closing commit |
 | 6 | M3 routing experiments | Minseong | Dec 2–3 | core complete Nov 25: 550/550 held-out jobs (543 complete, 7 capped) from source `2e2f82c`; results in closing commit |
 | 7 | System-level experiment | all | Dec 4–6 | core complete Nov 25: 120/120 primary and 36/36 focused held-out cases from source `ed5b3bf`; results in closing commit |
-| 8 | Paper: template, background and methods | all | Dec 7–9 | pending |
-| 9 | Paper: experiments, results and conclusion | all | Dec 10–12 | pending |
+| 8 | Paper: template, background and methods | all | Dec 7–9 | template, hashed AAAI-27 kit, build script and methods draft (Nov 25); committed as `2b3c5bc` |
+| 9 | Paper: experiments, results and conclusion | all | Dec 10–12 | full draft Nov 25: 12 pages, all study results, 5 figures, 7 tables; clean build; 408 tests; author statements await confirmation |
 | 10 | Reproducibility check, polish and release | Adithya | Dec 13–14 | pending |
 
 Dec 15 is kept free as a buffer. Drops 4, 5 and 6 touch separate modules, so the three of you can run them in parallel once Drop 3 lands; that moves Drop 7 earlier.
@@ -34,7 +34,7 @@ Dec 15 is kept free as a buffer. Drops 4, 5 and 6 touch separate modules, so the
 
 - Commit messages start with the drop number: `drop-02: fix CA* goal conflicts`. A drop may have several commits.
 - Code drops end with appropriate tests, a clean `ruff check .`, and an updated progress row. Documentation-only supplements use link/diff checks; full regression is required again when code changes or at release. Annotated tags mark accepted milestones and are never moved to hide follow-up changes.
-- Present the reviewed diff/checks and ask before staging or making local commits. On Nov 23 the user approved local commits for the reviewed Drops 1–4 changes and the frozen M1 held-out study. On Nov 24 the user approved Drop 5 source, checkpoint/config and results commits plus the full frozen study, and later the Drop 6 source/config and results commits plus its held-out run. On Nov 25 the user approved the Drop 7 source/config commit, both held-out E9 runs and the Drop 7 results commit. These approvals do not include merging, tagging, or pushing. The existing `drop-01` tag remains the hygiene checkpoint.
+- Present the reviewed diff/checks and ask before staging or making local commits. On Nov 23 the user approved local commits for the reviewed Drops 1–4 changes and the frozen M1 held-out study. On Nov 24 the user approved Drop 5 source, checkpoint/config and results commits plus the full frozen study, and later the Drop 6 source/config and results commits plus its held-out run. On Nov 25 the user approved the Drop 7 source/config commit, both held-out E9 runs and the Drop 7 results commit, and then separate local commits for Drop 8 and Drop 9. These approvals do not include merging, tagging, or pushing. The existing `drop-01` tag remains the hygiene checkpoint.
 - Final paper results live under `results/paper/<experiment>/`, which is version-controlled. Each run writes CSV files, a `config.json` with its seeds and parameters, and the git commit it ran from.
 - Experiment runs saved anywhere else under `results/` stay local unless `.gitignore` names them.
 
@@ -187,12 +187,27 @@ held-out runs and the results commit; nothing is merged, tagged or pushed.
 
 ### Drop 8: Paper template, background and methods (Dec 7–9)
 
+The template, bibliography, build script and methods draft were prepared
+before Drop 9 and were still uncommitted when it began; their exact bytes
+form the `drop-08` commit. The official AAAI-27 files match the SHA-256
+hashes in `paper/vendor/provenance.json`. The online reference check named
+in the build notes left no saved output, so it is not claimed.
+
 - Expand the Drop 1 `paper/` outline into the official AAAI-27 template (<https://aaai.org/authorkit27/>), `main.tex`, verified `references.bib`, and a reproducible build. Downloading the official author kit is part of the planned work; request tool-level approval only if the environment requires it.
 - Write the abstract (draft), introduction, background (HMM filtering, MDPs and Q-learning, MAPF and CBS) and related work.
 - Write the project description: the formal problem, each module's algorithm with equations and pseudocode written by its owner, and the integration loop.
 - Put the code link to the repository in the paper.
 
 ### Drop 9: Paper experiments, results and conclusion (Dec 10–12)
+
+The [Drop 9 record](drop09_acceptance.md) documents the full draft: a setup
+table for all nine studies, results for E1–E9 with five figures and seven
+tables, a proved arrival bound that explains the high-`beta` failure, a
+hypothesis table, discussion, limitations and conclusion. None of the four
+proposal hypotheses holds as stated. `paper/figures.py` redraws the figures
+from frozen CSVs, and the build records every figure's hash. The paper is
+12 pages; the course sets no limit. Each author must still confirm their
+contribution statement.
 
 - Write the experimental setup tables and include the figures from Drops 4–7.
 - Discuss where each method succeeds and fails, including the DQN result and the sparse-sensing result.

@@ -98,6 +98,12 @@ state-visibility contracts.
   and [acceptance record](docs/drop07_acceptance.md). Under heavy load the HMM
   risk map cut blocked entries by 14–28% and delays by 7–11% but did not raise
   throughput detectably; the oracle did not dominate the estimate.
+- **Drops 8–9 paper:** a full 12-page AAAI-27 draft in [`paper/`](paper/README.md)
+  with methods, all study results, a discussion, limitations and conclusion.
+  `uv run python paper/figures.py` redraws its figures from the frozen CSVs and
+  `python3 paper/build.py --tex-bin <TeX Live bin>` compiles it. Contribution
+  statements await each author's confirmation; see the
+  [Drop 9 record](docs/drop09_acceptance.md).
 
 ## Setup
 

@@ -1,4 +1,4 @@
-"""Build the methods draft with the unchanged AAAI-27 PDFLaTeX style."""
+"""Build the paper draft with the unchanged AAAI-27 PDFLaTeX style."""
 
 import argparse
 import hashlib
@@ -35,7 +35,8 @@ def main() -> None:
     env["SOURCE_DATE_EPOCH"] = "1795564800"  # 2026-11-25 00:00 UTC; stable PDF timestamps.
     env["FORCE_SOURCE_DATE"] = "1"
     latex = [commands["pdflatex"], "-interaction=nonstopmode", "-halt-on-error",
-             "-file-line-error", "-no-shell-escape", "-output-directory=build", "main.tex"]
+             "-file-line-error", "-no-shell-escape", "-recorder", "-output-directory=build",
+             "main.tex"]
     invocations = [latex, [commands["bibtex"], "build/main"], latex, latex]
     with (build / "build.log").open("w") as log:
         for command in invocations:
@@ -51,8 +52,17 @@ def main() -> None:
                  if "Warning--" in line]
     if problems:
         raise SystemExit("Resolve LaTeX diagnostics before delivery:\n" + "\n".join(problems))
-    inputs = [PAPER / "main.tex", PAPER / "references.bib", PAPER / "build.py",
-              PAPER / "vendor/aaai2027.sty", PAPER / "vendor/aaai2027.bst"]
+    inputs = {PAPER / "main.tex", PAPER / "references.bib", PAPER / "build.py",
+              PAPER / "figures.py", PAPER / "vendor/aaai2027.sty", PAPER / "vendor/aaai2027.bst"}
+    # The recorder lists every file pdflatex read, including the included result
+    # figures. Keep repository files; skip build outputs and the local TeX install.
+    for line in (build / "main.fls").read_text(errors="replace").splitlines():
+        if line.startswith("INPUT "):
+            path = (PAPER / line[6:]).resolve()
+            if (path.is_file() and path.is_relative_to(ROOT) and not path.is_relative_to(build)
+                    and not path.is_relative_to(ROOT / "tmp")):
+                inputs.add(path)
+    inputs = sorted(inputs)
     metadata = {
         "source_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT,
                                                   text=True).strip(),
@@ -63,7 +73,7 @@ def main() -> None:
         "inputs_sha256": {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
                           for p in inputs},
         "pdf_sha256": hashlib.sha256((build / "main.pdf").read_bytes()).hexdigest(),
-        "status": "methods_draft_not_final_submission",
+        "status": "full_draft_not_final_submission",
     }
     (build / "build_manifest.json").write_text(json.dumps(metadata, indent=2) + "\n")
     print(build / "main.pdf")

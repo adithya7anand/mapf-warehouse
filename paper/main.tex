@@ -11,32 +11,36 @@
 \usepackage{algorithm}
 \usepackage{algorithmic}
 \usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+% paper/figures.py redraws frozen study CSVs at text width; build.py hashes each figure.
 \frenchspacing
 \pdfinfo{/TemplateVersion (2027.1)}
 \setcounter{secnumdepth}{0}
 \title{Intelligent Warehouse Robots Under Uncertainty}
 \author{Adithya Anand \qquad Soham Bagayatkar \qquad Minseong Kim}
 \affiliations{CS 5100: Foundations of Artificial Intelligence, Fall 2026\\
-Methods draft, November 25, 2026}
+Full draft, November 25, 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-Warehouse robots must allocate arriving work and share narrow aisles while
-traffic conditions change beyond their immediate observations. We implement a
-modular simulated system combining hidden Markov model filtering and
-Baum--Welch estimation, tabular and neural Q-learning for task assignment,
-and risk-aware cooperative pathfinding. Noisy reports near robots update
-segment-level congestion beliefs; those beliefs inform assignment features
-and rolling movement plans. A common execution model applies hidden blockage,
-stochastic delays and explicit conflict resolution. This methods draft
-specifies the information boundaries, learning targets, finite-window routing
-objective and reproducible evaluation protocol. Completed module studies
-motivate retaining negative learning outcomes and routing failures, rather
-than presuming that additional learning or risk sensitivity improves control.
-The held-out integrated comparison is pending; no system-level throughput
-benefit is claimed here. The intended contribution is a reproducible study of
-interacting AI methods under controlled uncertainty, not a new general-purpose
-planner or a validated industrial deployment.
+Warehouse robots must assign arriving tasks and share narrow aisles while
+congestion changes out of sight. We built a modular simulator that combines
+hidden Markov model (HMM) filtering and Baum--Welch learning for aisle
+congestion, tabular Q-learning, DQN and Double DQN for task assignment, and
+risk-aware cooperative pathfinding with CA*, WHCA*, windowed ECBS and CBS
+references. All studies use held-out seeds on two MovingAI warehouse maps and
+retain failures and unfinished work. Known-parameter filtering was robust and
+best calibrated, but Baum--Welch learning from noisy unlabeled reports failed,
+and sparse sensing kept map-wide estimates near the prior. DQN and Double DQN
+did not beat greedy assignment under heavy load. Planner choice changed
+computation more than path cost. A small risk weight cut executed path cost by
+6--8\%, while large weights let finite windows postpone risky crossings
+without limit; an arrival bound for one robot explains this failure.
+In the integrated system, estimated risk cut blocked entry attempts by
+14--28\% and delays by 7--11\% under heavy load but did not raise
+throughput detectably, and a current-state oracle did not dominate the
+estimate. We report each failure with the evidence that explains it.
 \end{abstract}
 
 \section{Introduction}
@@ -67,6 +71,16 @@ define their interfaces and failure accounting, and evaluate each module
 under a bounded compute budget. The repository includes the simulator,
 checkpoints, configurations and saved aggregate evidence:\footnote{Code:
 \url{https://github.com/adithya7anand/mapf-warehouse}.}
+
+Most findings do not support the proposal's hypotheses as stated. Filtering
+helps when reports carry
+information, but its learned parameters fail under noise, and sparse sensing
+limits what any estimator can know. Learned assignment stops waiting but does
+not beat greedy rules. Planner choice changes computation, not path cost, and
+the failure of risk-aware rolling windows at large risk weights follows from
+the window objective itself (Proposition~1). In the integrated system,
+estimated risk changes how robots lose time but not how much work they
+finish, and a current-state oracle is not an upper bound.
 
 \section{Background and Related Work}
 \paragraph{Probabilistic estimation.}
@@ -152,6 +166,42 @@ consistent. Pickups and deliveries are recognized only at the executed
 positions. Attempted conflicts and committed vertex/swap collisions have
 separate counters. Safe conflict resolution does not guarantee progress.
 
+\begin{figure}[t]
+\centering
+\footnotesize
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=2pt,
+    minimum height=2.4em, text width=7.4em},
+  flow/.style={-{Stealth[length=3.5pt]}, semithick},
+  lab/.style={font=\scriptsize, inner sep=1pt}]
+\node[box] (hidden) at (0,0) {Hidden segment\\ congestion $Z_t$};
+\node[box] (exec) at (5.75,0) {Execution:\\ blocks and delays};
+\node[box] (reports) at (0,-1.5) {Reports $Y_t$\\ near robots};
+\node[box] (m1) at (2.875,-1.5) {M1: HMM filter,\\ risk $\rho_t$};
+\node[box] (m3) at (5.75,-1.5) {M3: rolling\\ WHCA*/ECBS};
+\node[box] (tasks) at (0,-3.0) {Task arrivals,\\ FIFO queue};
+\node[box] (m2) at (2.875,-3.0) {M2: assign\\ oldest task};
+\draw[flow] (hidden) -- node[lab, right] {emission} (reports);
+\draw[flow] (hidden) -- node[lab, above] {blocking and delays} (exec);
+\draw[flow] (reports) -- (m1);
+\draw[flow] (m1) -- node[lab, above] {$\rho_t$} (m3);
+\draw[flow] (m1) -- node[lab, left] {$\rho_t$} (m2);
+\draw[flow] (tasks) -- (m2);
+\draw[flow] (m2) -- node[lab, below right] {goals} (m3);
+\draw[{Stealth[length=3.5pt]}-{Stealth[length=3.5pt]}, semithick] (m3) --
+  node[lab, left] {moves, positions} (exec);
+\draw[flow, dashed, gray] (hidden.south east) -- node[lab, above right] {oracle}
+  (m1.north west);
+\end{tikzpicture}
+\caption{Information flow in the shared simulator. Hidden congestion
+produces reports only near robots, so robot positions decide which segments
+are observed. M1 turns reports into risk for assignment (M2) and routing
+(M3); execution then applies the hidden blocking and delays. The dashed
+oracle path replaces estimated risk with the current hidden state, for
+evaluation only.}
+\label{fig:system}
+\end{figure}
+
 \begin{algorithm}[t]
 \caption{One shared-system transition}
 \label{alg:system}
@@ -171,7 +221,8 @@ separate counters. Safe conflict resolution does not guarantee progress.
 \end{algorithm}
 
 \paragraph{Timing and information.}
-Algorithm~\ref{alg:system} fixes the integration order. Assignment uses the
+Algorithm~\ref{alg:system} fixes the integration order, and
+Figure~\ref{fig:system} shows the information flow. Assignment uses the
 belief available at decision time; routing uses the new belief after that
 transition's sensing update. Reward counts queued and in-service tasks after
 assignment but before movement. A task completed on that transition incurs
@@ -428,39 +479,619 @@ why completion must be reported alongside conditional path costs. A finite
 no-progress streak is a stall indicator, distinct from an infeasibility proof
 or a repeated-state cycle in a deterministic controller.
 
-\section{Evaluation Contract and Draft Boundary}
-We use two MovingAI warehouse maps, named
-\path{warehouse-10-20-10-2-1} and
-\path{warehouse-10-20-10-2-2}, with scenarios and mappings archived in the
-repository \citep{stern2019}. Module studies separate training, validation
-and evaluation seeds, record source/configuration/input hashes, and retain
-failures and capped runs. Estimation experiments compare predictors on the
-same report logs. Assignment comparisons average training-seed repeats
-within each task seed before paired inference. Routing studies separately
-measure live one-shot execution, parameter sweeps and small CBS references.
+\section{Experiments}
+We ran one bounded study for each module and one integrated study
+(Table~\ref{tab:setup}). Each study tests a proposal hypothesis against
+simple baselines. The proposal maps are the MovingAI warehouses
+\path{warehouse-10-20-10-2-1} and \path{warehouse-10-20-10-2-2}
+\citep{stern2019}, called Map~1 and Map~2; their scenarios and segment
+mappings are archived in the repository. Validation seeds selected every
+model, checkpoint and setting. Held-out seeds then ran once from committed
+source and configuration files: the runner refuses final runs from
+uncommitted code or unreserved seeds, and no held-out outcome changed a
+setting. We retain all failures, step caps and unfinished tasks. All studies
+ran on one laptop (Apple M5, 10 logical CPUs, Python 3.11) within a planned
+budget of 12 summed runner-hours, including pilots. Runtimes therefore
+describe this Python implementation, not optimized planners.
 
-The prepared integrated study compares no-risk, HMM-risk and current-state
-oracle inputs to both assignment and routing. A planner-only oracle is a
-separate ablation. The oracle is not an optimal scheduler, does not know the
-future, and need not outperform an estimated-risk heuristic. Primary
-measurement uses 100 warm-up ticks followed by 600 fixed measurement ticks,
-with no drain, so throughput has a common denominator. Reports pair
-completions with arrivals, backlog and backlog growth; service-time means
-and quantiles condition on completed tasks. They also retain planning time,
-delays, report coverage, stalls and measured committed collisions. Bootstrap
-intervals use paired task/scenario seeds, not correlated robot-ticks.
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Study & Question & Held-out units & Main settings\\
+\midrule
+E1 (M1) & Estimators under noise and missing reports & 5 seeds $\times$ 5 noise $\times$ 4 missing levels & 4 estimators on identical logs\\
+E2 (M1) & Baum--Welch parameter recovery & 55 fits $\times$ 5 restarts & Logs of 50/200 steps; 2/8/24 segments\\
+E3 (M1) & Report coverage on proposal maps & 5 seeds $\times$ 2 maps $\times$ 9 sensing settings & Patrols of 4/8/16 robots; radius 0/1/2\\
+E4 (M2) & Learning curves & 3 training seeds $\times$ 3 learners & $6\times6$ map; 1,000 episodes of 700 ticks\\
+E5 (M2) & Learned versus greedy assignment & 5 task seeds $\times$ 3 maps $\times$ 2 loads (330) & 2 greedy rules; 9 trained checkpoints\\
+E6 (M3) & Planner scaling under live congestion & 10 instances $\times$ 2 maps $\times$ $k\in\{4,8\}$ (280) & 3 planners; no, HMM or oracle risk\\
+E7 (M3) & Parameter sensitivity; high-$\beta$ failure & 160 live episodes; 10 static instances & $w$, $h$, $\omega$, $\beta$ varied one at a time\\
+E8 (M3) & Suboptimality against CBS & 500 instances, $k=2,\dots,6$ & $12\times24$ crops; $\beta=\eta_W=0$\\
+E9 (all) & Value of risk information in the system & 10 seeds $\times$ 2 maps $\times$ 2 loads $\times$ 3 (120) & Plus 36 focused heavy-load cases\\
+\bottomrule
+\end{tabular}
+\caption{Held-out studies. Unless a study varies them: $k=4$ robots in
+E4--E5 and E9; report dropout $m=0.1$; entry delay $q=0.2$; routing $w=8$,
+$h=1$, $\omega=1.5$, $\beta=0.3$, $\eta_W=1.3$; 100 warm-up and 600 measured
+ticks for task streams. Loads are 0.08/0.22 tasks/tick on the small map and
+0.005/0.05 on the proposal maps. Metered runner time including pilots:
+M1 21.9~min, M2 172.5~min, M3 93.7~min, E9 64.6~min.}
+\label{tab:setup}
+\end{table*}
 
-\paragraph{Status of this draft.}
-This document completes the template, background and methods portion of the
-course report. Detailed experimental tables, figures, hypothesis conclusions
-and the final abstract belong to the results-writing stage. The integrated
-held-out study has not yet run; its validation pilots are not final system
-evidence. The methods do not imply that learned assignment beats greedy,
-that an ordered HMM has recovered the true model, or that windowed routing
-is deadlock-free. Module ownership follows the proposal: probabilistic
-estimation (Anand), task assignment (Bagayatkar), and routing (Kim).
-Each owner must review the corresponding equations and pseudocode and
-confirm actual contributions before the final report is submitted.
+\paragraph{Inference.}
+Comparisons pair conditions on independent units: task and congestion
+seeds in E1, E5 and E9, and instances in E6--E8. Correlated robot-ticks and
+segment-ticks are never treated as replicates. For each metric we report the
+mean paired difference, a 95\% percentile bootstrap interval (10,000
+resamples) and an exact two-sided sign test. The tests are exploratory and
+not adjusted for multiplicity; with five units, the smallest possible
+sign-test $p$ is 0.0625. Learned-policy results first average the three
+training repeats within each task seed. Throughput uses the common 600-tick
+measurement window. Service times condition on completed tasks, so we always
+report them with backlog.
+
+\subsection{Estimation: Filtering Helps When Reports Carry Information}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_e1_accuracy_paper.pdf}
+\caption{E1 held-out accuracy of the four estimators against the
+probability that a report is missing, for five emission-noise levels (mean
+of five seeds). At noise 1 the reports carry no state information. The
+last-observation and stationary curves coincide at noise 0.5 and above.}
+\label{fig:e1}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Estimator & Acc.\ (\%) & Log loss & Brier & ECE\\
+\midrule
+Known-parameter HMM & 58.41 & 0.877 & 0.524 & 0.029\\
+Learned HMM & 58.19 & 0.886 & 0.528 & 0.033\\
+Last observation & 55.33 & 1.161 & 0.643 & 0.199\\
+Stationary prior & 46.21 & 1.042 & 0.631 & 0.014\\
+\bottomrule
+\end{tabular}
+\caption{E1 with no added emission noise and 75\% missing reports (mean of
+five held-out seeds). Log loss, multiclass Brier score and top-label
+expected calibration error (ECE) are lower-is-better.}
+\label{tab:e1}
+\end{table}
+
+Figure~\ref{fig:e1} and Table~\ref{tab:e1} compare the estimators on
+identical held-out report logs. For each noise level, the learned model is
+the EM restart with the best validation likelihood; hidden labels are used
+only for scoring. With noise-free emissions and 75\% missing reports, both
+filters are the most accurate: 58.4\% (known parameters) and 58.2\%
+(learned), against 55.3\% for the last observation and 46.2\% for the
+stationary prior. Their larger advantage is calibration. Holding the last
+report gives a top-label ECE of 0.199, whereas the filter lets an old report
+decay toward the prior. The learned-minus-stationary accuracy gain is 12.0
+points (95\% CI [11.2, 13.2]) and is positive for all five seeds
+($p=0.0625$).
+
+The hypothesis that filtering gains more as reports become sparser and
+noisier is not supported (H1, Table~\ref{tab:hypotheses}). When every
+noise-free report arrives, the learned filter (78.25\%) ties the last
+observation (78.33\%) in accuracy, although its log loss is lower (0.549
+against 0.678). Its accuracy gap over the last observation widens with
+missingness at zero noise but narrows with missingness at noise 0.25.
+Known-parameter filtering degrades gracefully: its accuracy never falls
+below the prior. Learned filtering does not. From noise 0.5 upward it is
+below the prior, and with uninformative reports and 75\% missingness it
+reaches 22.2\% against 46.2\%. The weak link is learning the parameters
+from unlabeled reports, not the filter.
+
+E2 shows why. Within 300 iterations, 36 of 55 fits converged and 54
+permitted the emission-based state ordering. The selected zero-noise model
+recovers the transition, emission and initial parameters with root mean
+squared errors of 0.019, 0.023 and 0.087. The selected noise-0.5 model
+converged after 106 iterations, but its errors are 0.260, 0.163 and 0.328;
+even the best relabeling leaves a mean error of 0.197. Convergence is
+therefore not recovery. With 200-step logs, pooling 2, 8 and 24 segments
+per training seed gave mean transition errors of 0.185, 0.027 and 0.018.
+With 50-step logs, more segments did not help uniformly (0.144, 0.220 and
+0.122).
+
+E3 explains why map-wide estimates stay close to the prior on the proposal
+maps. With patrolling fleets of 4--16 robots and report radius 0--2, a
+segment is eligible for a report in only 0.28--6.4\% of segment-ticks.
+About 90\% of eligible reports arrive, as the 10\% dropout prescribes.
+Learned-HMM accuracy over all segments rises with coverage from about 45.7\%
+at the sparsest setting to 47.9\% on Map~1 and 47.1\% on Map~2, against
+about 45.6\% for the stationary prior. The filter cannot create information
+that sensing does not collect. This fixture isolates coverage; it does not
+measure how task-driven routing changes where robots sense, which E9
+reports directly.
+
+\subsection{Assignment: Learned Policies Did Not Beat Greedy Rules}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_e4_learning_paper.pdf}
+\caption{E4 training on the $6\times6$ map: validation reward (left) and the
+rate of waiting when an assignment was possible (right). Lines average three
+training seeds; bands span their minimum and maximum and are not confidence
+intervals. Horizontal lines mark the greedy baselines.}
+\label{fig:e4}
+\end{figure*}
+
+All nine training runs completed 1,000 episodes (Figure~\ref{fig:e4}).
+Both neural learners first learned to wait: at episode 50 they waited in
+about 91.5\% of decisions in which an assignment was possible. By episode
+1,000 the rate was 0.43\% for DQN and 0\% for Double DQN, and validation
+reward approached the greedy baselines. Progress was not monotone, and the
+training seeds disagreed; selected checkpoints came from episodes 300 to
+1,000. Final checkpoints scored 202 to 302 reward units below the selected
+ones, so validation selection, not stable convergence, produced the
+retained policies. On the validation seeds, the selected tabular and DQN
+policies scored above risk-aware greedy ($-2{,}465.8$ and $-2{,}642.2$
+against $-2{,}663.0$). This margin, favored by selecting among 20
+checkpoints per run, did not carry over to held-out seeds.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Heavy load & Nearest & Risk & Tab.~Q & DQN & DDQN\\
+\midrule
+\multicolumn{6}{@{}l}{Throughput (tasks/tick; higher is better)}\\
+Small, 0.22 & .2097 & .2080 & .2084 & .2076 & .2069\\
+Map 1, 0.05 & .0170 & .0173 & .0170 & .0118 & .0137\\
+Map 2, 0.05 & .0160 & .0153 & .0160 & .0113 & .0143\\
+\midrule
+\multicolumn{6}{@{}l}{Backlog area (task-ticks; lower is better)}\\
+Small, 0.22 & 2,826.0 & 2,491.6 & 2,696.5 & 2,957.9 & 3,304.5\\
+Map 1, 0.05 & 7,724.6 & 7,620.0 & 7,766.5 & 8,365.9 & 8,144.8\\
+Map 2, 0.05 & 8,087.0 & 8,126.2 & 8,087.0 & 8,617.5 & 8,371.5\\
+\bottomrule
+\end{tabular}
+\caption{E5 under heavy load: means over five held-out task seeds, each
+averaging three training repeats for learned policies. Risk: risk-aware
+greedy. DDQN: Double DQN. Proposal-map results transfer the small-map
+checkpoints without retraining.}
+\label{tab:e5}
+\end{table}
+
+E5 runs the selected checkpoints without exploration or updates on five
+held-out task seeds per map and load. All 330 episodes completed the
+measurement window; 227 ended with unfinished tasks at the horizon, which
+we report as backlog. At light load, every policy's throughput stayed close
+to the arrival rate, although DQN and Double DQN still had larger backlog
+areas than both greedy rules. At heavy load (Table~\ref{tab:e5}), DQN and Double DQN had lower
+throughput and larger backlog than both greedy rules on all three maps.
+Relative to risk-aware greedy, DQN's backlog area was larger by 466 (95\%
+CI [231, 701]), 746 ([492, 933]) and 491 ([328, 674]) task-ticks on the
+small map, Map~1 and Map~2. Each difference was positive for all five seeds
+($p=0.0625$). Tabular Q stayed close to nearest greedy and reduced backlog
+relative to it on the small map, but it did not beat risk-aware greedy.
+H2 is unsupported in this bounded study.
+
+Small-map decision replays show how the policies differ. DQN chose a
+different robot than nearest greedy in about 40.5\% of assignable
+light-load contexts and 15.3\% of heavy-load contexts. Double DQN waited in
+9.2\% of assignable heavy-load contexts and had the largest small-map
+backlog; this association does not isolate the effect of waiting.
+Completed-task latency can rank policies in reverse. On Map~1 at heavy
+load, DQN's mean service time (269.5 ticks) is below that of nearest
+(282.8) and risk-aware greedy (281.1), but this mean conditions on the
+fewer tasks that DQN completed.
+
+We see three plausible reasons for the negative result, none isolated by
+an ablation. First, the reward charges all unfinished work at every tick,
+so one assignment changes the return little relative to the variation from
+arrivals and congestion. Second, 1,000 episodes with four robots on a
+$6\times6$ map is a small budget, and the selected policies still vary
+across training seeds. Third, on the proposal maps the bounded distance
+feature $d/(d+20)$ saturates and compresses the differences that greedy
+rules use directly. DQN also loses on its small training map, however, so
+transfer is not the only cause.
+
+\subsection{Routing: Small Risk Weights Help; Large Ones Stall Windows}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Planner & Risk & Done & SOC/LB & ms/call & Blocked\\
+\midrule
+\multicolumn{6}{@{}l}{$k=4$}\\
+CA* & none & 20 & 1.474 & 22.0 & 126.4\\
+WHCA* & none & 20 & 1.470 & 19.2 & 125.6\\
+WHCA* & HMM & 20 & 1.346 & 19.9 & 88.3\\
+WHCA* & oracle & 20 & 1.364 & 19.5 & 88.6\\
+W-ECBS & none & 20 & 1.465 & 12.5 & 126.0\\
+W-ECBS & HMM & 20 & 1.341 & 12.5 & 88.2\\
+W-ECBS & oracle & 19 & 1.353 & 12.7 & 88.2\\
+\midrule
+\multicolumn{6}{@{}l}{$k=8$}\\
+CA* & none & 20 & 1.492 & 60.7 & 236.0\\
+WHCA* & none & 20 & 1.495 & 38.1 & 238.1\\
+WHCA* & HMM & 20 & 1.402 & 39.0 & 180.1\\
+WHCA* & oracle & 20 & 1.398 & 38.3 & 162.8\\
+W-ECBS & none & 20 & 1.463 & 17.4 & 235.0\\
+W-ECBS & HMM & 19 & 1.374 & 18.7 & 183.8\\
+W-ECBS & oracle & 19 & 1.357 & 18.5 & 165.1\\
+\bottomrule
+\end{tabular}
+\caption{E6 on both maps, 20 instances per row. Done: episodes finished
+before the 1,000-tick cap. SOC/LB: executed sum of costs over the free-flow
+lower bound, on finished episodes. Blocked: attempted entries into blocked
+cells. W-ECBS: windowed ECBS.}
+\label{tab:e6}
+\end{table}
+
+Table~\ref{tab:e6} summarizes E6. Without risk, the three planners' sums
+of costs were within 1.6\% of one another, and most instances were
+identical. Windowed ECBS planned fastest, at 12.5 and 17.4~ms per call for 4
+and 8 robots, against 19.2 and 38.1~ms for WHCA* and 22.0 and 60.7~ms for
+CA*. This ranking reflects our Python implementations; for example, WHCA*
+recomputes a distance map for each robot and call. With $\beta=0.3$, live
+M1 risk lowered WHCA*'s sum of costs by 8.2\% for 4 robots (95\% CI
+$[-56.7,-27.9]$ steps; lower on 18 of 20 instances, $p=0.0004$) and by
+6.3\% for 8 robots (17 of 20, $p=0.0026$). It also cut blocked entry
+attempts by 30\% and 24\% and movement delays by 19--23\%. The current-state
+oracle gave no detectable further gain at this weight: oracle minus HMM was
+$+6.5$ $[-5.9, 20.2]$ and $-2.8$ $[-19.9, 13.9]$ steps. A plausible reason is
+that robots sense only nearby segments and a small weight changes only local
+choices, so more distant information has little to act on.
+
+The routing hypothesis predicted that CA* would be fastest but fail most as
+$k$ grows, and that windowed ECBS would give the fewest delays at the
+highest planning cost (H3). Both parts are contradicted here. CA* had the
+highest time per call and finished every E6 episode. Windowed ECBS was the
+cheapest per call and delayed robots as often as the other planners. Its
+only E6 failures were three episodes on one Map~1 instance, in which the
+25-node high-level cap returned no window in 214--380 calls and the last
+robot made no progress for 820--829 ticks.
+
+In one-factor sweeps with 8 robots on 10 paired instances, the commit
+interval dominated computation: $h=2$ and $h=4$ cut total planning time by
+23--40\% while the sum of costs changed by at most 3.2\%, a difference the
+sign test could not distinguish. A WHCA* window of $w=16$ raised time per
+call by 51\%. ECBS weights 1.1 and 1.2 gave decisions identical to 1.5. The
+risk weight was the sensitive factor. With $\beta=1$ the cost changed by at
+most 0.9\%; $\beta=2$ raised it by 27\% (WHCA*) and 30\% (ECBS) on all 10
+instances ($p=0.002$); and $\beta=5$ left 1 and 3 of 10 runs capped, while
+the finished runs cost 173\% and 206\% more than the default.
+
+\paragraph{Why large risk weights stall windows.}
+The window objective $J_w$ charges risk only inside the window; its
+terminal distance $d_G$ has none. A robot can therefore keep a risky
+crossing just beyond its horizon and repeat this choice at every replan.
+
+\noindent\textbf{Proposition 1.} Consider one robot with a fixed risk map
+$\rho:V\rightarrow[\rho_{\min},\rho_{\max}]$, any window $w$, commit interval
+$1\le h\le w$ and wait penalty $\eta_W\ge0$. Let $V(x)$ be the optimal window
+cost from cell $x$. If $\delta=1-\beta(\rho_{\max}-\rho_{\min})>0$, rolling
+execution of optimal windows reaches the goal within about $V(x_0)/\delta$
+steps and then stays there.
+
+\noindent\textit{Proof sketch.} Execute the first $h$ steps of an optimal
+window from $x$. The remaining steps of that window, followed by $h$ extra
+steps, form a feasible window from the new cell. Each extra step is a free
+wait at the goal, or a step along a shortest path that costs at most
+$1+\beta\rho_{\max}$ and reduces $d_G$ by one. Each executed step cost at
+least $1+\beta\rho_{\min}$. Therefore $V$ decreases by at least $h\delta$
+over each commit interval. Because $V\ge0$, the robot reaches its goal, where
+waiting is free. Our WHCA* adapter prefers a goal-reaching window when one
+exists; its plan cost then falls by at least one per step, so the same
+conclusion holds. $\square$
+
+The condition is sufficient, not necessary, and covers neither other
+robots nor risk that changes between calls. It predicts the historical
+failure. On the fixed risk snapshots of the ten historical two-robot
+instances, $\rho_{\max}-\rho_{\min}\approx0.96$, so the condition holds for
+$\beta\le1$ and fails for $\beta\in\{2,5\}$ (Figure~\ref{fig:e7}). All 80
+window runs inside the condition finished; 76 of the 80 outside it entered
+proven cycles of the deterministic controller. Each of the 126 stuck robots
+also cycles when replayed alone with the same risk, and reaches its goal
+alone without risk, so the risk costs alone cause the cycles. A wait penalty
+changes only their form: with $\eta_W=0$ most cycles hold robots still,
+and with $\eta_W=1.3$ all of them move robots back and forth. Windowed ECBS
+fails exactly like WHCA*, so the failure belongs to the window objective,
+not to either search. Full-trip ECBS, whose objective must eventually pay
+for every risky cell on its route, finished all 40 runs with a 3\% higher
+sum of costs at $\beta=5$. The integrated default $\beta=0.3$ satisfies the
+condition for any risk in $[0,1]$. Live risk changes between calls, so the
+proposition explains the failure mode but does not guarantee completion in
+the live system.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_e7_static_paper.pdf}
+\caption{E7 static replication of the historical high-$\beta$ failure: runs
+finished out of 10 for each risk weight $\beta$ and wait penalty $\eta_W$.
+Right of the dashed line, $\beta(\rho_{\max}-\rho_{\min})\ge1$ and
+Proposition~1 gives no guarantee. Full-trip ECBS supports only
+$\eta_W=0$.}
+\label{fig:e7}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}rrrllll@{}}
+\toprule
+$k$ & CBS & Int. & CA* & WHCA* & W-ECBS & FT-ECBS\\
+\midrule
+2 & 100 & 4 & 100 (1.012) & 95 (1.001) & 100 (1.002) & 100 (1.000)\\
+3 & 100 & 16 & 100 (1.021) & 98 (1.050) & 96 (1.001) & 100 (1.002)\\
+4 & 98 & 20 & 99 (1.023) & 93 (1.046) & 92 (1.003) & 100 (1.005)\\
+5 & 96 & 26 & 95 (1.031) & 92 (1.068) & 88 (1.005) & 100 (1.004)\\
+6 & 91 & 32 & 93 (1.040) & 82 (1.068) & 77 (1.008) & 100 (1.008)\\
+\bottomrule
+\end{tabular}
+\caption{E8 on 100 instances per fleet size: instances finished and, in
+parentheses, mean sum of costs over the CBS optimum where both finished.
+CBS: instances solved within 5,000 nodes. Int.: CBS-solved instances whose
+optimum exceeds the free-flow bound. FT-ECBS: full-trip ECBS, $\omega=1.5$.}
+\label{tab:e8}
+\end{table}
+
+E8 (Table~\ref{tab:e8}) checks costs against CBS on 500 small instances.
+When they finish, all planners are near optimal: mean ratios stay at or
+below 1.068, partly because few instances need interaction (32 of the 91
+CBS-solved instances with six robots). Completion separates the planners.
+On these dense $12\times24$ crops the rolling planners entered proven
+controller cycles even without risk: WHCA* failed on 18 and windowed ECBS on
+23 of the 100 six-robot instances. Five WHCA* cycles involve only two robots
+meeting head-on in a one-cell corridor while their first priority
+alternates every tick; CBS solved those instances. Full-trip ECBS with
+$\omega=1.5$ solved all 500 instances, including the 15 that CBS could not
+solve within its node cap, and never exceeded its bound. CA* failures (up
+to 7 with six robots) are prioritized plans that found no path.
+
+\subsection{System: Risk Information Changes How Time Is Lost}
+
+E9 runs the full loop of Algorithm~\ref{alg:system} with four robots,
+risk-aware greedy assignment ($\alpha=5$) and rolling WHCA* ($w=8$, $h=1$,
+$\beta=0.3$) on both proposal maps. Ten held-out task and congestion seeds are
+paired across three conditions that change only the risk supplied to
+assignment and routing: zero risk, the M1 estimate, and the current hidden
+state (oracle). Each episode has 100 warm-up and 600 measured ticks; arrivals
+continue and there is no drain. Trace hashes confirmed identical task
+arrivals and hidden congestion in all 40 matched groups. All 120 episodes
+finished their windows: 37 served every task and 83 ended with unfinished
+tasks, which we count as backlog. No measured tick had a committed collision
+or a planning failure; execution rules blocked 21 conflicting moves, and
+the stall indicator fired twice in 120 episodes.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Risk & Thr. & Backlog area & Service & Blocked & Delays & ms\\
+\midrule
+\multicolumn{7}{@{}l}{Map 1, $\lambda=0.05$}\\
+none & 1.60 & 8,834.1 & 282.1 & 535.0 & 164.5 & 14.3\\
+HMM & 1.70 & 8,677.9 & 277.8 & 462.1 & 153.0 & 15.1\\
+oracle & 1.67 & 8,865.2 & 294.2 & 456.6 & 142.7 & 14.5\\
+\midrule
+\multicolumn{7}{@{}l}{Map 2, $\lambda=0.05$}\\
+none & 1.53 & 9,409.9 & 322.7 & 597.1 & 163.2 & 24.5\\
+HMM & 1.57 & 9,125.6 & 298.2 & 427.0 & 145.3 & 25.9\\
+oracle & 1.65 & 9,102.2 & 305.1 & 392.4 & 115.8 & 25.0\\
+\bottomrule
+\end{tabular}
+\caption{E9 at the higher load: means over ten held-out seeds, with 30.1
+measured arrivals per episode. Thr.: completed tasks per 100 measured ticks.
+Service: mean ticks to serve the tasks completed in the window. Blocked and
+delays: measured blocked entry attempts and congestion delays. ms: mean
+planning time per tick.}
+\label{tab:e9}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_e9_primary_paper.pdf}
+\caption{E9 paired differences over ten held-out seeds: HMM risk minus no
+risk (circles) and oracle minus HMM risk (squares), with 95\% bootstrap
+intervals. Throughput did not change detectably; blocked entry attempts and
+movement delays fell.}
+\label{fig:e9}
+\end{figure*}
+
+The higher load is far beyond what four robots can serve on these maps.
+In every condition, 30.1 tasks arrived per measurement window but only
+9.2--10.2 were completed, so the backlog grew by about 20 tasks. At the lower
+load, 2.3--2.6 of 2.8 arrivals were completed.
+
+Table~\ref{tab:e9} and Figure~\ref{fig:e9} give the results. The HMM risk
+map did not raise throughput detectably: the differences were $+0.10$ tasks
+per 100 ticks on Map~1 (95\% CI $[-0.07, 0.27]$) and $+0.03$ on Map~2
+($[-0.08, 0.13]$), and the lower load showed no change. It did change how
+robots lost time. At the higher load, it cut blocked entry attempts by 14\%
+on Map~1 and 28\% on Map~2 and movement delays by 7\% and 11\%, with fewer
+on all ten seeds in each case ($p=0.002$). On Map~2 it also reduced the
+backlog area by 3.0\% (10 of 10 seeds, $p=0.002$) and the completed-task
+service time by 24.6 ticks ($[-38.6, -8.4]$; 9 of 10, $p=0.02$); on Map~1
+these changes were not distinguishable from zero. At the lower load, only
+Map~2 changed: blocked attempts fell by 30\% ($p=0.04$) and delays by 18\%
+($p=0.008$). Risk-aware planning cost 0.8--1.5~ms more per tick at the higher
+load, about 6\%.
+
+The saved time is small relative to the work. On Map~2, HMM risk removed
+about 188 lost robot-ticks per episode (blocked attempts plus delays), 7.8\%
+of the 2,400 measured robot-ticks. Even if all of them had gone into useful
+travel, they would buy about 0.7 more completions per window, near the
+upper end of the observed interval. Risk-aware routes may also be longer, an
+offset that E9 does not measure. Task-driven sensing observed only
+0.62--0.83\% of segment-ticks in every condition, similar to E3's four-robot
+patrols with radius 1, and risk information changed it by at most 0.03
+percentage points. Map-wide beliefs therefore stayed near the prior, yet
+the estimate still prevented most blocked entries. A plausible reading is
+that reports arrive exactly where robots are about to move, so local
+accuracy matters more for routing than map-wide accuracy.
+
+The oracle did not dominate the estimate. At the higher load, relative to
+HMM risk, it reduced delays further, by 7\% on Map~1 and 20\% on Map~2
+($p=0.11$ and $0.002$), and blocked attempts by 8\% on Map~2. Its throughput
+and backlog differences from HMM risk were not distinguishable from zero.
+HMM risk achieved 83--93\% of the oracle's reduction in blocked attempts but
+only 38--53\% of its reduction in delays. On Map~1, the oracle's completed-task service time
+was 16.4 ticks longer than with HMM risk ($[3.0, 30.7]$; 8 of 10 seeds). A
+plausible reason is that a current-state snapshot is not a forecast:
+congestion changes while a robot travels, and the oracle's sharper risk can
+steer assignment and routes toward choices that age badly. We therefore read
+oracle differences as sensitivity to information, not as the cost of
+uncertainty that H4 proposed to measure.
+
+\paragraph{Focused heavy-load cases.} Thirty-six further episodes, two
+seeds per map at the higher load, vary one factor at a time from the HMM
+configuration. With two seeds these comparisons are descriptive. Windowed
+ECBS matched WHCA*'s mean throughput and its backlog area within 0.3\%
+while planning 42--45\% faster per tick. DQN, averaged over its three
+checkpoints, completed 28--29\% fewer tasks than risk-aware greedy on both
+maps, consistent with E5. Risk placement mattered: with HMM risk only in
+assignment, blocked entry attempts were 28--42\% higher than with risk in
+both modules, and with risk only in routing they were within 2--6\%.
+Routing risk, not assignment risk, removed blocked entries. Routing-only
+risk equals nearest greedy by construction, because risk-aware greedy with
+zero assignment risk ranks robots by distance alone, and the two variants'
+outputs matched exactly. A planner-only oracle gave no consistent gain.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}p{0.36\columnwidth}p{0.58\columnwidth}@{}}
+\toprule
+Proposal hypothesis & Outcome and evidence\\
+\midrule
+H1. Filtering beats the last observation and the stationary prior, by more
+as reports get sparser and noisier.
+& \textbf{Not supported.} Known-parameter filtering is robust and best
+calibrated, but its gain is not monotone; the learned filter falls below
+the prior at noise $\ge0.5$ (E1--E2).\\
+\addlinespace
+H2. DQN beats nearest and risk-aware greedy assignment under heavy load.
+& \textbf{Not supported.} DQN has more backlog than risk-aware greedy on
+all three maps, for all five seeds on each (E5); the focused E9 cases
+agree.\\
+\addlinespace
+H3. CA* is fastest but fails most as $k$ grows; windowed ECBS gives the
+fewest delays at the highest planning cost.
+& \textbf{Not supported.} Windowed ECBS is fastest per call with equal
+delays; CA* finished every E6 episode. Completion, not cost, separates
+planners on dense instances (E6, E8).\\
+\addlinespace
+H4. The risk map raises throughput over no risk; the oracle gap measures
+the cost of uncertainty.
+& \textbf{Not supported.} HMM risk cut blocked entries by 14--28\% and
+delays by 7--11\% at the higher load, but throughput did not change
+detectably; the oracle did not dominate the estimate (E9).\\
+\bottomrule
+\end{tabular}
+\caption{The proposal's hypotheses and their outcomes in this bounded
+study.}
+\label{tab:hypotheses}
+\end{table}
+
+\section{Discussion: Where the Methods Succeed and Fail}
+Across the modules, a method helped when it acted on information that was
+present and relevant to the decision, and it failed when its objective or
+its data omitted something important.
+
+\paragraph{Estimation.} HMM filtering succeeds when its parameters are
+right and reports carry state information: it ties or beats the last
+observation in accuracy and is much better calibrated, because it lets old
+reports decay toward the prior. It fails in two ways. Unsupervised
+Baum--Welch can converge to wrong parameters when emissions are noisy, and
+then the learned filter is worse than ignoring the reports. On the proposal
+maps, sparse sensing limits every estimator: when a segment is rarely
+observed, the best possible belief is close to the prior.
+
+\paragraph{Assignment.} The neural learners lost their early tendency to
+wait and approached the greedy baselines, but no learner beat them on
+held-out seeds. Greedy rules encode the dominant structure of this problem,
+short pickup distances, directly. The learners had to discover it from a
+delayed and noisy return signal, and validation selection among many
+checkpoints overstated their quality. Completed-task latency alone would
+have hidden this failure.
+
+\paragraph{Routing.} Small-weight risk costs used local estimates well:
+they avoided blocked cells and reduced executed cost by 6--8\%. Large
+weights exposed a structural flaw of finite windows, which
+Proposition~1 explains and full-trip planning avoids. Dense corridors
+produced controller cycles even without risk, which aggregate cost ratios
+hide but small exact references expose.
+
+\paragraph{System.} In the full loop, risk information helped where it
+acted locally, as in E6: robots made fewer blocked entries and suffered
+fewer delays. It did not raise throughput detectably: the higher load was
+far beyond capacity, and the saved robot-ticks could not add even one
+completion per window.
+The current-state oracle was not an upper bound: it reduced delays further
+but did not improve throughput or backlog over the estimate, and the
+focused cases indicate that routing risk, not assignment risk, prevents
+blocked entries. Integration also confirmed the sensing limit from E3. Robots observed under 1\% of
+segment-ticks, so an estimate is valuable for local decisions, not as a
+map-wide picture.
+
+\section{Limitations}
+The congestion process is synthetic: segment chains evolve independently,
+the sensor model is a categorical emission matrix, and no real warehouse
+data are used. Task-serving fleets have four robots in E4, E5 and E9 and
+at most eight in the routing studies, and execution is grid-based without
+kinematics. The integrated
+studies use an earlier dense-trained M1 model rather than a model learned
+from their own sparse reports, and assignment policies transfer from the
+small map. Inference rests on few independent units (five seeds in E1 and
+E5, 10--20 instances in E6 and E7, ten seeds per map in E9 and two in its
+focused cases), so intervals are descriptive and the tests are unadjusted. Runtimes reflect our Python
+code. The stall indicator is not a deadlock proof, Proposition~1 covers
+one robot with fixed risk, and the oracle reveals only the current state:
+it is neither an optimal scheduler nor an upper bound.
+
+\section{Conclusion}
+Within a bounded, reproducible study, none of the proposal's four
+hypotheses is supported as stated. Known-parameter filtering is robust, but learning its
+parameters from noisy unlabeled reports is not. Learned assignment did not
+beat greedy rules. Planner choice changed computation more than path cost,
+a small risk weight reduced executed cost under live congestion, and large
+risk weights fail for a reason we can state and prove for one robot. In
+the integrated system, the risk map changed how robots lost time, with
+fewer blocked entries and delays, but did not raise throughput under an
+overload that four robots could not serve. Most
+negative results came with an explanation that the study tested; for the
+DQN result we can offer only plausible causes. Testing explanations, not
+only outcomes, was the main lesson of the project. Natural next steps are
+a risk-aware terminal cost for rolling windows, assignment learning with a
+richer state and a longer budget, system loads near capacity where saved
+robot-ticks can become completions, and validation on real sensor data.
+
+\section{Contributions and Lessons}
+\textbf{[Draft: each author must confirm or rewrite their own statement
+before submission.]} Module ownership follows the proposal. Adithya Anand
+owned congestion estimation (M1): the segment HMM, filtering, Baum--Welch
+learning and studies E1--E3. Soham Bagayatkar owned learned task
+assignment (M2): tabular Q-learning, DQN, Double DQN and studies E4--E5.
+Minseong Kim owned routing (M3): CA*, WHCA*, windowed ECBS, the CBS
+reference and studies E6--E8. The shared simulator, integration loop,
+experiment harness and E9 are joint work.
+
+\paragraph{Lessons by module.} M1: a converged EM fit is not a recovered
+model; validation likelihood, state-ordering checks and known-parameter
+baselines separate filtering from learning. M2: a learned policy must beat
+the strongest simple rule on held-out seeds, and backlog must accompany
+completed-task latency. M3: an objective can cause failures that a correct
+search faithfully reproduces; analyzing the window objective, not the
+search code, explained the high-$\beta$ failure.
 
 \bibliography{references}
 \end{document}

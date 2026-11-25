@@ -46,17 +46,17 @@ identifies work needed before claiming completion of that requirement.
 | M3.3 | Compare planners as fleet grows; sweep w, h, ECBS weight, beta; check against CBS | Bounded evidence: [D5 benchmark](m3_d5_proposal_map_benchmark.md) covers scaling and small CBS references. [Live congestion study](m3_congested_execution_step5.md) omits risk-weighted ECBS for runtime. Higher-beta WHCA* failures are retained. [Drop 6 held-out study](drop06_acceptance.md): 280 live E6 episodes (k = 4/8, both maps, no/M1/oracle risk), 160 one-factor E7 episodes, a static replication of the high-beta failure and 500 E8 CBS-reference instances. All 550 jobs ran; 7 capped episodes are retained. The high-beta failure is explained (finite-window postponement; a lone robot with fixed risk always arrives when beta × risk range < 1). | Core complete in **6**. k ≥ 12 and all 25 scenario files are outside the budget. Integrate into **8–9** with the capped, cycled and conditional-ratio limits. |
 | X1 | No-risk, HMM-risk, and true-state oracle comparison on both maps with shared seeds | **Complete:** the [Drop 7 study](drop07_acceptance.md) ran 120 matched held-out episodes (2 maps × 2 loads × 3 conditions × 10 seeds) with verified task/congestion matching, plus 36 focused heavy-load cases. HMM risk cut blocked entries and delays but did not raise throughput detectably; the current-state oracle did not dominate the estimate. | Report as information sensitivity, not an upper bound or the cost of uncertainty; **9**. |
 | X2 | Throughput, service time, planning time, delays, deadlocks, collisions, and observation coverage | [Drop 3 metrics](experiment_harness.md) aggregate fixed-period throughput, completed-only service times, backlog, planning, delays, stalls, actual collision checks, coverage and cap outcomes. Hand-calculated fixtures and live pilots verify the definitions. Old CSVs do not retroactively contain these fields. | Report these metrics and their censoring/detour limits in the full study. Operational stalls are not proven deadlocks; **7**. |
-| X3 | Test four hypotheses, including estimator benefit, learned assignment benefit, routing trade-offs, and system risk benefit | Final bounded [M1](drop04_acceptance.md) and [M2](drop05_acceptance.md) evidence retains mixed/negative outcomes and seed-level uncertainty. [M3](m3_congested_execution_step5.md) and [system](end_to_end_step7.md) reports remain historical bounded evidence. | Complete routing/system studies and consolidate all four hypothesis conclusions, including failure/censoring limits; **6, 7, 9**. |
+| X3 | Test four hypotheses, including estimator benefit, learned assignment benefit, routing trade-offs, and system risk benefit | **Consolidated in the [Drop 9 paper draft](drop09_acceptance.md):** H1–H4 are each not supported as stated, with evidence from [M1](drop04_acceptance.md), [M2](drop05_acceptance.md), [M3](drop06_acceptance.md) and the [system study](drop07_acceptance.md), including failures, censoring and the explained high-`beta` failure. | Proofread and verify every quoted number; **10**. |
 
 ## Course deliverables
 
 | ID | Requirement | Current state and acceptance evidence | Completion drop |
 |---|---|---|---|
 | P1 | Each member implements and understands a different sophisticated AI method | Three separate implementations and named owners exist above. The final account must describe actual work and each person's analysis. | **8, 9** |
-| P2 | Detailed, self-contained AAAI-format paper with abstract, motivation, background, related work, formal methods, experiments, conclusion, and references | No final submission paper is accepted by this checklist. An outline or content scaffold is only preparation. | **8, 9** |
-| P3 | Code used to produce the results linked from the paper | [Public repository](https://github.com/adithya7anand/mapf-warehouse) exists; final figure-to-command mapping and release revision remain open. | **3, 9, 10** |
+| P2 | Detailed, self-contained AAAI-format paper with abstract, motivation, background, related work, formal methods, experiments, conclusion, and references | A full 12-page AAAI-27 draft ([`paper/main.tex`](../paper/main.tex)) builds cleanly with every section; contribution statements await each author's confirmation. See the [Drop 9 record](drop09_acceptance.md). | Final proofreading and release build; **10**. |
+| P3 | Code used to produce the results linked from the paper | The paper links the [public repository](https://github.com/adithya7anand/mapf-warehouse); [`paper/README.md`](../paper/README.md) maps each figure to its source CSV and command. The release revision remains open. | **10** |
 | P4 | Submit the final paper by December 15, 2026, midnight | Deadline transcribed from the course requirements. Final submission is a separate user action, not completed by creating a Git tag. | **10** |
-| P5 | Explain when methods succeed/fail and why, using formal experimental analysis and graphs where appropriate | Milestone notes provide source material, but no consolidated final figures or claim audit are accepted yet. | **4-7, 9, 10** |
+| P5 | Explain when methods succeed/fail and why, using formal experimental analysis and graphs where appropriate | The Drop 9 draft has per-module results, a discussion of where each method succeeds and fails, a proved arrival bound for the high-`beta` failure, five figures and seven tables. An automatic number check remains. | **10** |
 
 ## Authoritative existing evidence
 
@@ -102,7 +102,8 @@ and an explicit relationship to the historical runs they supersede.
 
 Drop 4 validation artifacts and completed held-out results are indexed in
 [its acceptance record](drop04_acceptance.md). Patrol sensing is an offline
-fixture; the task-driven feedback hypothesis remains a Drop 7 question.
+fixture. Drop 7 measured task-driven coverage directly: 0.62–0.83% of
+segment-ticks were eligible for a report in every E9 condition.
 
 Drop 5's core is complete with 330 full measurement windows, 90 matching
 decision replays and reports regenerated from archived CSVs/manifests. Its
