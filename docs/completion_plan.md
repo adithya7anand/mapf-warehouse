@@ -23,7 +23,7 @@ sweeps are targets, not an obligation to exceed the bounded compute budget.
 | 4 | M1 estimation experiments | Adithya | Nov 27–28 | completed Nov 23: five-seed held-out core, 245/245 jobs; source `1409f35`, results in follow-up commit |
 | 5 | M2 assignment experiments | Soham | Nov 29–Dec 1 | core complete Nov 24: nine training runs, 330/330 held-out cases, 90/90 replays; source `fd1f18c`, models/grid `0975472`, results in closing commit |
 | 6 | M3 routing experiments | Minseong | Dec 2–3 | core complete Nov 25: 550/550 held-out jobs (543 complete, 7 capped) from source `2e2f82c`; results in closing commit |
-| 7 | System-level experiment | all | Dec 4–6 | implemented/validated Nov 25: 405 tests, 30/30 pilot cases; source/config commit and held-out runs pending |
+| 7 | System-level experiment | all | Dec 4–6 | core complete Nov 25: 120/120 primary and 36/36 focused held-out cases from source `ed5b3bf`; results in closing commit |
 | 8 | Paper: template, background and methods | all | Dec 7–9 | pending |
 | 9 | Paper: experiments, results and conclusion | all | Dec 10–12 | pending |
 | 10 | Reproducibility check, polish and release | Adithya | Dec 13–14 | pending |
@@ -34,7 +34,7 @@ Dec 15 is kept free as a buffer. Drops 4, 5 and 6 touch separate modules, so the
 
 - Commit messages start with the drop number: `drop-02: fix CA* goal conflicts`. A drop may have several commits.
 - Code drops end with appropriate tests, a clean `ruff check .`, and an updated progress row. Documentation-only supplements use link/diff checks; full regression is required again when code changes or at release. Annotated tags mark accepted milestones and are never moved to hide follow-up changes.
-- Present the reviewed diff/checks and ask before staging or making local commits. On Nov 23 the user approved local commits for the reviewed Drops 1–4 changes and the frozen M1 held-out study. On Nov 24 the user approved Drop 5 source, checkpoint/config and results commits plus the full frozen study, and later the Drop 6 source/config and results commits plus its held-out run. These approvals do not include merging, tagging, or pushing. The existing `drop-01` tag remains the hygiene checkpoint.
+- Present the reviewed diff/checks and ask before staging or making local commits. On Nov 23 the user approved local commits for the reviewed Drops 1–4 changes and the frozen M1 held-out study. On Nov 24 the user approved Drop 5 source, checkpoint/config and results commits plus the full frozen study, and later the Drop 6 source/config and results commits plus its held-out run. On Nov 25 the user approved the Drop 7 source/config commit, both held-out E9 runs and the Drop 7 results commit. These approvals do not include merging, tagging, or pushing. The existing `drop-01` tag remains the hygiene checkpoint.
 - Final paper results live under `results/paper/<experiment>/`, which is version-controlled. Each run writes CSV files, a `config.json` with its seeds and parameters, and the git commit it ran from.
 - Experiment runs saved anywhere else under `results/` stay local unless `.gitignore` names them.
 
@@ -166,10 +166,15 @@ or pushed.
 ### Drop 7: System-level experiment (Dec 4–6)
 
 The [E9 methods](system_experiments.md) and [acceptance record](drop07_acceptance.md)
-track the new system CLI, archive-safe all-metric paired reports, trajectory
-matching audit and focused heavy-load ablations. The primary grid retains
-120 episodes; the secondary grid has 36, including all three saved DQN
-training seeds. Source/config commit approval and final execution remain pending.
+track the system CLI, archive-safe all-metric paired reports, trajectory
+matching audit and focused heavy-load ablations. All 120 primary and 36
+focused held-out cases ran from source `ed5b3bf` (64.6 metered minutes
+including pilots), with verified task/congestion matching and no collisions.
+The HMM risk map cut blocked entries by 14–28% and delays by 7–11% under
+heavy load but did not raise throughput detectably; the current-state oracle
+did not dominate the estimate. Routing risk, not assignment risk, removed
+blocked entries. On Nov 25 the user approved the source/config commit, both
+held-out runs and the results commit; nothing is merged, tagged or pushed.
 
 - **E9, main comparison.** Compare no risk map, the HMM risk map and the true congestion state (oracle) on both maps:
   - core target: 10 shared seeds x 2 maps x 2 loads x 3 conditions = 120 episodes; expand to 20 seeds only within budget;

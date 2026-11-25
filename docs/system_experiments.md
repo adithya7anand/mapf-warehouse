@@ -1,7 +1,8 @@
 # E9: integrated system experiment (Drop 7)
 
-**Protocol prepared:** 2026-11-25. Final execution requires the source, model inputs
-and JSON grids to be committed first. Validation pilots are not final evidence.
+**Protocol prepared:** 2026-11-25. **Executed:** 2026-11-25 from committed source
+`ed5b3bf` (`primary-v1`, `secondary-v1`); outcomes are in the
+[acceptance record](drop07_acceptance.md). Validation pilots are not final evidence.
 
 ## Frozen comparison
 

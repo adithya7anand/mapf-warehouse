@@ -1,8 +1,7 @@
 # Submission scope and experiment budget
 
 **Prepared:** 2026-11-21; **updated:** 2026-11-25. **Execution:** Drop 3 pilot complete;
-Drop 4 M1, Drop 5 M2 and Drop 6 M3 cores complete; the held-out system
-evaluation has not started.
+Drop 4 M1, Drop 5 M2, Drop 6 M3 and Drop 7 system cores complete.
 These are proposed local compute limits, not measurements of required runtime.
 The timing pilot in Drop 3 will select the final configurations before held-out
 evaluation. The drop numbering follows [the completion plan](completion_plan.md).
@@ -44,13 +43,13 @@ The metered Drop 6 total is **5,619.0 seconds (93.7 minutes)** of its two-hour
 allocation. All 550 held-out jobs ran; 7 live episodes reached the step cap.
 See the [acceptance record](drop06_acceptance.md).
 
-Drop 7's [E9 implementation](system_experiments.md) retains the 120 primary
-cases and adds 36 focused heavy-load cases. Validation uses 12 primary and 18
-secondary cases on seed 9000, capped at 900 and 650 runner-seconds respectively.
-Final caps are conservatively reserved at 6,300 and 1,150 seconds, keeping
-pilot plus final allowances inside the 2-hour and 0.5-hour allocations.
-Observed pilot times and projections are in [Drop 7 acceptance](drop07_acceptance.md).
-Final source/config commit approval and held-out execution remain pending.
+Drop 7's [E9 study](system_experiments.md) ran 120 primary and 36 focused
+heavy-load held-out cases from committed source `ed5b3bf`, one batch after the
+other. Validation pilots (12 + 18 cases on seed 9000) used 691.7 runner-seconds;
+the final batches used 2,478.7 of 6,300 and 707.2 of 1,150 seconds. The metered
+Drop 7 total is **3,877.6 seconds (64.6 minutes)**: 46.2 minutes of the 2-hour
+primary allocation and 18.4 minutes of the 0.5-hour focused allocation. See the
+[acceptance record](drop07_acceptance.md).
 
 ## Scope decisions
 

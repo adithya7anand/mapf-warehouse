@@ -280,6 +280,7 @@ Use the [E9 methods](../docs/system_experiments.md) and
 [acceptance record](../docs/drop07_acceptance.md) for the system comparison.
 The primary 120-case grid supplies the planned main figure and all-metric table;
 the 36-case focused grid retains all DQN training repeats and compares risk
-location, planner and assignment policy on heavy load. Final results are
-pending source/config commit approval. Do not cite validation pilot differences
-as held-out system benefits or interpret an oracle heuristic as an upper bound.
+location, planner and assignment policy on heavy load. Both held-out grids
+ran from committed source `ed5b3bf`; see the acceptance record for outcomes.
+Do not cite validation pilot differences as held-out system benefits or
+interpret an oracle heuristic as an upper bound.

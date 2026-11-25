@@ -92,11 +92,12 @@ state-visibility contracts.
   `beta * (risk range) < 1`; above that bound the finite window can postpone a
   risky crossing without limit. Seven capped episodes are retained.
 
-- **Drop 7 system:** the E9 CLI, paired all-metric reports, trajectory matching
-  audit and focused ablations pass 405 tests; all 30 validation pilot cases completed.
-  The 120-case primary and 36-case secondary held-out studies await source/config
-  commit approval. See the [methods](docs/system_experiments.md) and
-  [acceptance record](docs/drop07_acceptance.md).
+- **Drop 7 system:** the 120-case primary E9 comparison (no risk, HMM risk and a
+  current-state oracle on both maps, two loads, ten seeds) and 36 focused
+  heavy-load cases ran from committed source. See the [methods](docs/system_experiments.md)
+  and [acceptance record](docs/drop07_acceptance.md). Under heavy load the HMM
+  risk map cut blocked entries by 14–28% and delays by 7–11% but did not raise
+  throughput detectably; the oracle did not dominate the estimate.
 
 ## Setup
 
@@ -142,7 +143,7 @@ Key current result directories:
 | Drop 4 matched M1 studies, models and figures | `results/paper/m1/` |
 | Drop 5 M2 training, held-out comparison and figures | `results/paper/m2/` |
 | Drop 6 M3 routing pilots and studies | `results/paper/m3/` |
-| Drop 7 E9 validation pilots (not final evidence) | `results/paper/e9/` |
+| Drop 7 E9 pilots and held-out system studies | `results/paper/e9/` |
 | End-to-end proposal-map runs | `results/end_to_end_step7/` |
 
 `docs/submission_inventory.md` distinguishes authoritative results, older

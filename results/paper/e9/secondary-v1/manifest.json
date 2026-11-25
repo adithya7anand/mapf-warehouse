@@ -1,0 +1,3415 @@
+{
+  "schema_version": 1,
+  "purpose": "final",
+  "created_utc": "2026-11-25T11:19:33.847086+00:00",
+  "config_hash": "d35088b21336fee9a3ec41c9a782084adccd717484486d2ab297482b7e8b440d",
+  "provenance": {
+    "git_commit": "ed5b3bfa1899714c3a38787260c56295522c66eb",
+    "git_dirty": true,
+    "source_dirty": false,
+    "source_sha256": {
+      "src/mapf_warehouse/__init__.py": "83e4c02aeabb454a3d7693e34248e3f7ebcb191af46b578d8cfc83e09f525abe",
+      "src/mapf_warehouse/algorithms/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "src/mapf_warehouse/algorithms/astar.py": "95e5ee340fd11d3e610354e857d3c9eef66739c73ec4b177e04e4035f56e86c2",
+      "src/mapf_warehouse/algorithms/cbs.py": "07b1fed3958fe20fd6226399a06d65992a219736fd97063a52d8d6f8ecb966da",
+      "src/mapf_warehouse/algorithms/conflicts.py": "e566127b4c66ec1223a5b318ba96bea2df97efc995bfff1b3e0263f6811705e9",
+      "src/mapf_warehouse/algorithms/distances.py": "2e33231489f399db0c82a56e5ff9e1a872dcf62e6c022580c535dcd54ee23d3b",
+      "src/mapf_warehouse/algorithms/ecbs.py": "4e27f991cc69043230afa247917ec5df724a680fc746161c34a5e492986d6219",
+      "src/mapf_warehouse/algorithms/pbs.py": "898d01edf3dc31c650403e989e583aa47f6747bf3b7d27049df157a6eaba595f",
+      "src/mapf_warehouse/algorithms/prioritized_planning.py": "93eb63060b0f64cba5a6b3a90410541605960541a74484972fe0a7c79aafe5af",
+      "src/mapf_warehouse/algorithms/pure_whca_star.py": "b3da41f73e7ebec6c5cc74264c70f0c482f5f2691630fb753765531420099468",
+      "src/mapf_warehouse/algorithms/risk_aware_astar.py": "2f48d1c61f7907e227dcc35462dc1198acc077ecea2f8001615f02b5277d0738",
+      "src/mapf_warehouse/algorithms/whca_star.py": "09cf04725e975a124ebc2317e279170096ca9957d42e2b709146e6e08a7d1736",
+      "src/mapf_warehouse/animation.py": "ae3cf20380a57b773b574245c142e842d5d6a6ef0f2937ceca798afde6107ecd",
+      "src/mapf_warehouse/assignment/__init__.py": "b97c58c2bde360faaa31559c0005d5b79f9f99801d6990794cc80c44a1cd5b12",
+      "src/mapf_warehouse/assignment/baselines.py": "4cb99bdf93e75d6224593460cf8a76be89f53615bbb651cd0a9f27c426645bfe",
+      "src/mapf_warehouse/assignment/double_dqn.py": "15f831d49043a09c061e68236ee19c247373f0e4cade06acdee2559bb4fedb35",
+      "src/mapf_warehouse/assignment/dqn.py": "209bc857e9ad303d8ee5292875453cc3a54ca3c23f049c8675adfad80e0d1f3b",
+      "src/mapf_warehouse/assignment/environment.py": "30604d137bcd1ce93299ac23f0e3350b69c67f3b5b6cefcfb2b3635a6a1fd4dd",
+      "src/mapf_warehouse/assignment/q_learning.py": "7658507ba767b61b66770644dd39c0307ee43a49ea622c41c404ef6d01346941",
+      "src/mapf_warehouse/assignment/state.py": "c312010b9b223ac61f9a72ede51c8b198171b5ca39117853dd1e289eedb822b3",
+      "src/mapf_warehouse/benchmarks/__init__.py": "56f8dab9752cc3f72f093b926f50c7710899f6fc94592c31dd340f36b2f7f9b6",
+      "src/mapf_warehouse/benchmarks/aisle_segments.py": "e22fcde1edfd78e54e04fbb6a8d410e3573b3922987b63d54443adf43d06951c",
+      "src/mapf_warehouse/benchmarks/movingai.py": "539d160c961cfeb79ad456ea7402dc3b153b76b26f7f77d9867750c0af367307",
+      "src/mapf_warehouse/benchmarks/statistics.py": "bd12add306266afa52f8d82b83791c7bd3c337504e8b390bf322ded693dfc36d",
+      "src/mapf_warehouse/experiments/__init__.py": "5711c7197194bccbb3219985b4380b10525b19d5b55a5275025aabff58fbe12b",
+      "src/mapf_warehouse/experiments/__main__.py": "a91916d758feadc5a64484d21527d4bf99d855c94ff5eca416bae5f9db33559a",
+      "src/mapf_warehouse/experiments/analysis.py": "d7cde5825faaf897290fa75ada1535766c8cffec6bea8b6384b95b180b51bf6c",
+      "src/mapf_warehouse/experiments/config.py": "5a120b8a9464f5e9132e4d1c3b701ca959400717a58140753a69ecfe3d0af880",
+      "src/mapf_warehouse/experiments/m1_config.py": "5cea06b6003f7da53d80663f7716c6c686ee9324ee8a95c8f6f29d56e1fc54a3",
+      "src/mapf_warehouse/experiments/m1_data.py": "5bd985d1c41b0b22b7e93668d775d9dd6afbd784bebac720ae5cc008cdbb8f59",
+      "src/mapf_warehouse/experiments/m1_metrics.py": "78e88795c963f71838ac4f2577a84ee9564353db6a74ca5ce79a3fc92b4668b8",
+      "src/mapf_warehouse/experiments/m1_report.py": "76ecadbae8f1a98be2e53d01eb5211ffa0b4da472c97a5643b2f073e55eecc00",
+      "src/mapf_warehouse/experiments/m1_study.py": "e8e772fd7c4b1f6430a59c671e323232ff6e08c511c2712b907baac9d016650a",
+      "src/mapf_warehouse/experiments/m2_config.py": "6d0767b3bed1457649f7075623bf7b5c4296f4f99b62a9456057aa8c6d0a4e33",
+      "src/mapf_warehouse/experiments/m2_eval.py": "c9cc064fad0ce1eb0f73c47b6b9543163deae5f9d298f1436133b46d32854350",
+      "src/mapf_warehouse/experiments/m2_report.py": "2c5805250936dd991d8ee36797ff9105df9cc3040c16b0937a47d8d0d2e4daea",
+      "src/mapf_warehouse/experiments/m2_train.py": "2a4beb7c784d0d4c573a2a8cc5c4128eefab1e6e18c427ec175e784d34df9847",
+      "src/mapf_warehouse/experiments/m3_config.py": "9b9ce4cd98cced22faf3f257a4b103ac7394c6b2abb47a7638b48a41f234549d",
+      "src/mapf_warehouse/experiments/m3_report.py": "353c49709a7962540518948f4c0acbc1722749a953329cef70126ed40fbb6689",
+      "src/mapf_warehouse/experiments/m3_routing.py": "6f11aa9c440a02d365b97c06d08825e9f694d3b8fa2bfd13c566860dd5507a07",
+      "src/mapf_warehouse/experiments/m3_study.py": "db72737b443f92bf52352c9bf5179a8b1b33983d82067da061fd1fb1bbf7579b",
+      "src/mapf_warehouse/experiments/plotting.py": "2f658c36b76ffd4cbcf30b33ab1489cb5c8c61782b9d29cd4f64ee9cd2a1b72d",
+      "src/mapf_warehouse/experiments/profiles.py": "d89977be90982e71d3effccc9ddefbb295683a1985314a3c98e448d5e02467f8",
+      "src/mapf_warehouse/experiments/runner.py": "c6e490a4193228f410d367465e1ab9d2a3f7c49f4b8f015481e8de458543450d",
+      "src/mapf_warehouse/experiments/statistics.py": "8cf85e6d03d82807c2394916b7e27f9b598d73e6bff7d8bcd06c36043e84cb5f",
+      "src/mapf_warehouse/experiments/storage.py": "d6220395199fefd4a5acdf284952a0c78f87986c197dbb5dc166fb364c5742ea",
+      "src/mapf_warehouse/experiments/system_report.py": "1c578313fc5fcdc7f77924a3ba56c78470f3ff2f7373c874ad20a952b76eeb3d",
+      "src/mapf_warehouse/experiments/system_study.py": "aa0d9c244d443a93ea963cd221b86ab62d2a3d6babc28be3787d88d646d57773",
+      "src/mapf_warehouse/integration/__init__.py": "6d75497dc1cdfcaec31d7c5b5bac11a1fbfc92f993a44b0fcf12b06d272cee8f",
+      "src/mapf_warehouse/integration/controller.py": "1e49ad1ea2bea7ec4c9d7c2c6cd9f26b59dce510e4b8f701484782f6b9f81d5b",
+      "src/mapf_warehouse/integration/risk_map.py": "66d88aae370fe3cb58a378d8585db5a6acc7a03450bc31449f4af3f6199c0d6c",
+      "src/mapf_warehouse/models/__init__.py": "bd9207e9de08483902dfc15a8dd042cfa97e5f9c4e6f0a28b63820621f35954f",
+      "src/mapf_warehouse/models/agent.py": "a39f8eea5b1999068e9444d577ad14150d1ca4199c098bc481ed554fd9121370",
+      "src/mapf_warehouse/models/warehouse.py": "ab65583d742e02b554bb32ef90d75a55268901e98799161a29a46c108bc76c10",
+      "src/mapf_warehouse/probabilistic/__init__.py": "fe6543fb9036e817a3965f7fa03fb1d20087b6998a9bf851f748a08491d1dea7",
+      "src/mapf_warehouse/probabilistic/baselines.py": "b36059f745eb80d0bc0495ce2e1f0cae0c75aa5f519a33ade9c50d9c99af3665",
+      "src/mapf_warehouse/probabilistic/baum_welch.py": "cb2896f9e69909024ae07426e030815438fad5a57d1ccb2b29d26870640f95cc",
+      "src/mapf_warehouse/probabilistic/filter.py": "b81f145b6004156ed8820bc7865f91c2168fb98ca4d5b976903a0100ec2b2505",
+      "src/mapf_warehouse/probabilistic/hmm.py": "2eec24eed69ca6a6d8e3f7882523770713a55f6ebe3d427b2589e4b6550065b3",
+      "src/mapf_warehouse/probabilistic/io.py": "3fe292e5392692b35ea05c28e5f2bdfd7cd3074b114756398bd8ebf2e306d492",
+      "src/mapf_warehouse/probabilistic/metrics.py": "4053f90f1dcefbe2795c4ef234b148e75b1d3d82f7998306d55abc1e7c5c12ce",
+      "src/mapf_warehouse/probabilistic/robustness.py": "1d4d3549ae25cf14c0bb3129a362eb6378e19c613732d2c6c3a8e20cbb34f50e",
+      "src/mapf_warehouse/simulation/__init__.py": "6d77fd30fc2f1879ebd23c9df3d19ea2dc02eddd4916839c4142578c37df5bb1",
+      "src/mapf_warehouse/simulation/congestion_generator.py": "7bfa112960335dcb38f22d0b8567eaca33f303da2fdc82565cc16cb60d1a52ee",
+      "src/mapf_warehouse/simulation/deadlines.py": "8d58686783d83d5d608b6cc84d25ae3cce71db1528a2521fc1eb3044612a8a94",
+      "src/mapf_warehouse/simulation/environment.py": "9150ae07b35845858f08cd3d49a3d38b69aff51d27e3bac8976a119a18c76589",
+      "src/mapf_warehouse/simulation/progress.py": "d11d50aeae9e9838be1881e225c9961781789e6bb04754e2b50f6637df55dca9",
+      "src/mapf_warehouse/simulation/random_seeds.py": "96785eb94e5e5ec8cd7d7d49fa8e19a980c7adc3248ec0921fc9f7a020eedcd1",
+      "src/mapf_warehouse/simulation/task_generator.py": "15b1d8d9aab532e275a32c697c3166f65422c2926cd9b209a486ddad972da8ae",
+      "src/mapf_warehouse/visualization.py": "505ad6a61b4dd03667c1d556ee7874976066be7b6db82b529a4889730d9f9d64",
+      "tests/test_agent.py": "268170f5a263564657d678a59f4c61f580b3161daf7903838858dc2fe664e50f",
+      "tests/test_aisle_segments.py": "30f29f2fe51df7527e6a2846509173f5f9e69dae395e7cb4d31f05246f62351e",
+      "tests/test_astar.py": "1e0e5202095d7c428114a4d9ba99f1f4c3877a3d4149b4e81170abbd2e042660",
+      "tests/test_baselines.py": "3b7d7b0d02034949acc731567f39a4785aee9cd0859eb9d7c5c5e14cf7a97eba",
+      "tests/test_baum_welch.py": "9cfbe01c9e7c31287dd66b43127cacdb0f087b0f8f7789a1ddb9854a448aab4f",
+      "tests/test_cbs.py": "a1336568100c723c908c883d8d5ef628b77061f44521918755257598cd90f299",
+      "tests/test_conflicts.py": "4373f029db1e1e41b9dbeb4ee129947e5ce4f17c147c0ed06189b44df0324709",
+      "tests/test_congestion.py": "432e0f6352ba3d6f38196549bc508ae3ccebe03aae7e501e56b2ff5bb0e6c851",
+      "tests/test_drop2_routing.py": "5a0ac59da8d810a87df20cfc493d135e0ec0d98bbec4358efd706099a8b2c986",
+      "tests/test_ecbs.py": "1a568f01bca0e5fcbfbbf996af8a9ed2e62e6499cf6c31fc16fc15f617974bae",
+      "tests/test_experiment_harness.py": "f4659b90ffa2aa202ee2e3446c41f27bae3f458fce7e8f87537ba1695440edad",
+      "tests/test_hmm.py": "f6b41deb3f4bf7c096735bb084eebb20fe9be92ccd02a626b659870097982595",
+      "tests/test_hmm_estimation_robustness.py": "b99d55dd289432d692008b89b99e5cfab188ff2fe939e9559541be5125200e45",
+      "tests/test_hmm_io.py": "86f3e81ab32c16b52f20b33140e33ea7a8dda625734c9af6db9460570cba11b7",
+      "tests/test_integration.py": "68e75b58b856636fe7461a29a95438314d4fdef47e05a8a9e636defd7f0df5e1",
+      "tests/test_m1_experiments.py": "19999f3623f076c94f5fa65faf7eb7174ec482eb9ea04417df7667360eecc09d",
+      "tests/test_m2_experiments.py": "b731899c6434579598306ad838176896fbba12b05c9ef8b77fe25570efa3dc46",
+      "tests/test_m3_experiments.py": "ff627dbe0537182d21b929c56184fa75a2b4fb82dbed731f95c5ccd130965de8",
+      "tests/test_movingai.py": "8d2f58527d2c4943c4a03d8702e82582d5221532893522080b81a5f134092927",
+      "tests/test_pbs.py": "8cbbd7f26f7dd2b815e42c67a47490ca8b4a8ca3bd6567b9f8867d6fa5ee40e0",
+      "tests/test_prioritized_planning.py": "aa8fe81ac061c99d8e96a06ceb25d77d3a4787a07a536515b223dd9ad82f7251",
+      "tests/test_probability_metrics.py": "58f4266e89191ae76a40487cede39fe7d5c1d469e3e4cdfe901b26078362c03c",
+      "tests/test_pure_whca_star.py": "9f9a316575d378c5641269fabc0168c08543dd7f14a409fc4c9ce68e9b929484",
+      "tests/test_risk_aware_astar.py": "102031da880ed9176f04ce21f0a01be9213d7759046c4d6bf6b4c8fcf3f007a1",
+      "tests/test_risk_map.py": "e730824fba575a5e0ffaf90af931d3bb2b3707f00b5ec144bd62597e705c5c57",
+      "tests/test_rolling_horizon.py": "c4aff2ebe15b652e83ab58743bf6b0316b90e14eda980e6e3efa8e2e421429ad",
+      "tests/test_simulation.py": "e5523d9b5bedb8e1e78ecad485d2e06af592608abf29691370aa49e7fcd7225d",
+      "tests/test_smoke.py": "2b509c4f26f174fac7c9381c8d5246a14e307c477745685397b8981719bf5ec9",
+      "tests/test_stall_metrics.py": "f5284b3aedcec1ddff290e72151673e9eced305b36cf53db18182ece9788813e",
+      "tests/test_system_experiments.py": "9b63e43eb5e3b0af4d5a3da89fae89e75382c4c0b4663d3e84790f9c45e79cca",
+      "tests/test_task_assignment.py": "87d71640b860de53e0e6095cd00f71021fc03540fb6e037bc61389c57a1832b8",
+      "tests/test_warehouse.py": "32ab8978bd1c3da82b352f76e9811375df15c9189c0cddd9dae88f56ee8ffa87",
+      "tests/test_whca_star.py": "efe0f33d6495247f3d0023556615cb77d672f45abf0299eaa306f1d1e4f02730",
+      "configs/experiments/drop03_capacity_pilot.json": "8b5137e830ca58714286bc91509e636f514f77d94af5443aa1f56b9ced280e76",
+      "configs/experiments/drop03_historical_check.json": "e3c199473451b6aec97c31547ce6d3ccab4767c795fdd24befa741a03ae6407e",
+      "configs/experiments/drop03_load_pilot.json": "eb20859cfc83520cf7070e81628d635e04e2e6c0c068a14d250f320c029cc50e",
+      "configs/experiments/drop03_map_probe.json": "4c29719736f1b7a8726e50fcaed7819335684ef06aa59dfca977242b8d0c1ce0",
+      "configs/experiments/e9_primary_pilot.json": "4abba1b27e3a4b10aa722329f8f0cbee10934f2f721f20adf9b65ba8af73b927",
+      "configs/experiments/e9_secondary.json": "9cee7e8d8941432b99bc9091c2995ba79e01fde3a8a4f19b9eb9183a880b7b4b",
+      "configs/experiments/e9_secondary_pilot.json": "eb54a4fff2a69858626bac5fbac8b17261eda02078a91973c6424b4584d5ae90",
+      "configs/experiments/e9_system.json": "12ca2e9173e4f8ead2f664cc58da4e711013f762ec01b1446c4ac3b0f52a75d8",
+      "configs/experiments/m1_pilot80.json": "c658171bf293c8a047324a344ab71d93f48455980c8122e9964baecde24f65ec",
+      "configs/experiments/m1_study.json": "eded4d39aaf8842082348e3d73254d5da55c08227ea464d85ed35fe61539a8df",
+      "configs/experiments/m2_capacity_pilot.json": "8a01b9cf1ad4c0b1d2afcafceeab641848eb7f5d3ac6bf4fb619c5ad1b1d130a",
+      "configs/experiments/m2_e5_evaluation.json": "8a4432ef8a24678446294230492fbbc2a18b491c4a8f87f3f0578f7864d5d0c2",
+      "configs/experiments/m2_pilot.json": "3f010450c7029ffff1724cd5fb8f509fb293144edf9b6912ca2c9cee962ef4b1",
+      "configs/experiments/m2_study.json": "dcc6b51d1dc36ffcae7d5b6ea3fe4840e5d45299e5e5658b8a59a1d8ce0ec418",
+      "configs/experiments/m3_pilot.json": "51142dab87d3bd494233e916e45bddd2af5cb9adbcb3324730e7511c652515f1",
+      "configs/experiments/m3_study.json": "880e143f26981b89c044557f5a7ad65da6a4ad9653a74fd262518624d15e4eea",
+      "configs/experiments/protocol.json": "4870b8f33c0806f632f194cbb549456da6b80f2e3815fc25f18349bc3a1dadd7",
+      "pyproject.toml": "22ac9ead7d3eceda1db3bf088be43a65d1479028d4dcb2357bfb1133c4d35396",
+      "uv.lock": "9a2807c67af4b919da38926f5463040bbd3fdd3c36dcecd571d6083df6942405"
+    },
+    "input_sha256": {
+      "data/movingai/warehouse-10-20-10-2-1-random-1.scen": "cc8694ea3b0781781bde18fab744386cecc09a836e7cbf12849728ef07a19868",
+      "data/movingai/warehouse-10-20-10-2-1.map": "c8d1b2f24788ed6bd1ccf45065b96b4ce82d65f88c72de750e03e2758637bff0",
+      "data/movingai/warehouse-10-20-10-2-2-random-1.scen": "4b9b8c1ba6de56a1448733fbf690977b70f6c88c03f45a9bca936cb99a5e2566",
+      "data/movingai/warehouse-10-20-10-2-2.map": "4f06e82c2b87238daa8e308086afdba701112bf023e94e740e5bf9508a6adec3",
+      "results/hmm_segment_learning_m1_c3/learned_model.json": "a7ea8d850cc0f7db80fd2f9e9cae57d62bb54e4374f8a975fdf97cdd05a598cb",
+      "results/m3_d5_proposal_maps/segment_mappings/segment_mapping_warehouse-10-20-10-2-1.csv": "1db983f235c94766ce3185ce04acf62e7d2296e29c8c1133e341a8273620f855",
+      "results/m3_d5_proposal_maps/segment_mappings/segment_mapping_warehouse-10-20-10-2-2.csv": "3f3c20959bc3f432c020864b4ea31b3560078928a61b7948323af119fc563679",
+      "results/paper/m2/train-v1/runs/dqn-10000/attempt-001/best-ep00700.npz": "f60ab0133b69b640b5fcbf8dde1f3474fe07bc1075c24af8424902012e963455",
+      "results/paper/m2/train-v1/runs/dqn-10001/attempt-001/best-ep00850.npz": "66254325725df8473b23a8bcca558dc64c3998660e7d9dfa33211aafac375e5e",
+      "results/paper/m2/train-v1/runs/dqn-10002/attempt-001/best-ep01000.npz": "fe4baae62f4bcbeced8935734a4a136b23bdb9d6392cc350ab2506ee7002d7cb"
+    },
+    "python": "3.11.18 (main, Nov 11 2026, 00:08:53) [Clang 23.1.3 ]",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "machine": "arm64",
+    "processor": "arm",
+    "logical_cpu_count": 10,
+    "packages": {
+      "numpy": "2.4.6",
+      "matplotlib": "3.11.2"
+    },
+    "command": [
+      "/Users/adi/Projects/mapf-warehouse/src/mapf_warehouse/experiments/__main__.py",
+      "e9",
+      "--kind",
+      "secondary",
+      "--purpose",
+      "final",
+      "--config",
+      "configs/experiments/e9_secondary.json",
+      "--output",
+      "results/paper/e9/secondary-v1",
+      "--budget-seconds",
+      "1150",
+      "--plot"
+    ]
+  },
+  "cases": [
+    {
+      "id": "d60622ad885784a8",
+      "config": {
+        "map_name": "warehouse-10-20-10-2-1",
+        "scenario": 1,
+        "fleet_size": 4,
+        "arrival_rate": 0.05,
+        "warmup_steps": 100,
+        "measurement_steps": 600,
+        "drain_steps": 0,
+        "max_steps": 700,
+        "candidate_count": 3,
+        "seed": 20005,
+        "policy_seed": 19000,
+        "policy": "risk_aware",
+        "policy_checkpoint": null,
+        "policy_hidden_size": 32,
+        "policy_risk_weight": 5.0,
+        "planner": "whca_star",
+        "window_size": 8,
+        "commit_steps": 1,
+        "ecbs_weight": 1.5,
+        "ecbs_max_high_level_nodes": 25,
+        "risk_weight": 0.3,
+        "risk_wait_penalty": 1.3,
+        "condition": "hmm_risk",
+        "missing_probability": 0.1,
+        "delay_probability": 0.2,
+        "stall_threshold": 20,
+        "planning_timeout_seconds": 5,
+        "episode_timeout_seconds": 120,
+        "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+        "transition": [
+          [
+            0.8,
+            0.17,
+            0.03
+          ],
+          [
+            0.2,
+            0.65,
+            0.15
+          ],
+          [
+            0.1,
+            0.25,
+            0.65
+          ]
+        ],
+        "emission": [
+          [
+            0.85,
+            0.12,
+            0.03
+          ],
+          [
+            0.15,
+            0.7,
+            0.15
+          ],
+          [
+            0.05,
+            0.15,
+            0.8
+          ]
+        ],
+        "initial": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "score_estimator": false
+      },
+      "streams": {
+        "tasks": 12316294027783246972,
+        "hidden_states": 12721968440178406121,
+        "sensor_emissions": 17066600018061264594,
+        "sensor_dropout": 14718259264206053662,
+        "movement_delays": 12903710901332868829,
+        "policy": 19000
+      },
+      "status": "horizon_reached",
+      "attempts": [
+        {
+          "directory": "cases/d60622ad885784a8/attempt-001",
+          "status": "horizon_reached",
+          "wall_seconds": 15.485966583015397
+        }
+      ]
+    },
+    {
+      "id": "854ac21b2c42fcaa",
+      "config": {
+        "map_name": "warehouse-10-20-10-2-1",
+        "scenario": 1,
+        "fleet_size": 4,
+        "arrival_rate": 0.05,
+        "warmup_steps": 100,
+        "measurement_steps": 600,
+        "drain_steps": 0,
+        "max_steps": 700,
+        "candidate_count": 3,
+        "seed": 20005,
+        "policy_seed": 19000,
+        "policy": "risk_aware",
+        "policy_checkpoint": null,
+        "policy_hidden_size": 32,
+        "policy_risk_weight": 5.0,
+        "planner": "ecbs",
+        "window_size": 8,
+        "commit_steps": 1,
+        "ecbs_weight": 1.5,
+        "ecbs_max_high_level_nodes": 25,
+        "risk_weight": 0.3,
+        "risk_wait_penalty": 1.3,
+        "condition": "hmm_risk",
+        "missing_probability": 0.1,
+        "delay_probability": 0.2,
+        "stall_threshold": 20,
+        "planning_timeout_seconds": 5,
+        "episode_timeout_seconds": 120,
+        "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+        "transition": [
+          [
+            0.8,
+            0.17,
+            0.03
+          ],
+          [
+            0.2,
+            0.65,
+            0.15
+          ],
+          [
+            0.1,
+            0.25,
+            0.65
+          ]
+        ],
+        "emission": [
+          [
+            0.85,
+            0.12,
+            0.03
+          ],
+          [
+            0.15,
+            0.7,
+            0.15
+          ],
+          [
+            0.05,
+            0.15,
+            0.8
+          ]
+        ],
+        "initial": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "score_estimator": false
+      },
+      "streams": {
+        "tasks": 12316294027783246972,
+        "hidden_states": 12721968440178406121,
+        "sensor_emissions": 17066600018061264594,
+        "sensor_dropout": 14718259264206053662,
+        "movement_delays": 12903710901332868829,
+        "policy": 19000
+      },
+      "status": "horizon_reached",
+      "attempts": [
+        {
+          "directory": "cases/854ac21b2c42fcaa/attempt-001",
+          "status": "horizon_reached",
+          "wall_seconds": 10.771925749955699
+        }
+      ]
+    },
+    {
+      "id": "ae478c5e09417ad2",
+      "config": {
+        "map_name": "warehouse-10-20-10-2-1",
+        "scenario": 1,
+        "fleet_size": 4,
+        "arrival_rate": 0.05,
+        "warmup_steps": 100,
+        "measurement_steps": 600,
+        "drain_steps": 0,
+        "max_steps": 700,
+        "candidate_count": 3,
+        "seed": 20005,
+        "policy_seed": 19000,
+        "policy": "nearest",
+        "policy_checkpoint": null,
+        "policy_hidden_size": 32,
+        "policy_risk_weight": 5.0,
+        "planner": "whca_star",
+        "window_size": 8,
+        "commit_steps": 1,
+        "ecbs_weight": 1.5,
+        "ecbs_max_high_level_nodes": 25,
+        "risk_weight": 0.3,
+        "risk_wait_penalty": 1.3,
+        "condition": "hmm_risk",
+        "missing_probability": 0.1,
+        "delay_probability": 0.2,
+        "stall_threshold": 20,
+        "planning_timeout_seconds": 5,
+        "episode_timeout_seconds": 120,
+        "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+        "transition": [
+          [
+            0.8,
+            0.17,
+            0.03
+          ],
+          [
+            0.2,
+            0.65,
+            0.15
+          ],
+          [
+            0.1,
+            0.25,
+            0.65
+          ]
+        ],
+        "emission": [
+          [
+            0.85,
+            0.12,
+            0.03
+          ],
+          [
+            0.15,
+            0.7,
+            0.15
+          ],
+          [
+            0.05,
+            0.15,
+            0.8
+          ]
+        ],
+        "initial": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "score_estimator": false
+      },
+      "streams": {
+        "tasks": 12316294027783246972,
+        "hidden_states": 12721968440178406121,
+        "sensor_emissions": 17066600018061264594,
+        "sensor_dropout": 14718259264206053662,
+        "movement_delays": 12903710901332868829,
+        "policy": 19000
+      },
+      "status": "horizon_reached",
+      "attempts": [
+        {
+          "directory": "cases/ae478c5e09417ad2/attempt-001",
+          "status": "horizon_reached",
+          "wall_seconds": 15.255597708048299
+        }
+      ]
+    },
+    {
+      "id": "5dc47fae4d8bfc32",
+      "config": {
+        "map_name": "warehouse-10-20-10-2-1",
+        "scenario": 1,
+        "fleet_size": 4,
+        "arrival_rate": 0.05,
+        "warmup_steps": 100,
+        "measurement_steps": 600,
+        "drain_steps": 0,
+        "max_steps": 700,
+        "candidate_count": 3,
+        "seed": 20005,
+        "policy_seed": 19000,
+        "policy": "risk_aware",
+        "policy_checkpoint": null,
+        "policy_hidden_size": 32,
+        "policy_risk_weight": 5.0,
+        "planner": "whca_star",
+        "window_size": 8,
+        "commit_steps": 1,
+        "ecbs_weight": 1.5,
+        "ecbs_max_high_level_nodes": 25,
+        "risk_weight": 0.3,
+        "risk_wait_penalty": 1.3,
+        "condition": "hmm_assignment",
+        "missing_probability": 0.1,
+        "delay_probability": 0.2,
+        "stall_threshold": 20,
+        "planning_timeout_seconds": 5,
+        "episode_timeout_seconds": 120,
+        "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+        "transition": [
+          [
+            0.8,
+            0.17,
+            0.03
+          ],
+          [
+            0.2,
+            0.65,
+            0.15
+          ],
+          [
+            0.1,
+            0.25,
+            0.65
+          ]
+        ],
+        "emission": [
+          [
+            0.85,
+            0.12,
+            0.03
+          ],
+          [
+            0.15,
+            0.7,
+            0.15
+          ],
+          [
+            0.05,
+            0.15,
+            0.8
+          ]
+        ],
+        "initial": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "score_estimator": false
+      },
+      "streams": {
+        "tasks": 12316294027783246972,
+        "hidden_states": 12721968440178406121,
+        "sensor_emissions": 17066600018061264594,
+        "sensor_dropout": 14718259264206053662,
+        "movement_delays": 12903710901332868829,
+        "policy": 19000
+      },
+      "status": "horizon_reached",
+      "attempts": [
+        {
+          "directory": "cases/5dc47fae4d8bfc32/attempt-001",
+          "status": "horizon_reached",
+          "wall_seconds": 14.805405499995686
+        }
+      ]
+    },
+    {
+      "id": "2f94987dbb499266",
+      "config": {
+        "map_name": "warehouse-10-20-10-2-1",
+        "scenario": 1,
+        "fleet_size": 4,
+        "arrival_rate": 0.05,
+        "warmup_steps": 100,
+        "measurement_steps": 600,
+        "drain_steps": 0,
+        "max_steps": 700,
+        "candidate_count": 3,
+        "seed": 20005,
+        "policy_seed": 19000,
+        "policy": "risk_aware",
+        "policy_checkpoint": null,
+        "policy_hidden_size": 32,
+        "policy_risk_weight": 5.0,
+        "planner": "whca_star",
+        "window_size": 8,
+        "commit_steps": 1,
+        "ecbs_weight": 1.5,
+        "ecbs_max_high_level_nodes": 25,
+        "risk_weight": 0.3,
+        "risk_wait_penalty": 1.3,
+        "condition": "hmm_planner",
+        "missing_probability": 0.1,
+        "delay_probability": 0.2,
+        "stall_threshold": 20,
+        "planning_timeout_seconds": 5,
+        "episode_timeout_seconds": 120,
+        "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+        "transition": [
+          [
+            0.8,
+            0.17,
+            0.03
+          ],
+          [
+            0.2,
+            0.65,
+            0.15
+          ],
+          [
+            0.1,
+            0.25,
+            0.65
+          ]
+        ],
+        "emission": [
+          [
+            0.85,
+            0.12,
+            0.03
+          ],
+          [
+            0.15,
+            0.7,
+            0.15
+          ],
+          [
+            0.05,
+            0.15,
+            0.8
+          ]
+        ],
+        "initial": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "score_estimator": false
+      },
+      "streams": {
+        "tasks": 12316294027783246972,
+        "hidden_states": 12721968440178406121,
+        "sensor_emissions": 17066600018061264594,
+        "sensor_dropout": 14718259264206053662,
+        "movement_delays": 12903710901332868829,
+        "policy": 19000
+      },
+      "status": "horizon_reached",
+      "attempts": [
+        {
+          "directory": "cases/2f94987dbb499266/attempt-001",
+          "status": "horizon_reached",
+          "wall_seconds": 16.475771917030215
+        }
+      ]
+    },
+    {
+      "id": "146ffbeeef05e5ee",
+      "config": {
+        "map_name": "warehouse-10-20-10-2-1",
+        "scenario": 1,
+        "fleet_size": 4,
+        "arrival_rate": 0.05,
+        "warmup_steps": 100,
+        "measurement_steps": 600,
+        "drain_steps": 0,
+        "max_steps": 700,
+        "candidate_count": 3,
+        "seed": 20005,
+        "policy_seed": 19000,
+        "policy": "risk_aware",
+        "policy_checkpoint": null,
+        "policy_hidden_size": 32,
+        "policy_risk_weight": 5.0,
+        "planner": "whca_star",
+        "window_size": 8,
+        "commit_steps": 1,
+        "ecbs_weight": 1.5,
+        "ecbs_max_high_level_nodes": 25,
+        "risk_weight": 0.3,
+        "risk_wait_penalty": 1.3,
+        "condition": "oracle_planner",
+        "missing_probability": 0.1,
+        "delay_probability": 0.2,
+        "stall_threshold": 20,
+        "planning_timeout_seconds": 5,
+        "episode_timeout_seconds": 120,
+        "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+        "transition": [
+          [
+            0.8,
+            0.17,
+            0.03
+          ],
+          [
+            0.2,
+            0.65,
+            0.15
+          ],
+          [
+            0.1,
+            0.25,
+            0.65
+          ]
+        ],
+        "emission": [
+          [
+            0.85,
+            0.12,
+            0.03
+          ],
+          [
+            0.15,
+            0.7,
+            0.15
+          ],
+          [
+            0.05,
+            0.15,
+            0.8
+          ]
+        ],
+        "initial": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "score_estimator": false
+      },
+      "streams": {
+        "tasks": 12316294027783246972,
+        "hidden_states": 12721968440178406121,
+        "sensor_emissions": 17066600018061264594,
+        "sensor_dropout": 14718259264206053662,
+        "movement_delays": 12903710901332868829,
+        "policy": 19000
+      },
+      "status": "horizon_reached",
+      "attempts": [
+        {
+          "directory": "cases/146ffbeeef05e5ee/attempt-001",
+          "status": "horizon_reached",
+          "wall_seconds": 15.277422707993537
+        }
+      ]
+    },
+    {
+      "id": "98cb1f60f7414c5c",
+      "config": {
+        "map_name": "warehouse-10-20-10-2-1",
+        "scenario": 1,
+        "fleet_size": 4,
+        "arrival_rate": 0.05,
+        "warmup_steps": 100,
+        "measurement_steps": 600,
+        "drain_steps": 0,
+        "max_steps": 700,
+        "candidate_count": 3,
+        "seed": 20005,
+        "policy_seed": 19000,
+        "policy": "dqn",
+        "policy_checkpoint": "results/paper/m2/train-v1/runs/dqn-10000/attempt-001/best-ep00700.npz",
+        "policy_hidden_size": 32,
+        "policy_risk_weight": 5.0,
+        "planner": "whca_star",
+        "window_size": 8,
+        "commit_steps": 1,
+        "ecbs_weight": 1.5,
+        "ecbs_max_high_level_nodes": 25,
+        "risk_weight": 0.3,
+        "risk_wait_penalty": 1.3,
+        "condition": "hmm_risk",
+        "missing_probability": 0.1,
+        "delay_probability": 0.2,
+        "stall_threshold": 20,
+        "planning_timeout_seconds": 5,
+        "episode_timeout_seconds": 120,
+        "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+        "transition": [
+          [
+            0.8,
+            0.17,
+            0.03
+          ],
+          [
+            0.2,
+            0.65,
+            0.15
+          ],
+          [
+            0.1,
+            0.25,
+            0.65
+          ]
+        ],
+        "emission": [
+          [
+            0.85,
+            0.12,
+            0.03
+          ],
+          [
+            0.15,
+            0.7,
+            0.15
+          ],
+          [
+            0.05,
+            0.15,
+            0.8
+          ]
+        ],
+        "initial": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "score_estimator": false
+      },
+      "streams": {
+        "tasks": 12316294027783246972,
+        "hidden_states": 12721968440178406121,
+        "sensor_emissions": 17066600018061264594,
+        "sensor_dropout": 14718259264206053662,
+        "movement_delays": 12903710901332868829,
+        "policy": 19000
+      },
+      "status": "horizon_reached",
+      "attempts": [
+        {
+          "directory": "cases/98cb1f60f7414c5c/attempt-001",
+          "status": "horizon_reached",
+          "wall_seconds": 15.188725167070515
+        }
+      ]
+    },
+    {
+      "id": "6e6fdfbda5e3f305",
+      "config": {
+        "map_name": "warehouse-10-20-10-2-1",
+        "scenario": 1,
+        "fleet_size": 4,
+        "arrival_rate": 0.05,
+        "warmup_steps": 100,
+        "measurement_steps": 600,
+        "drain_steps": 0,
+        "max_steps": 700,
+        "candidate_count": 3,
+        "seed": 20005,
+        "policy_seed": 19000,
+        "policy": "dqn",
+        "policy_checkpoint": "results/paper/m2/train-v1/runs/dqn-10001/attempt-001/best-ep00850.npz",
+        "policy_hidden_size": 32,
+        "policy_risk_weight": 5.0,
+        "planner": "whca_star",
+        "window_size": 8,
+        "commit_steps": 1,
+        "ecbs_weight": 1.5,
+        "ecbs_max_high_level_nodes": 25,
+        "risk_weight": 0.3,
+        "risk_wait_penalty": 1.3,
+        "condition": "hmm_risk",
+        "missing_probability": 0.1,
+        "delay_probability": 0.2,
+        "stall_threshold": 20,
+        "planning_timeout_seconds": 5,
+        "episode_timeout_seconds": 120,
+        "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+        "transition": [
+          [
+            0.8,
+            0.17,
+            0.03
+          ],
+          [
+            0.2,
+            0.65,
+            0.15
+          ],
+          [
+            0.1,
+            0.25,
+            0.65
+          ]
+        ],
+        "emission": [
+          [
+            0.85,
+            0.12,
+            0.03
+          ],
+          [
+            0.15,
+            0.7,
+            0.15
+          ],
+          [
+            0.05,
+            0.15,
+            0.8
+          ]
+        ],
+        "initial": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "score_estimator": false
+      },
+      "streams": {
+        "tasks": 12316294027783246972,
+        "hidden_states": 12721968440178406121,
+        "sensor_emissions": 17066600018061264594,
+        "sensor_dropout": 14718259264206053662,
+        "movement_delays": 12903710901332868829,
+        "policy": 19000
+      },
+      "status": "horizon_reached",
+      "attempts": [
+        {
+          "directory": "cases/6e6fdfbda5e3f305/attempt-001",
+          "status": "horizon_reached",
+          "wall_seconds": 14.866843625088222
+        }
+      ]
+    },
+    {
+      "id": "c97a5db7cff54cf9",
+      "config": {
+        "map_name": "warehouse-10-20-10-2-1",
+        "scenario": 1,
+        "fleet_size": 4,
+        "arrival_rate": 0.05,
+        "warmup_steps": 100,
+        "measurement_steps": 600,
+        "drain_steps": 0,
+        "max_steps": 700,
+        "candidate_count": 3,
+        "seed": 20005,
+        "policy_seed": 19000,
+        "policy": "dqn",
+        "policy_checkpoint": "results/paper/m2/train-v1/runs/dqn-10002/attempt-001/best-ep01000.npz",
+        "policy_hidden_size": 32,
+        "policy_risk_weight": 5.0,
+        "planner": "whca_star",
+        "window_size": 8,
+        "commit_steps": 1,
+        "ecbs_weight": 1.5,
+        "ecbs_max_high_level_nodes": 25,
+        "risk_weight": 0.3,
+        "risk_wait_penalty": 1.3,
+        "condition": "hmm_risk",
+        "missing_probability": 0.1,
+        "delay_probability": 0.2,
+        "stall_threshold": 20,
+        "planning_timeout_seconds": 5,
+        "episode_timeout_seconds": 120,
+        "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+        "transition": [
+          [
+            0.8,
+            0.17,
+            0.03
+          ],
+          [
+            0.2,
+            0.65,
+            0.15
+          ],
+          [
+            0.1,
+            0.25,
+            0.65
+          ]
+        ],
+        "emission": [
+          [
+            0.85,
+            0.12,
+            0.03
+          ],
+          [
+            0.15,
+            0.7,
+            0.15
+          ],
+          [
+            0.05,
+            0.15,
+            0.8
+          ]
+        ],
+        "initial": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "score_estimator": false
+      },
+      "streams": {
+        "tasks": 12316294027783246972,
+        "hidden_states": 12721968440178406121,
+        "sensor_emissions": 17066600018061264594,
+        "sensor_dropout": 14718259264206053662,
+        "movement_delays": 12903710901332868829,
+        "policy": 19000
+      },
+      "status": "horizon_reached",
+      "attempts": [
+        {
+          "directory": "cases/c97a5db7cff54cf9/attempt-001",
+          "status": "horizon_reached",
+          "wall_seconds": 15.59679874998983
+        }
+      ]
+    },
+    {
+      "id": "6bae822972d4f0c0",
+      "config": {
+        "map_name": "warehouse-10-20-10-2-2",
+        "scenario": 1,
+        "fleet_size": 4,
+        "arrival_rate": 0.05,
+        "warmup_steps": 100,
+        "measurement_steps": 600,
+        "drain_steps": 0,
+        "max_steps": 700,
+        "candidate_count": 3,
+        "seed": 20005,
+        "policy_seed": 19000,
+        "policy": "risk_aware",
+        "policy_checkpoint": null,
+        "policy_hidden_size": 32,
+        "policy_risk_weight": 5.0,
+        "planner": "whca_star",
+        "window_size": 8,
+        "commit_steps": 1,
+        "ecbs_weight": 1.5,
+        "ecbs_max_high_level_nodes": 25,
+        "risk_weight": 0.3,
+        "risk_wait_penalty": 1.3,
+        "condition": "hmm_risk",
+        "missing_probability": 0.1,
+        "delay_probability": 0.2,
+        "stall_threshold": 20,
+        "planning_timeout_seconds": 5,
+        "episode_timeout_seconds": 120,
+        "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+        "transition": [
+          [
+            0.8,
+            0.17,
+            0.03
+          ],
+          [
+            0.2,
+            0.65,
+            0.15
+          ],
+          [
+            0.1,
+            0.25,
+            0.65
+          ]
+        ],
+        "emission": [
+          [
+            0.85,
+            0.12,
+            0.03
+          ],
+          [
+            0.15,
+            0.7,
+            0.15
+          ],
+          [
+            0.05,
+            0.15,
+            0.8
+          ]
+        ],
+        "initial": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "score_estimator": false
+      },
+      "streams": {
+        "tasks": 12316294027783246972,
+        "hidden_states": 12721968440178406121,
+        "sensor_emissions": 17066600018061264594,
+        "sensor_dropout": 14718259264206053662,
+        "movement_delays": 12903710901332868829,
+        "policy": 19000
+      },
+      "status": "horizon_reached",
+      "attempts": [
+        {
+          "directory": "cases/6bae822972d4f0c0/attempt-001",
+          "status": "horizon_reached",
+          "wall_seconds": 25.294206166057847
+        }
+      ]
+    },
+    {
+      "id": "a3d3e6e8577ff2bd",
+      "config": {
+        "map_name": "warehouse-10-20-10-2-2",
+        "scenario": 1,
+        "fleet_size": 4,
+        "arrival_rate": 0.05,
+        "warmup_steps": 100,
+        "measurement_steps": 600,
+        "drain_steps": 0,
+        "max_steps": 700,
+        "candidate_count": 3,
+        "seed": 20005,
+        "policy_seed": 19000,
+        "policy": "risk_aware",
+        "policy_checkpoint": null,
+        "policy_hidden_size": 32,
+        "policy_risk_weight": 5.0,
+        "planner": "ecbs",
+        "window_size": 8,
+        "commit_steps": 1,
+        "ecbs_weight": 1.5,
+        "ecbs_max_high_level_nodes": 25,
+        "risk_weight": 0.3,
+        "risk_wait_penalty": 1.3,
+        "condition": "hmm_risk",
+        "missing_probability": 0.1,
+        "delay_probability": 0.2,
+        "stall_threshold": 20,
+        "planning_timeout_seconds": 5,
+        "episode_timeout_seconds": 120,
+        "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+        "transition": [
+          [
+            0.8,
+            0.17,
+            0.03
+          ],
+          [
+            0.2,
+            0.65,
+            0.15
+          ],
+          [
+            0.1,
+            0.25,
+            0.65
+          ]
+        ],
+        "emission": [
+          [
+            0.85,
+            0.12,
+            0.03
+          ],
+          [
+            0.15,
+            0.7,
+            0.15
+          ],
+          [
+            0.05,
+            0.15,
+            0.8
+          ]
+        ],
+        "initial": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "score_estimator": false
+      },
+      "streams": {
+        "tasks": 12316294027783246972,
+        "hidden_states": 12721968440178406121,
+        "sensor_emissions": 17066600018061264594,
+        "sensor_dropout": 14718259264206053662,
+        "movement_delays": 12903710901332868829,
+        "policy": 19000
+      },
+      "status": "horizon_reached",
+      "attempts": [
+        {
+          "directory": "cases/a3d3e6e8577ff2bd/attempt-001",
+          "status": "horizon_reached",
+          "wall_seconds": 18.322837459039874
+        }
+      ]
+    },
+    {
+      "id": "453e896de09e96f3",
+      "config": {
+        "map_name": "warehouse-10-20-10-2-2",
+        "scenario": 1,
+        "fleet_size": 4,
+        "arrival_rate": 0.05,
+        "warmup_steps": 100,
+        "measurement_steps": 600,
+        "drain_steps": 0,
+        "max_steps": 700,
+        "candidate_count": 3,
+        "seed": 20005,
+        "policy_seed": 19000,
+        "policy": "nearest",
+        "policy_checkpoint": null,
+        "policy_hidden_size": 32,
+        "policy_risk_weight": 5.0,
+        "planner": "whca_star",
+        "window_size": 8,
+        "commit_steps": 1,
+        "ecbs_weight": 1.5,
+        "ecbs_max_high_level_nodes": 25,
+        "risk_weight": 0.3,
+        "risk_wait_penalty": 1.3,
+        "condition": "hmm_risk",
+        "missing_probability": 0.1,
+        "delay_probability": 0.2,
+        "stall_threshold": 20,
+        "planning_timeout_seconds": 5,
+        "episode_timeout_seconds": 120,
+        "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+        "transition": [
+          [
+            0.8,
+            0.17,
+            0.03
+          ],
+          [
+            0.2,
+            0.65,
+            0.15
+          ],
+          [
+            0.1,
+            0.25,
+            0.65
+          ]
+        ],
+        "emission": [
+          [
+            0.85,
+            0.12,
+            0.03
+          ],
+          [
+            0.15,
+            0.7,
+            0.15
+          ],
+          [
+            0.05,
+            0.15,
+            0.8
+          ]
+        ],
+        "initial": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "score_estimator": false
+      },
+      "streams": {
+        "tasks": 12316294027783246972,
+        "hidden_states": 12721968440178406121,
+        "sensor_emissions": 17066600018061264594,
+        "sensor_dropout": 14718259264206053662,
+        "movement_delays": 12903710901332868829,
+        "policy": 19000
+      },
+      "status": "horizon_reached",
+      "attempts": [
+        {
+          "directory": "cases/453e896de09e96f3/attempt-001",
+          "status": "horizon_reached",
+          "wall_seconds": 25.800532415974885
+        }
+      ]
+    },
+    {
+      "id": "89417712189fb901",
+      "config": {
+        "map_name": "warehouse-10-20-10-2-2",
+        "scenario": 1,
+        "fleet_size": 4,
+        "arrival_rate": 0.05,
+        "warmup_steps": 100,
+        "measurement_steps": 600,
+        "drain_steps": 0,
+        "max_steps": 700,
+        "candidate_count": 3,
+        "seed": 20005,
+        "policy_seed": 19000,
+        "policy": "risk_aware",
+        "policy_checkpoint": null,
+        "policy_hidden_size": 32,
+        "policy_risk_weight": 5.0,
+        "planner": "whca_star",
+        "window_size": 8,
+        "commit_steps": 1,
+        "ecbs_weight": 1.5,
+        "ecbs_max_high_level_nodes": 25,
+        "risk_weight": 0.3,
+        "risk_wait_penalty": 1.3,
+        "condition": "hmm_assignment",
+        "missing_probability": 0.1,
+        "delay_probability": 0.2,
+        "stall_threshold": 20,
+        "planning_timeout_seconds": 5,
+        "episode_timeout_seconds": 120,
+        "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+        "transition": [
+          [
+            0.8,
+            0.17,
+            0.03
+          ],
+          [
+            0.2,
+            0.65,
+            0.15
+          ],
+          [
+            0.1,
+            0.25,
+            0.65
+          ]
+        ],
+        "emission": [
+          [
+            0.85,
+            0.12,
+            0.03
+          ],
+          [
+            0.15,
+            0.7,
+            0.15
+          ],
+          [
+            0.05,
+            0.15,
+            0.8
+          ]
+        ],
+        "initial": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "score_estimator": false
+      },
+      "streams": {
+        "tasks": 12316294027783246972,
+        "hidden_states": 12721968440178406121,
+        "sensor_emissions": 17066600018061264594,
+        "sensor_dropout": 14718259264206053662,
+        "movement_delays": 12903710901332868829,
+        "policy": 19000
+      },
+      "status": "horizon_reached",
+      "attempts": [
+        {
+          "directory": "cases/89417712189fb901/attempt-001",
+          "status": "horizon_reached",
+          "wall_seconds": 24.583607334061526
+        }
+      ]
+    },
+    {
+      "id": "7782ea894cba06b7",
+      "config": {
+        "map_name": "warehouse-10-20-10-2-2",
+        "scenario": 1,
+        "fleet_size": 4,
+        "arrival_rate": 0.05,
+        "warmup_steps": 100,
+        "measurement_steps": 600,
+        "drain_steps": 0,
+        "max_steps": 700,
+        "candidate_count": 3,
+        "seed": 20005,
+        "policy_seed": 19000,
+        "policy": "risk_aware",
+        "policy_checkpoint": null,
+        "policy_hidden_size": 32,
+        "policy_risk_weight": 5.0,
+        "planner": "whca_star",
+        "window_size": 8,
+        "commit_steps": 1,
+        "ecbs_weight": 1.5,
+        "ecbs_max_high_level_nodes": 25,
+        "risk_weight": 0.3,
+        "risk_wait_penalty": 1.3,
+        "condition": "hmm_planner",
+        "missing_probability": 0.1,
+        "delay_probability": 0.2,
+        "stall_threshold": 20,
+        "planning_timeout_seconds": 5,
+        "episode_timeout_seconds": 120,
+        "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+        "transition": [
+          [
+            0.8,
+            0.17,
+            0.03
+          ],
+          [
+            0.2,
+            0.65,
+            0.15
+          ],
+          [
+            0.1,
+            0.25,
+            0.65
+          ]
+        ],
+        "emission": [
+          [
+            0.85,
+            0.12,
+            0.03
+          ],
+          [
+            0.15,
+            0.7,
+            0.15
+          ],
+          [
+            0.05,
+            0.15,
+            0.8
+          ]
+        ],
+        "initial": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "score_estimator": false
+      },
+      "streams": {
+        "tasks": 12316294027783246972,
+        "hidden_states": 12721968440178406121,
+        "sensor_emissions": 17066600018061264594,
+        "sensor_dropout": 14718259264206053662,
+        "movement_delays": 12903710901332868829,
+        "policy": 19000
+      },
+      "status": "horizon_reached",
+      "attempts": [
+        {
+          "directory": "cases/7782ea894cba06b7/attempt-001",
+          "status": "horizon_reached",
+          "wall_seconds": 26.769082834012806
+        }
+      ]
+    },
+    {
+      "id": "03e1935551cd7c37",
+      "config": {
+        "map_name": "warehouse-10-20-10-2-2",
+        "scenario": 1,
+        "fleet_size": 4,
+        "arrival_rate": 0.05,
+        "warmup_steps": 100,
+        "measurement_steps": 600,
+        "drain_steps": 0,
+        "max_steps": 700,
+        "candidate_count": 3,
+        "seed": 20005,
+        "policy_seed": 19000,
+        "policy": "risk_aware",
+        "policy_checkpoint": null,
+        "policy_hidden_size": 32,
+        "policy_risk_weight": 5.0,
+        "planner": "whca_star",
+        "window_size": 8,
+        "commit_steps": 1,
+        "ecbs_weight": 1.5,
+        "ecbs_max_high_level_nodes": 25,
+        "risk_weight": 0.3,
+        "risk_wait_penalty": 1.3,
+        "condition": "oracle_planner",
+        "missing_probability": 0.1,
+        "delay_probability": 0.2,
+        "stall_threshold": 20,
+        "planning_timeout_seconds": 5,
+        "episode_timeout_seconds": 120,
+        "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+        "transition": [
+          [
+            0.8,
+            0.17,
+            0.03
+          ],
+          [
+            0.2,
+            0.65,
+            0.15
+          ],
+          [
+            0.1,
+            0.25,
+            0.65
+          ]
+        ],
+        "emission": [
+          [
+            0.85,
+            0.12,
+            0.03
+          ],
+          [
+            0.15,
+            0.7,
+            0.15
+          ],
+          [
+            0.05,
+            0.15,
+            0.8
+          ]
+        ],
+        "initial": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "score_estimator": false
+      },
+      "streams": {
+        "tasks": 12316294027783246972,
+        "hidden_states": 12721968440178406121,
+        "sensor_emissions": 17066600018061264594,
+        "sensor_dropout": 14718259264206053662,
+        "movement_delays": 12903710901332868829,
+        "policy": 19000
+      },
+      "status": "horizon_reached",
+      "attempts": [
+        {
+          "directory": "cases/03e1935551cd7c37/attempt-001",
+          "status": "horizon_reached",
+          "wall_seconds": 24.71041099994909
+        }
+      ]
+    },
+    {
+      "id": "de5a4bde47c98980",
+      "config": {
+        "map_name": "warehouse-10-20-10-2-2",
+        "scenario": 1,
+        "fleet_size": 4,
+        "arrival_rate": 0.05,
+        "warmup_steps": 100,
+        "measurement_steps": 600,
+        "drain_steps": 0,
+        "max_steps": 700,
+        "candidate_count": 3,
+        "seed": 20005,
+        "policy_seed": 19000,
+        "policy": "dqn",
+        "policy_checkpoint": "results/paper/m2/train-v1/runs/dqn-10000/attempt-001/best-ep00700.npz",
+        "policy_hidden_size": 32,
+        "policy_risk_weight": 5.0,
+        "planner": "whca_star",
+        "window_size": 8,
+        "commit_steps": 1,
+        "ecbs_weight": 1.5,
+        "ecbs_max_high_level_nodes": 25,
+        "risk_weight": 0.3,
+        "risk_wait_penalty": 1.3,
+        "condition": "hmm_risk",
+        "missing_probability": 0.1,
+        "delay_probability": 0.2,
+        "stall_threshold": 20,
+        "planning_timeout_seconds": 5,
+        "episode_timeout_seconds": 120,
+        "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+        "transition": [
+          [
+            0.8,
+            0.17,
+            0.03
+          ],
+          [
+            0.2,
+            0.65,
+            0.15
+          ],
+          [
+            0.1,
+            0.25,
+            0.65
+          ]
+        ],
+        "emission": [
+          [
+            0.85,
+            0.12,
+            0.03
+          ],
+          [
+            0.15,
+            0.7,
+            0.15
+          ],
+          [
+            0.05,
+            0.15,
+            0.8
+          ]
+        ],
+        "initial": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "score_estimator": false
+      },
+      "streams": {
+        "tasks": 12316294027783246972,
+        "hidden_states": 12721968440178406121,
+        "sensor_emissions": 17066600018061264594,
+        "sensor_dropout": 14718259264206053662,
+        "movement_delays": 12903710901332868829,
+        "policy": 19000
+      },
+      "status": "horizon_reached",
+      "attempts": [
+        {
+          "directory": "cases/de5a4bde47c98980/attempt-001",
+          "status": "horizon_reached",
+          "wall_seconds": 24.948745083995163
+        }
+      ]
+    },
+    {
+      "id": "9fa7dcad20a3bdda",
+      "config": {
+        "map_name": "warehouse-10-20-10-2-2",
+        "scenario": 1,
+        "fleet_size": 4,
+        "arrival_rate": 0.05,
+        "warmup_steps": 100,
+        "measurement_steps": 600,
+        "drain_steps": 0,
+        "max_steps": 700,
+        "candidate_count": 3,
+        "seed": 20005,
+        "policy_seed": 19000,
+        "policy": "dqn",
+        "policy_checkpoint": "results/paper/m2/train-v1/runs/dqn-10001/attempt-001/best-ep00850.npz",
+        "policy_hidden_size": 32,
+        "policy_risk_weight": 5.0,
+        "planner": "whca_star",
+        "window_size": 8,
+        "commit_steps": 1,
+        "ecbs_weight": 1.5,
+        "ecbs_max_high_level_nodes": 25,
+        "risk_weight": 0.3,
+        "risk_wait_penalty": 1.3,
+        "condition": "hmm_risk",
+        "missing_probability": 0.1,
+        "delay_probability": 0.2,
+        "stall_threshold": 20,
+        "planning_timeout_seconds": 5,
+        "episode_timeout_seconds": 120,
+        "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+        "transition": [
+          [
+            0.8,
+            0.17,
+            0.03
+          ],
+          [
+            0.2,
+            0.65,
+            0.15
+          ],
+          [
+            0.1,
+            0.25,
+            0.65
+          ]
+        ],
+        "emission": [
+          [
+            0.85,
+            0.12,
+            0.03
+          ],
+          [
+            0.15,
+            0.7,
+            0.15
+          ],
+          [
+            0.05,
+            0.15,
+            0.8
+          ]
+        ],
+        "initial": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "score_estimator": false
+      },
+      "streams": {
+        "tasks": 12316294027783246972,
+        "hidden_states": 12721968440178406121,
+        "sensor_emissions": 17066600018061264594,
+        "sensor_dropout": 14718259264206053662,
+        "movement_delays": 12903710901332868829,
+        "policy": 19000
+      },
+      "status": "horizon_reached",
+      "attempts": [
+        {
+          "directory": "cases/9fa7dcad20a3bdda/attempt-001",
+          "status": "horizon_reached",
+          "wall_seconds": 24.961992124910466
+        }
+      ]
+    },
+    {
+      "id": "c3a523bb9d769db7",
+      "config": {
+        "map_name": "warehouse-10-20-10-2-2",
+        "scenario": 1,
+        "fleet_size": 4,
+        "arrival_rate": 0.05,
+        "warmup_steps": 100,
+        "measurement_steps": 600,
+        "drain_steps": 0,
+        "max_steps": 700,
+        "candidate_count": 3,
+        "seed": 20005,
+        "policy_seed": 19000,
+        "policy": "dqn",
+        "policy_checkpoint": "results/paper/m2/train-v1/runs/dqn-10002/attempt-001/best-ep01000.npz",
+        "policy_hidden_size": 32,
+        "policy_risk_weight": 5.0,
+        "planner": "whca_star",
+        "window_size": 8,
+        "commit_steps": 1,
+        "ecbs_weight": 1.5,
+        "ecbs_max_high_level_nodes": 25,
+        "risk_weight": 0.3,
+        "risk_wait_penalty": 1.3,
+        "condition": "hmm_risk",
+        "missing_probability": 0.1,
+        "delay_probability": 0.2,
+        "stall_threshold": 20,
+        "planning_timeout_seconds": 5,
+        "episode_timeout_seconds": 120,
+        "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+        "transition": [
+          [
+            0.8,
+            0.17,
+            0.03
+          ],
+          [
+            0.2,
+            0.65,
+            0.15
+          ],
+          [
+            0.1,
+            0.25,
+            0.65
+          ]
+        ],
+        "emission": [
+          [
+            0.85,
+            0.12,
+            0.03
+          ],
+          [
+            0.15,
+            0.7,
+            0.15
+          ],
+          [
+            0.05,
+            0.15,
+            0.8
+          ]
+        ],
+        "initial": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "score_estimator": false
+      },
+      "streams": {
+        "tasks": 12316294027783246972,
+        "hidden_states": 12721968440178406121,
+        "sensor_emissions": 17066600018061264594,
+        "sensor_dropout": 14718259264206053662,
+        "movement_delays": 12903710901332868829,
+        "policy": 19000
+      },
+      "status": "horizon_reached",
+      "attempts": [
+        {
+          "directory": "cases/c3a523bb9d769db7/attempt-001",
+          "status": "horizon_reached",
+          "wall_seconds": 25.414411082980223
+        }
+      ]
+    },
+    {
+      "id": "20cef3e6fe1c0178",
+      "config": {
+        "map_name": "warehouse-10-20-10-2-1",
+        "scenario": 1,
+        "fleet_size": 4,
+        "arrival_rate": 0.05,
+        "warmup_steps": 100,
+        "measurement_steps": 600,
+        "drain_steps": 0,
+        "max_steps": 700,
+        "candidate_count": 3,
+        "seed": 20006,
+        "policy_seed": 19000,
+        "policy": "risk_aware",
+        "policy_checkpoint": null,
+        "policy_hidden_size": 32,
+        "policy_risk_weight": 5.0,
+        "planner": "whca_star",
+        "window_size": 8,
+        "commit_steps": 1,
+        "ecbs_weight": 1.5,
+        "ecbs_max_high_level_nodes": 25,
+        "risk_weight": 0.3,
+        "risk_wait_penalty": 1.3,
+        "condition": "hmm_risk",
+        "missing_probability": 0.1,
+        "delay_probability": 0.2,
+        "stall_threshold": 20,
+        "planning_timeout_seconds": 5,
+        "episode_timeout_seconds": 120,
+        "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+        "transition": [
+          [
+            0.8,
+            0.17,
+            0.03
+          ],
+          [
+            0.2,
+            0.65,
+            0.15
+          ],
+          [
+            0.1,
+            0.25,
+            0.65
+          ]
+        ],
+        "emission": [
+          [
+            0.85,
+            0.12,
+            0.03
+          ],
+          [
+            0.15,
+            0.7,
+            0.15
+          ],
+          [
+            0.05,
+            0.15,
+            0.8
+          ]
+        ],
+        "initial": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "score_estimator": false
+      },
+      "streams": {
+        "tasks": 1829879224776784682,
+        "hidden_states": 9483279156256784980,
+        "sensor_emissions": 7680048469868294204,
+        "sensor_dropout": 12791460754266688158,
+        "movement_delays": 11489592441402166938,
+        "policy": 19000
+      },
+      "status": "horizon_reached",
+      "attempts": [
+        {
+          "directory": "cases/20cef3e6fe1c0178/attempt-001",
+          "status": "horizon_reached",
+          "wall_seconds": 15.685483417008072
+        }
+      ]
+    },
+    {
+      "id": "5079443c0d74dec3",
+      "config": {
+        "map_name": "warehouse-10-20-10-2-1",
+        "scenario": 1,
+        "fleet_size": 4,
+        "arrival_rate": 0.05,
+        "warmup_steps": 100,
+        "measurement_steps": 600,
+        "drain_steps": 0,
+        "max_steps": 700,
+        "candidate_count": 3,
+        "seed": 20006,
+        "policy_seed": 19000,
+        "policy": "risk_aware",
+        "policy_checkpoint": null,
+        "policy_hidden_size": 32,
+        "policy_risk_weight": 5.0,
+        "planner": "ecbs",
+        "window_size": 8,
+        "commit_steps": 1,
+        "ecbs_weight": 1.5,
+        "ecbs_max_high_level_nodes": 25,
+        "risk_weight": 0.3,
+        "risk_wait_penalty": 1.3,
+        "condition": "hmm_risk",
+        "missing_probability": 0.1,
+        "delay_probability": 0.2,
+        "stall_threshold": 20,
+        "planning_timeout_seconds": 5,
+        "episode_timeout_seconds": 120,
+        "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+        "transition": [
+          [
+            0.8,
+            0.17,
+            0.03
+          ],
+          [
+            0.2,
+            0.65,
+            0.15
+          ],
+          [
+            0.1,
+            0.25,
+            0.65
+          ]
+        ],
+        "emission": [
+          [
+            0.85,
+            0.12,
+            0.03
+          ],
+          [
+            0.15,
+            0.7,
+            0.15
+          ],
+          [
+            0.05,
+            0.15,
+            0.8
+          ]
+        ],
+        "initial": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "score_estimator": false
+      },
+      "streams": {
+        "tasks": 1829879224776784682,
+        "hidden_states": 9483279156256784980,
+        "sensor_emissions": 7680048469868294204,
+        "sensor_dropout": 12791460754266688158,
+        "movement_delays": 11489592441402166938,
+        "policy": 19000
+      },
+      "status": "horizon_reached",
+      "attempts": [
+        {
+          "directory": "cases/5079443c0d74dec3/attempt-001",
+          "status": "horizon_reached",
+          "wall_seconds": 10.710761166061275
+        }
+      ]
+    },
+    {
+      "id": "e3e7372fe80d3bbf",
+      "config": {
+        "map_name": "warehouse-10-20-10-2-1",
+        "scenario": 1,
+        "fleet_size": 4,
+        "arrival_rate": 0.05,
+        "warmup_steps": 100,
+        "measurement_steps": 600,
+        "drain_steps": 0,
+        "max_steps": 700,
+        "candidate_count": 3,
+        "seed": 20006,
+        "policy_seed": 19000,
+        "policy": "nearest",
+        "policy_checkpoint": null,
+        "policy_hidden_size": 32,
+        "policy_risk_weight": 5.0,
+        "planner": "whca_star",
+        "window_size": 8,
+        "commit_steps": 1,
+        "ecbs_weight": 1.5,
+        "ecbs_max_high_level_nodes": 25,
+        "risk_weight": 0.3,
+        "risk_wait_penalty": 1.3,
+        "condition": "hmm_risk",
+        "missing_probability": 0.1,
+        "delay_probability": 0.2,
+        "stall_threshold": 20,
+        "planning_timeout_seconds": 5,
+        "episode_timeout_seconds": 120,
+        "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+        "transition": [
+          [
+            0.8,
+            0.17,
+            0.03
+          ],
+          [
+            0.2,
+            0.65,
+            0.15
+          ],
+          [
+            0.1,
+            0.25,
+            0.65
+          ]
+        ],
+        "emission": [
+          [
+            0.85,
+            0.12,
+            0.03
+          ],
+          [
+            0.15,
+            0.7,
+            0.15
+          ],
+          [
+            0.05,
+            0.15,
+            0.8
+          ]
+        ],
+        "initial": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "score_estimator": false
+      },
+      "streams": {
+        "tasks": 1829879224776784682,
+        "hidden_states": 9483279156256784980,
+        "sensor_emissions": 7680048469868294204,
+        "sensor_dropout": 12791460754266688158,
+        "movement_delays": 11489592441402166938,
+        "policy": 19000
+      },
+      "status": "horizon_reached",
+      "attempts": [
+        {
+          "directory": "cases/e3e7372fe80d3bbf/attempt-001",
+          "status": "horizon_reached",
+          "wall_seconds": 15.907607166911475
+        }
+      ]
+    },
+    {
+      "id": "51a3176fb4254609",
+      "config": {
+        "map_name": "warehouse-10-20-10-2-1",
+        "scenario": 1,
+        "fleet_size": 4,
+        "arrival_rate": 0.05,
+        "warmup_steps": 100,
+        "measurement_steps": 600,
+        "drain_steps": 0,
+        "max_steps": 700,
+        "candidate_count": 3,
+        "seed": 20006,
+        "policy_seed": 19000,
+        "policy": "risk_aware",
+        "policy_checkpoint": null,
+        "policy_hidden_size": 32,
+        "policy_risk_weight": 5.0,
+        "planner": "whca_star",
+        "window_size": 8,
+        "commit_steps": 1,
+        "ecbs_weight": 1.5,
+        "ecbs_max_high_level_nodes": 25,
+        "risk_weight": 0.3,
+        "risk_wait_penalty": 1.3,
+        "condition": "hmm_assignment",
+        "missing_probability": 0.1,
+        "delay_probability": 0.2,
+        "stall_threshold": 20,
+        "planning_timeout_seconds": 5,
+        "episode_timeout_seconds": 120,
+        "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+        "transition": [
+          [
+            0.8,
+            0.17,
+            0.03
+          ],
+          [
+            0.2,
+            0.65,
+            0.15
+          ],
+          [
+            0.1,
+            0.25,
+            0.65
+          ]
+        ],
+        "emission": [
+          [
+            0.85,
+            0.12,
+            0.03
+          ],
+          [
+            0.15,
+            0.7,
+            0.15
+          ],
+          [
+            0.05,
+            0.15,
+            0.8
+          ]
+        ],
+        "initial": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "score_estimator": false
+      },
+      "streams": {
+        "tasks": 1829879224776784682,
+        "hidden_states": 9483279156256784980,
+        "sensor_emissions": 7680048469868294204,
+        "sensor_dropout": 12791460754266688158,
+        "movement_delays": 11489592441402166938,
+        "policy": 19000
+      },
+      "status": "horizon_reached",
+      "attempts": [
+        {
+          "directory": "cases/51a3176fb4254609/attempt-001",
+          "status": "horizon_reached",
+          "wall_seconds": 15.17317737499252
+        }
+      ]
+    },
+    {
+      "id": "7fa13737c938614c",
+      "config": {
+        "map_name": "warehouse-10-20-10-2-1",
+        "scenario": 1,
+        "fleet_size": 4,
+        "arrival_rate": 0.05,
+        "warmup_steps": 100,
+        "measurement_steps": 600,
+        "drain_steps": 0,
+        "max_steps": 700,
+        "candidate_count": 3,
+        "seed": 20006,
+        "policy_seed": 19000,
+        "policy": "risk_aware",
+        "policy_checkpoint": null,
+        "policy_hidden_size": 32,
+        "policy_risk_weight": 5.0,
+        "planner": "whca_star",
+        "window_size": 8,
+        "commit_steps": 1,
+        "ecbs_weight": 1.5,
+        "ecbs_max_high_level_nodes": 25,
+        "risk_weight": 0.3,
+        "risk_wait_penalty": 1.3,
+        "condition": "hmm_planner",
+        "missing_probability": 0.1,
+        "delay_probability": 0.2,
+        "stall_threshold": 20,
+        "planning_timeout_seconds": 5,
+        "episode_timeout_seconds": 120,
+        "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+        "transition": [
+          [
+            0.8,
+            0.17,
+            0.03
+          ],
+          [
+            0.2,
+            0.65,
+            0.15
+          ],
+          [
+            0.1,
+            0.25,
+            0.65
+          ]
+        ],
+        "emission": [
+          [
+            0.85,
+            0.12,
+            0.03
+          ],
+          [
+            0.15,
+            0.7,
+            0.15
+          ],
+          [
+            0.05,
+            0.15,
+            0.8
+          ]
+        ],
+        "initial": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "score_estimator": false
+      },
+      "streams": {
+        "tasks": 1829879224776784682,
+        "hidden_states": 9483279156256784980,
+        "sensor_emissions": 7680048469868294204,
+        "sensor_dropout": 12791460754266688158,
+        "movement_delays": 11489592441402166938,
+        "policy": 19000
+      },
+      "status": "horizon_reached",
+      "attempts": [
+        {
+          "directory": "cases/7fa13737c938614c/attempt-001",
+          "status": "horizon_reached",
+          "wall_seconds": 16.878483041888103
+        }
+      ]
+    },
+    {
+      "id": "543fb80bb3549413",
+      "config": {
+        "map_name": "warehouse-10-20-10-2-1",
+        "scenario": 1,
+        "fleet_size": 4,
+        "arrival_rate": 0.05,
+        "warmup_steps": 100,
+        "measurement_steps": 600,
+        "drain_steps": 0,
+        "max_steps": 700,
+        "candidate_count": 3,
+        "seed": 20006,
+        "policy_seed": 19000,
+        "policy": "risk_aware",
+        "policy_checkpoint": null,
+        "policy_hidden_size": 32,
+        "policy_risk_weight": 5.0,
+        "planner": "whca_star",
+        "window_size": 8,
+        "commit_steps": 1,
+        "ecbs_weight": 1.5,
+        "ecbs_max_high_level_nodes": 25,
+        "risk_weight": 0.3,
+        "risk_wait_penalty": 1.3,
+        "condition": "oracle_planner",
+        "missing_probability": 0.1,
+        "delay_probability": 0.2,
+        "stall_threshold": 20,
+        "planning_timeout_seconds": 5,
+        "episode_timeout_seconds": 120,
+        "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+        "transition": [
+          [
+            0.8,
+            0.17,
+            0.03
+          ],
+          [
+            0.2,
+            0.65,
+            0.15
+          ],
+          [
+            0.1,
+            0.25,
+            0.65
+          ]
+        ],
+        "emission": [
+          [
+            0.85,
+            0.12,
+            0.03
+          ],
+          [
+            0.15,
+            0.7,
+            0.15
+          ],
+          [
+            0.05,
+            0.15,
+            0.8
+          ]
+        ],
+        "initial": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "score_estimator": false
+      },
+      "streams": {
+        "tasks": 1829879224776784682,
+        "hidden_states": 9483279156256784980,
+        "sensor_emissions": 7680048469868294204,
+        "sensor_dropout": 12791460754266688158,
+        "movement_delays": 11489592441402166938,
+        "policy": 19000
+      },
+      "status": "horizon_reached",
+      "attempts": [
+        {
+          "directory": "cases/543fb80bb3549413/attempt-001",
+          "status": "horizon_reached",
+          "wall_seconds": 15.256801999988966
+        }
+      ]
+    },
+    {
+      "id": "4135d6f76c076bbe",
+      "config": {
+        "map_name": "warehouse-10-20-10-2-1",
+        "scenario": 1,
+        "fleet_size": 4,
+        "arrival_rate": 0.05,
+        "warmup_steps": 100,
+        "measurement_steps": 600,
+        "drain_steps": 0,
+        "max_steps": 700,
+        "candidate_count": 3,
+        "seed": 20006,
+        "policy_seed": 19000,
+        "policy": "dqn",
+        "policy_checkpoint": "results/paper/m2/train-v1/runs/dqn-10000/attempt-001/best-ep00700.npz",
+        "policy_hidden_size": 32,
+        "policy_risk_weight": 5.0,
+        "planner": "whca_star",
+        "window_size": 8,
+        "commit_steps": 1,
+        "ecbs_weight": 1.5,
+        "ecbs_max_high_level_nodes": 25,
+        "risk_weight": 0.3,
+        "risk_wait_penalty": 1.3,
+        "condition": "hmm_risk",
+        "missing_probability": 0.1,
+        "delay_probability": 0.2,
+        "stall_threshold": 20,
+        "planning_timeout_seconds": 5,
+        "episode_timeout_seconds": 120,
+        "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+        "transition": [
+          [
+            0.8,
+            0.17,
+            0.03
+          ],
+          [
+            0.2,
+            0.65,
+            0.15
+          ],
+          [
+            0.1,
+            0.25,
+            0.65
+          ]
+        ],
+        "emission": [
+          [
+            0.85,
+            0.12,
+            0.03
+          ],
+          [
+            0.15,
+            0.7,
+            0.15
+          ],
+          [
+            0.05,
+            0.15,
+            0.8
+          ]
+        ],
+        "initial": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "score_estimator": false
+      },
+      "streams": {
+        "tasks": 1829879224776784682,
+        "hidden_states": 9483279156256784980,
+        "sensor_emissions": 7680048469868294204,
+        "sensor_dropout": 12791460754266688158,
+        "movement_delays": 11489592441402166938,
+        "policy": 19000
+      },
+      "status": "horizon_reached",
+      "attempts": [
+        {
+          "directory": "cases/4135d6f76c076bbe/attempt-001",
+          "status": "horizon_reached",
+          "wall_seconds": 14.964429915999062
+        }
+      ]
+    },
+    {
+      "id": "5d5465c71db48c7a",
+      "config": {
+        "map_name": "warehouse-10-20-10-2-1",
+        "scenario": 1,
+        "fleet_size": 4,
+        "arrival_rate": 0.05,
+        "warmup_steps": 100,
+        "measurement_steps": 600,
+        "drain_steps": 0,
+        "max_steps": 700,
+        "candidate_count": 3,
+        "seed": 20006,
+        "policy_seed": 19000,
+        "policy": "dqn",
+        "policy_checkpoint": "results/paper/m2/train-v1/runs/dqn-10001/attempt-001/best-ep00850.npz",
+        "policy_hidden_size": 32,
+        "policy_risk_weight": 5.0,
+        "planner": "whca_star",
+        "window_size": 8,
+        "commit_steps": 1,
+        "ecbs_weight": 1.5,
+        "ecbs_max_high_level_nodes": 25,
+        "risk_weight": 0.3,
+        "risk_wait_penalty": 1.3,
+        "condition": "hmm_risk",
+        "missing_probability": 0.1,
+        "delay_probability": 0.2,
+        "stall_threshold": 20,
+        "planning_timeout_seconds": 5,
+        "episode_timeout_seconds": 120,
+        "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+        "transition": [
+          [
+            0.8,
+            0.17,
+            0.03
+          ],
+          [
+            0.2,
+            0.65,
+            0.15
+          ],
+          [
+            0.1,
+            0.25,
+            0.65
+          ]
+        ],
+        "emission": [
+          [
+            0.85,
+            0.12,
+            0.03
+          ],
+          [
+            0.15,
+            0.7,
+            0.15
+          ],
+          [
+            0.05,
+            0.15,
+            0.8
+          ]
+        ],
+        "initial": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "score_estimator": false
+      },
+      "streams": {
+        "tasks": 1829879224776784682,
+        "hidden_states": 9483279156256784980,
+        "sensor_emissions": 7680048469868294204,
+        "sensor_dropout": 12791460754266688158,
+        "movement_delays": 11489592441402166938,
+        "policy": 19000
+      },
+      "status": "horizon_reached",
+      "attempts": [
+        {
+          "directory": "cases/5d5465c71db48c7a/attempt-001",
+          "status": "horizon_reached",
+          "wall_seconds": 14.858970083994791
+        }
+      ]
+    },
+    {
+      "id": "aa4ec1f8dfd70a26",
+      "config": {
+        "map_name": "warehouse-10-20-10-2-1",
+        "scenario": 1,
+        "fleet_size": 4,
+        "arrival_rate": 0.05,
+        "warmup_steps": 100,
+        "measurement_steps": 600,
+        "drain_steps": 0,
+        "max_steps": 700,
+        "candidate_count": 3,
+        "seed": 20006,
+        "policy_seed": 19000,
+        "policy": "dqn",
+        "policy_checkpoint": "results/paper/m2/train-v1/runs/dqn-10002/attempt-001/best-ep01000.npz",
+        "policy_hidden_size": 32,
+        "policy_risk_weight": 5.0,
+        "planner": "whca_star",
+        "window_size": 8,
+        "commit_steps": 1,
+        "ecbs_weight": 1.5,
+        "ecbs_max_high_level_nodes": 25,
+        "risk_weight": 0.3,
+        "risk_wait_penalty": 1.3,
+        "condition": "hmm_risk",
+        "missing_probability": 0.1,
+        "delay_probability": 0.2,
+        "stall_threshold": 20,
+        "planning_timeout_seconds": 5,
+        "episode_timeout_seconds": 120,
+        "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+        "transition": [
+          [
+            0.8,
+            0.17,
+            0.03
+          ],
+          [
+            0.2,
+            0.65,
+            0.15
+          ],
+          [
+            0.1,
+            0.25,
+            0.65
+          ]
+        ],
+        "emission": [
+          [
+            0.85,
+            0.12,
+            0.03
+          ],
+          [
+            0.15,
+            0.7,
+            0.15
+          ],
+          [
+            0.05,
+            0.15,
+            0.8
+          ]
+        ],
+        "initial": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "score_estimator": false
+      },
+      "streams": {
+        "tasks": 1829879224776784682,
+        "hidden_states": 9483279156256784980,
+        "sensor_emissions": 7680048469868294204,
+        "sensor_dropout": 12791460754266688158,
+        "movement_delays": 11489592441402166938,
+        "policy": 19000
+      },
+      "status": "horizon_reached",
+      "attempts": [
+        {
+          "directory": "cases/aa4ec1f8dfd70a26/attempt-001",
+          "status": "horizon_reached",
+          "wall_seconds": 15.650312083074823
+        }
+      ]
+    },
+    {
+      "id": "c9d7fbca51b5e14f",
+      "config": {
+        "map_name": "warehouse-10-20-10-2-2",
+        "scenario": 1,
+        "fleet_size": 4,
+        "arrival_rate": 0.05,
+        "warmup_steps": 100,
+        "measurement_steps": 600,
+        "drain_steps": 0,
+        "max_steps": 700,
+        "candidate_count": 3,
+        "seed": 20006,
+        "policy_seed": 19000,
+        "policy": "risk_aware",
+        "policy_checkpoint": null,
+        "policy_hidden_size": 32,
+        "policy_risk_weight": 5.0,
+        "planner": "whca_star",
+        "window_size": 8,
+        "commit_steps": 1,
+        "ecbs_weight": 1.5,
+        "ecbs_max_high_level_nodes": 25,
+        "risk_weight": 0.3,
+        "risk_wait_penalty": 1.3,
+        "condition": "hmm_risk",
+        "missing_probability": 0.1,
+        "delay_probability": 0.2,
+        "stall_threshold": 20,
+        "planning_timeout_seconds": 5,
+        "episode_timeout_seconds": 120,
+        "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+        "transition": [
+          [
+            0.8,
+            0.17,
+            0.03
+          ],
+          [
+            0.2,
+            0.65,
+            0.15
+          ],
+          [
+            0.1,
+            0.25,
+            0.65
+          ]
+        ],
+        "emission": [
+          [
+            0.85,
+            0.12,
+            0.03
+          ],
+          [
+            0.15,
+            0.7,
+            0.15
+          ],
+          [
+            0.05,
+            0.15,
+            0.8
+          ]
+        ],
+        "initial": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "score_estimator": false
+      },
+      "streams": {
+        "tasks": 1829879224776784682,
+        "hidden_states": 9483279156256784980,
+        "sensor_emissions": 7680048469868294204,
+        "sensor_dropout": 12791460754266688158,
+        "movement_delays": 11489592441402166938,
+        "policy": 19000
+      },
+      "status": "horizon_reached",
+      "attempts": [
+        {
+          "directory": "cases/c9d7fbca51b5e14f/attempt-001",
+          "status": "horizon_reached",
+          "wall_seconds": 25.321993250050582
+        }
+      ]
+    },
+    {
+      "id": "1ffe928abe1b4343",
+      "config": {
+        "map_name": "warehouse-10-20-10-2-2",
+        "scenario": 1,
+        "fleet_size": 4,
+        "arrival_rate": 0.05,
+        "warmup_steps": 100,
+        "measurement_steps": 600,
+        "drain_steps": 0,
+        "max_steps": 700,
+        "candidate_count": 3,
+        "seed": 20006,
+        "policy_seed": 19000,
+        "policy": "risk_aware",
+        "policy_checkpoint": null,
+        "policy_hidden_size": 32,
+        "policy_risk_weight": 5.0,
+        "planner": "ecbs",
+        "window_size": 8,
+        "commit_steps": 1,
+        "ecbs_weight": 1.5,
+        "ecbs_max_high_level_nodes": 25,
+        "risk_weight": 0.3,
+        "risk_wait_penalty": 1.3,
+        "condition": "hmm_risk",
+        "missing_probability": 0.1,
+        "delay_probability": 0.2,
+        "stall_threshold": 20,
+        "planning_timeout_seconds": 5,
+        "episode_timeout_seconds": 120,
+        "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+        "transition": [
+          [
+            0.8,
+            0.17,
+            0.03
+          ],
+          [
+            0.2,
+            0.65,
+            0.15
+          ],
+          [
+            0.1,
+            0.25,
+            0.65
+          ]
+        ],
+        "emission": [
+          [
+            0.85,
+            0.12,
+            0.03
+          ],
+          [
+            0.15,
+            0.7,
+            0.15
+          ],
+          [
+            0.05,
+            0.15,
+            0.8
+          ]
+        ],
+        "initial": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "score_estimator": false
+      },
+      "streams": {
+        "tasks": 1829879224776784682,
+        "hidden_states": 9483279156256784980,
+        "sensor_emissions": 7680048469868294204,
+        "sensor_dropout": 12791460754266688158,
+        "movement_delays": 11489592441402166938,
+        "policy": 19000
+      },
+      "status": "horizon_reached",
+      "attempts": [
+        {
+          "directory": "cases/1ffe928abe1b4343/attempt-001",
+          "status": "horizon_reached",
+          "wall_seconds": 18.27822462504264
+        }
+      ]
+    },
+    {
+      "id": "b11b5ac657f87352",
+      "config": {
+        "map_name": "warehouse-10-20-10-2-2",
+        "scenario": 1,
+        "fleet_size": 4,
+        "arrival_rate": 0.05,
+        "warmup_steps": 100,
+        "measurement_steps": 600,
+        "drain_steps": 0,
+        "max_steps": 700,
+        "candidate_count": 3,
+        "seed": 20006,
+        "policy_seed": 19000,
+        "policy": "nearest",
+        "policy_checkpoint": null,
+        "policy_hidden_size": 32,
+        "policy_risk_weight": 5.0,
+        "planner": "whca_star",
+        "window_size": 8,
+        "commit_steps": 1,
+        "ecbs_weight": 1.5,
+        "ecbs_max_high_level_nodes": 25,
+        "risk_weight": 0.3,
+        "risk_wait_penalty": 1.3,
+        "condition": "hmm_risk",
+        "missing_probability": 0.1,
+        "delay_probability": 0.2,
+        "stall_threshold": 20,
+        "planning_timeout_seconds": 5,
+        "episode_timeout_seconds": 120,
+        "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+        "transition": [
+          [
+            0.8,
+            0.17,
+            0.03
+          ],
+          [
+            0.2,
+            0.65,
+            0.15
+          ],
+          [
+            0.1,
+            0.25,
+            0.65
+          ]
+        ],
+        "emission": [
+          [
+            0.85,
+            0.12,
+            0.03
+          ],
+          [
+            0.15,
+            0.7,
+            0.15
+          ],
+          [
+            0.05,
+            0.15,
+            0.8
+          ]
+        ],
+        "initial": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "score_estimator": false
+      },
+      "streams": {
+        "tasks": 1829879224776784682,
+        "hidden_states": 9483279156256784980,
+        "sensor_emissions": 7680048469868294204,
+        "sensor_dropout": 12791460754266688158,
+        "movement_delays": 11489592441402166938,
+        "policy": 19000
+      },
+      "status": "horizon_reached",
+      "attempts": [
+        {
+          "directory": "cases/b11b5ac657f87352/attempt-001",
+          "status": "horizon_reached",
+          "wall_seconds": 25.1539752909448
+        }
+      ]
+    },
+    {
+      "id": "bdb6858fc87b379c",
+      "config": {
+        "map_name": "warehouse-10-20-10-2-2",
+        "scenario": 1,
+        "fleet_size": 4,
+        "arrival_rate": 0.05,
+        "warmup_steps": 100,
+        "measurement_steps": 600,
+        "drain_steps": 0,
+        "max_steps": 700,
+        "candidate_count": 3,
+        "seed": 20006,
+        "policy_seed": 19000,
+        "policy": "risk_aware",
+        "policy_checkpoint": null,
+        "policy_hidden_size": 32,
+        "policy_risk_weight": 5.0,
+        "planner": "whca_star",
+        "window_size": 8,
+        "commit_steps": 1,
+        "ecbs_weight": 1.5,
+        "ecbs_max_high_level_nodes": 25,
+        "risk_weight": 0.3,
+        "risk_wait_penalty": 1.3,
+        "condition": "hmm_assignment",
+        "missing_probability": 0.1,
+        "delay_probability": 0.2,
+        "stall_threshold": 20,
+        "planning_timeout_seconds": 5,
+        "episode_timeout_seconds": 120,
+        "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+        "transition": [
+          [
+            0.8,
+            0.17,
+            0.03
+          ],
+          [
+            0.2,
+            0.65,
+            0.15
+          ],
+          [
+            0.1,
+            0.25,
+            0.65
+          ]
+        ],
+        "emission": [
+          [
+            0.85,
+            0.12,
+            0.03
+          ],
+          [
+            0.15,
+            0.7,
+            0.15
+          ],
+          [
+            0.05,
+            0.15,
+            0.8
+          ]
+        ],
+        "initial": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "score_estimator": false
+      },
+      "streams": {
+        "tasks": 1829879224776784682,
+        "hidden_states": 9483279156256784980,
+        "sensor_emissions": 7680048469868294204,
+        "sensor_dropout": 12791460754266688158,
+        "movement_delays": 11489592441402166938,
+        "policy": 19000
+      },
+      "status": "horizon_reached",
+      "attempts": [
+        {
+          "directory": "cases/bdb6858fc87b379c/attempt-001",
+          "status": "horizon_reached",
+          "wall_seconds": 24.314947417005897
+        }
+      ]
+    },
+    {
+      "id": "e2a913bdb8060f27",
+      "config": {
+        "map_name": "warehouse-10-20-10-2-2",
+        "scenario": 1,
+        "fleet_size": 4,
+        "arrival_rate": 0.05,
+        "warmup_steps": 100,
+        "measurement_steps": 600,
+        "drain_steps": 0,
+        "max_steps": 700,
+        "candidate_count": 3,
+        "seed": 20006,
+        "policy_seed": 19000,
+        "policy": "risk_aware",
+        "policy_checkpoint": null,
+        "policy_hidden_size": 32,
+        "policy_risk_weight": 5.0,
+        "planner": "whca_star",
+        "window_size": 8,
+        "commit_steps": 1,
+        "ecbs_weight": 1.5,
+        "ecbs_max_high_level_nodes": 25,
+        "risk_weight": 0.3,
+        "risk_wait_penalty": 1.3,
+        "condition": "hmm_planner",
+        "missing_probability": 0.1,
+        "delay_probability": 0.2,
+        "stall_threshold": 20,
+        "planning_timeout_seconds": 5,
+        "episode_timeout_seconds": 120,
+        "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+        "transition": [
+          [
+            0.8,
+            0.17,
+            0.03
+          ],
+          [
+            0.2,
+            0.65,
+            0.15
+          ],
+          [
+            0.1,
+            0.25,
+            0.65
+          ]
+        ],
+        "emission": [
+          [
+            0.85,
+            0.12,
+            0.03
+          ],
+          [
+            0.15,
+            0.7,
+            0.15
+          ],
+          [
+            0.05,
+            0.15,
+            0.8
+          ]
+        ],
+        "initial": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "score_estimator": false
+      },
+      "streams": {
+        "tasks": 1829879224776784682,
+        "hidden_states": 9483279156256784980,
+        "sensor_emissions": 7680048469868294204,
+        "sensor_dropout": 12791460754266688158,
+        "movement_delays": 11489592441402166938,
+        "policy": 19000
+      },
+      "status": "horizon_reached",
+      "attempts": [
+        {
+          "directory": "cases/e2a913bdb8060f27/attempt-001",
+          "status": "horizon_reached",
+          "wall_seconds": 26.809498332906514
+        }
+      ]
+    },
+    {
+      "id": "39ed1f068e6d14ef",
+      "config": {
+        "map_name": "warehouse-10-20-10-2-2",
+        "scenario": 1,
+        "fleet_size": 4,
+        "arrival_rate": 0.05,
+        "warmup_steps": 100,
+        "measurement_steps": 600,
+        "drain_steps": 0,
+        "max_steps": 700,
+        "candidate_count": 3,
+        "seed": 20006,
+        "policy_seed": 19000,
+        "policy": "risk_aware",
+        "policy_checkpoint": null,
+        "policy_hidden_size": 32,
+        "policy_risk_weight": 5.0,
+        "planner": "whca_star",
+        "window_size": 8,
+        "commit_steps": 1,
+        "ecbs_weight": 1.5,
+        "ecbs_max_high_level_nodes": 25,
+        "risk_weight": 0.3,
+        "risk_wait_penalty": 1.3,
+        "condition": "oracle_planner",
+        "missing_probability": 0.1,
+        "delay_probability": 0.2,
+        "stall_threshold": 20,
+        "planning_timeout_seconds": 5,
+        "episode_timeout_seconds": 120,
+        "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+        "transition": [
+          [
+            0.8,
+            0.17,
+            0.03
+          ],
+          [
+            0.2,
+            0.65,
+            0.15
+          ],
+          [
+            0.1,
+            0.25,
+            0.65
+          ]
+        ],
+        "emission": [
+          [
+            0.85,
+            0.12,
+            0.03
+          ],
+          [
+            0.15,
+            0.7,
+            0.15
+          ],
+          [
+            0.05,
+            0.15,
+            0.8
+          ]
+        ],
+        "initial": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "score_estimator": false
+      },
+      "streams": {
+        "tasks": 1829879224776784682,
+        "hidden_states": 9483279156256784980,
+        "sensor_emissions": 7680048469868294204,
+        "sensor_dropout": 12791460754266688158,
+        "movement_delays": 11489592441402166938,
+        "policy": 19000
+      },
+      "status": "horizon_reached",
+      "attempts": [
+        {
+          "directory": "cases/39ed1f068e6d14ef/attempt-001",
+          "status": "horizon_reached",
+          "wall_seconds": 24.616408333997242
+        }
+      ]
+    },
+    {
+      "id": "c5d76ce42d4e6566",
+      "config": {
+        "map_name": "warehouse-10-20-10-2-2",
+        "scenario": 1,
+        "fleet_size": 4,
+        "arrival_rate": 0.05,
+        "warmup_steps": 100,
+        "measurement_steps": 600,
+        "drain_steps": 0,
+        "max_steps": 700,
+        "candidate_count": 3,
+        "seed": 20006,
+        "policy_seed": 19000,
+        "policy": "dqn",
+        "policy_checkpoint": "results/paper/m2/train-v1/runs/dqn-10000/attempt-001/best-ep00700.npz",
+        "policy_hidden_size": 32,
+        "policy_risk_weight": 5.0,
+        "planner": "whca_star",
+        "window_size": 8,
+        "commit_steps": 1,
+        "ecbs_weight": 1.5,
+        "ecbs_max_high_level_nodes": 25,
+        "risk_weight": 0.3,
+        "risk_wait_penalty": 1.3,
+        "condition": "hmm_risk",
+        "missing_probability": 0.1,
+        "delay_probability": 0.2,
+        "stall_threshold": 20,
+        "planning_timeout_seconds": 5,
+        "episode_timeout_seconds": 120,
+        "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+        "transition": [
+          [
+            0.8,
+            0.17,
+            0.03
+          ],
+          [
+            0.2,
+            0.65,
+            0.15
+          ],
+          [
+            0.1,
+            0.25,
+            0.65
+          ]
+        ],
+        "emission": [
+          [
+            0.85,
+            0.12,
+            0.03
+          ],
+          [
+            0.15,
+            0.7,
+            0.15
+          ],
+          [
+            0.05,
+            0.15,
+            0.8
+          ]
+        ],
+        "initial": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "score_estimator": false
+      },
+      "streams": {
+        "tasks": 1829879224776784682,
+        "hidden_states": 9483279156256784980,
+        "sensor_emissions": 7680048469868294204,
+        "sensor_dropout": 12791460754266688158,
+        "movement_delays": 11489592441402166938,
+        "policy": 19000
+      },
+      "status": "horizon_reached",
+      "attempts": [
+        {
+          "directory": "cases/c5d76ce42d4e6566/attempt-001",
+          "status": "horizon_reached",
+          "wall_seconds": 24.183893666951917
+        }
+      ]
+    },
+    {
+      "id": "76ffe132e2adf1f6",
+      "config": {
+        "map_name": "warehouse-10-20-10-2-2",
+        "scenario": 1,
+        "fleet_size": 4,
+        "arrival_rate": 0.05,
+        "warmup_steps": 100,
+        "measurement_steps": 600,
+        "drain_steps": 0,
+        "max_steps": 700,
+        "candidate_count": 3,
+        "seed": 20006,
+        "policy_seed": 19000,
+        "policy": "dqn",
+        "policy_checkpoint": "results/paper/m2/train-v1/runs/dqn-10001/attempt-001/best-ep00850.npz",
+        "policy_hidden_size": 32,
+        "policy_risk_weight": 5.0,
+        "planner": "whca_star",
+        "window_size": 8,
+        "commit_steps": 1,
+        "ecbs_weight": 1.5,
+        "ecbs_max_high_level_nodes": 25,
+        "risk_weight": 0.3,
+        "risk_wait_penalty": 1.3,
+        "condition": "hmm_risk",
+        "missing_probability": 0.1,
+        "delay_probability": 0.2,
+        "stall_threshold": 20,
+        "planning_timeout_seconds": 5,
+        "episode_timeout_seconds": 120,
+        "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+        "transition": [
+          [
+            0.8,
+            0.17,
+            0.03
+          ],
+          [
+            0.2,
+            0.65,
+            0.15
+          ],
+          [
+            0.1,
+            0.25,
+            0.65
+          ]
+        ],
+        "emission": [
+          [
+            0.85,
+            0.12,
+            0.03
+          ],
+          [
+            0.15,
+            0.7,
+            0.15
+          ],
+          [
+            0.05,
+            0.15,
+            0.8
+          ]
+        ],
+        "initial": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "score_estimator": false
+      },
+      "streams": {
+        "tasks": 1829879224776784682,
+        "hidden_states": 9483279156256784980,
+        "sensor_emissions": 7680048469868294204,
+        "sensor_dropout": 12791460754266688158,
+        "movement_delays": 11489592441402166938,
+        "policy": 19000
+      },
+      "status": "horizon_reached",
+      "attempts": [
+        {
+          "directory": "cases/76ffe132e2adf1f6/attempt-001",
+          "status": "horizon_reached",
+          "wall_seconds": 23.692622374976054
+        }
+      ]
+    },
+    {
+      "id": "bf48865c5a40b0d1",
+      "config": {
+        "map_name": "warehouse-10-20-10-2-2",
+        "scenario": 1,
+        "fleet_size": 4,
+        "arrival_rate": 0.05,
+        "warmup_steps": 100,
+        "measurement_steps": 600,
+        "drain_steps": 0,
+        "max_steps": 700,
+        "candidate_count": 3,
+        "seed": 20006,
+        "policy_seed": 19000,
+        "policy": "dqn",
+        "policy_checkpoint": "results/paper/m2/train-v1/runs/dqn-10002/attempt-001/best-ep01000.npz",
+        "policy_hidden_size": 32,
+        "policy_risk_weight": 5.0,
+        "planner": "whca_star",
+        "window_size": 8,
+        "commit_steps": 1,
+        "ecbs_weight": 1.5,
+        "ecbs_max_high_level_nodes": 25,
+        "risk_weight": 0.3,
+        "risk_wait_penalty": 1.3,
+        "condition": "hmm_risk",
+        "missing_probability": 0.1,
+        "delay_probability": 0.2,
+        "stall_threshold": 20,
+        "planning_timeout_seconds": 5,
+        "episode_timeout_seconds": 120,
+        "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+        "transition": [
+          [
+            0.8,
+            0.17,
+            0.03
+          ],
+          [
+            0.2,
+            0.65,
+            0.15
+          ],
+          [
+            0.1,
+            0.25,
+            0.65
+          ]
+        ],
+        "emission": [
+          [
+            0.85,
+            0.12,
+            0.03
+          ],
+          [
+            0.15,
+            0.7,
+            0.15
+          ],
+          [
+            0.05,
+            0.15,
+            0.8
+          ]
+        ],
+        "initial": [
+          0.7,
+          0.2,
+          0.1
+        ],
+        "score_estimator": false
+      },
+      "streams": {
+        "tasks": 1829879224776784682,
+        "hidden_states": 9483279156256784980,
+        "sensor_emissions": 7680048469868294204,
+        "sensor_dropout": 12791460754266688158,
+        "movement_delays": 11489592441402166938,
+        "policy": 19000
+      },
+      "status": "horizon_reached",
+      "attempts": [
+        {
+          "directory": "cases/bf48865c5a40b0d1/attempt-001",
+          "status": "horizon_reached",
+          "wall_seconds": 25.183781082974747
+        }
+      ]
+    }
+  ],
+  "budget_seconds": 1150.0,
+  "runner_seconds": 707.1716538339388
+}
