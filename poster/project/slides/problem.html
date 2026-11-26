@@ -1,0 +1,14 @@
+<section id="problem">
+<div class="head">
+<p class="eyebrow">The problem</p>
+<h2>Robots share aisles whose congestion they cannot see</h2>
+</div>
+<div class="cards">
+<div class="card"><x-icon name="Clock" class="ico"></x-icon><h3>Tasks keep arriving</h3><p class="txt">Pickup-and-delivery tasks arrive at random (Poisson). Each robot carries at most one task; the queue is first in, first out.</p></div>
+<div class="card"><x-icon name="Warning" class="ico"></x-icon><h3>Congestion is hidden</h3><p class="txt">Each segment is free, congested or blocked, and changes as a Markov chain. Blocked moves fail; congested moves are delayed.</p></div>
+<div class="card"><x-icon name="Search" class="ico"></x-icon><h3>Reports are sparse and noisy</h3><p class="txt">Only a robot next to a segment can report on it, and 10% of reports drop. Robots saw under 1% of segment-ticks.</p></div>
+</div>
+<div class="note"><p class="nt">Setting: synthetic congestion on two MovingAI warehouse maps.</p></div>
+<div class="foot"><p class="fl">Problem and approach</p><p class="fl">2 / 12</p></div>
+<aside>Three sources of uncertainty: when tasks arrive, which aisles are congested, and how little the robots see. Congestion does not depend on the robots, but where the robots are decides what gets observed.</aside>
+</section>

@@ -1,0 +1,34 @@
+<section id="system" class="alt">
+<div class="head">
+<p class="eyebrow">Our approach</p>
+<h2>One loop links all three modules</h2>
+</div>
+<div class="diagram">
+<div class="nd" style="left:0px; top:0px"><p class="ntl">Hidden congestion</p><p class="nsub">free / congested / blocked</p></div>
+<div class="nd" style="left:864px; top:0px"><p class="ntl">Execution</p><p class="nsub">blocks and delays moves</p></div>
+<div class="nd" style="left:0px; top:200px"><p class="ntl">Reports</p><p class="nsub">only near robots</p></div>
+<div class="nd mod" style="left:432px; top:200px"><p class="ntl">M1 · HMM filter</p><p class="nsub">risk ρ per cell</p></div>
+<div class="nd mod" style="left:864px; top:200px"><p class="ntl">M3 · Route</p><p class="nsub">rolling WHCA* / ECBS</p></div>
+<div class="nd" style="left:0px; top:400px"><p class="ntl">Task arrivals</p><p class="nsub">FIFO queue</p></div>
+<div class="nd mod" style="left:432px; top:400px"><p class="ntl">M2 · Assign</p><p class="nsub">oldest task → robot</p></div>
+<x-connector x1="160" y1="120" x2="160" y2="200" head="end"></x-connector>
+<x-connector x1="320" y1="60" x2="864" y2="60" head="end"></x-connector>
+<x-connector x1="320" y1="260" x2="432" y2="260" head="end"></x-connector>
+<x-connector x1="752" y1="260" x2="864" y2="260" head="end"></x-connector>
+<x-connector x1="592" y1="320" x2="592" y2="400" head="end"></x-connector>
+<x-connector x1="320" y1="460" x2="432" y2="460" head="end"></x-connector>
+<x-connector x1="752" y1="460" x2="1024" y2="320" head="end" route="hv"></x-connector>
+<x-connector x1="1024" y1="200" x2="1024" y2="120" head="both"></x-connector>
+<x-connector class="dash" x1="320" y1="100" x2="560" y2="200" head="end"></x-connector>
+<p class="lab" style="left:176px; top:142px; width:200px">noisy reports</p>
+<p class="lab" style="left:480px; top:18px; width:280px">blocks and delays</p>
+<p class="lab" style="left:768px; top:216px; width:90px">risk</p>
+<p class="lab" style="left:608px; top:342px; width:100px">risk</p>
+<p class="lab" style="left:1040px; top:372px; width:120px">goals</p>
+<p class="lab" style="left:1040px; top:142px; width:120px">moves</p>
+<p class="lab" style="left:470px; top:112px; width:140px">oracle</p>
+</div>
+<p class="txt">Robot positions decide which segments get observed. The dashed oracle swaps the M1 estimate for the true current state (evaluation only).</p>
+<div class="foot"><p class="fl">Problem and approach</p><p class="fl">3 / 12</p></div>
+<aside>Each tick: M2 assigns the oldest task, hidden congestion advances, robots near a segment report on it, M1 updates beliefs, M3 replans and commits one move, then execution applies blocks and delays. Risk is the probability a cell is not free.</aside>
+</section>

@@ -1,0 +1,24 @@
+<section id="m1-limits" class="alt">
+<div class="head">
+<p class="eyebrow">M1 · Why estimates stay near the prior (E2, E3)</p>
+<h2>Learning fails under noise; sensing is too sparse</h2>
+</div>
+<div class="split">
+<div class="col">
+<h3>Baum–Welch: converged is not recovered</h3>
+<div class="bars">
+<div class="barrow"><p class="bl">Noise 0</p><div class="bar" style="width:24px"></div><p class="bv">0.019</p></div>
+<div class="barrow"><p class="bl">Noise 0.5</p><div class="bar badbar" style="width:300px"></div><p class="bv">0.260</p></div>
+</div>
+<p class="txt">Transition-matrix error (RMSE) of the selected fit. The noise-0.5 fit converged, yet its parameters are wrong.</p>
+</div>
+<div class="col">
+<h3>Sensing: robots see very little</h3>
+<p class="bignum">0.28–6.4%</p>
+<p class="txt">of segment-ticks can get a report (patrols of 4–16 robots, radius 0–2). Accuracy rose from about 45.7% to at most 47.9%; the prior gets 45.6–45.7%.</p>
+</div>
+</div>
+<div class="take"><p class="tk">The filter cannot create information that sensing does not collect.</p></div>
+<div class="foot"><p class="fl">Module results</p><p class="fl">6 / 12</p></div>
+<aside>Two limits. EM from unlabeled noisy reports converges to wrong parameters (36 of 55 fits converged; convergence is not recovery). And on the real maps a segment is rarely observed, so even a perfect filter stays close to the prior.</aside>
+</section>

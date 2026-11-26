@@ -1,0 +1,16 @@
+<section id="methods">
+<div class="head">
+<p class="eyebrow">Algorithms and baselines</p>
+<h2>Each method must beat a simple baseline</h2>
+</div>
+<table class="tbl">
+<tr><th style="width:20%">Module</th><th style="width:40%">Our methods</th><th style="width:40%">Baselines</th></tr>
+<tr><td>M1 Estimate</td><td>HMM forward filter; Baum–Welch learning</td><td>Last report held; stationary prior</td></tr>
+<tr><td>M2 Assign</td><td>Tabular Q-learning; DQN; Double DQN</td><td>Nearest greedy; risk-aware greedy</td></tr>
+<tr><td>M3 Route</td><td>Risk-aware rolling WHCA*; windowed ECBS</td><td>CA*; CBS optimum; full-trip ECBS</td></tr>
+<tr><td>System</td><td>Full loop with HMM risk</td><td>No risk; current-state oracle</td></tr>
+</table>
+<div class="note"><p class="nt">Two MovingAI warehouse maps plus a 6×6 training map; 2–16 robots. Validation seeds choose every setting; held-out seeds run once from committed code. Paired bootstrap 95% intervals and sign tests.</p></div>
+<div class="foot"><p class="fl">Problem and approach</p><p class="fl">4 / 12</p></div>
+<aside>Nine studies, E1 to E9. Greedy rules and the last report are strong, simple controls: a learned or probabilistic method has to beat them on held-out seeds to count.</aside>
+</section>

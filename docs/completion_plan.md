@@ -27,6 +27,7 @@ sweeps are targets, not an obligation to exceed the bounded compute budget.
 | 8 | Paper: template, background and methods | all | Dec 7–9 | template, hashed AAAI-27 kit, build script and methods draft (Nov 25); committed as `2b3c5bc` |
 | 9 | Paper: experiments, results and conclusion | all | Dec 10–12 | full draft Nov 25: 12 pages, all study results, 5 figures, 7 tables; clean build; 408 tests; author statements await confirmation |
 | 10 | Reproducibility check, polish and release | Adithya | Dec 13–14 | release checks complete Nov 25: fresh clone, number check, README map, 413 tests; author statements, tag/merge/push and Canvas submission remain |
+| 11 | Poster session deck | all | Nov 25 | 12-slide 4:3 deck in `poster/`; every number traced to the paper; printing and the session remain |
 
 Dec 15 is kept free as a buffer. Drops 4, 5 and 6 touch separate modules, so the three of you can run them in parallel once Drop 3 lands; that moves Drop 7 earlier.
 
@@ -34,7 +35,7 @@ Dec 15 is kept free as a buffer. Drops 4, 5 and 6 touch separate modules, so the
 
 - Commit messages start with the drop number: `drop-02: fix CA* goal conflicts`. A drop may have several commits.
 - Code drops end with appropriate tests, a clean `ruff check .`, and an updated progress row. Documentation-only supplements use link/diff checks; full regression is required again when code changes or at release. Annotated tags mark accepted milestones and are never moved to hide follow-up changes.
-- Present the reviewed diff/checks and ask before staging or making local commits. On Nov 23 the user approved local commits for the reviewed Drops 1–4 changes and the frozen M1 held-out study. On Nov 24 the user approved Drop 5 source, checkpoint/config and results commits plus the full frozen study, and later the Drop 6 source/config and results commits plus its held-out run. On Nov 25 the user approved the Drop 7 source/config commit, both held-out E9 runs and the Drop 7 results commit, and then separate local commits for Drop 8 and Drop 9 and a local Drop 10 commit; the release waits for the authors' contribution statements. These approvals do not include merging, tagging, or pushing. The existing `drop-01` tag remains the hygiene checkpoint.
+- Present the reviewed diff/checks and ask before staging or making local commits. On Nov 23 the user approved local commits for the reviewed Drops 1–4 changes and the frozen M1 held-out study. On Nov 24 the user approved Drop 5 source, checkpoint/config and results commits plus the full frozen study, and later the Drop 6 source/config and results commits plus its held-out run. On Nov 25 the user approved the Drop 7 source/config commit, both held-out E9 runs and the Drop 7 results commit, and then separate local commits for Drop 8 and Drop 9 and a local Drop 10 commit; the release waits for the authors' contribution statements. Later on Nov 25 the user approved a local Drop 11 commit for the poster deck. These approvals do not include merging, tagging, or pushing. The existing `drop-01` tag remains the hygiene checkpoint.
 - Final paper results live under `results/paper/<experiment>/`, which is version-controlled. Each run writes CSV files, a `config.json` with its seeds and parameters, and the git commit it ran from.
 - Experiment runs saved anywhere else under `results/` stay local unless `.gitignore` names them.
 
@@ -230,6 +231,17 @@ and push (each needs approval) and the Canvas submission.
 - Final README: a table mapping each figure and table to the command that produces it.
 - Proofread, build the final PDF, tag `v1.0-submission`, merge to `main` and push.
 - Submit the PDF on Canvas.
+
+### Drop 11: Poster session (Nov 25)
+
+The course asks each team for a poster of 12 printed slides in a 4 × 3 grid.
+The [poster record](../poster/README.md) gives the deck files, the print
+steps, the source of each number and the checks. The poster adds no new
+results.
+
+- Show the problem, the algorithms, the baselines, the results with analysis and the plan to finish.
+- Trace every number on the slides and in the speaker notes to the paper.
+- Print the slides and tape them up for the session.
 
 ## If the schedule slips
 

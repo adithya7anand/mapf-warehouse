@@ -176,6 +176,9 @@ bullets record each completed stage.
   tests, every smoke run and byte-identical report and figure rebuilds; an
   automatic check ties every number in the paper to its source file. See the
   [Drop 10 record](docs/drop10_acceptance.md).
+- **Drop 11 poster:** a 12-slide deck for the class poster session, printed as
+  a grid of 3 rows and 4 columns. Every number on it comes from the paper. See
+  [`poster/`](poster/README.md).
 
 ## Setup
 

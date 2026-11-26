@@ -1,0 +1,16 @@
+<section id="m3-beta">
+<div class="head">
+<p class="eyebrow">M3 · A failure we can prove (E7)</p>
+<h2>Large risk weights make rolling windows stall</h2>
+</div>
+<img class="fig" src="/_blob/fdf07b09282d52318aa8761dee7d1f99" alt="E7: runs finished out of 10 by risk weight beta and wait penalty. WHCA* and windowed ECBS finish 10 of 10 at beta 0 and 1, but only 1 or 0 of 10 at beta 2 and 5. Full-trip ECBS finishes 10 of 10 at every beta." style="width:1120px; height:293px">
+<div class="split">
+<div class="note"><p class="nt"><b>Proposition 1</b> (one robot, fixed risk). If δ = 1 − β(ρmax − ρmin) &gt; 0, rolling windows reach the goal in about V(x₀)/δ steps.</p></div>
+<div class="col">
+<p class="txt">The window charges risk only inside its horizon, so a robot can keep a risky crossing just out of reach, at every replan.</p>
+<p class="txt">Here ρmax − ρmin ≈ 0.96: all 80 runs with β ≤ 1 finished; 76 of 80 with β = 2 or 5 cycled.</p>
+</div>
+</div>
+<div class="foot"><p class="fl">System and next steps</p><p class="fl">9 / 12</p></div>
+<aside>This explains a failure we saw early in the project. The fault is the window objective, not either search: WHCA* and windowed ECBS fail the same way, while full-trip ECBS, which must pay for every risky cell on its route, finishes all 40 runs. Our system default β = 0.3 satisfies the condition for any risk in 0 to 1.</aside>
+</section>

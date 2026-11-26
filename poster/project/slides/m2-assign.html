@@ -1,0 +1,14 @@
+<section id="m2-assign">
+<div class="head">
+<p class="eyebrow">M2 · Assignment (E4, E5)</p>
+<h2>Learned policies did not beat greedy rules</h2>
+</div>
+<img class="fig" src="/_blob/917359a949824cef96c41dba4d6c9caf" alt="E4: validation reward and wait rate over 1,000 training episodes. DQN and Double DQN start by waiting in over 90% of decisions, then approach the greedy baselines by episode 400; tabular Q stays near greedy throughout." style="width:1184px; height:358px">
+<div class="stats">
+<div class="stat bad"><p class="num">+466</p><p class="lbl">Extra backlog (task-ticks), DQN vs risk-aware greedy, small map</p></div>
+<div class="stat bad"><p class="num">+746</p><p class="lbl">Same on warehouse Map 1 (transferred, no retraining)</p></div>
+<div class="stat bad"><p class="num">+491</p><p class="lbl">Same on Map 2. Worse on all 5 held-out seeds, every map</p></div>
+</div>
+<div class="foot"><p class="fl">Module results</p><p class="fl">7 / 12</p></div>
+<aside>Neural learners first learned to wait, then caught up with greedy on validation. On held-out heavy-load seeds DQN and Double DQN had lower throughput and more backlog than both greedy rules; tabular Q stayed close to nearest greedy. Plausible causes, not isolated by ablation: a noisy reward, a small training budget, and a distance feature that saturates on big maps.</aside>
+</section>

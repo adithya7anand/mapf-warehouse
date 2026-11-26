@@ -1,0 +1,14 @@
+<section id="e9-system" class="alt">
+<div class="head">
+<p class="eyebrow">System · Full loop (E9)</p>
+<h2>Risk changes how robots lose time, not how much work they finish</h2>
+</div>
+<img class="fig" src="/_blob/ce7b0c6d9387ef32ede98850765997d6" alt="E9: paired differences over ten held-out seeds with 95% bootstrap intervals. HMM risk minus no risk: throughput intervals include zero; blocked entry attempts and movement delays fall clearly at the higher load. Oracle minus HMM risk is mostly near zero except fewer delays on Map 2." style="width:940px; height:348px">
+<div class="stats">
+<div class="stat"><p class="num">−14% / −28%</p><p class="lbl">Blocked entry attempts, higher load, Map 1 / Map 2 (all 10 seeds)</p></div>
+<div class="stat"><p class="num">−7% / −11%</p><p class="lbl">Movement delays, higher load, Map 1 / Map 2 (all 10 seeds)</p></div>
+<div class="stat bad"><p class="num">No gain</p><p class="lbl">Throughput: no detectable change from HMM risk or from the oracle</p></div>
+</div>
+<div class="foot"><p class="fl">System and next steps</p><p class="fl">10 / 12</p></div>
+<aside>Four robots, risk-aware greedy assignment, rolling WHCA*, both maps, ten paired seeds, three conditions: no risk, HMM risk, current-state oracle. At the higher load 30 tasks arrive per window and only about 10 are served, so saved robot-ticks (7.8% on Map 2) cannot buy even one completion. Robots observed under 1% of segment-ticks, yet HMM risk achieved 83–93% of the oracle’s cut in blocked entries. A plausible reason: reports arrive exactly where robots are about to move.</aside>
+</section>

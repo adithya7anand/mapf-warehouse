@@ -1,0 +1,14 @@
+<section id="m1-filter">
+<div class="head">
+<p class="eyebrow">M1 · Estimation (E1)</p>
+<h2>Filtering is best calibrated when reports carry information</h2>
+</div>
+<img class="fig" src="/_blob/0d6a6a6866f8e03e45f5c05429f9f345" alt="E1: accuracy of four estimators against the probability a report is missing, for emission noise 0 to 1. The known-parameter HMM is highest or tied in every panel; the learned HMM falls below the stationary prior at noise 0.5 and above." style="width:1120px; height:349px">
+<div class="stats">
+<div class="stat"><p class="num">58.4%</p><p class="lbl">True-parameter filter vs 46.2% for the prior (no noise, 75% missing)</p></div>
+<div class="stat"><p class="num">0.03 vs 0.20</p><p class="lbl">Calibration error (ECE): filter vs holding the last report</p></div>
+<div class="stat bad"><p class="num">22%</p><p class="lbl">Learned-filter accuracy, uninformative reports, 75% missing (prior: 46%)</p></div>
+</div>
+<div class="foot"><p class="fl">Module results</p><p class="fl">5 / 12</p></div>
+<aside>With true parameters the filter never falls below the prior and is far better calibrated than holding the last report, because old reports decay toward the prior. But the filter with learned parameters collapses under noise. Hypothesis H1 (gain grows with sparsity and noise) is not supported: the gain is not monotone.</aside>
+</section>

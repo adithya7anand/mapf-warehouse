@@ -1,0 +1,15 @@
+<section id="verdict" class="dark">
+<div class="head">
+<p class="eyebrow">Analysis</p>
+<h2>All four proposal hypotheses: not supported</h2>
+</div>
+<div class="hyps">
+<div class="hyp"><p class="hk">H1</p><p class="hc">Filtering gains most when reports are sparse and noisy</p><p class="hf">Learned filter falls below the prior once noise ≥ 0.5</p></div>
+<div class="hyp"><p class="hk">H2</p><p class="hc">DQN beats greedy assignment under heavy load</p><p class="hf">More backlog than risk-aware greedy: all 3 maps, all 5 seeds</p></div>
+<div class="hyp"><p class="hk">H3</p><p class="hc">CA* fastest but fails most; windowed ECBS fewest delays</p><p class="hf">Windowed ECBS fastest per call; CA* finished every E6 run</p></div>
+<div class="hyp"><p class="hk">H4</p><p class="hc">Risk map raises throughput; oracle gap = cost of uncertainty</p><p class="hf">Fewer blocked entries, no detectable throughput gain; oracle no upper bound</p></div>
+</div>
+<div class="take"><p class="tk">Methods helped when they acted on information that was present and relevant to the decision.</p></div>
+<div class="foot"><p class="fl">System and next steps</p><p class="fl">11 / 12</p></div>
+<aside>Each negative result comes with an explanation we tested, except DQN, where we only have plausible causes. Lessons: a converged EM fit is not a recovered model; a learned policy must beat the strongest simple rule on held-out seeds; an objective can cause failures that a correct search faithfully reproduces.</aside>
+</section>

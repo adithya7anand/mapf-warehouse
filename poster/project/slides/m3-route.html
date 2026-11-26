@@ -1,0 +1,25 @@
+<section id="m3-route" class="alt">
+<div class="head">
+<p class="eyebrow">M3 · Routing (E6, E8)</p>
+<h2>Planners cost the same; a small risk weight cuts cost 6–8%</h2>
+</div>
+<div class="split">
+<div class="col">
+<table class="tbl" style="width:568px; font-size:26px">
+<tr><th style="width:52%">Planner (8 robots)</th><th style="width:24%">ms/call</th><th style="width:24%">Cost/LB</th></tr>
+<tr><td>CA*</td><td>60.7</td><td>1.492</td></tr>
+<tr><td>WHCA*</td><td>38.1</td><td>1.495</td></tr>
+<tr><td>Windowed ECBS</td><td>17.4</td><td>1.463</td></tr>
+<tr><td>WHCA* + HMM risk</td><td>39.0</td><td>1.402</td></tr>
+</table>
+<p class="small">20 live-congestion instances. Cost/LB: executed sum of costs ÷ free-flow lower bound.</p>
+</div>
+<div class="col">
+<div class="stat"><p class="num">−8% / −6%</p><p class="lbl">Executed path cost with HMM risk, β = 0.3 (4 / 8 robots)</p></div>
+<div class="stat"><p class="num">−30% / −24%</p><p class="lbl">Attempts to enter blocked cells (4 / 8 robots)</p></div>
+</div>
+</div>
+<div class="note"><p class="nt">Oracle risk gave no detectable further gain. Against the CBS optimum (E8, 500 small instances), finished plans cost at most 6.8% more on average; full-trip ECBS solved all 500.</p></div>
+<div class="foot"><p class="fl">Module results</p><p class="fl">8 / 12</p></div>
+<aside>Without risk the three planners were within 1.6% in cost; windowed ECBS was fastest per call in our Python code. A small risk weight lowered WHCA* cost on 18 of 20 instances (4 robots) and 17 of 20 (8 robots). H3, that CA* is fastest but fails most, is contradicted: CA* was slowest per call and finished every E6 run.</aside>
+</section>
