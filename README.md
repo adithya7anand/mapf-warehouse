@@ -296,3 +296,11 @@ the report and per-episode files before comparing means.
 Backup copies of experiment scripts and empty placeholder files were removed
 in Drop 1 of the completion plan. They remain available at the
 `baseline-pre-drops` tag.
+
+## AI assistance
+
+This project used Claude (Anthropic) and ChatGPT/Codex (OpenAI) as AI
+assistants. Claude-assisted work is credited in the existing commit history;
+ChatGPT/Codex also assisted with submission-readiness review and documentation.
+The student team is responsible for the submitted work and for explaining and
+verifying its implementation, results, and individual contributions.
