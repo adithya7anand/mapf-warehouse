@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How we test fairly</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="assets/explainer.css">
+<style>
+.pipe{display:grid;grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr) 120px minmax(0,1.15fr);align-items:stretch}
+.bin{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.bin h3{margin:0;font-size:24px}
+.bin p{font-size:15px;margin:0}
+.bin .who{font-size:14px;color:var(--ink2)}
+.tokens{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
+.tokens span{display:grid;place-items:center;min-width:58px;height:32px;padding:0 8px;border-radius:999px;font:600 15px/1 Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.train .tokens span{background:color-mix(in srgb,var(--m2) 22%,var(--panel));border:2px solid var(--m2)}
+.valid .tokens span{background:color-mix(in srgb,var(--m3) 18%,var(--panel));border:2px solid var(--m3)}
+.held .tokens span{background:var(--tape);color:var(--tape-ink);border:2px solid var(--tape)}
+.held{border:2px solid var(--tape)}
+.join{display:grid;place-items:center}
+.join svg{width:40px;height:24px}
+.gate{display:grid;place-items:center;text-align:center;font-size:14px;color:var(--ink2);padding:0 6px}
+.gate svg{width:84px;height:84px;display:block;margin:0 auto 4px}
+.never{margin-top:14px;display:flex;align-items:center;gap:10px;font-size:15px;flex-wrap:wrap}
+.never svg{width:120px;height:26px;flex:none}
+.slope{min-height:380px}
+.hist{min-height:300px}
+.signfig{min-height:260px}
+.ctlrow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:10px 0}
+.ctlrow label{display:flex;flex-direction:column;gap:2px;min-width:200px;flex:1 1 200px}
+.pbig{font:700 clamp(34px,4vw,46px)/1 "Barlow Condensed",system-ui,sans-serif}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.cmp div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.cmp b{display:block;font:700 26px/1.1 "Barlow Condensed",system-ui,sans-serif;white-space:nowrap}
+.cmp span{font-size:14px;color:var(--ink2)}
+.unit{max-width:440px;margin:0 auto}
+.setup td:first-child{white-space:nowrap;font-weight:600}
+.hashes td code{white-space:nowrap}
+@media(max-width:900px){.pipe{grid-template-columns:minmax(0,1fr)}.join,.gate{padding:6px 0}.join svg{transform:rotate(90deg)}.gate{grid-template-columns:auto minmax(0,1fr);text-align:left;gap:10px;place-items:center start}.gate svg{width:56px;height:56px;margin:0}}
+</style>
+</head>
+<body data-step="12">
+<header class="top">
+  <a class="home" href="index.html" aria-label="Overview of all steps"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="22" height="20" rx="5" style="fill:var(--rack)"/><rect x="9" y="10" width="14" height="7" rx="2" style="fill:var(--tape)"/><circle cx="11" cy="21.5" r="1.8" style="fill:#fff"/><circle cx="21" cy="21.5" r="1.8" style="fill:#fff"/></svg><span>Warehouse robots, step by step</span></a>
+  <nav class="strip" aria-label="All steps"></nav>
+</header>
+<main>
+<section class="hero band"><div class="wrap">
+  <div class="station" aria-hidden="true">12</div>
+  <div>
+    <h1>Choose on one set of seeds, judge on another</h1>
+    <p class="lede">A result is useful only if the test is fair. We chose every setting on validation seeds. Then each study ran once on held-out seeds, from committed code. We compared conditions on the same seeds and kept every failure.</p>
+    <ul class="facts">
+      <li><b>Seeds</b>configs/experiments/protocol.json</li>
+      <li><b>Statistics</b>experiments/statistics.py</li>
+      <li><b>Budget</b>12 runner-hours</li>
+      <li><b>Tests</b>413 passing</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="pic" aria-label="How seeds move through the studies">
+<figure>
+  <div class="pipe">
+    <div class="bin train">
+      <h3>Training seeds</h3>
+      <div class="tokens"><span>10000</span><span>10001</span><span>10002</span></div>
+      <p>Train the assignment learners. Make the sensor logs that Baum–Welch learns from.</p>
+      <p class="who">Used by M1 and M2 only.</p>
+    </div>
+    <div class="join" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M2 12h28" style="stroke:var(--ink2);stroke-width:2.5"/><path d="M28 5l10 7-10 7z" style="fill:var(--ink2)"/></svg></div>
+    <div class="bin valid">
+      <h3>Validation seeds</h3>
+      <div class="tokens"><span>9000</span><span>9001</span><span>9002</span><span>9003</span><span>9004</span></div>
+      <p>Choose every model, checkpoint and setting. Run the timing pilots. Smoke runs use 9000.</p>
+      <p class="who">Results here may change a setting.</p>
+    </div>
+    <div class="gate">
+      <svg viewBox="0 0 84 84" aria-hidden="true"><rect x="6" y="10" width="10" height="68" rx="3" style="fill:var(--rack)"/><rect x="68" y="10" width="10" height="68" rx="3" style="fill:var(--rack)"/><rect x="16" y="28" width="52" height="10" style="fill:var(--tape)"/><rect x="16" y="28" width="10" height="10" style="fill:#15181c"/><rect x="36" y="28" width="10" height="10" style="fill:#15181c"/><rect x="56" y="28" width="10" height="10" style="fill:#15181c"/><circle cx="42" cy="60" r="12" style="fill:var(--panel);stroke:var(--ink);stroke-width:3"/><path d="M36 60l4 4 8-8" style="fill:none;stroke:var(--ink);stroke-width:3"/></svg>
+      <span><b>Freeze, commit, check.</b> The runner refuses a final run from uncommitted code, inputs or configs, or with seeds outside the held-out list.</span>
+    </div>
+    <div class="bin held">
+      <h3>Held-out seeds</h3>
+      <div class="tokens"><span>20000</span><span>20001</span><span>20002</span><span>20003</span><span>20004</span><span>20005</span><span>20006</span><span>20007</span><span>20008</span><span>20009</span></div>
+      <p>Run each study once. Write the results to <code>results/paper/</code> with the commit, hashes and seeds.</p>
+      <p class="who">E1 and E5 use 20000–20004. E9 uses all ten.</p>
+    </div>
+  </div>
+  <div class="never"><svg viewBox="0 0 120 26" aria-hidden="true"><path d="M116 13H12" style="stroke:var(--block);stroke-width:2.5;stroke-dasharray:6 5"/><path d="M14 6L2 13l12 7z" style="fill:var(--block)"/><path d="M54 4l14 18M68 4L54 22" style="stroke:var(--block);stroke-width:3"/></svg><span><b>No way back.</b> No held-out result changed a setting. The routing studies E6–E8 use <i>instances</i> in place of seeds: held-out scenario files 1–10, and files 21–25 for validation.</span></div>
+  <figcaption>The three seed sets never overlap; the code checks this. Every seed list comes from <code>configs/experiments/protocol.json</code> and the frozen study configurations.</figcaption>
+</figure>
+</section>
+
+<section class="sec"><div class="wrap two">
+  <div>
+    <h2>A fair comparison changes one thing at a time</h2>
+    <p>Each comparison runs two or three conditions on the <b>same</b> seed. In E9 the three conditions are no risk, HMM risk and the oracle. Only the risk input changes.</p>
+    <p>The seed fixes the task arrivals and the hidden congestion. The study proves this with two hashes per episode: one of the arrival trace and one of the hidden-state trace. All 40 matched E9 groups had equal hashes.</p>
+    <p>So a difference between the conditions comes from the risk input, not from luck in the tasks.</p>
+    <div class="scroll"><table class="hashes" aria-label="One matched E9 group">
+      <thead><tr><th>Seed 20000, Map 2, 0.05 tasks/tick</th><th>arrival hash</th><th>hidden hash</th><th class="r">blocked entries</th></tr></thead>
+      <tbody>
+        <tr><td>No risk</td><td><code>d47769ba0b45</code></td><td><code>42ace94ee642</code></td><td class="r">568</td></tr>
+        <tr><td>HMM risk</td><td><code>d47769ba0b45</code></td><td><code>42ace94ee642</code></td><td class="r">469</td></tr>
+        <tr><td>Oracle</td><td><code>d47769ba0b45</code></td><td><code>42ace94ee642</code></td><td class="r">356</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">First 12 characters of the SHA-256 hashes in <code>results/paper/e9/primary-v1/episodes.csv</code>.</p>
+  </div>
+  <figure>
+    <div class="fig slope" id="slope"></div>
+    <figcaption>Blocked-entry attempts on Map 2 at 0.05 tasks/tick, for all ten held-out seeds. Each thin line is one seed. The blue line is seed 20000 from the table. The dashed line joins the two means. All ten lines go down.</figcaption>
+  </figure>
+</div></section>
+
+<section class="sec alt"><div class="wrap two">
+  <div>
+    <h2>The unit of evidence is a seed, not a tick</h2>
+    <p>One E9 episode has 600 measured ticks and four robots: 2,400 robot-ticks. These ticks are not independent. A traffic jam at tick 300 also affects tick 301.</p>
+    <p>So the studies never count ticks as separate samples. Each seed (or each routing instance) gives <b>one</b> number per condition. The ten seeds above give ten paired differences.</p>
+    <p>For the learned policies there is one more step. The three training repeats are averaged inside each task seed first.</p>
+  </div>
+  <figure>
+    <svg class="draw unit" viewBox="0 0 440 260" role="img" aria-label="Many correlated ticks inside one seed become one number per condition">
+      <rect x="10" y="20" width="250" height="220" rx="12" style="fill:var(--panel);stroke:var(--line)"/>
+      <text x="135" y="44" text-anchor="middle" style="font-size:15px;font-weight:600">one seed, one condition</text>
+      <g id="tickdots"></g>
+      <path d="M268 130 H322" style="stroke:var(--ink2);stroke-width:2.5"/><path d="M320 122l12 8-12 8z" style="fill:var(--ink2)"/>
+      <rect x="340" y="98" width="90" height="64" rx="10" style="fill:var(--tape)"/>
+      <text x="385" y="127" text-anchor="middle" style="fill:#15181c;font-size:15px;font-weight:600">one value</text>
+      <text x="385" y="147" text-anchor="middle" style="fill:#15181c;font-size:14px">per seed</text>
+    </svg>
+    <figcaption>Each small square is one robot-tick (only a sample is drawn). They move together, so they count as one unit.</figcaption>
+  </figure>
+</div></section>
+
+<section class="sec"><div class="wrap two wide">
+  <div>
+    <h2>The bootstrap shows how sure a mean difference is</h2>
+    <p>Ten differences give one mean. A new set of ten seeds would give a slightly different mean. The bootstrap estimates that spread from the data we have.</p>
+    <ol class="steps">
+      <li>Draw 10 differences from the 10, with replacement. Some repeat; some drop out.</li>
+      <li>Take the mean of the draw.</li>
+      <li>Repeat 10,000 times.</li>
+      <li>The middle 95% of these means is the 95% percentile interval.</li>
+    </ol>
+    <div class="cmp">
+      <div><b>[−206.2, −135.7]</b><span>paper interval (NumPy, seed 5100)</span></div>
+      <div><b id="myCI">…</b><span>this page, own random draws</span></div>
+    </div>
+    <p>The two intervals differ a little, because the random draws differ. Both exclude zero, so the drop in blocked entries is not a lucky set of seeds.</p>
+    <button class="btn" type="button" id="again">Draw 10,000 again</button>
+  </div>
+  <figure>
+    <div class="fig hist" id="hist"></div>
+    <figcaption>Illustration computed in this page from the ten real differences above. Bars count the 10,000 resampled means. The yellow band is the middle 95%.</figcaption>
+  </figure>
+</div></section>
+
+<section class="sec alt"><div class="wrap two wide">
+  <div>
+    <h2>The sign test counts how many seeds agree</h2>
+    <p>The sign test asks a simple question. If the change did nothing, each seed would go up or down like a coin toss. How rare is the count we saw?</p>
+    <p>It ignores the size of each difference and uses only its sign. Exact ties are left out. The test is exact and two-sided.</p>
+    <p>With only five seeds, even “five of five” gives p = 0.0625. That is the smallest possible value, so a five-seed study cannot reach p &lt; 0.05. With ten of ten, p = 0.002.</p>
+    <p class="note"><b>Remember.</b> The tests are exploratory. The paper does not correct them for the many comparisons it makes. Read them as a guide, not as proof.</p>
+  </div>
+  <figure>
+    <div class="ctlrow">
+      <label for="sn">Number of seeds n: <b id="snv">10</b><input type="range" id="sn" min="1" max="20" value="10"></label>
+      <label for="sk">Seeds that moved one way, k: <b id="skv">10</b><input type="range" id="sk" min="0" max="10" value="10"></label>
+    </div>
+    <div class="row" role="group" aria-label="Presets from the paper">
+      <button class="btn" type="button" data-n="5" data-k="5">5 of 5 (E5)</button>
+      <button class="btn" type="button" data-n="10" data-k="10">10 of 10 (E9)</button>
+      <button class="btn" type="button" data-n="20" data-k="18">18 of 20 (E6)</button>
+    </div>
+    <p style="margin:12px 0 0">Two-sided p = <span class="pbig" id="pv">0.002</span></p>
+    <div class="fig signfig" id="sign"></div>
+    <figcaption>Each bar is the chance of one count of seeds that move that way, if the change does nothing (a fair coin for each seed). Red bars are the counts that are at least as far from the middle as k. Their total is p.</figcaption>
+  </figure>
+</div></section>
+
+<section class="sec"><div class="wrap two">
+  <div>
+    <h2>Every failure stays in the record</h2>
+    <p>A study that drops its failures looks better than it is. These studies keep them all.</p>
+    <ul>
+      <li>Each episode ends with a status. <code>complete</code> means that no task was open at the last tick. <code>horizon_reached</code> means that tasks were still open at the last tick. Other values record a step cap, a timeout or an error.</li>
+      <li>Unfinished tasks count as <b>backlog</b>. In E5, 227 of 330 episodes ended with unfinished tasks. In E9, 83 of 120 did.</li>
+      <li>Capped runs stay in. In E6, three windowed-ECBS episodes did not finish before the 1,000-tick cap.</li>
+      <li>Service time counts only completed tasks. A policy that finishes fewer tasks can look faster. So the paper always reports service time with backlog.</li>
+      <li>The statistics code accepts only complete pairs. A missing or timed-out result must be listed in the report. The code never drops it in silence.</li>
+    </ul>
+  </div>
+  <figure>
+    <svg class="draw" viewBox="0 0 480 420" role="img" aria-label="E9 primary study, 120 episodes. Low load: Map 1 has 20 complete and 10 with 2 to 3 tasks open; Map 2 has 17 complete and 13 with 1 to 3 tasks open. High load: all 30 episodes on each map have 19 to 33 tasks open.">
+      <text x="10" y="22" style="font-size:16px;font-weight:600">E9 primary study: 120 episodes</text>
+      <text x="176" y="52" text-anchor="middle" style="font-size:16px;font-weight:600">Map 1</text>
+      <text x="364" y="52" text-anchor="middle" style="font-size:16px;font-weight:600">Map 2</text>
+      <text x="10" y="102" style="font-size:15px;font-weight:600">Low load</text><text x="10" y="120" style="font-size:15px">0.005 tasks</text><text x="10" y="136" style="font-size:15px">per tick</text>
+      <text x="10" y="262" style="font-size:15px;font-weight:600">High load</text><text x="10" y="280" style="font-size:15px">0.05 tasks</text><text x="10" y="296" style="font-size:15px">per tick</text>
+      <g id="e9grid"></g>
+      <rect x="10" y="372" width="14" height="14" rx="3" style="fill:var(--free)"/><text x="30" y="384" style="font-size:15px">complete (37)</text>
+      <rect x="136" y="372" width="14" height="14" rx="3" style="fill:var(--cong)"/><text x="156" y="384" style="font-size:15px">1–3 tasks open (23)</text>
+      <rect x="306" y="372" width="14" height="14" rx="3" style="fill:var(--block)"/><text x="326" y="384" style="font-size:15px">19–33 open (60)</text>
+      <text x="10" y="410" style="font-size:15px">Every run stopped at tick 700.</text>
+    </svg>
+    <figcaption>One square per episode: ten seeds × three conditions in each group. Source: <code>results/paper/e9/primary-v1/episodes.csv</code>. At the high load the robots finished only 7–13 of the 30–40 tasks that arrived. The report calls this expected censoring, not a runner failure. All 120 episodes stay in every mean.</figcaption>
+  </figure>
+</div></section>
+
+<section class="sec alt"><div class="wrap">
+  <h2>Nine studies share one plan and one budget</h2>
+  <div class="scroll"><table class="setup" aria-label="Held-out studies E1 to E9">
+    <thead><tr><th>Study</th><th>Question</th><th>Held-out units</th><th>Main settings</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag m1">E1</span></td><td>Estimators under noise and missing reports</td><td>5 seeds × 5 noise × 4 missing levels</td><td>4 estimators on identical logs</td></tr>
+      <tr><td><span class="tag m1">E2</span></td><td>Baum–Welch parameter recovery</td><td>55 fits (11 settings × 5 restarts)</td><td>Logs of 50/200 steps; 2/8/24 segments</td></tr>
+      <tr><td><span class="tag m1">E3</span></td><td>Report coverage on proposal maps</td><td>5 seeds × 2 maps × 9 sensing settings</td><td>Patrols of 4/8/16 robots; radius 0/1/2</td></tr>
+      <tr><td><span class="tag m2">E4</span></td><td>Learning curves</td><td>3 training seeds × 3 learners</td><td>6 × 6 map; 1,000 episodes of 700 ticks</td></tr>
+      <tr><td><span class="tag m2">E5</span></td><td>Learned versus greedy assignment</td><td>5 task seeds × 3 maps × 2 loads (330)</td><td>2 greedy rules; 9 trained checkpoints</td></tr>
+      <tr><td><span class="tag m3">E6</span></td><td>Planner scaling under live congestion</td><td>10 instances × 2 maps × k ∈ {4, 8} (280)</td><td>3 planners; no, HMM or oracle risk</td></tr>
+      <tr><td><span class="tag m3">E7</span></td><td>Parameter sensitivity; high-β failure</td><td>160 live episodes; 10 static instances</td><td>w, h, ω, β varied one at a time</td></tr>
+      <tr><td><span class="tag m3">E8</span></td><td>Suboptimality against CBS</td><td>500 instances, k = 2, …, 6</td><td>12 × 24 crops; β = η<sub>W</sub> = 0</td></tr>
+      <tr><td><span class="tag sys">E9</span></td><td>Value of risk information in the system</td><td>10 seeds × 2 maps × 2 loads × 3 (120)</td><td>Plus 36 focused heavy-load cases</td></tr>
+    </tbody>
+  </table></div>
+  <p class="cap">Table 1 of the paper. Unless a study varies them: k = 4 robots in E4–E5 and E9; report dropout m = 0.1; entry delay q = 0.2; routing w = 8, h = 1, ω = 1.5, β = 0.3, η<sub>W</sub> = 1.3; 100 warm-up and 600 measured ticks for task streams.</p>
+  <div class="two" style="margin-top:22px">
+    <div>
+      <h3 style="margin-top:0">Runner time against the 12-hour plan</h3>
+      <p>All studies ran on one laptop (Apple M5, 10 logical CPUs, Python 3.11). The plan allowed 12 summed runner-hours, pilots included. The four metered totals add up to 352.7 minutes, about 5.9 hours.</p>
+      <p>The runtimes describe this Python code. They do not describe fast, optimized planners.</p>
+    </div>
+    <div>
+      <ul id="budget" aria-label="Metered runner minutes per module"></ul>
+      <p class="cap">Metered runner minutes, pilots included (Table 1 caption). Bar length is the share of the 720-minute plan.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap two even">
+  <div>
+    <h2>Machines check the numbers, the code and the release</h2>
+    <ul>
+      <li><b>Number check.</b> <code>paper/check_numbers.py</code> rebuilds the five result tables cell by cell. It recomputes 79 claims and checks 88 facts and 81 design constants. It also fails if a number in the paper has no check. It found two errors in the draft; both are fixed.</li>
+      <li><b>Fresh clone.</b> <code>scripts/fresh_clone_check.sh</code> clones a commit into a new folder. It runs the tests, Ruff, all eight smoke runs, the report and figure rebuilds, the number check and the paper build. The rebuilt files must be byte-identical to the committed files. Only the time stamp in a report PDF may differ.</li>
+      <li><b>Tests.</b> 413 tests pass, and <code>ruff check .</code> reports no findings.</li>
+    </ul>
+  </div>
+  <div>
+    <h3 style="margin-top:0">Where this lives in the code</h3>
+    <ul class="code">
+      <li><code>configs/experiments/protocol.json</code><span>Seed splits, measurement window and the 12-hour budget.</span></li>
+      <li><code>src/mapf_warehouse/experiments/storage.py</code><span><code>run_batch()</code>: manifests, resume and the final-run checks.</span></li>
+      <li><code>src/mapf_warehouse/experiments/statistics.py</code><span><code>paired_summary()</code>: paired difference, bootstrap interval, sign test.</span></li>
+      <li><code>paper/check_numbers.py</code><span>Ties every number in the paper to its source file.</span></li>
+      <li><code>scripts/fresh_clone_check.sh</code><span>Reproduces the release from a clean clone.</span></li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="sec alt quiz"><div class="wrap">
+  <h2>Check yourself</h2>
+  <details><summary>Why not choose the settings on the held-out seeds?</summary><p>Then the held-out result would be part of the choice. It would look better than a new seed would give. Validation seeds make the choice; held-out seeds only judge it.</p></details>
+  <details><summary>Why are 2,400 robot-ticks not 2,400 samples?</summary><p>The ticks depend on each other. A jam or a bad route carries over to the next ticks. Only the seeds are independent, so each seed counts once.</p></details>
+  <details><summary>Five of five seeds improved. Why is p not below 0.05?</summary><p>With five coin tosses, “all the same way” happens with chance 2 × (1/2)<sup>5</sup> = 0.0625. No five-seed result can be rarer than that.</p></details>
+  <details><summary>Why report backlog next to service time?</summary><p>Service time uses only completed tasks. A policy that leaves hard tasks unfinished can show a shorter mean. The backlog shows the work it did not finish.</p></details>
+</div></section>
+
+<section class="sec"><div class="wrap"><nav id="pager" class="pager" aria-label="Previous and next step"></nav></div></section>
+</main>
+<footer class="foot"><p>Sources: <code>paper/main.tex</code> (Experiments, Inference, Table 1), <code>configs/experiments/protocol.json</code>, <code>docs/experiment_harness.md</code>, <code>docs/drop10_acceptance.md</code>, <code>src/mapf_warehouse/experiments/statistics.py</code> and <code>storage.py</code>. The ten paired values come from <code>results/paper/e9/primary-v1/episodes.csv</code>; with the paper’s method they give exactly the paper’s interval.</p></footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/explainer.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  /* E9, Map 2, 0.05 tasks/tick: blocked-entry attempts per held-out seed (episodes.csv) */
+  const SEEDS = [20000, 20001, 20002, 20003, 20004, 20005, 20006, 20007, 20008, 20009];
+  const NONE = [568, 633, 544, 580, 629, 578, 610, 515, 721, 593];
+  const HMM = [469, 369, 399, 429, 441, 334, 469, 390, 482, 488];
+  const DIFF = HMM.map((v, k) => v - NONE[k]);
+  const mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
+
+  /* slope chart */
+  const slope = $("slope");
+  const ssvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  ssvg.setAttribute("role", "img");
+  ssvg.setAttribute("aria-label", "Ten seeds: blocked entries fall from no risk to HMM risk on every seed");
+  slope.appendChild(ssvg);
+  const stip = document.createElement("div"); stip.className = "tip"; slope.appendChild(stip);
+  EX.fig(slope, (W, H) => {
+    const m = { l: 44, r: 18, t: 32, b: 52 };
+    const lo = 300, hi = 750;
+    const Y = (v) => m.t + (H - m.t - m.b) * (1 - (v - lo) / (hi - lo));
+    const pad = Math.min(80, (W - m.l - m.r) * 0.18);
+    const x0 = m.l + pad, x1 = W - m.r - pad;
+    let h = "";
+    for (const v of [300, 400, 500, 600, 700]) h += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" style="stroke:var(--grid)"/><text x="' + (m.l - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + v + "</text>";
+    h += '<line x1="' + x0 + '" x2="' + x0 + '" y1="' + Y(hi) + '" y2="' + Y(lo) + '" style="stroke:var(--axis)"/><line x1="' + x1 + '" x2="' + x1 + '" y1="' + Y(hi) + '" y2="' + Y(lo) + '" style="stroke:var(--axis)"/>';
+    const a = mean(NONE), b = mean(HMM);
+    h += '<text x="' + x0 + '" y="' + (H - 28) + '" text-anchor="middle" class="k">No risk</text><text x="' + x0 + '" y="' + (H - 10) + '" text-anchor="middle">mean ' + a.toFixed(1) + "</text>" +
+      '<text x="' + x1 + '" y="' + (H - 28) + '" text-anchor="middle" class="k">HMM risk</text><text x="' + x1 + '" y="' + (H - 10) + '" text-anchor="middle">mean ' + b.toFixed(1) + "</text>";
+    SEEDS.forEach((s, k) => {
+      const mark = k === 0;
+      h += '<line x1="' + x0 + '" y1="' + Y(NONE[k]) + '" x2="' + x1 + '" y2="' + Y(HMM[k]) + '" style="stroke:var(' + (mark ? "--m3" : "--s1") + ");stroke-width:" + (mark ? 3 : 2) + ";opacity:" + (mark ? 1 : 0.45) + '"/>' +
+        '<circle cx="' + x0 + '" cy="' + Y(NONE[k]) + '" r="4" style="fill:var(--s1);stroke:var(--panel);stroke-width:2"/><circle cx="' + x1 + '" cy="' + Y(HMM[k]) + '" r="4" style="fill:var(--s1);stroke:var(--panel);stroke-width:2"/>';
+      if (mark) h += '<text x="' + (x0 - 8) + '" y="' + (Y(NONE[k]) + 4) + '" text-anchor="end" class="halo">' + s + "</text>";
+    });
+    h += '<line x1="' + x0 + '" y1="' + Y(a) + '" x2="' + x1 + '" y2="' + Y(b) + '" style="stroke:var(--ink);stroke-width:4;stroke-dasharray:10 5"/>' +
+      '<text x="' + (W / 2) + '" y="' + (m.t - 14) + '" text-anchor="middle" class="k">Down on 10 of 10 seeds; mean change −170.1</text>';
+    ssvg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    ssvg.innerHTML = h;
+    ssvg.onpointermove = (ev) => {
+      const r = ssvg.getBoundingClientRect(), py = ev.clientY - r.top, px = ev.clientX - r.left;
+      let best = 0, bd = 1e9;
+      SEEDS.forEach((s, k) => { const yy = Y(NONE[k]) + (Y(HMM[k]) - Y(NONE[k])) * Math.min(1, Math.max(0, (px - x0) / (x1 - x0))); const d = Math.abs(yy - py); if (d < bd) { bd = d; best = k; } });
+      stip.innerHTML = "<b>Seed " + SEEDS[best] + "</b><div>" + NONE[best] + " → " + HMM[best] + " (" + DIFF[best] + ")</div>";
+      stip.style.display = "block";
+      stip.style.left = Math.min(W - stip.offsetWidth, px + 12) + "px";
+      stip.style.top = Math.max(0, py - stip.offsetHeight - 8) + "px";
+    };
+    ssvg.onpointerleave = () => { stip.style.display = "none"; };
+  });
+
+  /* tick dots for the unit picture (a fixed sample, not data) */
+  let dots = "";
+  for (let r = 0; r < 9; r++) for (let c = 0; c < 15; c++) dots += '<rect x="' + (22 + c * 15.5) + '" y="' + (60 + r * 19) + '" width="11" height="11" rx="2" style="fill:var(--m3);opacity:' + (0.35 + 0.5 * ((r * 7 + c * 3) % 5) / 4).toFixed(2) + '"/>';
+  document.getElementById("tickdots").innerHTML = dots;
+
+  /* bootstrap */
+  let seed = 1;
+  const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  let boots = [];
+  function resample() {
+    boots = [];
+    for (let b = 0; b < 10000; b++) { let s = 0; for (let j = 0; j < 10; j++) s += DIFF[Math.floor(rnd() * 10)]; boots.push(s / 10); }
+    boots.sort((x, y) => x - y);
+    const q = (p) => { const pos = (boots.length - 1) * p, lo = Math.floor(pos), hi = Math.ceil(pos); return boots[lo] + (boots[hi] - boots[lo]) * (pos - lo); };
+    boots.lo = q(0.025); boots.hi = q(0.975);
+    $("myCI").textContent = "[" + boots.lo.toFixed(1) + ", " + boots.hi.toFixed(1) + "]";
+    EX.redraw();
+  }
+  const hist = $("hist");
+  const hsvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  hsvg.setAttribute("role", "img");
+  hsvg.setAttribute("aria-label", "Histogram of 10,000 bootstrap means of the ten differences");
+  hist.appendChild(hsvg);
+  EX.fig(hist, (W, H) => {
+    if (!boots.length) return;
+    const m = { l: 16, r: 16, t: 24, b: 40 };
+    const lo = -260, hi = -100, nb = 40, bw = (hi - lo) / nb;
+    const counts = new Array(nb).fill(0);
+    for (const v of boots) { const k = Math.floor((v - lo) / bw); if (k >= 0 && k < nb) counts[k]++; }
+    const cmax = Math.max(...counts);
+    const X = (v) => m.l + (v - lo) / (hi - lo) * (W - m.l - m.r);
+    const ih = H - m.t - m.b;
+    let h = '<rect x="' + X(boots.lo) + '" y="' + m.t + '" width="' + (X(boots.hi) - X(boots.lo)) + '" height="' + ih + '" style="fill:var(--tape);opacity:.28"/>';
+    counts.forEach((c, k) => {
+      const hh = ih * c / cmax;
+      h += '<rect x="' + (X(lo + k * bw) + 1) + '" y="' + (m.t + ih - hh) + '" width="' + Math.max(1, X(lo + bw) - X(lo) - 2) + '" height="' + hh + '" rx="2" style="fill:var(--s1)"/>';
+    });
+    h += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + (m.t + ih) + '" y2="' + (m.t + ih) + '" style="stroke:var(--axis)"/>';
+    for (const v of [-250, -200, -150, -100]) h += '<text x="' + X(v) + '" y="' + (m.t + ih + 18) + '" text-anchor="middle">' + v + "</text>";
+    h += '<text x="' + (W / 2) + '" y="' + (H - 4) + '" text-anchor="middle">mean of one resample (change in blocked entries)</text>';
+    const mu = mean(DIFF);
+    h += '<line x1="' + X(mu) + '" x2="' + X(mu) + '" y1="' + (m.t - 6) + '" y2="' + (m.t + ih) + '" style="stroke:var(--ink);stroke-width:2"/><text x="' + X(mu) + '" y="' + (m.t - 10) + '" text-anchor="middle" class="k">observed mean −170.1</text>';
+    hsvg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    hsvg.innerHTML = h;
+  });
+  $("again").addEventListener("click", () => { seed = (seed + 7919) % 2147483646 + 1; resample(); });
+  resample();
+
+  /* sign test */
+  const choose = (n, k) => { let r = 1; for (let j = 1; j <= k; j++) r = r * (n - k + j) / j; return r; };
+  let n = 10, k = 10;
+  const sign = $("sign");
+  const gsvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  gsvg.setAttribute("role", "img");
+  sign.appendChild(gsvg);
+  const pval = () => { const lo = Math.min(k, n - k); let s = 0; for (let j = 0; j <= lo; j++) s += choose(n, j); return Math.min(1, 2 * s / Math.pow(2, n)); };
+  /* four decimals, trailing zeros removed: 0.0625, 0.002, 0.0004, 0.0026 as in the paper */
+  const fmtp = (p) => p < 0.00005 ? "< 0.0001" : String(Number(p.toFixed(4)));
+  function upd() {
+    $("snv").textContent = n; $("skv").textContent = k;
+    $("sk").max = String(n); $("sk").value = String(k);
+    $("sn").value = String(n);
+    const p = pval();
+    $("pv").textContent = fmtp(p);
+    gsvg.setAttribute("aria-label", "Binomial distribution for " + n + " seeds; " + k + " point the same way; two-sided p " + $("pv").textContent);
+    EX.redraw();
+  }
+  EX.fig(sign, (W, H) => {
+    const m = { l: 10, r: 10, t: 10, b: 30 };
+    const probs = []; for (let j = 0; j <= n; j++) probs.push(choose(n, j) / Math.pow(2, n));
+    const pm = Math.max(...probs), lo = Math.min(k, n - k), hiK = Math.max(k, n - k);
+    const bw = (W - m.l - m.r) / (n + 1), ih = H - m.t - m.b;
+    let h = "";
+    probs.forEach((p, j) => {
+      const hh = ih * p / pm, x = m.l + j * bw;
+      const ext = j <= lo || j >= hiK;
+      h += '<rect x="' + (x + 2) + '" y="' + (m.t + ih - hh) + '" width="' + Math.max(1, bw - 4) + '" height="' + Math.max(0.5, hh) + '" rx="2" style="fill:var(' + (ext ? "--block" : "--grid") + ')"><title>' + j + " of " + n + " moved one way: chance " + p.toFixed(4) + "</title></rect>";
+      if (bw >= 16 || j % 5 === 0) h += '<text x="' + (x + bw / 2) + '" y="' + (H - 10) + '" text-anchor="middle">' + j + "</text>";
+    });
+    gsvg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    gsvg.innerHTML = h;
+  });
+  $("sn").addEventListener("input", (e) => { n = Number(e.target.value); k = Math.min(k, n); upd(); });
+  $("sk").addEventListener("input", (e) => { k = Number(e.target.value); upd(); });
+  document.querySelectorAll("[data-n]").forEach((b) => b.addEventListener("click", () => { n = Number(b.dataset.n); k = Number(b.dataset.k); upd(); }));
+  upd();
+
+  /* E9 status grid (episodes.csv): counts of complete, 1-3 open, 19-33 open per map and load */
+  const groups = [
+    { x: 112, y: 62, n: [20, 10, 0], lines: ["20 complete", "10 with 2–3 open"] },
+    { x: 300, y: 62, n: [17, 13, 0], lines: ["17 complete", "13 with 1–3 open"] },
+    { x: 112, y: 222, n: [0, 0, 30], lines: ["30 with 20–31 open"] },
+    { x: 300, y: 222, n: [0, 0, 30], lines: ["30 with 19–33 open"] }
+  ];
+  const fills = ["--free", "--cong", "--block"];
+  let g = "";
+  for (const gr of groups) {
+    let j = 0;
+    gr.n.forEach((count, s) => {
+      for (let i = 0; i < count; i++, j++) {
+        g += '<rect x="' + (gr.x + (j % 6) * 22) + '" y="' + (gr.y + Math.floor(j / 6) * 22) + '" width="18" height="18" rx="3" style="fill:var(' + fills[s] + ')"/>';
+      }
+    });
+    gr.lines.forEach((t, i) => { g += '<text x="' + (gr.x + 64) + '" y="' + (gr.y + 124 + i * 17) + '" text-anchor="middle" style="font-size:15px">' + t + "</text>"; });
+  }
+  document.getElementById("e9grid").innerHTML = g;
+
+  /* budget bars */
+  EX.bars($("budget"), [
+    { label: "M1 (E1–E3)", v: 21.9, c: "--m1" },
+    { label: "M2 (E4–E5)", v: 172.5, c: "--m2" },
+    { label: "M3 (E6–E8)", v: 93.7, c: "--m3" },
+    { label: "E9 system", v: 64.6, c: "--ink2" },
+    { label: "All four", v: 352.7, c: "--ink" },
+    { label: "Plan (12 h)", v: 720, c: "--axis" }
+  ], { max: 720, fmt: (v) => v + " min" });
+}
+</script>
+</body>
+</html>

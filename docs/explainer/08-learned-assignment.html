@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M2 learned assignment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="assets/explainer.css">
+<style>
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.controls .lab{font-size:15px;color:var(--ink2);margin:0 4px 0 6px}
+.controls .lab:first-child{margin-left:0}
+.loop{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr) 44px minmax(0,1fr) 44px minmax(0,1fr);grid-template-rows:auto 48px auto;gap:0}
+.loop .stage{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;transition:opacity .25s ease}
+.loop .stage h3{margin:0 0 6px;font-size:21px;display:flex;align-items:center;gap:8px}
+.loop .stage h3 i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--tape);color:var(--tape-ink);display:grid;place-items:center;font-size:15px;flex:none}
+.loop .stage p{font-size:15px;line-height:1.4;margin:0 0 8px}
+.loop .stage .mini{font-family:"SFMono-Regular",Menlo,Consolas,monospace;font-size:13px;line-height:1.5;background:var(--floor);border-radius:6px;padding:6px 8px;overflow-x:auto;white-space:pre;margin:0}
+.loop .stage.off{opacity:.35}
+.loop .stage.hot{box-shadow:0 0 0 3px var(--tape)}
+.loop .arr{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:var(--ink2);line-height:1.2}
+.loop .arr svg{width:30px;height:14px;flex:none}
+.loop .arr.d svg{transform:rotate(90deg)}
+.loop .arr.l svg{transform:rotate(180deg)}
+.loop .arr.u svg{transform:rotate(-90deg)}
+#s1{grid-area:1/1}#a1{grid-area:1/2}#s2{grid-area:1/3}#a2{grid-area:1/4}#s3{grid-area:1/5}#a3{grid-area:1/6}#s4{grid-area:1/7}
+#a4{grid-area:2/7}#s5{grid-area:3/7}#a5{grid-area:3/6}#s6{grid-area:3/5}#a6{grid-area:3/4}#s7{grid-area:3/3}#a7{grid-area:3/2}#s8{grid-area:3/1}#a8{grid-area:2/1}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chips span{font-size:13px;padding:1px 7px;border-radius:999px;background:var(--floor);white-space:nowrap}
+.chips span.no{text-decoration:line-through;color:var(--ink2)}
+#loopNote{margin-top:12px}
+.qt td,.qt th{text-align:right;white-space:nowrap}
+.qt td:first-child,.qt th:first-child{text-align:left}
+.qt td.sel{background:color-mix(in srgb,var(--tape) 30%,transparent);font-weight:600}
+.qt td.best{box-shadow:inset 0 0 0 2px var(--m2);font-weight:600}
+.qt td.mask{color:var(--ink2)}
+.math{font-family:"SFMono-Regular",Menlo,Consolas,monospace;font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;white-space:pre;overflow-x:auto;margin:10px 0}
+#discount{min-height:240px}
+#waits{min-height:280px}
+.netfig,.replayfig{max-width:520px;margin:0 auto}
+.bias td.r{font-variant-numeric:tabular-nums}
+.mark{display:inline-block;font-size:12px;font-weight:600;padding:0 6px;border-radius:999px;margin-left:4px;white-space:nowrap}
+.mark.dqn{background:var(--s2);color:#fff}
+.mark.ddqn{background:var(--s3);color:#0b0b0b}
+.out{font-size:16px;margin-top:8px}
+@media(max-width:900px){
+  .loop{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
+  .loop>*{grid-area:auto!important}
+  .loop .arr{height:38px}
+  .loop .arr svg{transform:rotate(90deg)!important}
+}
+</style>
+</head>
+<body data-step="8">
+<header class="top">
+  <a class="home" href="index.html" aria-label="Overview of all steps"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="22" height="20" rx="5" style="fill:var(--rack)"/><rect x="9" y="10" width="14" height="7" rx="2" style="fill:var(--tape)"/><circle cx="11" cy="21.5" r="1.8" style="fill:#fff"/><circle cx="21" cy="21.5" r="1.8" style="fill:#fff"/></svg><span>Warehouse robots, step by step</span></a>
+  <nav class="strip" aria-label="All steps"></nav>
+</header>
+<main>
+<section class="hero band"><div class="wrap">
+  <div class="station" aria-hidden="true">8</div>
+  <div>
+    <h1>M2 learns a score for each choice, from reward alone</h1>
+    <p class="lede">Step 7 used fixed rules. Here, three learners try to find a better rule by trial and error: tabular Q-learning, a deep Q-network (DQN) and Double DQN. Each one learns a Q-value, a score for one action in one situation. Then it takes the legal action with the highest score.</p>
+    <ul class="facts">
+      <li><b>Owner</b>Soham Bagayatkar (M2)</li>
+      <li><b>Code</b>assignment/dqn.py</li>
+      <li><b>Training</b>1,000 episodes × 3 seeds</li>
+      <li><b>Result</b>did not beat greedy (step 14)</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="pic" aria-label="The DQN learning loop">
+<figure>
+  <div class="controls" role="group" aria-label="Choose what the loop shows">
+    <span class="lab">Show</span>
+    <button class="btn" type="button" data-mode="train" aria-pressed="true">Training</button>
+    <button class="btn" type="button" data-mode="eval" aria-pressed="false">Evaluation</button>
+    <span class="lab">Target</span>
+    <button class="btn" type="button" data-tgt="dqn" aria-pressed="true">DQN</button>
+    <button class="btn" type="button" data-tgt="ddqn" aria-pressed="false">Double DQN</button>
+  </div>
+  <div class="loop" id="loop">
+    <div class="stage" id="s1"><h3><i>1</i>Observe</h3><p>M2 turns the situation <b>o</b> into numbers: 7 about the whole system, and 3 for each candidate robot.</p><div class="chips" aria-label="Legal actions in this example"><span>Assign R2</span><span>Assign R1</span><span>Assign R3</span><span>Wait</span><span class="no">R0 busy</span></div></div>
+    <div class="arr" id="a1"><svg viewBox="0 0 30 14" aria-hidden="true"><path d="M1 7h20" style="stroke:var(--ink2);stroke-width:2"/><path d="M20 1l9 6-9 6z" style="fill:var(--ink2)"/></svg></div>
+    <div class="stage" id="s2"><h3><i>2</i>Score</h3><p>The online network <b>θ</b> gives each legal action a Q-value. Illegal actions get no score.</p><p class="mini">Q(o, R2)  Q(o, R1)
+Q(o, R3)  Q(o, Wait)</p></div>
+    <div class="arr" id="a2"><svg viewBox="0 0 30 14" aria-hidden="true"><path d="M1 7h20" style="stroke:var(--ink2);stroke-width:2"/><path d="M20 1l9 6-9 6z" style="fill:var(--ink2)"/></svg></div>
+    <div class="stage" id="s3"><h3><i>3</i>Choose</h3><p id="chooseText">With probability ε, take a random legal action. Otherwise take the top score.</p><p class="mini" id="chooseMini">ε: 1 → 0.05 over
+350,000 decisions</p></div>
+    <div class="arr" id="a3"><svg viewBox="0 0 30 14" aria-hidden="true"><path d="M1 7h20" style="stroke:var(--ink2);stroke-width:2"/><path d="M20 1l9 6-9 6z" style="fill:var(--ink2)"/></svg></div>
+    <div class="stage" id="s4"><h3><i>4</i>Run one tick</h3><p>The shared simulator applies the action. M1 senses and M3 moves the robots.</p><p class="mini">reward r = −U
+next situation o′</p></div>
+    <div class="arr d" id="a4"><svg viewBox="0 0 30 14" aria-hidden="true"><path d="M1 7h20" style="stroke:var(--ink2);stroke-width:2"/><path d="M20 1l9 6-9 6z" style="fill:var(--ink2)"/></svg><span>save it</span></div>
+    <div class="stage" id="s5"><h3><i>5</i>Store</h3><p>Replay memory keeps the newest 10,000 transitions.</p><p class="mini">(o, a, r, o′,
+ legal actions of o′)</p></div>
+    <div class="arr l" id="a5"><svg viewBox="0 0 30 14" aria-hidden="true"><path d="M1 7h20" style="stroke:var(--ink2);stroke-width:2"/><path d="M20 1l9 6-9 6z" style="fill:var(--ink2)"/></svg></div>
+    <div class="stage" id="s6"><h3><i>6</i>Sample</h3><p>Take 32 transitions at random from the memory, old and new.</p><p class="mini">minibatch = 32</p></div>
+    <div class="arr l" id="a6"><svg viewBox="0 0 30 14" aria-hidden="true"><path d="M1 7h20" style="stroke:var(--ink2);stroke-width:2"/><path d="M20 1l9 6-9 6z" style="fill:var(--ink2)"/></svg></div>
+    <div class="stage" id="s7"><h3><i>7</i>Target</h3><p id="tgtText">The target network θ⁻ picks the best legal next action and scores it.</p><p class="mini" id="tgtMini">y = r + γ · max Q_θ⁻(o′, a′)</p></div>
+    <div class="arr l" id="a7"><svg viewBox="0 0 30 14" aria-hidden="true"><path d="M1 7h20" style="stroke:var(--ink2);stroke-width:2"/><path d="M20 1l9 6-9 6z" style="fill:var(--ink2)"/></svg></div>
+    <div class="stage" id="s8"><h3><i>8</i>Update</h3><p>Adam moves Q_θ(o, a) toward y. Every 100 updates, θ is copied into θ⁻.</p><p class="mini">loss = (y − Q_θ(o, a))²</p></div>
+    <div class="arr u" id="a8"><svg viewBox="0 0 30 14" aria-hidden="true"><path d="M1 7h20" style="stroke:var(--ink2);stroke-width:2"/><path d="M20 1l9 6-9 6z" style="fill:var(--ink2)"/></svg><span>next tick</span></div>
+  </div>
+  <p class="note" id="loopNote" aria-live="polite"></p>
+  <figcaption>One tick of DQN training. Boxes 1 to 4 act on the current tick. Boxes 5 to 8 learn from 32 earlier ticks. The candidate list repeats the demo decision of step 7. Use the buttons to compare training with evaluation, and DQN with Double DQN.</figcaption>
+</figure>
+</section>
+
+<section class="sec"><div class="wrap two">
+  <div>
+    <h2>A Q-value scores one action in one situation</h2>
+    <p>The learners treat assignment as a Markov decision process (MDP). An MDP has four parts:</p>
+    <ul>
+      <li>a situation <b>o</b>, the observation;</li>
+      <li>a list of legal actions <b>A(o)</b>;</li>
+      <li>a reward <b>r</b> after each action;</li>
+      <li>the next situation <b>o′</b>.</li>
+    </ul>
+    <p>The Q-value <b>Q(o, a)</b> estimates the total future reward after action a in situation o, if M2 also acts well later. Higher is better. All rewards here are negative (step 7), so a good Q-value is a small negative number.</p>
+    <p>A reward far ahead counts less. Each tick of delay multiplies it by the discount <b>γ</b>. DQN and Double DQN use γ = 0.99. Tabular Q-learning uses γ = 0.95.</p>
+    <p class="note warn"><b>Only an approximation.</b> The simulator has hidden parts, such as the true congestion. So the observation is not a complete MDP state. The paper uses value learning as an approximate controller. It does not claim that the learners converge.</p>
+  </div>
+  <figure>
+    <div class="fig" id="discount"></div>
+    <figcaption>Computed on this page: the weight γ<sup>k</sup> of a reward k ticks ahead. With γ = 0.99, a reward 100 ticks ahead keeps 37% of its weight. With γ = 0.95, it keeps less than 1%.</figcaption>
+  </figure>
+</div></section>
+
+<section class="sec alt"><div class="wrap two">
+  <div>
+    <h2>Tabular Q-learning keeps one number in each box</h2>
+    <p>Tabular Q-learning puts each situation into a box, or bin. It stores one Q-value for each pair of box and action. Every value starts at 0.</p>
+    <p>A situation box holds seven whole numbers. Four are counts: queued tasks, unfinished tasks, idle robots and busy robots. The others are the time phase in tenths of the horizon, the mean task age, and the mean risk in tenths. Large values are capped.</p>
+    <p>An assignment action holds the robot ID, its pickup distance, its summed risk in quarters and its idle time. Wait is one more action.</p>
+    <div class="eq">Q(o,a) ← Q(o,a)
+         + η · [ r + γ · max Q(o′,a′) − Q(o,a) ]
+(the max is over the legal actions a′ in A(o′))</div>
+    <ul>
+      <li><b>η = 0.1</b> is the learning rate. Each update closes 10% of the gap.</li>
+      <li>The part in brackets is the <b>temporal-difference (TD) error</b>: the target minus the old value.</li>
+      <li>The max uses only the legal actions of o′.</li>
+      <li>Exploration ε falls on a geometric curve from 1 to 0.05.</li>
+    </ul>
+  </div>
+  <figure>
+    <div class="scroll"><table class="qt" aria-label="A small Q-table with one update">
+      <thead><tr><th>Box</th><th>Assign R1</th><th>Assign R2</th><th>Assign R3</th><th>Wait</th></tr></thead>
+      <tbody>
+        <tr><td>o (now)</td><td>−41.20</td><td class="sel" id="qCell">−40.00</td><td>−44.50</td><td>−46.00</td></tr>
+        <tr><td>o′ (next)</td><td class="best">−38.00</td><td>−39.50</td><td class="mask"><s>−30.00</s> busy</td><td>−42.00</td></tr>
+      </tbody>
+    </table></div>
+    <div class="math" id="tdMath" aria-live="polite"></div>
+    <div class="row">
+      <button class="btn" type="button" id="tdStep">Apply one update</button>
+      <button class="btn" type="button" id="tdReset">Reset</button>
+    </div>
+    <figcaption>Made-up numbers. M2 took <b>Assign R2</b> in box o (yellow) and got r = −3. In box o′, robot 3 is busy, so its stored −30.00 is not legal and the max ignores it. The best legal value is −38.00 (outlined). Here the next box does not change, so repeated updates approach the target.</figcaption>
+  </figure>
+</div></section>
+
+<section class="sec"><div class="wrap two">
+  <div>
+    <h2>DQN puts a small network in place of the table</h2>
+    <p>A table learns a box only when it visits that box. A deep Q-network (DQN) uses a neural network instead. Similar situations then get similar scores, also when one of them is new.</p>
+    <p>For each candidate robot, the network reads 10 numbers. Seven describe the whole system:</p>
+    <div class="eq">1  tick / horizon, clipped to 0…2
+2  ln(1 + queue length) / n
+3  ln(1 + unfinished tasks) / n
+4  idle robots / k
+5  busy robots / k
+6  age / (age + horizon)
+7  mean risk
+   k = robots, n = max(1, ln(11 + k))</div>
+    <p>Three describe the candidate:</p>
+    <div class="eq">d / (d + 20)    R / (d + 1)    τ / (τ + 10)</div>
+    <p>Here d is the pickup distance, R the summed risk on the pickup path and τ the idle time. Each fraction stays between 0 and 1, so no input is very large.</p>
+    <p>One network with 32 hidden ReLU units scores every candidate, with the same weights. A ReLU unit gives out its input when the input is positive, and 0 when it is not. A second network of the same size scores Wait from the 7 global numbers.</p>
+  </div>
+  <div>
+    <figure class="netfig">
+      <svg class="draw" viewBox="0 0 460 330" role="img" aria-label="Candidate network: 7 global and 3 candidate inputs, 32 hidden ReLU units, one output Q of o and assign i; a second network scores Wait">
+        <g id="netLines"></g>
+        <g id="netNodes"></g>
+        <text x="92" y="18" text-anchor="middle" style="font-size:15px;font-weight:600">Inputs</text>
+        <text x="230" y="18" text-anchor="middle" style="font-size:15px;font-weight:600">32 ReLU units</text>
+        <text x="316" y="18" text-anchor="middle" style="font-size:15px;font-weight:600">Output</text>
+        <text x="74" y="117" text-anchor="end" style="font-size:14px">7 global</text>
+        <text x="74" y="253" text-anchor="end" style="font-size:14px">3 candidate</text>
+        <text x="336" y="154" style="font-size:15px;font-weight:600">Q(o, assign i)</text>
+        <text x="336" y="174" style="font-size:13px;fill:var(--ink2)">one per candidate,</text>
+        <text x="336" y="190" style="font-size:13px;fill:var(--ink2)">same weights</text>
+        <rect x="10" y="286" width="440" height="36" rx="8" style="fill:var(--floor)"/>
+        <text x="230" y="309" text-anchor="middle" style="font-size:14px">Wait network: 7 global → 32 ReLU → Q(o, Wait)</text>
+      </svg>
+      <figcaption>The candidate network. Only 8 of the 32 hidden units are drawn.</figcaption>
+    </figure>
+    <h3>The candidate numbers for the demo decision</h3>
+    <div class="scroll"><table aria-label="Candidate features for the demo decision at tick 2">
+      <thead><tr><th>Robot</th><th class="r">d</th><th class="r">R</th><th class="r">τ</th><th class="r">d/(d+20)</th><th class="r">R/(d+1)</th><th class="r">τ/(τ+10)</th></tr></thead>
+      <tbody id="featBody"></tbody>
+    </table></div>
+    <p class="cap">Computed on this page from the saved decision at tick 2 (step 7). On the large proposal maps, distances are long, so d/(d+20) bunches near 1: d = 60 gives 0.75 and d = 80 gives 0.80. The paper names this as one possible reason for weak transfer.</p>
+  </div>
+</div></section>
+
+<section class="sec alt"><div class="wrap two">
+  <div>
+    <h2>Replay memory and a target network keep the aim steady</h2>
+    <p>Two methods make DQN more stable.</p>
+    <p><b>Replay memory.</b> Ticks that follow each other look very similar. If the network learned from them in order, it would chase the latest pattern. So DQN keeps the newest 10,000 transitions. Each update uses 32 of them, drawn at random.</p>
+    <p><b>Target network.</b> The target y uses the network’s own scores. If those scores change at every update, the aim moves too. So DQN keeps a delayed copy θ⁻ for the targets. Every 100 updates, it copies the online weights θ into θ⁻.</p>
+    <div class="eq">y    = r + γ · max Q_θ⁻(o′, a′),  a′ in A(o′)
+loss = (y − Q_θ(o, a))²</div>
+    <p>Adam is the method that changes θ to lower the loss. Its learning rate is 0.001.</p>
+    <p>At a true end, with all tasks done, there is no next situation, and y = r. A cut at the time horizon keeps the γ term, because the work would go on.</p>
+  </div>
+  <figure class="replayfig">
+    <svg class="draw" viewBox="0 0 460 360" role="img" aria-label="Replay memory with 32 random picks feeding the online network and the target network; the online network is copied to the target network every 100 updates">
+      <defs><marker id="ra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--ink2)"/></marker></defs>
+      <text x="10" y="20" style="font-size:15px;font-weight:600">Replay memory: newest 10,000</text>
+      <rect x="10" y="30" width="440" height="56" rx="6" style="fill:var(--rack)"/>
+      <g id="slots"></g>
+      <text x="10" y="106" style="font-size:14px;fill:var(--ink2)">oldest</text>
+      <text x="450" y="106" text-anchor="end" style="font-size:14px;fill:var(--ink2)">newest</text>
+      <g style="fill:none;stroke:var(--ink2);stroke-width:1.6">
+        <path d="M120 88 C140 120 190 128 210 140" marker-end="url(#ra)"/>
+        <path d="M330 88 C310 120 270 128 250 140" marker-end="url(#ra)"/>
+      </g>
+      <rect x="150" y="142" width="160" height="40" rx="8" style="fill:var(--tape)"/>
+      <text x="230" y="168" text-anchor="middle" style="font-size:15px;font-weight:600;fill:var(--tape-ink)">32 at random</text>
+      <g style="fill:none;stroke:var(--ink2);stroke-width:1.6">
+        <path d="M190 184 L110 228" marker-end="url(#ra)"/>
+        <path d="M270 184 L350 228" marker-end="url(#ra)"/>
+      </g>
+      <rect x="10" y="230" width="190" height="64" rx="10" style="fill:var(--panel);stroke:var(--m2);stroke-width:2"/>
+      <text x="105" y="256" text-anchor="middle" style="font-size:15px;font-weight:600">Online network θ</text>
+      <text x="105" y="280" text-anchor="middle" style="font-size:14px">Q_θ(o, a)</text>
+      <rect x="260" y="230" width="190" height="64" rx="10" style="fill:var(--panel);stroke:var(--ink2);stroke-width:2;stroke-dasharray:6 4"/>
+      <text x="355" y="256" text-anchor="middle" style="font-size:15px;font-weight:600">Target network θ⁻</text>
+      <text x="355" y="280" text-anchor="middle" style="font-size:14px">gives y</text>
+      <path d="M200 262 L258 262" style="fill:none;stroke:var(--ink2);stroke-width:1.6;stroke-dasharray:5 4" marker-end="url(#ra)"/>
+      <text x="230" y="318" text-anchor="middle" style="font-size:14px">copy θ → θ⁻ every 100 updates</text>
+      <text x="230" y="346" text-anchor="middle" style="font-size:14px;fill:var(--ink2)">Adam lowers (y − Q_θ)² by changing θ only</text>
+    </svg>
+    <figcaption>The yellow slots show one random draw. The drawing has 40 slots; the real memory has 10,000.</figcaption>
+  </figure>
+</div></section>
+
+<section class="sec"><div class="wrap two even">
+  <div>
+    <h2>Double DQN changes one line</h2>
+    <p>Each score has some error. A max over scores with error is too high on average, because an error that lifts one score also makes it win the max. This is called <b>maximization bias</b>.</p>
+    <p>DQN uses the target network both to pick the best next action and to score it. Double DQN splits the two jobs:</p>
+    <div class="eq">a* = argmax Q_θ(o′, a′)    (online network picks)
+y  = r + γ · Q_θ⁻(o′, a*)  (target network scores)</div>
+    <p>The two networks make different errors. A score that is high by luck in one network is often not high in the other.</p>
+    <p>Double DQN removes part of the bias. It does not promise a better policy. In this project it did not give one.</p>
+  </div>
+  <figure>
+    <h3 style="margin-top:0">Try it with made-up numbers</h3>
+    <p class="cap" style="margin-top:0">Three legal next actions. The true value of each one is −40. Each network sees it with a random error (standard deviation 2).</p>
+    <div class="scroll"><table class="bias" aria-label="Online and target scores for three next actions">
+      <thead><tr><th>Next action</th><th class="r">Online Q_θ</th><th class="r">Target Q_θ⁻</th><th>Used by</th></tr></thead>
+      <tbody id="biasBody"></tbody>
+    </table></div>
+    <p class="out" id="biasOut" aria-live="polite"></p>
+    <div class="row">
+      <button class="btn" type="button" id="biasOne">New random errors</button>
+      <button class="btn" type="button" id="biasMany">Repeat 1,000 times</button>
+    </div>
+    <p class="out" id="biasAvg" aria-live="polite"></p>
+  </figure>
+</div></section>
+
+<section class="sec alt"><div class="wrap two wide">
+  <div>
+    <h2>How the learners were trained and chosen</h2>
+    <ul>
+      <li><b>World:</b> a 6 × 6 map with a central 2 × 2 block of shelves and 4 robots. It is the full shared simulator, with sparse HMM sensing, hidden delays and rolling WHCA* routing (step 10).</li>
+      <li><b>Runs:</b> 1,000 episodes for each learner and each of 3 training seeds, so 9 runs. Each episode has 700 ticks. The load alternates between 0.08 and 0.22 tasks per tick.</li>
+      <li><b>Exploration:</b> for DQN and Double DQN, ε falls in a straight line from 1 to 0.05 over the first 350,000 decisions. That is half of the 700,000 decisions in a run.</li>
+      <li><b>Validation:</b> every 50 episodes, the learner plays 5 separate validation seeds at both loads, with no exploration and no updates. That gives 20 checkpoints per run. M2 keeps the best one.</li>
+    </ul>
+    <h3>What happened</h3>
+    <p>All 9 runs finished. Both neural learners first learned to wait. At episode 50, they waited in about 91.5% of the decisions where an assignment was possible. By episode 1,000, the rate was 0.43% for DQN and 0% for Double DQN.</p>
+    <p>Progress was not steady. The kept checkpoints came from episodes 300 to 1,000. The final checkpoints scored 202 to 302 reward units below the kept ones.</p>
+    <p>On held-out seeds at heavy load, DQN and Double DQN had lower throughput and larger backlog than both greedy rules, on all three maps. <a href="14-results-m2.html">Step 14</a> shows the numbers.</p>
+  </div>
+  <figure>
+    <div class="fig" id="waits"></div>
+    <figcaption>E4: the share of assignable decisions in which each learner chose Wait, at each validation checkpoint. Lines are the mean of the 3 training seeds. Bands span their minimum and maximum; they are not confidence intervals.</figcaption>
+    <h3>Three possible reasons, not tested one by one</h3>
+    <ol class="steps">
+      <li>The reward charges all unfinished work on every tick. One assignment changes the total only a little, compared with the noise from arrivals and congestion.</li>
+      <li>The budget is small: 1,000 episodes with 4 robots on a 6 × 6 map. The kept policies still differ between training seeds.</li>
+      <li>On the large maps, d/(d+20) bunches near 1. But DQN also lost on its own small map, so transfer is not the only cause.</li>
+    </ol>
+  </figure>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <h2>Where this lives in the code</h2>
+  <ul class="code">
+    <li><code>src/mapf_warehouse/assignment/q_learning.py</code><span><code>TabularQLearning</code>: situation and action boxes, masked ε-greedy choice and the update.</span></li>
+    <li><code>src/mapf_warehouse/assignment/dqn.py</code><span><code>encode_global</code>, <code>encode_candidate</code>, <code>ReplayBuffer</code> and <code>DQNAgent</code>: two 32-unit networks, masked targets, target copy every 100 updates.</span></li>
+    <li><code>src/mapf_warehouse/assignment/double_dqn.py</code><span><code>DoubleDQNAgent</code>: DQN with the Double DQN target switched on.</span></li>
+    <li><code>src/mapf_warehouse/experiments/m2_train.py</code><span>E4 training: <code>make_learner</code> sets exploration over half of the training decisions; validation keeps the best checkpoint.</span></li>
+    <li><code>configs/experiments/m2_study.json</code><span>Seeds, loads, 1,000 episodes and validation every 50 episodes.</span></li>
+  </ul>
+</div></section>
+
+<section class="sec alt quiz"><div class="wrap">
+  <h2>Check yourself</h2>
+  <details><summary>Can the learner pick a busy robot when it explores?</summary><p>No. A random choice comes only from the legal actions. The max in the target also uses only the legal actions of the next situation.</p></details>
+  <details><summary>Why does DQN keep a second, delayed network?</summary><p>The target uses the network’s own scores. The delayed copy keeps the target still for 100 updates, so the online network has a fixed aim.</p></details>
+  <details><summary>What is the one difference between DQN and Double DQN?</summary><p>How the target picks the next action. In DQN, the target network picks it and scores it. In Double DQN, the online network picks it and the target network scores it.</p></details>
+  <details><summary>On the validation seeds, DQN scored above risk-aware greedy. Is that a win?</summary><p>No. The kept checkpoint was the best of 20 on those same seeds, so selection helped it (−2,642.2 against −2,663.0). On held-out seeds, the margin did not carry over.</p></details>
+</div></section>
+
+<section class="sec"><div class="wrap"><nav id="pager" class="pager" aria-label="Previous and next step"></nav></div></section>
+</main>
+<footer class="foot"><p>Sources: <code>paper/main.tex</code> (M2 section, Algorithm 2, E4 and E5), <code>src/mapf_warehouse/assignment/</code>, <code>src/mapf_warehouse/experiments/m2_train.py</code>, <code>configs/experiments/m2_study.json</code>. The wait-rate curves are the E4 checkpoint records in <code>assets/data.js</code>. The candidate numbers come from the saved demo run in <code>assets/demo-trace.js</code>. The Q-table and the noise example use made-up numbers.</p></footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/demo-trace.js"></script>
+<script src="assets/explainer.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+
+  /* ---------- the loop: training or evaluation, DQN or Double DQN ---------- */
+  let mode = "train", tgt = "dqn";
+  function renderLoop() {
+    document.querySelectorAll("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+    document.querySelectorAll("[data-tgt]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tgt === tgt)));
+    const evalMode = mode === "eval";
+    ["s5", "s6", "s7", "s8"].forEach((id) => $(id).classList.toggle("off", evalMode));
+    $("s7").classList.toggle("hot", !evalMode && tgt === "ddqn");
+    $("chooseText").textContent = evalMode ? "Always take the legal action with the top score. There is no random choice." : "With probability ε, take a random legal action. Otherwise take the top score.";
+    $("chooseMini").textContent = evalMode ? "ε = 0" : "ε: 1 → 0.05 over\n350,000 decisions";
+    if (tgt === "dqn") {
+      $("tgtText").textContent = "The target network θ⁻ picks the best legal next action and also scores it.";
+      $("tgtMini").textContent = "y = r + γ · max Q_θ⁻(o′, a′)";
+    } else {
+      $("tgtText").textContent = "The online network θ picks the best legal next action. The target network θ⁻ scores it.";
+      $("tgtMini").textContent = "a* = argmax Q_θ(o′, a′)\ny  = r + γ · Q_θ⁻(o′, a*)";
+    }
+    $("loopNote").innerHTML = evalMode
+      ? "<b>Evaluation.</b> Only boxes 1 to 4 run. The weights, the replay memory and the exploration schedule do not change. Validation and the held-out tests work like this."
+      : (tgt === "dqn"
+        ? "<b>Training with DQN.</b> All eight boxes run on every tick. Boxes 6 to 8 start when the memory holds 32 transitions. Box 7 uses the target network for both jobs: pick the next action, then score it."
+        : "<b>Training with Double DQN.</b> Only box 7 changes. The online network picks the next action, and the target network gives its score.");
+  }
+  document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => { mode = b.dataset.mode; renderLoop(); }));
+  document.querySelectorAll("[data-tgt]").forEach((b) => b.addEventListener("click", () => { tgt = b.dataset.tgt; renderLoop(); }));
+  renderLoop();
+
+  /* ---------- discount weights ---------- */
+  const ks = [];
+  for (let k = 0; k <= 200; k += 5) ks.push(k);
+  EX.line($("discount"), {
+    x: { min: 0, max: 200, ticks: [0, 25, 50, 75, 100, 125, 150, 175, 200], label: "Ticks ahead (k)" },
+    y: { min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1], fmt: (v) => Math.round(v * 100) + "%" },
+    series: [
+      { name: "γ = 0.99 (DQN, Double DQN)", c: "--ink", pts: ks.map((k) => [k, Math.pow(0.99, k)]) },
+      { name: "γ = 0.95 (tabular Q)", c: "--ink2", dash: true, pts: ks.map((k) => [k, Math.pow(0.95, k)]) }
+    ],
+    label: "Weight of a future reward against ticks ahead, for gamma 0.99 and 0.95",
+    tip: (x, rows) => "<div>" + x + " ticks ahead</div>" + rows.map((r) => "<div><b>" + (100 * r.y).toFixed(1) + "%</b> " + EX.esc(r.s.name) + "</div>").join("")
+  });
+
+  /* ---------- one tabular update, with made-up numbers ---------- */
+  const TD = { q0: -40, r: -3, gamma: 0.95, eta: 0.1, best: -38 };
+  let q = TD.q0, n = 0;
+  const f2 = (v) => (v < 0 ? "−" : "+") + Math.abs(v).toFixed(2);
+  const f2n = (v) => (v < 0 ? "−" : "") + Math.abs(v).toFixed(2);
+  function renderTD() {
+    const target = TD.r + TD.gamma * TD.best, err = target - q, next = q + TD.eta * err;
+    $("qCell").textContent = f2n(q);
+    $("tdMath").textContent =
+      "updates so far: " + n + "\n" +
+      "target   = r + γ · max  = −3 + 0.95 × (−38.00) = " + f2n(target) + "\n" +
+      "TD error = target − Q   = " + f2n(target) + " − (" + f2n(q) + ") = " + f2(err) + "\n" +
+      "new Q    = Q + η · error = " + f2n(q) + " + 0.1 × (" + f2(err) + ") = " + f2n(next);
+  }
+  $("tdStep").addEventListener("click", () => { q = q + TD.eta * (TD.r + TD.gamma * TD.best - q); n++; renderTD(); });
+  $("tdReset").addEventListener("click", () => { q = TD.q0; n = 0; renderTD(); });
+  renderTD();
+
+  /* ---------- candidate features for the demo decision ---------- */
+  const T = window.DEMO_TRACE;
+  const dec = T.frames.find((f) => f.dec.tick === 2 && f.dec.task).dec;
+  $("featBody").innerHTML = dec.cands.map((c) => {
+    const d = c[1], R = c[2], tau = c[3];
+    return "<tr><td>Robot " + c[0].slice(-1) + '</td><td class="r">' + d + '</td><td class="r">' + R.toFixed(3) + '</td><td class="r">' + tau + '</td><td class="r">' +
+      (d / (d + 20)).toFixed(3) + '</td><td class="r">' + (R / (d + 1)).toFixed(3) + '</td><td class="r">' + (tau / (tau + 10)).toFixed(3) + "</td></tr>";
+  }).join("");
+
+  /* ---------- network drawing ---------- */
+  {
+    const inY = Array.from({ length: 10 }, (_, i) => 40 + i * 24 + (i >= 7 ? 16 : 0));
+    const hidY = Array.from({ length: 8 }, (_, j) => 44 + j * 30);
+    const outY = 158;
+    let lines = "", nodes = "";
+    for (const a of inY) for (const b of hidY) lines += '<line x1="92" y1="' + a + '" x2="230" y2="' + b + '" style="stroke:var(--ink2);stroke-width:.7;opacity:.35"/>';
+    for (const b of hidY) lines += '<line x1="230" y1="' + b + '" x2="316" y2="' + outY + '" style="stroke:var(--ink2);stroke-width:1;opacity:.55"/>';
+    inY.forEach((y, i) => { nodes += '<circle cx="92" cy="' + y + '" r="8" style="fill:var(' + (i < 7 ? "--seq2" : "--m2") + ');stroke:var(--panel);stroke-width:2"/>'; });
+    hidY.forEach((y) => { nodes += '<circle cx="230" cy="' + y + '" r="9" style="fill:var(--panel);stroke:var(--ink);stroke-width:1.5"/>'; });
+    nodes += '<text x="230" y="280" text-anchor="middle" style="font-size:16px">⋮</text>';
+    nodes += '<circle cx="316" cy="' + outY + '" r="12" style="fill:var(--tape);stroke:var(--tape-ink);stroke-width:1.5"/>';
+    $("netLines").innerHTML = lines;
+    $("netNodes").innerHTML = nodes;
+  }
+
+  /* ---------- replay slots ---------- */
+  {
+    const picks = new Set([3, 7, 12, 18, 21, 27, 31, 36]);
+    let g = "";
+    for (let i = 0; i < 40; i++) {
+      const x = 16 + i * 10.8;
+      g += '<rect x="' + x.toFixed(1) + '" y="38" width="8" height="40" rx="2" style="fill:' + (picks.has(i) ? "var(--tape)" : "var(--panel)") + ";opacity:" + (picks.has(i) ? 1 : 0.85) + '"/>';
+    }
+    $("slots").innerHTML = g;
+  }
+
+  /* ---------- maximization bias with made-up numbers ---------- */
+  function mulberry32(a) { return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  const rnd = mulberry32(20261204);
+  const gauss = () => { let u = 0; while (u === 0) u = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rnd()); };
+  const NAMES = ["Assign R1", "Assign R2", "Wait"], TRUE = -40, SD = 2;
+  let draw = { on: [-37.2, -41.0, -42.3], tg: [-40.6, -38.4, -41.1] };
+  const argmax = (v) => v.reduce((b, x, i) => (x > v[b] ? i : b), 0);
+  const sgn = (v) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(2);
+  function renderBias() {
+    const iD = argmax(draw.tg), iDD = argmax(draw.on);
+    const vD = draw.tg[iD], vDD = draw.tg[iDD];
+    $("biasBody").innerHTML = NAMES.map((nm, i) => "<tr><td>" + nm + '</td><td class="r">' + f2n(draw.on[i]) + '</td><td class="r">' + f2n(draw.tg[i]) + "</td><td>" +
+      (i === iD ? '<span class="mark dqn">DQN</span>' : "") + (i === iDD ? '<span class="mark ddqn">Double DQN</span>' : "") + "</td></tr>").join("");
+    $("biasOut").innerHTML = "DQN takes the top target score: <b>" + f2n(vD) + "</b>, error " + sgn(vD - TRUE) + ". " +
+      "Double DQN lets the online network pick " + NAMES[iDD] + ", then uses its target score: <b>" + f2n(vDD) + "</b>, error " + sgn(vDD - TRUE) + ".";
+  }
+  const newDraw = () => ({ on: NAMES.map(() => TRUE + SD * gauss()), tg: NAMES.map(() => TRUE + SD * gauss()) });
+  let tally = { n: 0, d: 0, dd: 0 };
+  $("biasOne").addEventListener("click", () => { draw = newDraw(); renderBias(); });
+  $("biasMany").addEventListener("click", () => {
+    for (let k = 0; k < 1000; k++) {
+      const x = newDraw();
+      tally.n++; tally.d += x.tg[argmax(x.tg)] - TRUE; tally.dd += x.tg[argmax(x.on)] - TRUE;
+      draw = x;
+    }
+    renderBias();
+    $("biasAvg").innerHTML = "Mean error over " + tally.n.toLocaleString("en-US") + " draws: DQN <b>" + sgn(tally.d / tally.n) + "</b>, Double DQN <b>" + sgn(tally.dd / tally.n) + "</b>. The DQN target is too high on average; the Double DQN target is close to the truth.";
+  });
+  renderBias();
+
+  /* ---------- E4 wait rates ---------- */
+  const E4 = window.EXPLAINER_DATA.e4;
+  const ser = (key, name, c) => ({
+    name, c,
+    pts: E4.learners[key].map((r) => [r[0], 100 * r[4]]),
+    band: E4.learners[key].map((r) => [r[0], 100 * r[5], 100 * r[6]])
+  });
+  EX.line($("waits"), {
+    x: { min: 0, max: 1000, ticks: [0, 200, 400, 600, 800, 1000], label: "Training episode" },
+    y: { min: 0, max: 100, ticks: [0, 25, 50, 75, 100], fmt: (v) => +v.toFixed(1) + "%" },
+    series: [ser("tabular", "Tabular Q", "--s1"), ser("dqn", "DQN", "--s2"), ser("double_dqn", "Double DQN", "--s3")],
+    label: "Share of assignable decisions where each learner waited, at each validation checkpoint",
+    tip: (x, rows) => "<div>Episode " + x + "</div>" + rows.map((r) => "<div><b>" + r.y.toFixed(2) + "%</b> " + EX.esc(r.s.name) + "</div>").join("")
+  });
+}
+</script>
+</body>
+</html>

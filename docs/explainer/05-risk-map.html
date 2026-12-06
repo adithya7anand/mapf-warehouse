@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Risk map step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="assets/explainer.css">
+<style>
+.mapframe{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px 14px;align-items:center;margin-top:14px}
+.ctl output{font:700 22px/1 "Barlow Condensed",system-ui,sans-serif;white-space:nowrap;min-width:4.5em}
+.ctl .btn{justify-self:start}
+.scale{margin-top:12px;max-width:520px}
+.scale .bar{height:14px;border-radius:4px;background:linear-gradient(90deg,var(--panel),var(--block));border:1px solid var(--line)}
+.scale .ticks{position:relative;height:22px;font-size:14px;color:var(--ink2)}
+.scale .ticks span{position:absolute;top:3px;transform:translateX(-50%);white-space:nowrap}
+.scale .ticks span:first-child{transform:none}
+.scale .ticks span:last-child{transform:translateX(-100%)}
+.tally{font-size:16px;margin:10px 0 0;max-width:none}
+.cells{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;margin-top:10px}
+.cells span{aspect-ratio:1;border-radius:3px;display:grid;place-items:center;font-size:13px;font-weight:600;background:color-mix(in srgb,var(--block) 55%,var(--panel));color:var(--ink)}
+.formula{font:700 clamp(22px,2.6vw,30px)/1.2 "Barlow Condensed",system-ui,sans-serif;margin:12px 0}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.cmp .panel h3{margin:0 0 6px;font-size:20px}
+.routes{max-width:420px}
+#histo{min-height:260px}
+@media(max-width:700px){.ctl{grid-template-columns:minmax(0,1fr) auto}.ctl input{grid-column:1/-1;grid-row:2}}
+@media(max-width:600px){.cmp{grid-template-columns:minmax(0,1fr)}.cells{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body data-step="5">
+<header class="top">
+  <a class="home" href="index.html" aria-label="Overview of all steps"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="22" height="20" rx="5" style="fill:var(--rack)"/><rect x="9" y="10" width="14" height="7" rx="2" style="fill:var(--tape)"/><circle cx="11" cy="21.5" r="1.8" style="fill:#fff"/><circle cx="21" cy="21.5" r="1.8" style="fill:#fff"/></svg><span>Warehouse robots, step by step</span></a>
+  <nav class="strip" aria-label="All steps"></nav>
+</header>
+<main>
+<section class="hero band"><div class="wrap">
+  <div class="station" aria-hidden="true">5</div>
+  <div>
+    <h1>M1 turns each segment belief into one risk number for every cell</h1>
+    <p class="lede">The risk of a cell is the chance that its segment is not free. All cells of a segment share the same risk. M2 and M3 read this risk map when they make their decisions. Most of the map stays near the long-run risk, because robots see so little of it.</p>
+    <ul class="facts">
+      <li><b>Formula</b>ρ = P(Congested) + P(Blocked)</li>
+      <li><b>Read by</b>M2 (α = 5) and M3 (β = 0.3)</li>
+      <li><b>Code</b>integration/risk_map.py</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="pic" aria-label="Risk map of Map 1 over 60 ticks">
+<figure>
+  <div class="mapframe"><div id="heat"></div></div>
+  <div class="ctl">
+    <button class="btn" type="button" id="play" aria-pressed="false">Play</button>
+    <input type="range" id="tick" min="0" max="60" value="60" aria-label="Tick">
+    <output id="tickOut" for="tick">Tick 60</output>
+    <button class="btn" type="button" id="truthBtn" aria-pressed="false">Show hidden truth</button>
+  </div>
+  <div class="scale" aria-hidden="true"><div class="bar"></div><div class="ticks"><span style="left:0">0</span><span style="left:30%">0.30 start</span><span style="left:55%">0.55 long run</span><span style="left:100%">1</span></div></div>
+  <p class="tally" id="tally" aria-live="polite"></p>
+  <figcaption>Illustration, computed in your browser on the real Map 1 and its 1,201 segments. It is not study output. Four robots follow fixed routes for 60 ticks. Robot 1 drives along a corridor, robot 2 down an aisle and robot 3 up the open area. Robot 4 waits at one cell. Hidden states, reports and the filter use the true A and B and the 10% dropout. Faint cells have low risk: they got a recent “clear” report. Strong red cells have high risk: they got a recent “busy” or “stuck” report. All other cells drift to the same middle shade. <b>Show hidden truth</b> is for teaching only; M1 never sees it.</figcaption>
+</figure>
+</section>
+
+<section class="sec"><div class="wrap two">
+  <div>
+    <h2>One number per cell: the chance that its segment is not free</h2>
+    <p>M1 keeps a belief for each segment (step 4). The planners want one number per cell. So M1 adds the two bad states:</p>
+    <p class="formula">ρ(v) = b(Congested) + b(Blocked) = 1 − b(Free)</p>
+    <p>Here v is a cell and b is the belief of the segment that holds v. Every cell of the segment gets the same value.</p>
+    <p>The code computes risk on request. <code>RiskMap.risk(position)</code> finds the segment of the cell and reads its filter.</p>
+  </div>
+  <figure class="panel">
+    <p class="cap" style="margin-top:0">Belief of one segment (the long-run mix of the true model)</p>
+    <div id="mix"></div>
+    <p class="cap">0.356 + 0.191 = 0.55, written on all its cells:</p>
+    <div class="cells" aria-label="Eight cells of one segment, each with risk 0.55"><span>0.55</span><span>0.55</span><span>0.55</span><span>0.55</span><span>0.55</span><span>0.55</span><span>0.55</span><span>0.55</span></div>
+  </figure>
+</div></section>
+
+<section class="sec alt"><div class="wrap">
+  <h2>M2 and M3 read the same map at different moments</h2>
+  <div class="cmp">
+    <div class="panel">
+      <h3><span class="tag m2">M2</span> Who takes the task?</h3>
+      <p>Risk-aware greedy adds up the risk of the cells on each robot’s path to the pickup, after its start cell. Then it ranks the robots by <b>moves + 5 × risk sum</b>.</p>
+      <div class="scroll"><table aria-label="Assignment decision at tick 2 of the saved demo run">
+        <thead><tr><th>Robot</th><th class="r">Moves</th><th class="r">Risk sum</th><th class="r">Score</th></tr></thead>
+        <tbody>
+          <tr><td>robot-2</td><td class="r">3</td><td class="r">2.277</td><td class="r">14.39</td></tr>
+          <tr class="hi"><td>robot-1 (chosen)</td><td class="r">4</td><td class="r">1.147</td><td class="r">9.73</td></tr>
+          <tr><td>robot-3</td><td class="r">7</td><td class="r">1.437</td><td class="r">14.19</td></tr>
+        </tbody>
+      </table></div>
+      <p class="cap">Tick 2 of the saved demo run (6 × 6 map, seed 9000, <code>assets/demo-trace.js</code>). The nearest rule would choose robot-2. The risk term moves the task to robot-1.</p>
+    </div>
+    <div class="panel">
+      <h3><span class="tag m3">M3</span> Which way does it go?</h3>
+      <p>The planner charges each move into cell v a cost of <b>1 + 0.3 × ρ(v)</b>. A wait away from the goal adds 1.3. A small risk weight changes only close choices.</p>
+      <svg class="draw routes" viewBox="0 0 360 262" role="img" aria-label="Worked example: a short path of 10 cells at risk 0.9 costs 12.70; a detour of 12 cells at risk 0.1 costs 12.36, so the detour wins">
+        <text x="180" y="22" text-anchor="middle" style="font-size:16px;font-weight:600">Short: 10 cells at risk 0.9</text>
+        <rect x="56" y="34" width="248" height="30" rx="6" style="fill:color-mix(in srgb,var(--block) 80%,var(--panel))"/>
+        <text x="180" y="88" text-anchor="middle" style="font-size:16px">10 × (1 + 0.3 × 0.9) = 12.70</text>
+        <path d="M30,114V49H330V114" style="fill:none;stroke:var(--ink2);stroke-width:3;stroke-dasharray:7 5"/>
+        <circle cx="30" cy="130" r="15" style="fill:var(--ink)"/>
+        <circle cx="330" cy="130" r="15" style="fill:var(--panel);stroke:var(--ink);stroke-width:3"/>
+        <text x="54" y="135" style="font-size:15px">start</text>
+        <text x="306" y="135" text-anchor="end" style="font-size:15px">goal</text>
+        <path d="M30,146V211H330V146" style="fill:none;stroke:var(--m3);stroke-width:4"/>
+        <text x="180" y="182" text-anchor="middle" style="font-size:16px;font-weight:600">12 × (1 + 0.3 × 0.1) = 12.36</text>
+        <rect x="56" y="196" width="248" height="30" rx="6" style="fill:color-mix(in srgb,var(--block) 10%,var(--panel));stroke:var(--line)"/>
+        <path d="M56,211H304" style="fill:none;stroke:var(--m3);stroke-width:4"/>
+        <text x="180" y="252" text-anchor="middle" style="font-size:16px;font-weight:600">Detour: 12 cells at risk 0.1</text>
+      </svg>
+      <p class="cap">Worked example with made-up risks, not from a study. The detour wins by 0.34, so the planner takes it.</p>
+    </div>
+  </div>
+  <p class="note" style="margin-top:16px"><b>Timing.</b> M2 decides with the belief from before this tick’s reports. Then the sensing update runs, and M3 plans with the new belief. Inside one planner call the map is a fixed snapshot. The planner does not forecast how risk changes along the path.</p>
+</div></section>
+
+<section class="sec"><div class="wrap two">
+  <div>
+    <h2>Risk is a chance, not an expected delay</h2>
+    <p>Congested and Blocked have different effects on a robot:</p>
+    <ul>
+      <li>A move into a <span class="st cong">Congested</span> cell is delayed with probability 0.2.</li>
+      <li>A move into a <span class="st block">Blocked</span> cell fails.</li>
+    </ul>
+    <p>The risk number gives both states the same weight. The two segments in the picture have the same risk, 0.80. The first one mostly slows robots. The second one mostly stops them.</p>
+    <p>So a risk of 0.8 means “probably not free”. It does not say how many ticks a robot will lose.</p>
+  </div>
+  <figure class="panel">
+    <p class="cap" style="margin-top:0">Segment 1: mostly congested, risk 0.80</p><div id="sameA"></div>
+    <p class="cap">Segment 2: mostly blocked, risk 0.80</p><div id="sameB"></div>
+    <ul class="key"><li><span class="sw free"></span>Free</li><li><span class="sw cong"></span>Congested</li><li><span class="sw block"></span>Blocked</li></ul>
+  </figure>
+</div></section>
+
+<section class="sec alt"><div class="wrap two wide">
+  <div>
+    <h2>Most of the map sits near 0.55, and that is still useful</h2>
+    <p>With no reports, a belief fades to the long-run mix of the chain. For the true model, that mix is about 45% Free, 36% Congested and 19% Blocked. Its risk is 0.55. The learned model in the full system also gives about 0.55.</p>
+    <p>In the full system, robots observe under 1% of segment-ticks (0.62–0.83% in study E9). So most cells show this middle value most of the time. The histogram shows the same effect in the illustration above.</p>
+    <p>The map is still useful, because the reports come from exactly where the robots are about to move. In E9, the HMM risk map cut blocked entry attempts by 14–28% under heavy load. It reached 83–93% of the oracle’s cut in blocked attempts.</p>
+  </div>
+  <figure>
+    <div class="fig" id="histo"></div>
+    <figcaption>Illustration: the risk of all 1,201 segments at the tick of the slider, in bins of 0.05. The tall bar holds the segments that nobody saw recently.</figcaption>
+  </figure>
+</div></section>
+
+<section class="sec"><div class="wrap two even">
+  <div>
+    <h2>Where this lives in the code</h2>
+    <ul class="code">
+      <li><code>src/mapf_warehouse/integration/risk_map.py</code><span><code>RiskMap.update</code>, <code>risk</code> (P(Congested) + P(Blocked)) and <code>snapshot</code>.</span></li>
+      <li><code>src/mapf_warehouse/assignment/environment.py</code><span><code>_features_for_paths</code>: moves and risk sum on each candidate pickup path.</span></li>
+      <li><code>src/mapf_warehouse/assignment/baselines.py</code><span><code>RiskAwareGreedy</code>: lowest moves + 5 × risk sum.</span></li>
+      <li><code>src/mapf_warehouse/algorithms/whca_star.py</code><span>Step cost 1 + β × risk, plus the wait penalty.</span></li>
+      <li><code>src/mapf_warehouse/experiments/config.py</code><span>Defaults: <code>risk_weight=0.3</code>, <code>risk_wait_penalty=1.3</code>, <code>policy_risk_weight=5.0</code>.</span></li>
+    </ul>
+  </div>
+  <div class="quiz">
+    <h2>Check yourself</h2>
+    <details><summary>A segment got a “clear” report 20 ticks ago and none since. What is its risk?</summary><p>Close to 0.55. Twenty predict steps without a report wash the old report out.</p></details>
+    <details><summary>Does the planner predict how risk changes during the trip?</summary><p>No. Each planner call uses one fixed snapshot of the risk map. It replans on later ticks with newer snapshots.</p></details>
+    <details><summary>Two cells both have risk 0.8. Are they equally bad?</summary><p>Not always. One can be mostly congested, which delays robots. The other can be mostly blocked, which stops them. The risk number cannot tell them apart.</p></details>
+    <details><summary>Why does M3 use a small weight such as β = 0.3?</summary><p>A small weight changes only close choices. In study E7, with β = 2 or β = 5, most rolling-window runs kept a risky crossing just past the window and never finished. For one robot on a fixed risk map, β = 0.3 is proven to reach the goal. Step 10 explains why.</p></details>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap"><nav id="pager" class="pager" aria-label="Previous and next step"></nav></div></section>
+</main>
+<footer class="foot"><p>Sources: <code>paper/main.tex</code> (M1 risk equation, M2 risk-aware greedy, M3 step cost, E9 text), <code>src/mapf_warehouse/integration/risk_map.py</code>, <code>src/mapf_warehouse/assignment/</code>, and the saved demo run in <code>assets/demo-trace.js</code>. The map, the slider and the histogram are illustrations computed in your browser.</p></footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/explainer.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const M = window.EXPLAINER_DATA.maps.map1;
+  const A = [[0.80, 0.17, 0.03], [0.20, 0.65, 0.15], [0.10, 0.25, 0.65]];
+  const B = [[0.85, 0.12, 0.03], [0.15, 0.70, 0.15], [0.05, 0.15, 0.80]];
+  const PI = [0.70, 0.20, 0.10];
+  const SC = ["--free", "--cong", "--block"];
+  let seed = 50505;
+  const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const pick = (row) => { const u = rnd(); let c = 0; for (let i = 0; i < 3; i++) { c += row[i]; if (u < c) return i; } return 2; };
+  const nS = M.segments.length, T = 60;
+  const segOf = new Int32Array(M.rows * M.cols).fill(-1);
+  M.segments.forEach((s, k) => { for (let r = s[0]; r <= s[2]; r++) for (let c = s[1]; c <= s[3]; c++) segOf[r * M.cols + c] = k; });
+  const open = (r, c) => r >= 0 && c >= 0 && r < M.rows && c < M.cols && M.grid[r][c] === ".";
+
+  EX.belief($("mix"), [0.452, 0.356, 0.191], { label: "Long-run mix" });
+  EX.belief($("sameA"), [0.2, 0.7, 0.1], { label: "Mostly congested" });
+  EX.belief($("sameB"), [0.2, 0.1, 0.7], { label: "Mostly blocked" });
+
+  /* simulate 60 ticks once; store risk, truth and reports per tick */
+  const routes = [
+    (t) => [4, 30 + t],
+    (t) => [1 + t, 47],
+    (t) => [61 - t, 10],
+    () => [30, 140]
+  ];
+  const risk = new Float32Array((T + 1) * nS), truth = new Uint8Array((T + 1) * nS), got = new Int8Array((T + 1) * nS).fill(-2);
+  const pos = [];
+  const bel = []; for (let k = 0; k < nS; k++) bel.push(PI.slice());
+  const z = new Uint8Array(nS);
+  for (let k = 0; k < nS; k++) risk[k] = 1 - PI[0];
+  pos.push(routes.map((f) => f(0)));
+  for (let t = 1; t <= T; t++) {
+    const P = routes.map((f) => f(t));
+    pos.push(P);
+    for (let k = 0; k < nS; k++) z[k] = t === 1 ? pick(PI) : pick(A[z[k]]);
+    const best = new Map();
+    P.forEach(([rr, cc], i) => {
+      for (const [r, c, d] of [[rr, cc, 0], [rr - 1, cc, 1], [rr + 1, cc, 1], [rr, cc - 1, 1], [rr, cc + 1, 1]]) {
+        if (!open(r, c)) continue;
+        const k = segOf[r * M.cols + c], cur = best.get(k);
+        if (!cur || d < cur[0] || (d === cur[0] && i < cur[1])) best.set(k, [d, i]);
+      }
+    });
+    for (let k = 0; k < nS; k++) {
+      const b = bel[k];
+      let p = [0, 1, 2].map((j) => b[0] * A[0][j] + b[1] * A[1][j] + b[2] * A[2][j]);
+      let y = -2;
+      if (best.has(k)) {
+        y = rnd() < 0.1 ? -1 : pick(B[z[k]]);
+        if (y >= 0) { const w = p.map((x, i) => x * B[i][y]); const s = w[0] + w[1] + w[2]; p = w.map((x) => x / s); }
+      }
+      bel[k] = p;
+      risk[t * nS + k] = 1 - p[0];
+      truth[t * nS + k] = z[k];
+      got[t * nS + k] = y;
+    }
+  }
+
+  /* drawing */
+  let t = T, showTruth = false;
+  const robots = [0, 1, 2, 3].map((i) => ({ r: 0, c: 0, color: "--ink", label: String(i + 1) }));
+  const place = () => robots.forEach((rb, i) => { rb.r = pos[t][i][0]; rb.c = pos[t][i][1]; });
+  place();
+  let pal = null;
+  const rgb = (s) => (s.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number);
+  const getPal = () => pal || (pal = { lo: rgb(EX.color("--panel")), hi: rgb(EX.color("--block")), s: SC.map((v) => EX.color(v)) });
+  const heat = (v) => { const p = getPal(); return "rgb(" + p.lo.map((a, i) => Math.round(a + (p.hi[i] - a) * v)).join(",") + ")"; };
+  EX.drawMap($("heat"), {
+    map: "map1", robots, label: "Illustrated risk map of Map 1 with four robots",
+    fill: (r, c, k) => showTruth ? (t === 0 ? null : getPal().s[truth[t * nS + k]]) : heat(risk[t * nS + k]),
+    after: () => { pal = null; }
+  });
+
+  function tally() {
+    let seen = 0, mid = 0;
+    for (let k = 0; k < nS; k++) {
+      if (got[t * nS + k] >= 0) seen++;
+      const v = risk[t * nS + k];
+      if (v >= 0.5 && v <= 0.6) mid++;
+    }
+    $("tickOut").textContent = "Tick " + t;
+    $("tally").textContent = t === 0
+      ? "Tick 0: every segment holds the start belief π, so every cell has risk 0.30. No hidden state is drawn yet."
+      : "Tick " + t + ": " + seen + " of 1,201 segments got a report this tick. " + mid.toLocaleString("en-US") + " segments (" + Math.round(100 * mid / nS) + "%) have a risk between 0.50 and 0.60.";
+  }
+  function show(v) { t = v; $("tick").value = String(v); place(); tally(); EX.redraw(); }
+  $("tick").addEventListener("input", (e) => { stop(); show(Number(e.target.value)); });
+  $("truthBtn").addEventListener("click", () => {
+    showTruth = !showTruth;
+    $("truthBtn").setAttribute("aria-pressed", String(showTruth));
+    $("truthBtn").textContent = showTruth ? "Show risk map" : "Show hidden truth";
+    EX.redraw();
+  });
+  let timer = null;
+  function stop() { if (timer) { clearInterval(timer); timer = null; } $("play").setAttribute("aria-pressed", "false"); $("play").textContent = "Play"; }
+  $("play").addEventListener("click", () => {
+    if (timer) { stop(); return; }
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) { show(T); return; }
+    $("play").setAttribute("aria-pressed", "true"); $("play").textContent = "Pause";
+    let v = t >= T ? 0 : t;
+    show(v);
+    timer = setInterval(() => { v++; show(v); if (v >= T) stop(); }, 160);
+  });
+
+  /* histogram of segment risk at tick t */
+  const hh = $("histo");
+  const hs = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  hs.setAttribute("role", "img");
+  hs.setAttribute("aria-label", "Histogram of segment risk at the selected tick");
+  hh.appendChild(hs);
+  EX.fig(hh, (W, H) => {
+    const bins = new Array(20).fill(0);
+    for (let k = 0; k < nS; k++) bins[Math.min(19, Math.floor(risk[t * nS + k] * 20))]++;
+    const m = { l: 46, r: 10, t: 14, b: 40 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+    const top = Math.max(100, Math.ceil(Math.max(...bins) / 200) * 200);
+    const Y = (v) => m.t + ih - v / top * ih, bw = iw / 20;
+    let s = "";
+    for (let v = 0; v <= top; v += top / 4) s += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" style="stroke:var(--grid)"/><text x="' + (m.l - 6) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + Math.round(v) + "</text>";
+    const base = m.t + ih, peak = bins.indexOf(Math.max(...bins)), wb = Math.max(1, bw - 2);
+    bins.forEach((n, i) => {
+      if (!n) return;
+      const x = m.l + i * bw + 1, h = Math.max(3, n / top * ih), rr = Math.min(4, h, wb / 2);
+      s += '<path d="M' + x.toFixed(1) + "," + base + "V" + (base - h + rr).toFixed(1) + "q0," + (-rr) + " " + rr + "," + (-rr) + "H" + (x + wb - rr).toFixed(1) +
+        "q" + rr + ",0 " + rr + "," + rr + "V" + base + 'Z" style="fill:var(--s1)"><title>' + (i / 20).toFixed(2) + "–" + ((i + 1) / 20).toFixed(2) + ": " + n + " segments</title></path>";
+      if (i === peak || bw >= 14) s += '<text x="' + (x + wb / 2).toFixed(1) + '" y="' + (base - h - 5).toFixed(1) + '" text-anchor="middle"' + (i === peak ? ' class="k halo"' : ' style="font-size:11px"') + ">" + n + "</text>";
+    });
+    s += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + base + '" y2="' + base + '" style="stroke:var(--axis)"/>';
+    [0, 0.25, 0.5, 0.75, 1].forEach((v) => { s += '<text x="' + (m.l + v * iw) + '" y="' + (base + 18) + '" text-anchor="middle">' + v + "</text>"; });
+    s += '<text x="' + (m.l + iw / 2) + '" y="' + (H - 4) + '" text-anchor="middle">risk of a segment</text>';
+    hs.setAttribute("viewBox", "0 0 " + W + " " + H);
+    hs.innerHTML = s;
+  });
+
+  tally();
+}
+</script>
+</body>
+</html>

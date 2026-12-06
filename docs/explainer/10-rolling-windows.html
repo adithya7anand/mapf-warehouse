@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M3 rolling windows</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="assets/explainer.css">
+<style>
+.lab{font-size:15px;color:var(--ink2);margin-right:4px}
+.rollgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start}
+.panelbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
+#roll{min-height:470px}
+.ctl{display:grid;gap:12px}
+.ctl .row{gap:6px}
+.ctl output{font:700 24px/1 "Barlow Condensed",system-ui,sans-serif;margin-left:auto}
+.readout{font-size:16px;line-height:1.45;margin:0}
+.readout b{white-space:nowrap}
+.planline{font-family:"SFMono-Regular",Menlo,Consolas,monospace;font-size:13px;background:var(--floor);border-radius:8px;padding:8px 10px;white-space:normal;overflow-wrap:anywhere}
+.verdict{border-radius:10px;padding:10px 12px;font-size:16px;line-height:1.4}
+.verdict.ok{background:color-mix(in srgb,var(--free) 16%,var(--panel))}
+.verdict.no{background:color-mix(in srgb,var(--block) 13%,var(--panel))}
+.e7 th,.e7 td{text-align:center;white-space:nowrap}
+.e7 th:first-child,.e7 td:first-child{text-align:left}
+.e7 td.full{background:color-mix(in srgb,var(--free) 22%,transparent);font-weight:600}
+.e7 td.none{background:color-mix(in srgb,var(--block) 18%,transparent);font-weight:600}
+.e7 td.part{background:color-mix(in srgb,var(--cong) 22%,transparent);font-weight:600}
+.e7 .edge{border-left:2px dashed var(--ink2)}
+.focal svg,.slide svg{display:block;width:100%;height:auto;max-width:520px;margin:0 auto}
+#focalOut,#priceNote{margin-top:8px}
+@media(max-width:900px){.rollgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#roll{min-height:430px}}
+</style>
+</head>
+<body data-step="10">
+<header class="top">
+  <a class="home" href="index.html" aria-label="Overview of all steps"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="22" height="20" rx="5" style="fill:var(--rack)"/><rect x="9" y="10" width="14" height="7" rx="2" style="fill:var(--tape)"/><circle cx="11" cy="21.5" r="1.8" style="fill:#fff"/><circle cx="21" cy="21.5" r="1.8" style="fill:#fff"/></svg><span>Warehouse robots, step by step</span></a>
+  <nav class="strip" aria-label="All steps"></nav>
+</header>
+<main>
+<section class="hero band"><div class="wrap">
+  <div class="station" aria-hidden="true">10</div>
+  <div>
+    <h1>M3 plans a short window, moves one step, and plans again</h1>
+    <p class="lede">A full plan to every goal takes too long, and the warehouse keeps changing. So M3 plans only the next 8 ticks for all robots, carries out one move, and plans again on the next tick. Each step also has a price for M1’s risk. A small price helps; a large price can trap a robot.</p>
+    <ul class="facts">
+      <li><b>Owner</b>Minseong Kim (M3)</li>
+      <li><b>Window</b>w = 8 ticks, commit h = 1</li>
+      <li><b>Risk weight</b>β = 0.3</li>
+      <li><b>Wait penalty</b>η<sub>W</sub> = 1.3</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="pic" aria-label="One robot, one risky stretch, rolling windows">
+<figure>
+  <div class="rollgrid">
+    <div class="panelbox"><div class="fig" id="roll"></div></div>
+    <div class="ctl">
+      <div>
+        <div class="row"><label for="beta">Risk weight β</label><output id="betaOut" for="beta">0.3</output></div>
+        <input id="beta" type="range" min="0" max="5" step="0.1" value="0.3">
+      </div>
+      <div class="row" role="group" aria-label="Wait penalty">
+        <span class="lab">Wait penalty η<sub>W</sub></span>
+        <button class="btn" type="button" data-eta="0" aria-pressed="false">0</button>
+        <button class="btn" type="button" data-eta="1.3" aria-pressed="true">1.3</button>
+      </div>
+      <div class="row" role="group" aria-label="Window length">
+        <span class="lab">Window w</span>
+        <button class="btn" type="button" data-w="4" aria-pressed="false">4</button>
+        <button class="btn" type="button" data-w="8" aria-pressed="true">8</button>
+        <button class="btn" type="button" data-w="16" aria-pressed="false">16</button>
+      </div>
+      <div class="row" role="group" aria-label="Examples">
+        <span class="lab">Try</span>
+        <button class="btn" type="button" data-preset="default">β = 0.3</button>
+        <button class="btn" type="button" data-preset="trap">β = 2</button>
+        <button class="btn" type="button" data-preset="long">β = 2, w = 16</button>
+      </div>
+      <div>
+        <div class="row"><button class="btn" type="button" id="play" aria-pressed="false">Play</button><label for="tick">Tick</label><output id="tickOut" for="tick">0</output></div>
+        <input id="tick" type="range" min="0" max="24" step="1" value="0">
+      </div>
+      <p class="readout" id="delta"></p>
+      <div class="verdict" id="verdict" aria-live="polite"></div>
+      <div class="planline" id="planline"></div>
+    </div>
+  </div>
+  <figcaption>An illustration of Proposition 1, computed on this page. One robot walks a corridor of 15 cells to its goal in cell 14. Cells 5 to 12 have risk 0.96; the other cells have risk 0. On every tick the page finds the cheapest window exactly, commits one move and plans again. The yellow band is the current window. Dots show its plan; the solid line shows the moves made so far.</figcaption>
+</figure>
+</section>
+
+<section class="sec"><div class="wrap two">
+  <div>
+    <h2>WHCA* plans only a window of w ticks</h2>
+    <p>Windowed hierarchical cooperative A* (WHCA*) works like CA* (step 9), but only for a window of w ticks. Here w = 8. The reservations hold only inside the window.</p>
+    <p>Each robot carries out only the first h moves of its window. Here h = 1. On the next tick, M3 plans a new window from the robots’ real positions. This is called a rolling horizon.</p>
+    <ul>
+      <li>M3 also plans again early when a goal changes, or when a robot did not move as planned, for example after a hidden delay.</li>
+      <li>The first robot in the order rotates from call to call. If an order fails, WHCA* tries other cyclic orders.</li>
+      <li>A window can end before the goal. A robot accepts its goal inside the window only if it can stay there to the end of the window. If not, it picks a reachable cell at the window edge with the lowest cost so far plus BFS distance to the goal.</li>
+    </ul>
+    <p>Why windows? New tasks arrive, congestion moves, and robots are delayed. A short window that is planned again on every tick uses the newest positions and the newest risk. It is also much cheaper than a full plan.</p>
+  </div>
+  <figure class="slide">
+    <svg class="draw" viewBox="0 0 460 220" role="img" aria-label="Rolling horizon: at ticks 0, 1 and 2 M3 plans 8 ticks ahead and carries out only the first move">
+      <g id="slideAxis"></g>
+      <g id="slideRows"></g>
+      <rect x="10" y="190" width="16" height="16" rx="3" style="fill:var(--tape)"/>
+      <text x="32" y="203" style="font-size:14px">carried out (h = 1)</text>
+      <rect x="200" y="190" width="16" height="16" rx="3" style="fill:color-mix(in srgb,var(--m3) 14%,transparent);stroke:var(--m3);stroke-width:1.5;stroke-dasharray:4 3"/>
+      <text x="222" y="203" style="font-size:14px">planned, then dropped (w = 8)</text>
+    </svg>
+    <figcaption>Three planning calls, one per tick. Each call plans 8 ticks ahead, but the robots carry out only the first move. The rest is planned again on the next tick.</figcaption>
+  </figure>
+</div></section>
+
+<section class="sec alt"><div class="wrap two">
+  <div>
+    <h2>Risk is a price on each step</h2>
+    <p>For each robot i with goal g<sub>i</sub>, a window has a cost. The planner looks for the cheapest set of conflict-free windows:</p>
+    <div class="eq">J_w = Σ_i [ Σ_τ=1..w c_i(x_τ−1, x_τ) + d_G(x_w, g_i) ]
+
+c_i(u, v) = 0                           if u = v = g_i
+c_i(u, v) = 1 + β·ρ(v) + η_W·[u = v]    otherwise</div>
+    <ul>
+      <li><b>1</b> is the cost of one tick.</li>
+      <li><b>β·ρ(v)</b> is the risk price. ρ(v) is M1’s risk for the next cell v, from 0 to 1, and β = 0.3.</li>
+      <li><b>η<sub>W</sub> = 1.3</b> is the wait penalty. It makes a wait cost more than a move. A wait at the goal is free.</li>
+      <li><b>d<sub>G</sub>(x<sub>w</sub>, g<sub>i</sub>)</b> is the BFS distance from the last cell of the window to the goal. It has no risk.</li>
+    </ul>
+    <p>The risk is a fixed snapshot during one call. The next call reads the newest M1 risk. Runs with zero risk keep the same wait penalty, so “no risk” does not remove every routing preference.</p>
+  </div>
+  <figure>
+    <h3 style="margin-top:0">The price of one step</h3>
+    <div class="row" role="group" aria-label="Risk weight for the price list">
+      <button class="btn" type="button" data-pb="0.3" aria-pressed="true">β = 0.3 (default)</button>
+      <button class="btn" type="button" data-pb="2" aria-pressed="false">β = 2</button>
+    </div>
+    <ul id="prices"></ul>
+    <p class="cap" id="priceNote"></p>
+  </figure>
+</div></section>
+
+<section class="sec"><div class="wrap two">
+  <div>
+    <h2>Windowed ECBS accepts a little extra cost for fewer conflicts</h2>
+    <p>Windowed ECBS uses the conflict tree of CBS (step 9) on the window cost J<sub>w</sub>. It keeps an OPEN list of tree nodes. Let L be the lowest cost in OPEN.</p>
+    <p><b>Focal search.</b> Every node with a cost of at most ω × L goes into a second list, FOCAL. ECBS expands the FOCAL node with the fewest conflicts. Ties go to the lower cost. Here ω = 1.5.</p>
+    <p>A node with fewer conflicts is often closer to a valid plan, so the search can end sooner. The result costs at most ω times the best window cost.</p>
+    <ul>
+      <li>The low level is exact A*. Focal search is used only at the high level.</li>
+      <li>In the full system, one call may expand at most 25 high-level nodes.</li>
+      <li>The plan has w + 1 positions for each robot. Vertex conflicts are checked at ticks 0 to w, swaps at ticks 0 to w − 1.</li>
+      <li>The bound covers only the window cost. It is not a bound on the mission cost, the service time or the tasks done.</li>
+    </ul>
+  </div>
+  <figure class="focal">
+    <div class="row"><label for="omega">Weight ω</label><output id="omegaOut" for="omega" style="font:700 24px/1 'Barlow Condensed',system-ui,sans-serif;margin-left:auto">1.50</output></div>
+    <input id="omega" type="range" min="1" max="1.8" step="0.05" value="1.5">
+    <svg class="draw" id="focalSvg" viewBox="0 0 460 190" role="img" aria-label="Five OPEN nodes on a cost axis; the FOCAL band holds the nodes with cost up to omega times the lowest cost; the node with the fewest conflicts in FOCAL is expanded"></svg>
+    <p class="cap" id="focalOut" aria-live="polite"></p>
+    <figcaption>Made-up costs. The number in each circle is the count of conflicts in that node’s paths. With ω = 1 the search is plain best-first, as in CBS.</figcaption>
+  </figure>
+</div></section>
+
+<section class="sec alt"><div class="wrap two">
+  <div>
+    <h2>Why a large risk weight can trap a window</h2>
+    <p>A window pays for every risky step inside it. But the distance term at the end of the window has no risk. So a robot can keep a risky crossing just past the window edge, and it can choose this again at every replan.</p>
+    <p><b>Proposition 1.</b> Take one robot and a fixed risk map with risk between ρ<sub>min</sub> and ρ<sub>max</sub>. Let</p>
+    <div class="eq">δ = 1 − β · (ρ_max − ρ_min)</div>
+    <p>If δ &gt; 0, rolling execution of optimal windows reaches the goal within about V(x<sub>0</sub>)/δ steps, and then stays there. V(x<sub>0</sub>) is the optimal window cost at the start.</p>
+    <p><b>Why.</b> The rest of the current window, plus one more step toward the goal, is always a possible next window. So each committed step makes the window cost drop by at least δ. A cost that drops by a fixed amount and cannot go below 0 must come to an end.</p>
+    <p>The condition is sufficient, not necessary. It does not cover other robots, or risk that changes between calls. With the default β = 0.3 and risk from 0 to 1, δ is at least 0.7.</p>
+  </div>
+  <div>
+    <h3 style="margin-top:0">What E7 found on the historical instances</h3>
+    <p>On the fixed risk of the ten historical two-robot instances, ρ<sub>max</sub> − ρ<sub>min</sub> ≈ 0.96. So the condition holds for β ≤ 1 and fails for β = 2 and β = 5.</p>
+    <div class="scroll"><table class="e7" id="e7" aria-label="Runs finished out of 10 for each planner, wait penalty and risk weight"></table></div>
+    <ul>
+      <li>All 80 window runs inside the condition finished. 76 of the 80 runs outside it entered proven cycles.</li>
+      <li>Each of the 126 stuck robots also cycles alone with the same risk, and reaches its goal alone without risk. So the risk costs alone cause the cycles.</li>
+      <li>The wait penalty changes only the form. With η<sub>W</sub> = 0, most stuck robots hold still. With η<sub>W</sub> = 1.3, all of them move back and forth. The picture at the top shows both forms.</li>
+      <li>Windowed ECBS fails exactly like WHCA*, so the window cost causes the failure, not one search. Full-trip ECBS must pay for every risky cell on its route. It finished all 40 runs, with a 3% higher sum of costs at β = 5.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap two even">
+  <div>
+    <h2>Small risk weights help; large ones stall windows</h2>
+    <ul class="figs">
+      <li><span class="n">−8.2%</span><span class="l">sum of costs of WHCA* with live M1 risk at β = 0.3, 4 robots (E6; −6.3% with 8 robots)</span></li>
+      <li><span class="n">−30%</span><span class="l">blocked entry attempts with the same risk, 4 robots (−24% with 8 robots)</span></li>
+      <li><span class="n">+27%</span><span class="l">sum of costs of WHCA* at β = 2 (ECBS: +30%), on all 10 sweep instances</span></li>
+      <li><span class="n">1 and 3</span><span class="l">of 10 runs capped at β = 5, for WHCA* and ECBS</span></li>
+    </ul>
+    <p>The commit interval mattered most for computing time. With h = 2 and h = 4, total planning time fell by 23–40%, and the sum of costs changed by at most 3.2%. A window of w = 16 raised the time per call by 51%. ECBS weights 1.1 and 1.2 gave the same decisions as 1.5.</p>
+    <p>Windows can also cycle without risk. On dense 12 × 24 parts of the maps with six robots, WHCA* entered proven cycles on 18 of 100 instances, and windowed ECBS on 23 (E8). <a href="15-results-m3.html">Step 15</a> shows all routing results.</p>
+    <h3>When planning fails</h3>
+    <ul>
+      <li>If no window is found, every robot stays in place for that tick, and the run records a planning failure. M3 does not switch to another planner in secret.</li>
+      <li>A call that runs out of wall time gets its own run status.</li>
+      <li>The simulator flags a stall after 20 ticks with no progress. A stall is only a sign. It does not prove a deadlock.</li>
+    </ul>
+  </div>
+  <div>
+    <h3 style="margin-top:0">Where this lives in the code</h3>
+    <ul class="code">
+      <li><code>src/mapf_warehouse/algorithms/whca_star.py</code><span><code>plan_whca_window</code>: one rolling window for all robots, with WHCA*, windowed ECBS or full-trip ECBS. It returns the committed moves.</span></li>
+      <li><code>src/mapf_warehouse/algorithms/ecbs.py</code><span><code>ecbs_window</code>: windowed ECBS with high-level focal selection and exact low-level A*. <code>ecbs</code>: full-trip ECBS.</span></li>
+      <li><code>src/mapf_warehouse/integration/controller.py</code><span><code>plan_rolling_window_with_risk_map</code>: gives each call the newest M1 risk, held fixed inside the call.</span></li>
+      <li><code>src/mapf_warehouse/assignment/environment.py</code><span>Calls the planner on each tick, keeps robots in place after a planning failure, and runs the 20-tick stall monitor.</span></li>
+      <li><code>src/mapf_warehouse/experiments/m3_config.py</code><span>w = 8, h = 1, ω = 1.5, the 25-node cap, β = 0.3 and η<sub>W</sub> = 1.3.</span></li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="sec alt quiz"><div class="wrap">
+  <h2>Check yourself</h2>
+  <details><summary>Why does M3 plan 8 ticks ahead but carry out only 1 move?</summary><p>Tasks arrive, congestion changes and robots are delayed. A window that is planned again on every tick always starts from the real positions and the newest risk. A short window is also much cheaper to plan than a full trip.</p></details>
+  <details><summary>What does the ECBS weight ω = 1.5 allow?</summary><p>ECBS may return a window plan that costs up to 1.5 times the best window cost. In return, it can expand nodes with fewer conflicts and finish sooner. In E7, weights 1.1 and 1.2 gave the same decisions as 1.5.</p></details>
+  <details><summary>With β = 2, why does the robot in the picture never cross?</summary><p>Inside the window, each risky step costs 1 + 2 × 0.96 = 2.92 and saves only 1 in the distance term. A step that stays outside costs 1 and saves nothing. The net 1.92 is more than 1, so every window stays outside, and on the next tick the same choice comes again. A window of 16 ticks can reach the goal, so the robot crosses.</p></details>
+  <details><summary>Does Proposition 1 prove that the full system never gets stuck?</summary><p>No. It covers one robot with a fixed risk map. Other robots, and risk that changes between calls, are outside it. It explains the failure mode; it does not guarantee completion in the live system.</p></details>
+</div></section>
+
+<section class="sec"><div class="wrap"><nav id="pager" class="pager" aria-label="Previous and next step"></nav></div></section>
+</main>
+<footer class="foot"><p>Sources: <code>paper/main.tex</code> (M3 section, the windowed ECBS algorithm, E6, E7, Proposition 1 and the E7 figure), <code>docs/drop06_acceptance.md</code> (E7 sweeps), <code>src/mapf_warehouse/algorithms/</code>, <code>src/mapf_warehouse/experiments/m3_config.py</code>. The E7 grid comes from <code>assets/data.js</code>. The corridor, the price list and the focal example are computed on this page as illustrations.</p></footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/explainer.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const fmt = (v, d) => (v < 0 ? "−" : "") + Math.abs(v).toFixed(d);
+
+  /* ---------- the corridor model: exact optimal windows for one robot ---------- */
+  const N = 15, GOAL = 14, TMAX = 24;
+  const RHO = Array.from({ length: N }, (_, i) => (i >= 5 && i <= 12 ? 0.96 : 0));
+  const SPREAD = 0.96;
+  function stepCost(u, v, b, eta) { return u === GOAL && v === GOAL ? 0 : 1 + b * RHO[v] + (u === v ? eta : 0); }
+  function windowPlan(x, b, eta, w) {
+    const V = [];
+    V[w] = RHO.map((_, y) => GOAL - y);
+    for (let t = w - 1; t >= 0; t--) {
+      V[t] = [];
+      for (let u = 0; u < N; u++) {
+        let best = Infinity;
+        for (const v of [u + 1, u, u - 1]) if (v >= 0 && v < N) best = Math.min(best, stepCost(u, v, b, eta) + V[t + 1][v]);
+        V[t][u] = best;
+      }
+    }
+    const plan = [x];
+    let u = x;
+    for (let t = 0; t < w; t++) {
+      let bv = u, bc = Infinity;
+      for (const v of [u + 1, u, u - 1]) {            /* ties: forward, then wait, then back */
+        if (v < 0 || v >= N) continue;
+        const c = stepCost(u, v, b, eta) + V[t + 1][v];
+        if (c < bc - 1e-9) { bc = c; bv = v; }
+      }
+      u = bv;
+      plan.push(u);
+    }
+    return { plan, cost: V[0][x] };
+  }
+  function simulate(b, eta, w) {
+    const traj = [0], plans = [];
+    const seen = new Map([[0, 0]]);
+    let x = 0, outcome = null;
+    for (let k = 0; k <= TMAX; k++) {
+      const p = windowPlan(x, b, eta, w);
+      plans.push(p);
+      if (k === TMAX) break;
+      x = p.plan[1];
+      traj.push(x);
+      if (!outcome) {
+        if (x === GOAL) outcome = { type: "goal", tick: k + 1 };
+        else if (seen.has(x)) outcome = { type: "cycle", cells: [...new Set(traj.slice(seen.get(x), k + 1))].sort((a, c) => a - c), from: seen.get(x) };
+        else seen.set(x, k + 1);
+      }
+    }
+    return { traj, plans, outcome };
+  }
+
+  let beta = 0.3, eta = 1.3, win = 8, tick = 0, sim = null, timer = null;
+  const box = $("roll");
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("role", "img");
+  box.appendChild(svg);
+
+  function drawRoll(W, H) {
+    const narrow = W < 520;
+    const m = { l: 46, r: 12, t: 22 };
+    const cw = (W - m.l - m.r) / N;
+    const cx = (c) => m.l + (c + 0.5) * cw;
+    const stripY = m.t, stripH = Math.min(34, cw * 1.1);
+    const y0 = stripY + stripH + 30, y1 = H - 26;
+    const Y = (k) => y0 + (k / TMAX) * (y1 - y0);
+    let s = "";
+    s += '<text x="' + m.l + '" y="14" class="k">Corridor (red cells: risk 0.96)</text>';
+    for (let c = 0; c < N; c++) {
+      const x = m.l + c * cw;
+      s += '<rect x="' + (x + 1) + '" y="' + stripY + '" width="' + (cw - 2) + '" height="' + stripH + '" rx="3" style="fill:' + (RHO[c] > 0 ? "var(--block);opacity:.75" : "var(--floor)") + ';stroke:var(--line)"/>';
+      if (!narrow || c % 2 === 0) s += '<text x="' + cx(c) + '" y="' + (stripY + stripH + 15) + '" text-anchor="middle">' + c + "</text>";
+    }
+    s += '<rect x="' + (m.l + GOAL * cw + 2) + '" y="' + (stripY + 1) + '" width="' + (cw - 4) + '" height="' + (stripH - 2) + '" rx="3" style="fill:none;stroke:var(--tape);stroke-width:3"/>';
+    /* space-time area */
+    s += '<rect x="' + (m.l + 5 * cw) + '" y="' + y0 + '" width="' + (8 * cw) + '" height="' + (y1 - y0) + '" style="fill:var(--block);opacity:.08"/>';
+    s += '<rect x="' + (m.l + GOAL * cw) + '" y="' + y0 + '" width="' + cw + '" height="' + (y1 - y0) + '" style="fill:var(--tape);opacity:.16"/>';
+    for (let k = 0; k <= TMAX; k += 4) {
+      s += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(k) + '" y2="' + Y(k) + '" style="stroke:var(--grid)"/>' +
+        '<text x="' + (m.l - 8) + '" y="' + (Y(k) + 4) + '" text-anchor="end">' + k + "</text>";
+    }
+    s += '<text x="' + (m.l - 8) + '" y="' + (y0 - 10) + '" text-anchor="end" class="k">Tick</text>';
+    s += '<text x="' + cx(GOAL) + '" y="14" text-anchor="middle" class="k">goal</text>';
+    /* the current window band */
+    const end = Math.min(TMAX, tick + win);
+    s += '<rect x="' + m.l + '" y="' + Y(tick) + '" width="' + (W - m.l - m.r) + '" height="' + Math.max(1, Y(end) - Y(tick)) + '" style="fill:var(--tape);opacity:.22"/>';
+    /* executed moves */
+    const done = sim.traj.slice(0, tick + 1).map((c, k) => cx(c) + "," + Y(k)).join(" ");
+    s += '<polyline points="' + done + '" style="fill:none;stroke:var(--m3);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>';
+    /* plan of the current window */
+    const plan = sim.plans[tick].plan;
+    const pts = [];
+    for (let j = 0; j <= win && tick + j <= TMAX; j++) pts.push([cx(plan[j]), Y(tick + j)]);
+    s += '<polyline points="' + pts.map((p) => p.join(",")).join(" ") + '" style="fill:none;stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:4 4"/>';
+    for (const p of pts.slice(1)) s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3.5" style="fill:var(--panel);stroke:var(--ink);stroke-width:1.5"/>';
+    /* robot */
+    const here = sim.traj[tick];
+    s += '<circle cx="' + cx(here) + '" cy="' + Y(tick) + '" r="8" style="fill:var(--m3);stroke:var(--panel);stroke-width:2.5"/>';
+    s += '<circle cx="' + cx(here) + '" cy="' + (stripY + stripH / 2) + '" r="' + Math.max(5, Math.min(11, cw * 0.36)) + '" style="fill:var(--m3);stroke:var(--panel);stroke-width:2.5"/>';
+    s += '<text x="' + (W - m.r) + '" y="' + (H - 6) + '" text-anchor="end">Cell</text>';
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.innerHTML = s;
+  }
+
+  function outcomeText(o) {
+    if (!o) return "The robot has not arrived within " + TMAX + " ticks.";
+    if (o.type === "goal") return "The robot reaches the goal at tick " + o.tick + " and stays there.";
+    if (o.cells.length === 1) return "The robot stops at cell " + o.cells[0] + " and waits forever. Every window says: wait here, cross later.";
+    return "The robot moves back and forth between cells " + o.cells.join(" and ") + " forever. Every window says: stay outside, cross later.";
+  }
+
+  function render(resim) {
+    if (resim) sim = simulate(beta, eta, win);
+    $("beta").value = beta;
+    $("betaOut").textContent = beta.toFixed(1);
+    document.querySelectorAll("[data-eta]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.eta) === eta)));
+    document.querySelectorAll("[data-w]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.w) === win)));
+    $("tick").value = tick;
+    $("tickOut").textContent = tick;
+    const delta = 1 - beta * SPREAD;
+    $("delta").innerHTML = "δ = 1 − β × 0.96 = <b>" + fmt(delta, 2) + "</b>. " + (delta > 0 ? "δ &gt; 0, so Proposition 1 promises that the robot arrives." : "δ ≤ 0, so Proposition 1 gives no promise.");
+    const ok = sim.outcome && sim.outcome.type === "goal";
+    $("verdict").className = "verdict " + (ok ? "ok" : "no");
+    $("verdict").innerHTML = "<b>Result.</b> " + outcomeText(sim.outcome) + (ok && delta <= 0 ? " The promise did not apply, but the robot still arrived: the condition is sufficient, not necessary." : "");
+    const p = sim.plans[tick];
+    $("planline").textContent = "Window at tick " + tick + ": " + p.plan.join(" → ") + "   (cost J = " + p.cost.toFixed(2) + ")";
+    svg.setAttribute("aria-label", "Space-time chart of one robot in the corridor. " + outcomeText(sim.outcome));
+    EX.redraw();
+  }
+
+  sim = simulate(beta, eta, win);
+  EX.fig(box, (W, H) => drawRoll(W, H));
+  function stop() { if (timer) { clearInterval(timer); timer = null; } $("play").setAttribute("aria-pressed", "false"); $("play").textContent = "Play"; }
+  $("play").addEventListener("click", () => {
+    if (timer) { stop(); return; }
+    if (tick >= TMAX) tick = 0;
+    $("play").setAttribute("aria-pressed", "true"); $("play").textContent = "Pause";
+    timer = setInterval(() => { tick++; render(false); if (tick >= TMAX) stop(); }, 450);
+  });
+  $("tick").addEventListener("input", () => { stop(); tick = Number($("tick").value); render(false); });
+  $("beta").addEventListener("input", () => { beta = Number($("beta").value); render(true); });
+  document.querySelectorAll("[data-eta]").forEach((b) => b.addEventListener("click", () => { eta = Number(b.dataset.eta); render(true); }));
+  document.querySelectorAll("[data-w]").forEach((b) => b.addEventListener("click", () => { win = Number(b.dataset.w); render(true); }));
+  const PRESETS = { default: [0.3, 1.3, 8, 0], trap: [2, 1.3, 8, 12], long: [2, 1.3, 16, 12] };
+  document.querySelectorAll("[data-preset]").forEach((b) => b.addEventListener("click", () => {
+    stop();
+    [beta, eta, win, tick] = PRESETS[b.dataset.preset];
+    render(true);
+  }));
+  render(false);
+
+  /* ---------- the rolling horizon drawing ---------- */
+  {
+    const X = (t) => 110 + t * 28;
+    let a = "";
+    for (let t = 0; t <= 12; t++) a += '<line x1="' + X(t) + '" x2="' + X(t) + '" y1="30" y2="36" style="stroke:var(--axis)"/><text x="' + X(t) + '" y="24" text-anchor="middle" style="font-size:13px;fill:var(--ink2)">' + t + "</text>";
+    a += '<line x1="' + X(0) + '" x2="' + X(12) + '" y1="36" y2="36" style="stroke:var(--axis)"/><text x="10" y="24" style="font-size:13px;fill:var(--ink2)">tick</text>';
+    $("slideAxis").innerHTML = a;
+    let r = "";
+    [0, 1, 2].forEach((k, i) => {
+      const y = 52 + i * 44;
+      r += '<text x="10" y="' + (y + 20) + '" style="font-size:14px">call at tick ' + k + "</text>";
+      r += '<rect x="' + (X(k + 1)) + '" y="' + y + '" width="' + (X(k + 8) - X(k + 1)) + '" height="28" rx="4" style="fill:color-mix(in srgb,var(--m3) 14%,transparent);stroke:var(--m3);stroke-width:1.5;stroke-dasharray:4 3"/>';
+      r += '<rect x="' + X(k) + '" y="' + y + '" width="28" height="28" rx="4" style="fill:var(--tape)"/>';
+    });
+    $("slideRows").innerHTML = r;
+  }
+
+  /* ---------- the price of one step ---------- */
+  function renderPrices(b) {
+    document.querySelectorAll("[data-pb]").forEach((x) => x.setAttribute("aria-pressed", String(Number(x.dataset.pb) === b)));
+    const rows = [
+      { label: "Move to a cell with risk 0", v: 1, c: "--s1" },
+      { label: "Move to a cell with risk 0.5", v: 1 + b * 0.5, c: "--cong" },
+      { label: "Move to a cell with risk 0.96", v: 1 + b * 0.96, c: "--block" },
+      { label: "Wait in a cell with risk 0", v: 1 + 1.3, c: "--s4" },
+      { label: "Wait at the goal", v: 0, c: "--free" }
+    ];
+    EX.bars($("prices"), rows, { max: 3, fmt: (v) => v.toFixed(2) });
+    $("priceNote").innerHTML = b === 2
+      ? "With β = 2, a risky step costs 2.92 and saves only 1 in the distance term: a net cost of 1.92. A step that stays outside costs 1 and saves nothing. So a window that cannot see past the risky stretch stays outside. The picture at the top shows this trap."
+      : "With β = 0.3, a risky step costs 1.29, a little more than a free step. The robot still crosses risk when the way around is long. These are the integrated settings, with η<sub>W</sub> = 1.3.";
+  }
+  document.querySelectorAll("[data-pb]").forEach((x) => x.addEventListener("click", () => renderPrices(Number(x.dataset.pb))));
+  renderPrices(0.3);
+
+  /* ---------- focal search with made-up nodes ---------- */
+  const NODES = [{ cost: 20, conf: 3 }, { cost: 22, conf: 1 }, { cost: 25, conf: 0 }, { cost: 29, conf: 2 }, { cost: 31, conf: 0 }];
+  function renderFocal() {
+    const om = Number($("omega").value);
+    $("omegaOut").textContent = om.toFixed(2);
+    const L = Math.min(...NODES.map((n) => n.cost)), bound = om * L;
+    const X = (c) => 30 + (c - 18) * 25;
+    const focal = NODES.filter((n) => n.cost <= bound + 1e-9);
+    const pick = focal.slice().sort((a, b) => a.conf - b.conf || a.cost - b.cost)[0];
+    let s = '<line x1="' + X(18) + '" x2="' + X(34) + '" y1="150" y2="150" style="stroke:var(--axis)"/>';
+    for (let c = 18; c <= 34; c += 2) s += '<line x1="' + X(c) + '" x2="' + X(c) + '" y1="150" y2="156" style="stroke:var(--axis)"/><text x="' + X(c) + '" y="172" text-anchor="middle" style="font-size:13px;fill:var(--ink2)">' + c + "</text>";
+    s += '<text x="' + X(34) + '" y="188" text-anchor="end" style="font-size:13px;fill:var(--ink2)">cost of the node</text>';
+    const bx = X(Math.min(bound, 34));
+    s += '<rect x="' + (X(L) - 22) + '" y="58" width="' + (bx - X(L) + 22) + '" height="78" rx="10" style="fill:var(--tape);opacity:.28"/>';
+    s += '<line x1="' + bx + '" x2="' + bx + '" y1="54" y2="150" style="stroke:var(--tape-ink);stroke-width:1.5;stroke-dasharray:4 3"/>';
+    s += '<text x="' + (X(L) - 20) + '" y="48" style="font-size:14px;font-weight:600">FOCAL: cost ≤ ω × L = ' + bound.toFixed(1) + "</text>";
+    s += '<text x="' + X(L) + '" y="30" text-anchor="middle" style="font-size:13px;fill:var(--ink2)">L = ' + L + "</text>";
+    for (const n of NODES) {
+      const isPick = n === pick, inF = focal.includes(n);
+      s += '<circle cx="' + X(n.cost) + '" cy="97" r="18" style="fill:var(--panel);stroke:var(' + (isPick ? "--m3" : "--ink2") + ");stroke-width:" + (isPick ? 4 : 1.5) + (inF ? "" : ";stroke-dasharray:4 3") + '"/>' +
+        '<text x="' + X(n.cost) + '" y="103" text-anchor="middle" style="font-size:16px;font-weight:700">' + n.conf + "</text>";
+    }
+    $("focalSvg").innerHTML = s;
+    $("focalOut").textContent = "FOCAL holds " + focal.length + (focal.length === 1 ? " node" : " nodes") + ". ECBS expands the node with cost " + pick.cost + ": it has " + pick.conf + (pick.conf === 1 ? " conflict" : " conflicts") + ".";
+  }
+  $("omega").addEventListener("input", renderFocal);
+  renderFocal();
+
+  /* ---------- the E7 grid ---------- */
+  {
+    const E7 = window.EXPLAINER_DATA.e7;
+    const betas = [0, 1, 2, 5];
+    const ew = (v) => "η<sub>W</sub> = " + v;
+    const rows = [["whca_star", 0, "WHCA*, " + ew(0)], ["whca_star", 1.3, "WHCA*, " + ew(1.3)], ["ecbs", 0, "Windowed ECBS, " + ew(0)], ["ecbs", 1.3, "Windowed ECBS, " + ew(1.3)], ["ecbs_full_trip", 0, "Full-trip ECBS, " + ew(0)]];
+    const find = (p, e, b) => E7.find((r) => r.planner === p && r.eta === e && r.beta === b);
+    const ref = (b) => E7.find((r) => r.beta === b);
+    let h = "<thead><tr><th>β</th>" + betas.map((b) => '<th class="' + (b === 2 ? "edge" : "") + '">' + b + "</th>").join("") + "</tr>";
+    h += "<tr><th>β · (ρ<sub>max</sub> − ρ<sub>min</sub>)</th>" + betas.map((b) => '<th class="' + (b === 2 ? "edge" : "") + '">' + ref(b).range.toFixed(2) + "</th>").join("") + "</tr>";
+    h += "<tr><th>Promise (δ &gt; 0)</th>" + betas.map((b) => '<th class="' + (b === 2 ? "edge" : "") + '">' + (ref(b).guaranteed ? "yes" : "no") + "</th>").join("") + "</tr></thead><tbody>";
+    for (const [p, e, label] of rows) {
+      h += "<tr><td>" + label + "</td>" + betas.map((b) => {
+        const r = find(p, e, b);
+        const cls = (b === 2 ? "edge " : "") + (r.complete === r.instances ? "full" : r.complete <= 1 ? "none" : "part");
+        return '<td class="' + cls + '">' + r.complete + " / " + r.instances + "</td>";
+      }).join("") + "</tr>";
+    }
+    $("e7").innerHTML = h + "</tbody>";
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warehouse robots explained</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="assets/explainer.css">
+<style>
+.hero.front .wrap{grid-template-columns:minmax(0,1fr) auto;align-items:end}
+.hero.front .lede{margin-bottom:0}
+.counts{display:flex;gap:10px 22px;flex-wrap:wrap;list-style:none;margin:0;padding:0;max-width:none}
+.counts li{margin:0;color:var(--band-ink)}
+.counts b{display:block;font:700 40px/1 "Barlow Condensed",system-ui,sans-serif}
+.counts span{font-size:15px;color:var(--band-ink2)}
+#route{position:relative}
+#route svg{display:block;width:100%}
+#route a{cursor:pointer}
+#route a:focus{outline:none}
+#route a:focus-visible circle.stn,#route a:hover circle.stn{stroke:var(--ink);stroke-width:3}
+#route text{font-family:Barlow,system-ui,sans-serif}
+.flowsvg{min-width:760px}
+.flowsvg a:hover rect,.flowsvg a:focus-visible rect{stroke-width:3}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card h3{margin:0;font-size:24px}
+.card .who{font-size:15px;color:var(--ink2);margin:0}
+.card p{margin:0;font-size:16px}
+.card svg{width:100%;height:84px;display:block}
+.card .go{margin-top:auto;display:flex;flex-wrap:wrap;gap:6px;padding-top:6px}
+.card .go a{display:inline-grid;place-items:center;min-width:44px;min-height:44px;padding:0 10px;border-radius:22px;background:var(--floor);text-decoration:none;font-weight:600;font-size:15px}
+.card .go a:hover{background:var(--tape);color:var(--tape-ink)}
+@media(max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.cards{grid-template-columns:minmax(0,1fr)}.hero.front .wrap{grid-template-columns:minmax(0,1fr)}}
+.answers{list-style:none;padding:0;margin:0;max-width:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.answers li{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px}
+.answers .h{grid-row:span 2;font:700 28px/1 "Barlow Condensed",system-ui,sans-serif;color:var(--ink2);padding-top:2px}
+.answers .v{font-weight:600}
+.answers .v::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--block);margin-right:6px;vertical-align:1px}
+@media(max-width:760px){.answers{grid-template-columns:minmax(0,1fr)}}
+dl.gloss{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;margin:0}
+dl.gloss div{padding:10px 0;border-top:1px solid var(--line)}
+dl.gloss dt{font-weight:600}
+dl.gloss dd{margin:2px 0 0;color:var(--ink2);font-size:16px}
+@media(max-width:760px){dl.gloss{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body data-step="0">
+<header class="top">
+  <a class="home" href="index.html" aria-label="Overview of all steps"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="22" height="20" rx="5" style="fill:var(--rack)"/><rect x="9" y="10" width="14" height="7" rx="2" style="fill:var(--tape)"/><circle cx="11" cy="21.5" r="1.8" style="fill:#fff"/><circle cx="21" cy="21.5" r="1.8" style="fill:#fff"/></svg><span>Warehouse robots, step by step</span></a>
+  <nav class="strip" aria-label="All steps"></nav>
+</header>
+<main>
+<section class="hero band front"><div class="wrap">
+  <div>
+    <h1>Warehouse robots under uncertainty, explained in 18 steps</h1>
+    <p class="lede">Robots carry tasks through narrow aisles. Some aisles become congested or blocked, and nobody can see all of them. This guide follows the CS 5100 project from the question to the results. Each step has its own page and its own pictures.</p>
+  </div>
+  <ul class="counts" aria-label="Project in numbers">
+    <li><b>3</b><span>modules</span></li>
+    <li><b>9</b><span>studies, E1–E9</span></li>
+    <li><b>4</b><span>hypotheses</span></li>
+  </ul>
+</div></section>
+
+<section class="pic" aria-label="Route through all steps">
+<figure>
+  <div id="route"></div>
+  <figcaption>Follow the yellow floor tape. Each circle is one step and opens its page. The route starts with the question, crosses the three modules and ends with the results and the delivery plan.</figcaption>
+</figure>
+</section>
+
+<section class="sec"><div class="wrap two wide">
+  <div>
+    <h2>One loop connects the three modules</h2>
+    <p>The simulator holds the true state of every aisle segment. Nobody else sees it.</p>
+    <p>Robots report only on aisles next to them. <b>M1</b> turns these reports into a risk number for each aisle. <b>M2</b> uses the risk to pick a robot for the oldest task. <b>M3</b> uses the risk to plan moves that do not collide.</p>
+    <p>Then the simulator moves the robots. The true state can block or delay a move. The new robot positions decide which aisles report on the next tick.</p>
+    <p class="note"><b>Remember.</b> The dashed “oracle” path gives the true current state to the planner. Only the evaluation uses it, to compare against the estimate.</p>
+  </div>
+  <figure>
+    <div class="scroll">
+    <svg class="draw flowsvg" viewBox="0 0 1000 420" role="img" aria-label="Information flow: hidden congestion emits reports near robots; M1 turns reports into risk for M2 and M3; M2 sends goals to M3; M3 sends moves to execution; the true state blocks and delays moves; robot positions decide where reports come from">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink2)"/></marker>
+        <marker id="ahy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--beam)"/></marker>
+      </defs>
+      <g style="fill:none;stroke:var(--ink2);stroke-width:1.8">
+        <path d="M245 90H733" marker-end="url(#ah)"/>
+        <path d="M150 123V180" marker-end="url(#ah)"/>
+        <path d="M245 215H393" marker-end="url(#ah)"/>
+        <path d="M585 215H733" marker-end="url(#ah)"/>
+        <path d="M490 248V305" marker-end="url(#ah)"/>
+        <path d="M245 340H393" marker-end="url(#ah)"/>
+        <path d="M585 330L790 250" marker-end="url(#ah)"/>
+        <path d="M830 180V125" marker-start="url(#ah)" marker-end="url(#ah)"/>
+        <path d="M245 110L418 180" style="stroke-dasharray:6 5"/>
+      </g>
+      <path d="M830 57V24H26V215H53" style="fill:none;stroke:var(--beam);stroke-width:2.2" marker-end="url(#ahy)"/>
+      <g style="font-size:14px">
+        <text x="490" y="16" text-anchor="middle" class="t2">robot positions decide which aisles report</text>
+        <text x="490" y="82" text-anchor="middle">true state blocks and delays moves</text>
+        <text x="160" y="157">emits</text>
+        <text x="319" y="207" text-anchor="middle">reports</text>
+        <text x="659" y="207" text-anchor="middle">risk ρ</text>
+        <text x="500" y="282">risk ρ</text>
+        <text x="319" y="332" text-anchor="middle">FIFO queue</text>
+        <text x="700" y="304">goal</text>
+        <text x="842" y="157">moves</text>
+        <text x="262" y="154" style="fill:var(--ink2)">oracle (evaluation only)</text>
+      </g>
+      <g style="font-size:15px">
+        <a href="03-congestion.html"><rect x="55" y="57" width="190" height="66" rx="10" style="fill:var(--panel);stroke:var(--ink2);stroke-width:1.5"/><text x="150" y="84" text-anchor="middle" style="font-weight:600">Hidden congestion</text><text x="150" y="105" text-anchor="middle" style="font-size:13px;fill:var(--ink2)">free, congested, blocked</text></a>
+        <a href="03-congestion.html"><rect x="55" y="182" width="190" height="66" rx="10" style="fill:var(--panel);stroke:var(--ink2);stroke-width:1.5"/><text x="150" y="209" text-anchor="middle" style="font-weight:600">Reports near robots</text><text x="150" y="230" text-anchor="middle" style="font-size:13px;fill:var(--ink2)">clear, busy, stuck or none</text></a>
+        <a href="07-assignment.html"><rect x="55" y="307" width="190" height="66" rx="10" style="fill:var(--panel);stroke:var(--ink2);stroke-width:1.5"/><text x="150" y="334" text-anchor="middle" style="font-weight:600">Task arrivals</text><text x="150" y="355" text-anchor="middle" style="font-size:13px;fill:var(--ink2)">pickup and delivery</text></a>
+        <a href="04-hmm-filter.html"><rect x="395" y="182" width="190" height="66" rx="10" style="fill:color-mix(in srgb,var(--m1) 14%,var(--panel));stroke:var(--m1);stroke-width:2"/><text x="490" y="209" text-anchor="middle" style="font-weight:600">M1 HMM filter</text><text x="490" y="230" text-anchor="middle" style="font-size:13px;fill:var(--ink2)">reports to risk per aisle</text></a>
+        <a href="07-assignment.html"><rect x="395" y="307" width="190" height="66" rx="10" style="fill:color-mix(in srgb,var(--m2) 14%,var(--panel));stroke:var(--m2);stroke-width:2"/><text x="490" y="334" text-anchor="middle" style="font-weight:600">M2 assignment</text><text x="490" y="355" text-anchor="middle" style="font-size:13px;fill:var(--ink2)">oldest task to a robot</text></a>
+        <a href="10-rolling-windows.html"><rect x="735" y="182" width="190" height="66" rx="10" style="fill:color-mix(in srgb,var(--m3) 14%,var(--panel));stroke:var(--m3);stroke-width:2"/><text x="830" y="209" text-anchor="middle" style="font-weight:600">M3 routing</text><text x="830" y="230" text-anchor="middle" style="font-size:13px;fill:var(--ink2)">rolling WHCA* or ECBS</text></a>
+        <a href="11-one-tick.html"><rect x="735" y="57" width="190" height="66" rx="10" style="fill:var(--panel);stroke:var(--ink);stroke-width:2"/><text x="830" y="84" text-anchor="middle" style="font-weight:600">Execution</text><text x="830" y="105" text-anchor="middle" style="font-size:13px;fill:var(--ink2)">moves, blocks, delays</text></a>
+      </g>
+    </svg>
+    </div>
+    <figcaption>The information flow of the shared simulator, redrawn from Figure 1 of the paper. Each box opens the step that explains it. The orange line is the feedback loop: where robots go decides what M1 can learn.</figcaption>
+  </figure>
+</div></section>
+
+<section class="sec alt"><div class="wrap">
+  <h2>Each module has one owner and one question</h2>
+  <div class="cards">
+    <article class="card">
+      <svg viewBox="0 0 220 84" role="img" aria-label="Three belief bars"><g><rect x="10" y="12" width="120" height="16" rx="3" style="fill:var(--free)"/><rect x="132" y="12" width="52" height="16" style="fill:var(--cong)"/><rect x="186" y="12" width="24" height="16" rx="3" style="fill:var(--block)"/></g><g><rect x="10" y="36" width="54" height="16" rx="3" style="fill:var(--free)"/><rect x="66" y="36" width="96" height="16" style="fill:var(--cong)"/><rect x="164" y="36" width="46" height="16" rx="3" style="fill:var(--block)"/></g><g><rect x="10" y="60" width="22" height="16" rx="3" style="fill:var(--free)"/><rect x="34" y="60" width="40" height="16" style="fill:var(--cong)"/><rect x="76" y="60" width="134" height="16" rx="3" style="fill:var(--block)"/></g></svg>
+      <h3><span class="tag m1">M1</span> Estimation</h3>
+      <p class="who">Adithya Anand</p>
+      <p>Turns noisy and missing robot reports into a risk number for each aisle segment.</p>
+      <div class="go"><a href="04-hmm-filter.html">4</a><a href="05-risk-map.html">5</a><a href="06-baum-welch.html">6</a><a href="13-results-m1.html">13</a></div>
+    </article>
+    <article class="card">
+      <svg viewBox="0 0 220 84" role="img" aria-label="A queue of tasks and three candidate robots"><g style="fill:var(--m2)"><rect x="8" y="30" width="26" height="24" rx="4"/><rect x="40" y="30" width="26" height="24" rx="4" style="opacity:.7"/><rect x="72" y="30" width="26" height="24" rx="4" style="opacity:.45"/></g><path d="M104 42H140" style="stroke:var(--ink2);stroke-width:2"/><path d="M138 36l9 6-9 6z" style="fill:var(--ink2)"/><g style="fill:var(--rack)"><circle cx="170" cy="18" r="10"/><circle cx="196" cy="42" r="10"/><circle cx="170" cy="66" r="10"/></g><circle cx="196" cy="42" r="14" style="fill:none;stroke:var(--tape);stroke-width:3"/></svg>
+      <h3><span class="tag m2">M2</span> Assignment</h3>
+      <p class="who">Soham Bagayatkar</p>
+      <p>Chooses which idle robot takes the oldest task, or decides to wait.</p>
+      <div class="go"><a href="07-assignment.html">7</a><a href="08-learned-assignment.html">8</a><a href="14-results-m2.html">14</a></div>
+    </article>
+    <article class="card">
+      <svg viewBox="0 0 220 84" role="img" aria-label="Two robot paths around a shelf without collision"><rect x="80" y="26" width="60" height="32" rx="3" style="fill:var(--rack)"/><path d="M14 70H70Q76 70 76 64V20Q76 12 84 12H200" style="fill:none;stroke:var(--m3);stroke-width:3;stroke-linecap:round"/><path d="M206 72H150Q144 72 144 66V58" style="fill:none;stroke:var(--tape);stroke-width:3;stroke-linecap:round;stroke-dasharray:6 5"/><circle cx="14" cy="70" r="7" style="fill:var(--m3)"/><circle cx="206" cy="72" r="7" style="fill:var(--ink2)"/></svg>
+      <h3><span class="tag m3">M3</span> Routing</h3>
+      <p class="who">Minseong Kim</p>
+      <p>Plans moves that never collide and that pay a small cost to avoid risky aisles.</p>
+      <div class="go"><a href="09-collision-free-paths.html">9</a><a href="10-rolling-windows.html">10</a><a href="15-results-m3.html">15</a></div>
+    </article>
+    <article class="card">
+      <svg viewBox="0 0 220 84" role="img" aria-label="A loop joining three module dots"><circle cx="110" cy="42" r="30" style="fill:none;stroke:var(--tape);stroke-width:6"/><circle cx="110" cy="12" r="9" style="fill:var(--m1)"/><circle cx="136" cy="57" r="9" style="fill:var(--m2)"/><circle cx="84" cy="57" r="9" style="fill:var(--m3)"/></svg>
+      <h3><span class="tag sys">Joint</span> System</h3>
+      <p class="who">The whole team</p>
+      <p>The shared simulator, the loop that joins the modules, the test harness and study E9.</p>
+      <div class="go"><a href="02-map.html">2</a><a href="03-congestion.html">3</a><a href="11-one-tick.html">11</a><a href="12-fair-tests.html">12</a><a href="16-results-system.html">16</a></div>
+    </article>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <h2>Four questions, four honest answers</h2>
+  <p>The proposal made four predictions. The held-out studies did not support any of them as stated. Each page explains why, with the evidence.</p>
+  <ul class="answers">
+    <li><span class="h">H1</span><span>Filtering beats simple estimators, by more as reports get sparser and noisier.</span><span class="v">Not supported. Filtering helps, but learning its parameters fails under noise.</span></li>
+    <li><span class="h">H2</span><span>DQN beats nearest and risk-aware greedy assignment under heavy load.</span><span class="v">Not supported. DQN left more backlog than risk-aware greedy on all three maps.</span></li>
+    <li><span class="h">H3</span><span>CA* is fastest but fails most; windowed ECBS gives the fewest delays at the highest cost.</span><span class="v">Not supported. Windowed ECBS was fastest per call; CA* finished every E6 episode.</span></li>
+    <li><span class="h">H4</span><span>The risk map raises throughput; the oracle gap measures the cost of uncertainty.</span><span class="v">Not supported. Risk cut blocked entries by 14–28% but not throughput.</span></li>
+  </ul>
+  <p style="margin-top:14px"><a href="17-verdict.html">Read the full verdict in step 17</a>.</p>
+</div></section>
+
+<section class="sec alt"><div class="wrap">
+  <h2>Words you will meet on every page</h2>
+  <dl class="gloss">
+    <div><dt>Tick</dt><dd>One time step of the simulator. Every robot moves at most one cell per tick.</dd></div>
+    <div><dt>Segment</dt><dd>A straight piece of aisle. All its cells share one hidden congestion state.</dd></div>
+    <div><dt>Hidden state</dt><dd>Free, Congested or Blocked. Only the simulator knows it.</dd></div>
+    <div><dt>Report</dt><dd>A noisy word from a nearby robot: clear, busy or stuck. It can be missing.</dd></div>
+    <div><dt>HMM</dt><dd>Hidden Markov model: a hidden state that changes by chance, seen only through noisy reports.</dd></div>
+    <div><dt>Belief and risk</dt><dd>Belief: the three state probabilities. Risk: the chance that the segment is not free.</dd></div>
+    <div><dt>Greedy rule</dt><dd>A fixed rule: give the task to the nearest robot, or the nearest after a risk penalty.</dd></div>
+    <div><dt>DQN</dt><dd>Deep Q-network: a small neural network that learns the value of each choice from reward.</dd></div>
+    <div><dt>WHCA* and ECBS</dt><dd>Planners that coordinate all robots over the next 8 ticks. The robots make one move, and then the planner plans again.</dd></div>
+    <div><dt>Held-out seed</dt><dd>A random seed kept back for the final test. No setting was chosen with it.</dd></div>
+    <div><dt>Backlog area</dt><dd>Unfinished tasks added up over all ticks. Lower is better.</dd></div>
+    <div><dt>Oracle</dt><dd>A test condition that gives the true current state. It is not a perfect plan.</dd></div>
+  </dl>
+</div></section>
+
+<section class="sec"><div class="wrap two even">
+  <div>
+    <h2>How to read this guide</h2>
+    <ol class="steps">
+      <li>Read the steps in order the first time. Each page builds on the one before.</li>
+      <li>Look at the picture at the top of each page first. Then read the sections beside their drawings.</li>
+      <li>Answer the “Check yourself” questions at the end of each page before you open the answers.</li>
+      <li>Use the code lists to find each idea in <code>src/mapf_warehouse/</code>.</li>
+    </ol>
+  </div>
+  <div>
+    <h2>Where the numbers come from</h2>
+    <p>All results come from the paper draft, <code>paper/main.tex</code>, and the frozen files under <code>results/paper/</code>. A script checks every number in the paper against those files.</p>
+    <p>Some pages have small calculators and replays. They teach the mechanism. They are not study results, and each one says so.</p>
+    <p>For practice questions, open the viva guide at <code>docs/viva/index.html</code> in the repository.</p>
+  </div>
+</div></section>
+</main>
+<footer class="foot"><p>Built on 4 December 2026 from the repository at commit <code>7d4a94e</code> (paper draft of 25 November 2026). Team: Adithya Anand, Soham Bagayatkar, Minseong Kim. CS 5100, Fall 2026.</p></footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/explainer.js"></script>
+<script>
+{
+  const PH = {
+    Question: ["--ink2", "The question"], World: ["--rack", "The simulated world"], M1: ["--m1", "M1 estimation"],
+    M2: ["--m2", "M2 assignment"], M3: ["--m3", "M3 routing"], System: ["--ink", "The full system"],
+    Testing: ["--free", "Fair tests"], Results: ["--tape", "Results"], Delivery: ["--ink2", "Delivery"]
+  };
+  const SHORT = {
+    1: "The problem", 2: "Map and segments", 3: "Hidden congestion", 4: "HMM filter", 5: "Risk map",
+    6: "Learning the model", 7: "Tasks and greedy rules", 8: "Q-learning and DQN", 9: "Collision-free paths",
+    10: "Rolling windows", 11: "One tick, all modules", 12: "Fair tests", 13: "E1–E3 estimation",
+    14: "E4–E5 assignment", 15: "E6–E8 routing", 16: "E9 full system", 17: "Verdict on H1–H4", 18: "Timeline and next steps"
+  };
+  const steps = EX.STEPS;
+  const box = document.getElementById("route");
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", "A yellow route through 18 numbered steps, grouped into zones");
+  box.appendChild(svg);
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const wrapText = (t, max) => {
+    const words = t.split(" "), lines = [];
+    let cur = "";
+    for (const w of words) { if ((cur + " " + w).trim().length > max && cur) { lines.push(cur); cur = w; } else cur = (cur + " " + w).trim(); }
+    if (cur) lines.push(cur);
+    return lines;
+  };
+  let lastW = 0;
+  function render() {
+    const W = box.clientWidth;
+    if (!W || W === lastW) return;
+    lastW = W;
+    const cols = W >= 820 ? 6 : W >= 540 ? 3 : 1;
+    let pts = [], H, s = "";
+    if (cols === 1) {
+      const rowH = 66, top = 30;
+      H = top * 2 + rowH * (steps.length - 1);
+      steps.forEach((st, i) => pts.push({ x: 34, y: top + i * rowH, st }));
+      let i = 0;
+      while (i < steps.length) {
+        let j = i; while (j + 1 < steps.length && steps[j + 1].p === steps[i].p) j++;
+        const c = PH[steps[i].p][0];
+        s += '<rect x="4" y="' + (pts[i].y - rowH / 2 + 3) + '" width="' + (W - 8) + '" height="' + ((j - i + 1) * rowH - 6) + '" rx="12" style="fill:color-mix(in srgb,var(' + c + ') 13%,var(--panel));stroke:color-mix(in srgb,var(' + c + ') 45%,transparent)"/>';
+        i = j + 1;
+      }
+      const d = "M" + pts.map((p) => p.x + "," + p.y).join("L");
+      s += '<path id="tape" d="' + d + '" style="fill:none;stroke:var(--tape-ink);stroke-width:12;stroke-linecap:round;opacity:.18"/><path d="' + d + '" style="fill:none;stroke:var(--tape);stroke-width:8;stroke-linecap:round"/>';
+      pts.forEach((p) => {
+        s += '<a href="' + p.st.f + '" aria-label="Step ' + p.st.n + ": " + EX.esc(p.st.t) + '"><rect x="0" y="' + (p.y - 30) + '" width="' + W + '" height="60" style="fill:transparent"/>' +
+          '<circle class="stn" cx="' + p.x + '" cy="' + p.y + '" r="18" style="fill:var(--tape);stroke:var(--tape-ink);stroke-width:1.5"/>' +
+          '<text x="' + p.x + '" y="' + (p.y + 6) + '" text-anchor="middle" style="font-weight:700;font-size:17px;fill:var(--tape-ink)">' + p.st.n + "</text>" +
+          '<text x="66" y="' + (p.y - 2) + '" style="font-weight:600;font-size:16px;fill:var(--ink)">' + EX.esc(SHORT[p.st.n]) + "</text>" +
+          '<text x="66" y="' + (p.y + 17) + '" style="font-size:13px;fill:var(--ink2)">' + EX.esc(PH[p.st.p][1]) + "</text></a>";
+      });
+    } else {
+      const rows = Math.ceil(steps.length / cols), mx = 34, rackH = 30, bandH = cols === 6 ? 150 : 140;
+      const cw = (W - 2 * mx) / cols;
+      H = rows * bandH + (rows + 1) * rackH;
+      const rowY = (r) => rackH + r * (bandH + rackH) + bandH / 2;
+      steps.forEach((st, i) => {
+        const r = Math.floor(i / cols), k = i % cols, c = r % 2 ? cols - 1 - k : k;
+        pts.push({ x: mx + cw * (c + 0.5), y: rowY(r) - 14, r, st });
+      });
+      for (let r = 0; r <= rows; r++) {
+        const y = r * (bandH + rackH);
+        const inner = r > 0 && r < rows, rx0 = mx + (inner ? 44 : 0), rx1 = W - mx - (inner ? 44 : 0);
+        s += '<rect x="' + rx0 + '" y="' + (y + 6) + '" width="' + (rx1 - rx0) + '" height="' + (rackH - 12) + '" rx="3" style="fill:var(--rack)"/>';
+        for (let x = rx0 + 8; x < rx1 - 20; x += 26) s += '<rect x="' + x + '" y="' + (y + 10) + '" width="18" height="' + (rackH - 20) + '" rx="1.5" style="fill:var(--beam);opacity:.85"/>';
+      }
+      let i = 0;
+      while (i < steps.length) {
+        let j = i; while (j + 1 < steps.length && steps[j + 1].p === steps[i].p && pts[j + 1].r === pts[i].r) j++;
+        const c = PH[steps[i].p][0];
+        const x0 = Math.min(pts[i].x, pts[j].x) - cw / 2 + 4, x1 = Math.max(pts[i].x, pts[j].x) + cw / 2 - 4;
+        const yTop = rowY(pts[i].r) - bandH / 2 + 4;
+        s += '<rect x="' + x0 + '" y="' + yTop + '" width="' + (x1 - x0) + '" height="' + (bandH - 8) + '" rx="12" style="fill:color-mix(in srgb,var(' + c + ') 13%,var(--panel));stroke:color-mix(in srgb,var(' + c + ') 45%,transparent)"/>';
+        if (i === 0 || steps[i - 1].p !== steps[i].p) s += '<text x="' + (x0 + 10) + '" y="' + (yTop + 18) + '" style="font-size:13px;font-weight:600;fill:var(--ink2)">' + EX.esc(PH[steps[i].p][1]) + "</text>";
+        i = j + 1;
+      }
+      let d = "M" + (pts[0].x - cw / 2 + 10) + "," + pts[0].y + "L" + pts[0].x + "," + pts[0].y;
+      for (let k = 1; k < pts.length; k++) {
+        const a = pts[k - 1], b = pts[k];
+        if (a.r === b.r) d += "L" + b.x + "," + b.y;
+        else {
+          const ex = a.r % 2 ? mx - 4 : W - mx + 4;
+          d += "L" + (a.r % 2 ? a.x - cw / 2 + 12 : a.x + cw / 2 - 12) + "," + a.y +
+            "C" + ex + "," + a.y + " " + ex + "," + b.y + " " + (a.r % 2 ? b.x - cw / 2 + 12 : b.x + cw / 2 - 12) + "," + b.y + "L" + b.x + "," + b.y;
+        }
+      }
+      const last = pts[pts.length - 1];
+      d += "L" + (last.r % 2 ? last.x - cw / 2 + 14 : last.x + cw / 2 - 14) + "," + last.y;
+      s += '<path d="' + d + '" style="fill:none;stroke:var(--tape-ink);stroke-width:13;stroke-linejoin:round;stroke-linecap:round;opacity:.16"/>' +
+        '<path id="tape" d="' + d + '" style="fill:none;stroke:var(--tape);stroke-width:8;stroke-linejoin:round;stroke-linecap:round"/>';
+      const maxCh = Math.max(10, Math.floor(cw / 8.2));
+      pts.forEach((p) => {
+        const lines = wrapText(SHORT[p.st.n], maxCh);
+        s += '<a href="' + p.st.f + '" aria-label="Step ' + p.st.n + ": " + EX.esc(p.st.t) + '"><rect x="' + (p.x - cw / 2 + 6) + '" y="' + (p.y - 30) + '" width="' + (cw - 12) + '" height="' + (bandH - 30) + '" style="fill:transparent"/>' +
+          '<circle class="stn" cx="' + p.x + '" cy="' + p.y + '" r="20" style="fill:var(--tape);stroke:var(--tape-ink);stroke-width:1.5"/>' +
+          '<text x="' + p.x + '" y="' + (p.y + 7) + '" text-anchor="middle" style="font-weight:700;font-size:19px;fill:var(--tape-ink)">' + p.st.n + "</text>" +
+          lines.map((ln, li) => '<text x="' + p.x + '" y="' + (p.y + 44 + li * 18) + '" text-anchor="middle" style="font-weight:600;font-size:15px;fill:var(--ink)">' + EX.esc(ln) + "</text>").join("") + "</a>";
+      });
+    }
+    if (!reduce) s += '<g id="bot"><rect x="-11" y="-11" width="22" height="22" rx="6" style="fill:var(--rack);stroke:var(--panel);stroke-width:2"/><rect x="-7" y="-7" width="14" height="6" rx="2" style="fill:var(--tape)"/>' +
+      '<animateMotion dur="' + (cols === 1 ? 40 : 36) + 's" repeatCount="indefinite" rotate="0"><mpath href="#tape"/></animateMotion></g>';
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.setAttribute("height", H);
+    svg.innerHTML = s;
+  }
+  const routeWatch = new ResizeObserver(render);
+  routeWatch.observe(box);
+  render();
+}
+</script>
+</body>
+</html>

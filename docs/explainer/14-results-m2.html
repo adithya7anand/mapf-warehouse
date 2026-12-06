@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assignment results</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="assets/explainer.css">
+<style>
+.pic h2{font-size:clamp(23px,2.6vw,30px);max-width:44ch;margin-bottom:4px}
+.mult{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:6px}
+.pane{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 10px 4px}
+.pane h3{margin:0;font-size:19px}
+.pane .cap{margin:0 0 2px;font-size:14px}
+.e5f{min-height:250px}
+.e4f{min-height:300px}
+.valf{min-height:230px}
+.cif{min-height:230px}
+.featf{min-height:260px}
+details.nums{margin-top:14px}
+details.nums summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.verdict{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.verdict .x{width:52px;height:52px;border-radius:50%;background:var(--block);display:grid;place-items:center;grid-row:span 3}
+.verdict p{margin:0 0 6px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px}
+</style>
+</head>
+<body data-step="14">
+<header class="top">
+  <a class="home" href="index.html" aria-label="Overview of all steps"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="22" height="20" rx="5" style="fill:var(--rack)"/><rect x="9" y="10" width="14" height="7" rx="2" style="fill:var(--tape)"/><circle cx="11" cy="21.5" r="1.8" style="fill:#fff"/><circle cx="21" cy="21.5" r="1.8" style="fill:#fff"/></svg><span>Warehouse robots, step by step</span></a>
+  <nav class="strip" aria-label="All steps"></nav>
+</header>
+<main>
+<section class="hero band"><div class="wrap">
+  <div class="station" aria-hidden="true">14</div>
+  <div>
+    <h1>Learned assignment did not beat the greedy rules</h1>
+    <p class="lede">Two studies test Module 2. E4 trains three learners on a small 6 × 6 map. E5 runs the selected policies on held-out seeds against two greedy rules. Hypothesis H2 is not supported.</p>
+    <ul class="facts">
+      <li><b>Owner</b>Soham Bagayatkar (M2)</li>
+      <li><b>Training</b>9 runs × 1,000 episodes</li>
+      <li><b>Held-out episodes</b>330</li>
+      <li><b>Runner time</b>172.5 min</li>
+      <li><b>H2</b>not supported</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="pic" aria-label="E5 backlog area under heavy load">
+<figure>
+  <h2>Under heavy load, DQN and Double DQN left more work waiting than both greedy rules, on all three maps</h2>
+  <ul class="key" aria-label="Policies">
+    <li><span class="dot" style="background:var(--ink2)"></span>Nearest greedy</li>
+    <li><span class="dot" style="background:var(--ink)"></span>Risk-aware greedy</li>
+    <li><span class="dot" style="background:var(--s1)"></span>Tabular Q</li>
+    <li><span class="dot" style="background:var(--s2)"></span>DQN</li>
+    <li><span class="dot" style="background:var(--s3)"></span>Double DQN</li>
+  </ul>
+  <div class="mult">
+    <div class="pane"><h3>Small map</h3><p class="cap">0.22 tasks per tick</p><div class="fig e5f" id="e5small"></div></div>
+    <div class="pane"><h3>Map 1</h3><p class="cap">0.05 tasks per tick</p><div class="fig e5f" id="e5m1"></div></div>
+    <div class="pane"><h3>Map 2</h3><p class="cap">0.05 tasks per tick</p><div class="fig e5f" id="e5m2"></div></div>
+  </div>
+  <figcaption>Study E5, heavy load. <b>Backlog area</b> adds up the unfinished tasks at every tick of the measurement window. Its unit is task-ticks, and lower is better. Each dot is the mean of five held-out task seeds. For a learned policy, each seed first averages three training repeats. All three panels span 1,000 task-ticks, so equal gaps mean equal differences. Map 1 and Map 2 use the small-map checkpoints without retraining. <b>Throughput</b>, in the table, is the number of tasks completed per tick.</figcaption>
+  <details class="nums"><summary>Show paper Table 3 (throughput and backlog area)</summary><div class="scroll"><table id="e5tab"></table></div></details>
+</figure>
+</section>
+
+<section class="sec"><div class="wrap">
+  <h2>E4: the neural learners first learned to wait, then learned to assign</h2>
+  <div class="two">
+    <div>
+      <p>E4 trains each learner on a 6 × 6 map with four robots and a central 2 × 2 obstacle. Loads change between 0.08 and 0.22 tasks per tick. Every episode has 700 ticks.</p>
+      <p>The <b>reward</b> at each tick is minus the number of unfinished tasks. So the sum over an episode is minus the backlog area.</p>
+      <p>Three learners run under three training seeds each. All nine runs completed 1,000 episodes.</p>
+      <ul>
+        <li>At episode 50, DQN and Double DQN waited in about 91.5% of the decisions where an assignment was possible.</li>
+        <li>By episode 1,000, the rate was 0.43% for DQN and 0% for Double DQN.</li>
+        <li>Tabular Q almost never waited.</li>
+      </ul>
+    </div>
+    <figure>
+      <div class="fig e4f" id="waitf"></div>
+      <figcaption>Rate of waiting when an assignment was possible, against the training episode. Lines average three training seeds. Bands span their minimum and maximum; they are not confidence intervals.</figcaption>
+      <details class="nums"><summary>Show the E4 values</summary><div class="scroll"><table id="e4tab"></table></div></details>
+    </figure>
+  </div>
+  <ul class="figs">
+    <li><span class="n">91.5%</span><span class="l">About this share of decisions were waits for both neural learners at episode 50.</span></li>
+    <li><span class="n">0.43%</span><span class="l">DQN wait rate at episode 1,000.</span></li>
+    <li><span class="n">0%</span><span class="l">Double DQN wait rate at episode 1,000.</span></li>
+  </ul>
+</div></section>
+
+<section class="sec alt"><div class="wrap">
+  <h2>Validation reward reached the greedy level, but it did not rise steadily</h2>
+  <div class="two even">
+    <figure>
+      <div class="fig e4f" id="rewardf"></div>
+      <figcaption>Full scale, with min–max bands over three training seeds. In the first 200 episodes, the neural learners scored below −17,000. The greedy rules score −2,663.0 and −2,970.8; at this scale they look like one line, so only risk-aware greedy is drawn.</figcaption>
+    </figure>
+    <figure>
+      <div class="fig e4f" id="zoomf"></div>
+      <figcaption>The same curves, zoomed to the greedy level. Parts of the curves below −5,000 are cut off at the bottom edge. Higher is better.</figcaption>
+    </figure>
+  </div>
+  <div class="two" style="margin-top:22px">
+    <div>
+      <h3 style="margin-top:0">Checkpoint selection made the learners look better than they were</h3>
+      <ul>
+        <li>The training seeds disagreed, and progress went up and down.</li>
+        <li>Each run had 20 checkpoints, and validation seeds picked one. The picked checkpoints came from episodes 300 to 1,000.</li>
+        <li>The final checkpoints scored 202 to 302 reward units below the picked ones. So the selection, not stable convergence, produced the kept policies.</li>
+        <li>On the validation seeds, the picked tabular and DQN policies scored above risk-aware greedy. This margin did not carry over to held-out seeds.</li>
+      </ul>
+    </div>
+    <figure>
+      <div class="fig valf" id="valf"></div>
+      <figcaption>Validation reward of the selected policies and of the greedy rules. Higher is better. The paper does not state the selected Double DQN value.</figcaption>
+      <div class="scroll"><table aria-label="Validation reward">
+        <thead><tr><th>Policy</th><th class="r">Validation reward</th></tr></thead>
+        <tbody><tr><td>Tabular Q, selected</td><td class="r">−2,465.8</td></tr><tr><td>DQN, selected</td><td class="r">−2,642.2</td></tr><tr><td>Risk-aware greedy</td><td class="r">−2,663.0</td></tr><tr><td>Nearest greedy</td><td class="r">−2,970.8</td></tr></tbody>
+      </table></div>
+    </figure>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <h2>E5: on held-out seeds, DQN left more work than risk-aware greedy on every map and every seed</h2>
+  <div class="two">
+    <div>
+      <p>E5 runs the selected checkpoints on five held-out task seeds per map and load. Exploration and updates are off.</p>
+      <ul>
+        <li>All 330 episodes completed the measurement window. 227 of them ended with unfinished tasks, which the study counts as backlog.</li>
+        <li>At light load, the throughput of every policy stayed close to the arrival rate. DQN and Double DQN still had larger backlog areas than both greedy rules.</li>
+        <li>At heavy load, DQN and Double DQN had lower throughput and larger backlog than both greedy rules on all three maps.</li>
+        <li>Tabular Q stayed close to nearest greedy. On the small map it had less backlog than nearest greedy, but it did not beat risk-aware greedy.</li>
+      </ul>
+      <div class="note"><b>Terms.</b> <i>Throughput</i>: tasks completed per tick in the common 600-tick measurement window; higher is better. <i>Bootstrap interval</i>: resample the five paired seed differences 10,000 times and keep the middle 95%. <i>Sign test</i>: count the seeds that favour each side. With five seeds, the smallest possible p is 0.0625.</div>
+    </div>
+    <figure>
+      <div class="fig cif" id="cif"></div>
+      <figcaption>DQN minus risk-aware greedy, backlog area at heavy load, in task-ticks. The dot is the mean paired difference. The bar is the 95% bootstrap interval. The line at 0 means no difference. Each difference was positive for all five seeds (p = 0.0625).</figcaption>
+      <div class="scroll"><table aria-label="DQN minus risk-aware greedy">
+        <thead><tr><th>Map</th><th class="r">Difference</th><th class="r">95% interval</th><th class="r">Seeds with more backlog</th></tr></thead>
+        <tbody><tr><td>Small map, 0.22</td><td class="r">+466</td><td class="r">[231, 701]</td><td class="r">5 of 5</td></tr><tr><td>Map 1, 0.05</td><td class="r">+746</td><td class="r">[492, 933]</td><td class="r">5 of 5</td></tr><tr><td>Map 2, 0.05</td><td class="r">+491</td><td class="r">[328, 674]</td><td class="r">5 of 5</td></tr></tbody>
+      </table></div>
+    </figure>
+  </div>
+</div></section>
+
+<section class="sec alt"><div class="wrap two">
+  <div>
+    <h2>Decision replays show where DQN chose differently</h2>
+    <p>The study replayed small-map decisions and compared the choices in the same contexts.</p>
+    <ul>
+      <li>DQN chose a different robot than nearest greedy in about 40.5% of the light-load contexts where an assignment was possible.</li>
+      <li>At heavy load, it chose differently in 15.3% of those contexts.</li>
+      <li>Double DQN waited in 9.2% of the assignable heavy-load contexts. It also had the largest small-map backlog.</li>
+    </ul>
+    <p class="note">The link between waiting and backlog is an association. It does not isolate the effect of waiting.</p>
+  </div>
+  <figure>
+    <ul id="replaybars" aria-label="Decision replay rates"></ul>
+    <figcaption>Share of assignable contexts on the small map. Bars start at zero.</figcaption>
+  </figure>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <h2>Short service time can hide a worse policy</h2>
+  <p>On Map 1 at heavy load, DQN had the shortest mean service time. It also had the lowest throughput. Service time counts only the tasks that a policy completed, and DQN completed fewer. So the study always reports service time together with backlog.</p>
+  <div class="two even">
+    <figure>
+      <h3 style="margin-top:0">Mean service time of completed tasks</h3>
+      <ul id="servbars" aria-label="Mean service time in ticks"></ul>
+      <figcaption>Ticks from arrival to delivery; lower looks better. Bars start at zero.</figcaption>
+    </figure>
+    <figure>
+      <h3 style="margin-top:0">Throughput</h3>
+      <ul id="thrbars" aria-label="Throughput in tasks per tick"></ul>
+      <figcaption>Tasks completed per tick; higher is better. Bars start at zero.</figcaption>
+    </figure>
+  </div>
+</div></section>
+
+<section class="sec alt"><div class="wrap">
+  <h2>Three plausible reasons; no ablation tested them</h2>
+  <div class="two">
+    <div>
+      <ol class="steps">
+        <li><b>A weak signal.</b> The reward charges all unfinished work at every tick. One assignment changes the return little, compared with the variation from arrivals and congestion.</li>
+        <li><b>A small budget.</b> 1,000 episodes with four robots on a 6 × 6 map is little training. The selected policies still vary across training seeds.</li>
+        <li><b>A saturated feature.</b> Each candidate robot enters the network as d / (d + 20), where d is its pickup distance. On the proposal maps this value saturates. It compresses the distance differences that greedy rules use directly.</li>
+      </ol>
+      <p class="note warn">DQN also lost on its small training map. So transfer to the big maps is not the only cause.</p>
+    </div>
+    <figure>
+      <div class="fig featf" id="featf"></div>
+      <figcaption>The distance feature d / (d + 20). On the 6 × 6 map, pickup distances are at most 10 cells. The proposal maps are 63 × 161 cells. Between 80 and 180 cells, the feature changes only from 0.8 to 0.9.</figcaption>
+      <div class="scroll"><table aria-label="Distance feature values">
+        <thead><tr><th>Pickup distance d (cells)</th><th class="r">5</th><th class="r">10</th><th class="r">20</th><th class="r">40</th><th class="r">80</th><th class="r">180</th></tr></thead>
+        <tbody><tr><td>d / (d + 20)</td><td class="r">0.20</td><td class="r">0.33</td><td class="r">0.50</td><td class="r">0.67</td><td class="r">0.80</td><td class="r">0.90</td></tr></tbody>
+      </table></div>
+    </figure>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <h2>Verdict on hypothesis H2</h2>
+  <div class="verdict">
+    <span class="x" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M6 6l12 12M18 6L6 18" style="fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round"/></svg></span>
+    <p><b>H2:</b> DQN beats nearest and risk-aware greedy assignment under heavy load.</p>
+    <p><b>Outcome: not supported.</b> DQN has more backlog than risk-aware greedy on all three maps, for all five seeds on each (E5). The focused cases of the full-system study agree.</p>
+    <p><b>Lesson for M2:</b> a learned policy must beat the strongest simple rule on held-out seeds. Backlog must go with completed-task latency.</p>
+  </div>
+</div></section>
+
+<section class="sec alt quiz"><div class="wrap">
+  <h2>What to say if asked</h2>
+  <details><summary>Two learners beat risk-aware greedy on validation seeds. Why does that not count?</summary><p>Each run had 20 checkpoints, and validation seeds picked the best one. Picking the best of many favours a lucky checkpoint. The final checkpoints scored 202 to 302 units lower. On held-out seeds, the margin was gone.</p></details>
+  <details><summary>Are the E4 bands confidence intervals?</summary><p>No. Each band spans the minimum and maximum of three training seeds. The bands only show how much the training seeds disagree.</p></details>
+  <details><summary>DQN had the shortest service time on Map 1. Is it the best policy there?</summary><p>No. Service time counts only completed tasks. DQN completed fewer tasks: its throughput was 0.0118 against 0.0170 and 0.0173 for the greedy rules. Its backlog area was the largest of the five policies.</p></details>
+  <details><summary>Did the learners fail only because the big maps differ from the training map?</summary><p>No. DQN also had more backlog than risk-aware greedy on its own small training map: +466 task-ticks, positive for all five seeds. Transfer is not the only cause.</p></details>
+</div></section>
+
+<section class="sec"><div class="wrap"><nav id="pager" class="pager" aria-label="Previous and next step"></nav></div></section>
+</main>
+<footer class="foot"><p>Sources: <code>paper/main.tex</code> (Table 1, Table 3, Figure 3, Table 7 and the E4–E5 text) and <code>results/paper/m2/train-v1/report/learning_curves.csv</code>, read through <code>assets/data.js</code>. The distance-feature curve is the formula d / (d + 20) from the paper’s M2 section.</p></footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/explainer.js"></script>
+<script>
+{
+  const D = window.EXPLAINER_DATA;
+  const NS = "http://www.w3.org/2000/svg";
+  const $ = (id) => document.getElementById(id);
+  const esc = EX.esc;
+  const sw = (c) => '<span class="sw line" style="background:var(' + c + ');display:inline-block;vertical-align:4px"></span> ';
+  const num = (v, d) => (v < 0 ? "−" : "") + Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+  const LEARN = [["tabular", "Tabular Q", "--s1"], ["dqn", "DQN", "--s2"], ["double_dqn", "Double DQN", "--s3"]];
+  const L = D.e4.learners, BASE = D.e4.baselines;
+
+  /* row dot plot: one labelled row per entry, one or more dots per row */
+  function rowDots(el, spec) {
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", spec.label);
+    el.appendChild(svg);
+    const tip = document.createElement("div");
+    tip.className = "tip";
+    el.appendChild(tip);
+    EX.fig(el, (W, H) => {
+      const narrow = W < (spec.narrowAt || 420);
+      const m = { l: narrow ? 8 : (spec.ml || 130), r: 20, t: narrow ? 22 : 8, b: spec.axis ? 48 : 30 };
+      const rowH = (H - m.t - m.b) / spec.rows.length;
+      const X = (v) => m.l + (v - spec.lo) / (spec.hi - spec.lo) * (W - m.l - m.r);
+      let s = "";
+      for (const v of spec.ticks) s += '<line x1="' + X(v) + '" x2="' + X(v) + '" y1="' + m.t + '" y2="' + (H - m.b) + '" style="stroke:var(--grid)"/><text x="' + X(v) + '" y="' + (H - m.b + 18) + '" text-anchor="middle">' + esc(spec.fmt(v)) + "</text>";
+      if (spec.axis) s += '<text x="' + (m.l + (W - m.l - m.r) / 2) + '" y="' + (H - 8) + '" text-anchor="middle">' + esc(spec.axis) + "</text>";
+      const hits = [];
+      spec.rows.forEach((row, i) => {
+        const y = m.t + rowH * (i + 0.5) + (narrow ? 5 : 0);
+        s += narrow
+          ? '<text x="' + m.l + '" y="' + (y - 11) + '" class="k">' + esc(row.label) + "</text>"
+          : '<text x="' + (m.l - 12) + '" y="' + (y + 4) + '" text-anchor="end" class="k">' + esc(row.label) + "</text>";
+        for (const p of row.pts) {
+          s += '<circle cx="' + X(p.v) + '" cy="' + y + '" r="6.5" style="fill:var(' + p.c + ');stroke:var(--panel);stroke-width:2"/>';
+          hits.push({ x: X(p.v), y, p, row });
+        }
+      });
+      svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+      svg.innerHTML = s;
+      svg.onpointermove = (ev) => {
+        const b = svg.getBoundingClientRect(), px = ev.clientX - b.left, py = ev.clientY - b.top;
+        let best = null, bd = 1e9;
+        for (const h of hits) { const d = Math.hypot(h.x - px, h.y - py); if (d < bd) { bd = d; best = h; } }
+        if (!best || bd > 34) { tip.style.display = "none"; return; }
+        tip.innerHTML = "<b>" + esc(spec.fmt(best.p.v, true)) + "</b> " + esc(best.p.name) + (spec.where ? "<div>" + esc(spec.where) + "</div>" : "");
+        tip.style.display = "block";
+        tip.style.left = Math.max(0, Math.min(W - tip.offsetWidth, best.x + 12)) + "px";
+        tip.style.top = Math.max(0, best.y - tip.offsetHeight - 8) + "px";
+      };
+      svg.onpointerleave = () => { tip.style.display = "none"; };
+    });
+  }
+
+  /* E5 heavy-load backlog, Table 3 */
+  const POL = [["Nearest greedy", "--ink2"], ["Risk-aware greedy", "--ink"], ["Tabular Q", "--s1"], ["DQN", "--s2"], ["Double DQN", "--s3"]];
+  const E5 = {
+    small: { name: "Small map, 0.22 tasks per tick", thr: [0.2097, 0.2080, 0.2084, 0.2076, 0.2069], back: [2826.0, 2491.6, 2696.5, 2957.9, 3304.5], lo: 2400, ticks: [2500, 2750, 3000, 3250] },
+    m1: { name: "Map 1, 0.05 tasks per tick", thr: [0.0170, 0.0173, 0.0170, 0.0118, 0.0137], back: [7724.6, 7620.0, 7766.5, 8365.9, 8144.8], lo: 7500, ticks: [7500, 7750, 8000, 8250, 8500] },
+    m2: { name: "Map 2, 0.05 tasks per tick", thr: [0.0160, 0.0153, 0.0160, 0.0113, 0.0143], back: [8087.0, 8126.2, 8087.0, 8617.5, 8371.5], lo: 7800, ticks: [8000, 8250, 8500, 8750] }
+  };
+  const SHORT = ["Nearest", "Risk-aware", "Tabular Q", "DQN", "Double DQN"];
+  for (const [id, k] of [["e5small", "small"], ["e5m1", "m1"], ["e5m2", "m2"]]) {
+    const e = E5[k];
+    rowDots($(id), {
+      label: "Backlog area under heavy load, " + e.name + ", for five policies",
+      rows: e.back.map((v, i) => ({ label: SHORT[i], pts: [{ v, c: POL[i][1], name: POL[i][0] }] })),
+      lo: e.lo, hi: e.lo + 1000, ticks: e.ticks, ml: 92, narrowAt: 300, where: e.name,
+      fmt: (v, full) => full ? num(v, 1) + " task-ticks" : num(v)
+    });
+  }
+  let t5 = '<thead><tr><th>Heavy load</th>' + SHORT.map((s) => '<th class="r">' + esc(s) + "</th>").join("") + "</tr></thead><tbody>";
+  t5 += '<tr><th colspan="6">Throughput (tasks per tick; higher is better)</th></tr>';
+  for (const k of ["small", "m1", "m2"]) t5 += "<tr><td>" + esc(E5[k].name) + "</td>" + E5[k].thr.map((v) => '<td class="r">' + v.toFixed(4).replace(/^0/, "") + "</td>").join("") + "</tr>";
+  t5 += '<tr><th colspan="6">Backlog area (task-ticks; lower is better)</th></tr>';
+  for (const k of ["small", "m1", "m2"]) t5 += "<tr><td>" + esc(E5[k].name) + "</td>" + E5[k].back.map((v) => '<td class="r">' + num(v, 1) + "</td>").join("") + "</tr>";
+  $("e5tab").innerHTML = t5 + "</tbody>";
+
+  /* E4 wait rate */
+  EX.line($("waitf"), {
+    label: "Rate of waiting when an assignment was possible, against the training episode, for three learners",
+    x: { min: 0, max: 1000, ticks: [0, 200, 400, 600, 800, 1000], fmt: (v) => num(v), label: "Training episode" },
+    y: { min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1], fmt: (v) => Math.round(v * 100) + "%" },
+    series: LEARN.map(([k, name, c]) => ({ name, c, raw: L[k], pts: L[k].map((r) => [r[0], r[4]]), band: L[k].map((r) => [r[0], r[5], r[6]]) })),
+    tip: (x, rows) => "<div>Episode " + num(x) + "</div>" + rows.map((r) => {
+      const q = r.s.raw.find((z) => z[0] === x);
+      return "<div>" + sw(r.s.c) + "<b>" + (100 * r.y).toFixed(1) + "%</b> " + esc(r.s.name) + " (seeds " + (100 * q[5]).toFixed(1) + "–" + (100 * q[6]).toFixed(1) + "%)</div>";
+    }).join("")
+  });
+  let t4 = '<thead><tr><th class="r">Episode</th>' + LEARN.map(([, n]) => '<th class="r">' + esc(n) + " reward</th>").join("") + LEARN.map(([, n]) => '<th class="r">' + esc(n) + " waits</th>").join("") + "</tr></thead><tbody>";
+  L.tabular.forEach((r, i) => {
+    t4 += '<tr><td class="r">' + num(r[0]) + "</td>" + LEARN.map(([k]) => '<td class="r">' + num(L[k][i][1], 1) + "</td>").join("") + LEARN.map(([k]) => '<td class="r">' + (100 * L[k][i][4]).toFixed(2) + "%</td>").join("") + "</tr>";
+  });
+  $("e4tab").innerHTML = t4 + "</tbody>";
+
+  /* E4 reward, full scale */
+  const rewardTip = (x, rows) => "<div>Episode " + num(x) + "</div>" + rows.map((r) => {
+    const q = r.s.raw.find((z) => z[0] === x);
+    return "<div>" + sw(r.s.c) + "<b>" + num(r.y, 1) + "</b> " + esc(r.s.name) + " (seeds " + num(q[2], 1) + " to " + num(q[3], 1) + ")</div>";
+  }).join("");
+  EX.line($("rewardf"), {
+    label: "Validation reward against the training episode, full scale, with the risk-aware greedy level",
+    ml: 64,
+    x: { min: 0, max: 1000, ticks: [0, 200, 400, 600, 800, 1000], fmt: (v) => num(v), label: "Training episode" },
+    y: { min: -37000, max: 0, ticks: [-35000, -30000, -25000, -20000, -15000, -10000, -5000, 0], fmt: (v) => num(v) },
+    series: LEARN.map(([k, name, c]) => ({ name, c, raw: L[k], pts: L[k].map((r) => [r[0], r[1]]), band: L[k].map((r) => [r[0], r[2], r[3]]) })),
+    refs: [{ y: BASE.risk_aware, name: "Risk-aware greedy" }],
+    tip: rewardTip
+  });
+
+  /* E4 reward, zoomed and clipped to the plot area */
+  (function zoom(el) {
+    const lo = -5000, hi = -2250, ticks = [-5000, -4500, -4000, -3500, -3000, -2500];
+    const refs = [{ y: BASE.risk_aware, name: "Risk-aware greedy", c: "--ink", above: true }, { y: BASE.nearest, name: "Nearest greedy", c: "--ink2", above: false }];
+    const series = LEARN.map(([k, name, c]) => ({ name, c, rows: L[k] }));
+    const key = document.createElement("ul");
+    key.className = "key";
+    key.innerHTML = series.map((s) => '<li><span class="sw line" style="background:var(' + s.c + ')"></span>' + esc(s.name) + "</li>").join("") +
+      refs.map((r) => '<li><span class="sw line" style="background:repeating-linear-gradient(90deg,var(' + r.c + ') 0 5px,transparent 5px 8px)"></span>' + esc(r.name) + "</li>").join("");
+    el.parentNode.insertBefore(key, el);
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "Validation reward against the training episode, zoomed to between minus 5,000 and minus 2,250, with both greedy levels");
+    el.appendChild(svg);
+    const tip = document.createElement("div");
+    tip.className = "tip";
+    el.appendChild(tip);
+    EX.fig(el, (W, H) => {
+      const m = { l: 64, r: 16, t: 12, b: 46 };
+      const iw = W - m.l - m.r, ih = H - m.t - m.b;
+      const X = (v) => m.l + v / 1000 * iw;
+      const Y = (v) => m.t + ih - (v - lo) / (hi - lo) * ih;
+      let xt = [0, 200, 400, 600, 800, 1000];
+      if (W < 520) xt = xt.filter((_, i) => i % 2 === 0);
+      let h = '<defs><clipPath id="zoomclip"><rect x="' + m.l + '" y="' + m.t + '" width="' + iw + '" height="' + ih + '"/></clipPath></defs>';
+      for (const v of ticks) h += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" style="stroke:var(--grid)"/><text x="' + (m.l - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + esc(num(v)) + "</text>";
+      h += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + (m.t + ih) + '" y2="' + (m.t + ih) + '" style="stroke:var(--axis)"/>';
+      for (const v of xt) h += '<text x="' + X(v) + '" y="' + (m.t + ih + 18) + '" text-anchor="middle">' + esc(num(v)) + "</text>";
+      h += '<text x="' + (m.l + iw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">Training episode</text>';
+      for (const r of refs) h += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(r.y) + '" y2="' + Y(r.y) + '" style="stroke:var(' + r.c + ');stroke-width:1.5;stroke-dasharray:6 4"/>';
+      h += '<g clip-path="url(#zoomclip)">';
+      for (const s of series) {
+        h += '<path d="M' + s.rows.map((r) => X(r[0]) + "," + Y(r[3])).join("L") + "L" + s.rows.slice().reverse().map((r) => X(r[0]) + "," + Y(r[2])).join("L") + 'Z" style="fill:var(' + s.c + ');opacity:.12"/>';
+        h += '<path d="M' + s.rows.map((r) => X(r[0]) + "," + Y(r[1])).join("L") + '" style="fill:none;stroke:var(' + s.c + ');stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>';
+      }
+      h += "</g>";
+      for (const r of refs) h += '<text class="halo" x="' + (W - m.r - 4) + '" y="' + (Y(r.y) + (r.above ? -6 : 15)) + '" text-anchor="end">' + esc(r.name + " " + num(r.y, 1)) + "</text>";
+      h += '<line class="xh" x1="0" x2="0" y1="' + m.t + '" y2="' + (m.t + ih) + '" style="stroke:var(--ink2);display:none"/>';
+      svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+      svg.innerHTML = h;
+      const xh = svg.querySelector(".xh");
+      svg.onpointermove = (ev) => {
+        const b = svg.getBoundingClientRect(), px = ev.clientX - b.left;
+        const ep = Math.min(1000, Math.max(50, Math.round((px - m.l) / iw * 1000 / 50) * 50));
+        xh.setAttribute("x1", X(ep)); xh.setAttribute("x2", X(ep)); xh.style.display = "";
+        tip.innerHTML = "<div>Episode " + num(ep) + "</div>" + series.map((s) => {
+          const q = s.rows.find((z) => z[0] === ep);
+          return "<div>" + sw(s.c) + "<b>" + num(q[1], 1) + "</b> " + esc(s.name) + "</div>";
+        }).join("");
+        tip.style.display = "block";
+        tip.style.left = Math.max(0, Math.min(W - tip.offsetWidth, X(ep) + 12)) + "px";
+        tip.style.top = Math.max(0, ev.clientY - b.top - tip.offsetHeight - 10) + "px";
+      };
+      svg.onpointerleave = () => { xh.style.display = "none"; tip.style.display = "none"; };
+    });
+  })($("zoomf"));
+
+  /* validation strip */
+  rowDots($("valf"), {
+    label: "Validation reward of the selected tabular and DQN policies and of the two greedy rules",
+    rows: [
+      { label: "Tabular Q, selected", pts: [{ v: -2465.8, c: "--s1", name: "Tabular Q, selected checkpoint" }] },
+      { label: "DQN, selected", pts: [{ v: -2642.2, c: "--s2", name: "DQN, selected checkpoint" }] },
+      { label: "Risk-aware greedy", pts: [{ v: BASE.risk_aware, c: "--ink", name: "Risk-aware greedy" }] },
+      { label: "Nearest greedy", pts: [{ v: BASE.nearest, c: "--ink2", name: "Nearest greedy" }] }
+    ],
+    lo: -3050, hi: -2400, ticks: [-3000, -2800, -2600, -2400], ml: 140, axis: "Validation reward (higher is better)",
+    fmt: (v, full) => num(v, full ? 1 : 0)
+  });
+
+  /* DQN minus risk-aware greedy */
+  EX.ci($("cif"), {
+    label: "DQN minus risk-aware greedy backlog area at heavy load on three maps, with 95% bootstrap intervals",
+    unit: "task-ticks", ml: 130,
+    fmt: (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(Math.round(v)).toLocaleString("en-US"),
+    rows: [
+      { label: "Small map, 0.22", items: [{ name: "DQN minus risk-aware greedy", c: "--s2", d: 466, lo: 231, hi: 701, note: "5 of 5 seeds; p = 0.0625" }] },
+      { label: "Map 1, 0.05", items: [{ name: "DQN minus risk-aware greedy", c: "--s2", d: 746, lo: 492, hi: 933, note: "5 of 5 seeds; p = 0.0625" }] },
+      { label: "Map 2, 0.05", items: [{ name: "DQN minus risk-aware greedy", c: "--s2", d: 491, lo: 328, hi: 674, note: "5 of 5 seeds; p = 0.0625" }] }
+    ]
+  });
+
+  /* decision replays */
+  EX.bars($("replaybars"), [
+    { label: "DQN chose another robot, light load", v: 40.5, c: "--s2" },
+    { label: "DQN chose another robot, heavy load", v: 15.3, c: "--s2" },
+    { label: "Double DQN waited, heavy load", v: 9.2, c: "--s3" }
+  ], { max: 100, fmt: (v) => v.toFixed(1) + "%" });
+
+  /* service time against throughput, Map 1 heavy load */
+  EX.bars($("servbars"), [
+    { label: "Nearest greedy", v: 282.8, c: "--ink2" }, { label: "Risk-aware greedy", v: 281.1, c: "--ink" }, { label: "DQN", v: 269.5, c: "--s2" }
+  ], { max: 300, fmt: (v) => v.toFixed(1) });
+  EX.bars($("thrbars"), [
+    { label: "Nearest greedy", v: 0.0170, c: "--ink2" }, { label: "Risk-aware greedy", v: 0.0173, c: "--ink" }, { label: "DQN", v: 0.0118, c: "--s2" }
+  ], { max: 0.02, fmt: (v) => v.toFixed(4) });
+
+  /* the distance feature d / (d + 20) */
+  const feat = [];
+  for (let d = 0; d <= 200; d += 2) feat.push([d, d / (d + 20)]);
+  const small = [];
+  for (let d = 0; d <= 10; d += 1) small.push([d, d / (d + 20)]);
+  EX.line($("featf"), {
+    label: "The distance feature d over d plus 20 against the pickup distance d",
+    ml: 48,
+    x: { min: 0, max: 200, ticks: [0, 40, 80, 120, 160, 200], label: "Pickup distance d (cells)" },
+    y: { min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1], fmt: (v) => v.toFixed(2) },
+    series: [
+      { name: "Feature value d / (d + 20)", c: "--ink2", pts: feat },
+      { name: "Distances on the 6 × 6 map", c: "--s2", pts: small, dots: false }
+    ],
+    tip: (x, rows) => "<div>d = " + x + " cells</div><div><b>" + (x / (x + 20)).toFixed(3) + "</b> feature value</div>"
+  });
+}
+</script>
+</body>
+</html>
