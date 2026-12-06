@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M3 collision-free paths</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="assets/explainer.css">
+<style>
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.controls .lab{font-size:15px;color:var(--ink2);margin-right:4px}
+.stgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start}
+.stgrid h3{margin-top:0}
+.gridbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px}
+.gridbox svg{display:block;width:100%;height:auto}
+.gridbox svg text{font-family:Barlow,system-ui,sans-serif}
+.tick{margin-top:10px;flex-wrap:nowrap}
+.tick input{flex:1;min-width:110px}
+.tick output{font:700 24px/1 "Barlow Condensed",system-ui,sans-serif;min-width:1.4em;text-align:right}
+#status{margin-top:8px;font-size:16px;min-height:2.6em}
+.rt{table-layout:fixed;min-width:300px}
+.rt th,.rt td{text-align:center;padding:5px 2px;font-size:14px}
+.rt th:first-child,.rt td:first-child{color:var(--ink2);font-weight:600;width:3.2em}
+.rt td.a{background:color-mix(in srgb,var(--s1) 26%,transparent);font-weight:600}
+.rt td.b{background:color-mix(in srgb,var(--s2) 28%,transparent);font-weight:600}
+.rt td.stay{font-weight:400;font-style:italic;opacity:.7}
+.rt td.ab{background:var(--block);color:#fff;font-weight:700}
+.rt tr.now td{box-shadow:inset 0 2px 0 var(--ink),inset 0 -2px 0 var(--ink)}
+.bfs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;max-width:380px;margin:0 auto}
+.bfs button,.bfs span{aspect-ratio:1;border-radius:6px;display:grid;place-items:center;font:600 18px/1 Barlow,system-ui,sans-serif;min-width:0}
+.bfs button{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;padding:0}
+.bfs button:hover{border-color:var(--ink2)}
+.bfs button.far{box-shadow:inset 0 0 0 3px var(--m3)}
+.bfs button.goal{background:var(--tape);color:var(--tape-ink);border-color:var(--tape-ink)}
+.bfs span{background:var(--rack)}
+.bfsctl{display:flex;justify-content:center;margin-top:12px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.trio figure{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
+.trio svg{display:block;width:100%;height:auto}
+.trio figcaption{margin-top:6px}
+@media(max-width:760px){.stgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.trio{grid-template-columns:minmax(0,1fr)}.trio figure{max-width:360px}}
+</style>
+</head>
+<body data-step="9">
+<header class="top">
+  <a class="home" href="index.html" aria-label="Overview of all steps"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="22" height="20" rx="5" style="fill:var(--rack)"/><rect x="9" y="10" width="14" height="7" rx="2" style="fill:var(--tape)"/><circle cx="11" cy="21.5" r="1.8" style="fill:#fff"/><circle cx="21" cy="21.5" r="1.8" style="fill:#fff"/></svg><span>Warehouse robots, step by step</span></a>
+  <nav class="strip" aria-label="All steps"></nav>
+</header>
+<main>
+<section class="hero band"><div class="wrap">
+  <div class="station" aria-hidden="true">9</div>
+  <div>
+    <h1>M3 plans paths in space and time, so robots never collide</h1>
+    <p class="lede">Each robot now has a goal. Module 3 finds a move for every robot on every tick. Two robots must never be in one cell at one tick, and they must never swap cells. This step shows the three basic planners: A*, CA* and CBS.</p>
+    <ul class="facts">
+      <li><b>Owner</b>Minseong Kim (M3)</li>
+      <li><b>Code</b>algorithms/</li>
+      <li><b>Moves</b>up, down, left, right or wait</li>
+      <li><b>Conflicts</b>same cell, or swap</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="pic" aria-label="Two robots in one corridor">
+<figure>
+  <div class="controls" role="group" aria-label="Choose how to plan">
+    <span class="lab">Plan with</span>
+    <button class="btn" type="button" data-m="alone" aria-pressed="true">Each robot alone</button>
+    <button class="btn" type="button" data-m="caA" aria-pressed="false">CA*, A first</button>
+    <button class="btn" type="button" data-m="caB" aria-pressed="false">CA*, B first</button>
+    <button class="btn" type="button" data-m="cbs" aria-pressed="false">CBS</button>
+  </div>
+  <div class="stgrid">
+    <div>
+      <div class="gridbox"><svg id="corr" viewBox="0 0 404 180" role="img" aria-label="A corridor of seven cells with one side pocket above cell 4; robot A starts at the left end and must reach the right end, robot B does the opposite"></svg></div>
+      <div class="row tick">
+        <button class="btn" type="button" id="play" aria-pressed="false">Play</button>
+        <label for="t">Tick</label>
+        <input id="t" type="range" min="0" max="9" step="1" value="0">
+        <output id="tOut" for="t">0</output>
+      </div>
+      <p id="status" aria-live="polite"></p>
+      <p class="note" id="modeNote"></p>
+    </div>
+    <div>
+      <h3>Space-time reservation table</h3>
+      <div class="scroll"><table class="rt" id="rt" aria-label="Which robot holds which cell at each tick"></table></div>
+      <p class="cap">One row for each tick, one column for each cell (P is the pocket). Light italic letters show a robot that has finished and stays on its goal. A red cell is a conflict.</p>
+    </div>
+  </div>
+  <figcaption>A small example, not study data. A must go from cell 0 to cell 6, and B from cell 6 to cell 0. The only place to pass is the pocket P above cell 4. We ran the project’s own <code>astar</code>, <code>prioritized_planning</code> and <code>cbs</code> on this map; the paths shown are their outputs.</figcaption>
+</figure>
+</section>
+
+<section class="sec"><div class="wrap two">
+  <div>
+    <h2>A path is a list of cells, one for each tick</h2>
+    <p>The map is a grid. In one tick, a robot moves to one of its four neighbours, or it waits in its cell. So a path is a list of cells, one for each tick. Its cost is the number of ticks until the robot reaches its goal and stays.</p>
+    <p>For one robot, A* finds a shortest path. It always opens the cell with the lowest <b>f = g + h</b>. Here g is the cost so far, and h is an estimate of the cost to the goal. If h is never too large, A* returns a shortest path.</p>
+    <p>The multi-robot planners use the true walking distance around the shelves as h. A breadth-first search (BFS) from the goal gives this distance for every cell. BFS ignores the other robots, so h is never too large.</p>
+    <p class="note">The single-robot <code>astar</code> function uses the simpler Manhattan distance, |Δrow| + |Δcol|. CA*, CBS, ECBS and WHCA* use the BFS distance.</p>
+  </div>
+  <figure>
+    <div class="bfs" id="bfs" role="group" aria-label="Six by six map: choose a goal cell"></div>
+    <div class="bfsctl"><button class="btn" type="button" id="man" aria-pressed="false">Show Manhattan distance</button></div>
+    <figcaption>The 6 × 6 study map with its 2 × 2 block of shelves. Tap a cell to make it the goal. Each number is the distance to the goal. Blue outlines mark cells where the BFS distance is longer than the Manhattan distance, because the shelves are in the way.</figcaption>
+  </figure>
+</div></section>
+
+<section class="sec alt"><div class="wrap">
+  <h2>Two kinds of collision</h2>
+  <div class="two even">
+    <div>
+      <p>Paths for several robots must not collide. The project checks two kinds of conflict:</p>
+      <ul>
+        <li><b>Vertex conflict:</b> two robots are in the same cell at the same tick.</li>
+        <li><b>Swap conflict</b>, also called an edge conflict: two robots exchange cells in one tick. They would meet in the middle.</li>
+      </ul>
+    </div>
+    <div>
+      <p>A robot may follow another robot. It may enter a cell in the same tick that the other robot leaves it. A robot that reaches its goal stays there, so its cell stays taken.</p>
+      <p>Example: in a straight corridor of 6 cells, two robots run toward each other. They are never in one cell at one tick. But between ticks 2 and 3 they exchange cells, and the project’s check reports a swap conflict.</p>
+    </div>
+  </div>
+  <div class="trio">
+    <figure>
+      <svg class="draw" viewBox="0 0 220 110" role="img" aria-label="Vertex conflict: two robots enter the middle cell at the same tick">
+        <g style="fill:var(--panel);stroke:var(--line);stroke-width:1.5"><rect x="20" y="20" width="56" height="56" rx="5"/><rect x="82" y="20" width="56" height="56" rx="5"/><rect x="144" y="20" width="56" height="56" rx="5"/></g>
+        <circle cx="48" cy="48" r="16" style="fill:var(--s1)"/><text x="48" y="54" text-anchor="middle" style="fill:#fff;font-size:15px;font-weight:700">A</text>
+        <circle cx="172" cy="48" r="16" style="fill:var(--s2)"/><text x="172" y="54" text-anchor="middle" style="fill:#fff;font-size:15px;font-weight:700">B</text>
+        <path d="M66 38 L94 38" style="stroke:var(--s1);stroke-width:3;fill:none"/><path d="M94 32 L102 38 L94 44z" style="fill:var(--s1)"/>
+        <path d="M154 58 L126 58" style="stroke:var(--s2);stroke-width:3;fill:none"/><path d="M126 52 L118 58 L126 64z" style="fill:var(--s2)"/>
+        <path d="M100 36 L120 60 M120 36 L100 60" style="stroke:var(--block);stroke-width:4;stroke-linecap:round"/>
+        <text x="110" y="100" text-anchor="middle" style="font-size:15px;font-weight:600">same cell, same tick</text>
+      </svg>
+      <figcaption>Vertex conflict: both robots enter the middle cell at the same tick.</figcaption>
+    </figure>
+    <figure>
+      <svg class="draw" viewBox="0 0 220 110" role="img" aria-label="Swap conflict: two robots exchange cells in one tick">
+        <g style="fill:var(--panel);stroke:var(--line);stroke-width:1.5"><rect x="50" y="20" width="56" height="56" rx="5"/><rect x="112" y="20" width="56" height="56" rx="5"/></g>
+        <circle cx="78" cy="48" r="16" style="fill:var(--s1)"/><text x="78" y="54" text-anchor="middle" style="fill:#fff;font-size:15px;font-weight:700">A</text>
+        <circle cx="140" cy="48" r="16" style="fill:var(--s2)"/><text x="140" y="54" text-anchor="middle" style="fill:#fff;font-size:15px;font-weight:700">B</text>
+        <path d="M80 26 C96 8 122 8 136 22" style="stroke:var(--s1);stroke-width:3;fill:none"/><path d="M131 18 L140 26 L128 26z" style="fill:var(--s1)"/>
+        <path d="M138 70 C122 88 96 88 82 74" style="stroke:var(--s2);stroke-width:3;fill:none"/><path d="M87 78 L78 70 L90 70z" style="fill:var(--s2)"/>
+        <path d="M100 38 L118 58 M118 38 L100 58" style="stroke:var(--block);stroke-width:4;stroke-linecap:round"/>
+        <text x="110" y="104" text-anchor="middle" style="font-size:15px;font-weight:600">exchange in one tick</text>
+      </svg>
+      <figcaption>Swap conflict: the robots exchange cells in one tick.</figcaption>
+    </figure>
+    <figure>
+      <svg class="draw" viewBox="0 0 220 110" role="img" aria-label="Allowed: robot A enters the cell that robot B leaves in the same tick">
+        <g style="fill:var(--panel);stroke:var(--line);stroke-width:1.5"><rect x="20" y="20" width="56" height="56" rx="5"/><rect x="82" y="20" width="56" height="56" rx="5"/><rect x="144" y="20" width="56" height="56" rx="5"/></g>
+        <circle cx="48" cy="48" r="16" style="fill:var(--s1)"/><text x="48" y="54" text-anchor="middle" style="fill:#fff;font-size:15px;font-weight:700">A</text>
+        <circle cx="110" cy="48" r="16" style="fill:var(--s2)"/><text x="110" y="54" text-anchor="middle" style="fill:#fff;font-size:15px;font-weight:700">B</text>
+        <path d="M66 48 L84 48" style="stroke:var(--s1);stroke-width:3;fill:none"/><path d="M84 42 L92 48 L84 54z" style="fill:var(--s1)"/>
+        <path d="M128 48 L146 48" style="stroke:var(--s2);stroke-width:3;fill:none"/><path d="M146 42 L154 48 L146 54z" style="fill:var(--s2)"/>
+        <path d="M160 40 L168 48 L184 30" style="stroke:var(--good);stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round"/>
+        <text x="110" y="100" text-anchor="middle" style="font-size:15px;font-weight:600">follow: allowed</text>
+      </svg>
+      <figcaption>Allowed: A enters the cell that B leaves in the same tick.</figcaption>
+    </figure>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap two">
+  <div>
+    <h2>CA* plans one robot at a time and reserves its cells</h2>
+    <p>Cooperative A* (CA*) is also called prioritized planning. It plans the robots one by one, in a fixed order. Each robot searches in space and time: a state is a cell and a tick, and waiting is a move.</p>
+    <p>When a robot has its path, CA* writes each (cell, tick) of that path into the reservation table. Later robots must avoid every reserved (cell, tick), and every swap with a reserved move.</p>
+    <p>CA* is fast, but it never changes the path of an earlier robot. So the order matters. A bad order can leave a later robot with no path, as in the picture above when B plans first.</p>
+    <p><b>The goal rule.</b> A finished robot stays on its goal. So a robot may stop at its goal only after the last reserved visit of an earlier robot to that cell. Drop 2 added this rule. After it, all 110 historical D5 CA* cases gave valid plans, including the 10 cases that were not valid before.</p>
+  </div>
+  <figure>
+    <svg class="draw" viewBox="0 0 460 190" role="img" aria-label="Goal rule: robot C reaches its goal at tick 3, but robot A passes that cell at tick 5, so C may stop there only from tick 6">
+      <text x="10" y="22" style="font-size:15px;font-weight:600">The goal cell of robot C, tick by tick</text>
+      <g id="goalBoxes"></g>
+      <path d="M181 150 L181 116" style="stroke:var(--ink2);stroke-width:1.6;fill:none"/><path d="M175 118 L181 108 L187 118z" style="fill:var(--ink2)"/>
+      <text x="181" y="168" text-anchor="middle" style="font-size:14px">C arrives at tick 3: it must not stop yet</text>
+      <text x="10" y="186" style="font-size:13px;fill:var(--ink2)">Reserved by an earlier robot (A) at tick 5.</text>
+    </svg>
+    <figcaption>An illustration of the goal rule. If C stopped at tick 3, A would run into it at tick 5. CA* lets C stop only from tick 6.</figcaption>
+  </figure>
+</div></section>
+
+<section class="sec alt"><div class="wrap two">
+  <div>
+    <h2>CBS splits the problem at each conflict</h2>
+    <p>Conflict-based search (CBS) works on two levels. The high level builds a conflict tree. The low level is A* for one robot.</p>
+    <ol class="steps">
+      <li>Plan each robot alone. This plan is the root of the tree. Its cost is the sum of costs (SOC): the ticks each robot needs, added up.</li>
+      <li>Take the open node with the lowest cost. Check its paths for the first conflict.</li>
+      <li>If there is no conflict, stop. This plan has the lowest possible cost.</li>
+      <li>If there is a conflict, make two children. Each child adds one constraint, such as “A may not be in cell 3 at tick 3”. It replans only that robot, under all its constraints.</li>
+    </ol>
+    <p>When CBS finishes, its plan is optimal. But the tree can grow very fast when there are more robots. So the studies put a cap on the number of nodes.</p>
+    <p><b>Enhanced CBS (ECBS)</b> is a faster variant. It may return a plan that costs up to ω times the lowest cost. The project uses ω = 1.5. Step 10 shows how ECBS chooses its nodes.</p>
+  </div>
+  <figure>
+    <svg class="draw" viewBox="0 0 460 330" role="img" aria-label="The CBS conflict tree for the corridor: the root has a conflict at cell 3, tick 3; two children each add one constraint and cost 13; after 15 expanded nodes a node with no conflict and cost 15 ends the search">
+      <defs><marker id="ta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--ink2)"/></marker></defs>
+      <rect x="100" y="8" width="260" height="66" rx="10" style="fill:var(--panel);stroke:var(--ink2);stroke-width:1.5"/>
+      <text x="230" y="34" text-anchor="middle" style="font-size:15px;font-weight:600">Root: both robots alone</text>
+      <text x="230" y="58" text-anchor="middle" style="font-size:14px">cost 12 · <tspan style="fill:var(--block);font-weight:600">conflict: cell 3, tick 3</tspan></text>
+      <path d="M190 76 L118 108" style="stroke:var(--ink2);stroke-width:1.6;fill:none" marker-end="url(#ta)"/>
+      <path d="M270 76 L342 108" style="stroke:var(--ink2);stroke-width:1.6;fill:none" marker-end="url(#ta)"/>
+      <rect x="6" y="110" width="216" height="66" rx="10" style="fill:var(--panel);stroke:var(--s1);stroke-width:2"/>
+      <text x="114" y="136" text-anchor="middle" style="font-size:14px;font-weight:600">A not in cell 3 at tick 3</text>
+      <text x="114" y="160" text-anchor="middle" style="font-size:14px">replan A · cost 13</text>
+      <rect x="238" y="110" width="216" height="66" rx="10" style="fill:var(--panel);stroke:var(--s2);stroke-width:2"/>
+      <text x="346" y="136" text-anchor="middle" style="font-size:14px;font-weight:600">B not in cell 3 at tick 3</text>
+      <text x="346" y="160" text-anchor="middle" style="font-size:14px">replan B · cost 13</text>
+      <path d="M114 178 L114 206 M346 178 L346 206" style="stroke:var(--ink2);stroke-width:1.6;stroke-dasharray:4 4;fill:none"/>
+      <text x="230" y="222" text-anchor="middle" style="font-size:14px">more conflicts, more children: 15 nodes expanded</text>
+      <path d="M230 230 L230 252" style="stroke:var(--ink2);stroke-width:1.6;fill:none" marker-end="url(#ta)"/>
+      <rect x="100" y="256" width="260" height="66" rx="10" style="fill:color-mix(in srgb,var(--free) 16%,var(--panel));stroke:var(--free);stroke-width:2"/>
+      <text x="230" y="282" text-anchor="middle" style="font-size:15px;font-weight:600">No conflict: stop</text>
+      <text x="230" y="306" text-anchor="middle" style="font-size:14px">cost 15 · the lowest possible</text>
+    </svg>
+    <figcaption>The conflict tree for the corridor above. In a corridor, the straight path is the only 6-tick path, so each child costs at least 7 + 6 = 13. The project’s <code>cbs</code> expanded 15 nodes and made 30 low-level A* calls before it stopped.</figcaption>
+  </figure>
+</div></section>
+
+<section class="sec"><div class="wrap two even">
+  <div>
+    <h2>How close to optimal are the planners?</h2>
+    <p>The E8 study used 500 small instances on 12 × 24 parts of the warehouse maps: 100 for each fleet size from 2 to 6 robots. It used no risk cost and no wait penalty. CBS with a cap of 5,000 nodes gave the optimal cost as the reference.</p>
+    <ul class="figs">
+      <li><span class="n">91 / 100</span><span class="l">six-robot instances that CBS solved within 5,000 nodes</span></li>
+      <li><span class="n">≤ 1.068</span><span class="l">mean cost over the CBS optimum, for every planner that finished</span></li>
+      <li><span class="n">500 / 500</span><span class="l">instances solved by full-trip ECBS (ω = 1.5), with 15 that CBS could not solve</span></li>
+      <li><span class="n">up to 7</span><span class="l">CA* failures with six robots: the order left a robot with no path</span></li>
+    </ul>
+    <p>So the planners were near optimal when they finished. The real difference was whether they finished. <a href="15-results-m3.html">Step 15</a> shows all routing results.</p>
+  </div>
+  <div>
+    <h3 style="margin-top:0">Where this lives in the code</h3>
+    <ul class="code">
+      <li><code>src/mapf_warehouse/algorithms/astar.py</code><span><code>astar</code>: shortest path for one robot, with the Manhattan estimate.</span></li>
+      <li><code>src/mapf_warehouse/algorithms/distances.py</code><span><code>distance_map</code>: BFS distances around the shelves, the estimate h of the multi-robot planners.</span></li>
+      <li><code>src/mapf_warehouse/algorithms/conflicts.py</code><span><code>detect_conflicts</code>: vertex and swap conflicts. A finished robot stays on its goal.</span></li>
+      <li><code>src/mapf_warehouse/algorithms/prioritized_planning.py</code><span><code>prioritized_planning</code>: CA*, one robot at a time against the reservations, with the goal rule.</span></li>
+      <li><code>src/mapf_warehouse/algorithms/cbs.py</code><span><code>cbs</code>: the conflict tree, constrained A* and the optional node cap.</span></li>
+      <li><code>src/mapf_warehouse/algorithms/ecbs.py</code><span><code>ecbs</code> (full trip) and <code>ecbs_window</code> (step 10).</span></li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="sec alt quiz"><div class="wrap">
+  <h2>Check yourself</h2>
+  <details><summary>Two robots pass each other in a corridor, and they are never in the same cell at the same tick. Is that safe?</summary><p>No. If they exchange cells in one tick, that is a swap conflict. In a corridor, one robot must step aside, as B does in the pocket.</p></details>
+  <details><summary>Why did CA* fail when B planned first?</summary><p>B’s straight path took the whole corridor. A could not reach the pocket in time, and it could not stay at its start, because B’s goal is there. CA* never changes an earlier plan, so it found no path for A. CBS can change either robot, so it found a plan.</p></details>
+  <details><summary>Why may a robot not stop at its goal as soon as it arrives?</summary><p>A finished robot stays on its goal. If an earlier robot will pass that cell later, the two would collide. So CA* lets a robot stop only after the last reserved visit to its goal.</p></details>
+  <details><summary>CBS gives optimal plans. Why not use it everywhere?</summary><p>Its tree can grow very fast with more robots. In E8, CBS did not finish 9 of the 100 six-robot instances within 5,000 nodes. The warehouse runs on long rolling missions, so step 10 uses short windows instead.</p></details>
+</div></section>
+
+<section class="sec"><div class="wrap"><nav id="pager" class="pager" aria-label="Previous and next step"></nav></div></section>
+</main>
+<footer class="foot"><p>Sources: <code>paper/main.tex</code> (Related work, M3 section, E8 and its table), <code>docs/drop02_acceptance.md</code> (goal rule, 110 D5 cases), <code>src/mapf_warehouse/algorithms/</code>. The corridor paths, the swap check and the CBS node count come from running the project’s planners on the small examples on this page. The goal-rule drawing is an illustration.</p></footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/explainer.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+
+  /* ---------- the corridor: outputs of astar, prioritized_planning and cbs ---------- */
+  const STRAIGHT_A = [[1, 0], [1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6]];
+  const STRAIGHT_B = [[1, 6], [1, 5], [1, 4], [1, 3], [1, 2], [1, 1], [1, 0]];
+  const POCKET_B = [[1, 6], [1, 5], [1, 4], [1, 4], [0, 4], [1, 4], [1, 3], [1, 2], [1, 1], [1, 0]];
+  const PLANS = {
+    alone: { A: STRAIGHT_A, B: STRAIGHT_B },
+    caA: { A: STRAIGHT_A, B: POCKET_B },
+    caB: { A: null, B: STRAIGHT_B },
+    cbs: { A: STRAIGHT_A, B: POCKET_B }
+  };
+  const NOTES = {
+    alone: "<b>Each robot alone.</b> A* gives each robot the straight corridor. At tick 3 both robots are in cell 3. This is a vertex conflict, so the plan is not valid. Its sum of costs would be 6 + 6 = 12.",
+    caA: "<b>CA*, A first.</b> A plans first and reserves its cells. Then B must avoid every reserved cell. B waits in cell 4, steps into the pocket as A arrives, and steps back after A has passed. Sum of costs: 6 + 9 = 15.",
+    caB: "<b>CA*, B first.</b> B plans first and reserves the straight corridor. A cannot reach the pocket before B passes cell 4. A also cannot stay at its start, because B’s goal is there. CA* never changes an earlier plan, so it finds no path for A. The order matters.",
+    cbs: "<b>CBS.</b> CBS starts from the two straight paths, finds the conflict in cell 3 at tick 3, and branches. Here it returns the same plan as CA* with A first, with sum of costs 15. CBS also proves that no valid plan costs less."
+  };
+  const OPEN = new Set(["0,4", "1,0", "1,1", "1,2", "1,3", "1,4", "1,5", "1,6"]);
+  const COLS = ["0", "1", "2", "3", "4", "5", "6", "P"];
+  const TMAX = 9, S = 56, P = 6;
+  const COLOR = { A: "--s1", B: "--s2" };
+  const at = (path, t) => (path ? path[Math.min(t, path.length - 1)] : null);
+  const key = (p) => (p[0] === 0 ? "P" : String(p[1]));
+  const same = (p, q) => p && q && p[0] === q[0] && p[1] === q[1];
+  let mode = "alone", t = 0, timer = null;
+
+  function conflictAt(plan, k) {
+    const a = at(plan.A, k), b = at(plan.B, k);
+    if (same(a, b)) return { type: "vertex", cell: key(a) };
+    if (k > 0 && same(a, at(plan.B, k - 1)) && same(b, at(plan.A, k - 1)) && !same(a, b)) return { type: "swap" };
+    return null;
+  }
+
+  function drawCorridor() {
+    const plan = PLANS[mode];
+    const X = (c) => P + c * S, Y = (r) => P + r * S;
+    let g = '<rect x="0" y="0" width="404" height="180" rx="10" style="fill:var(--panel)"/>';
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 7; c++) {
+      if (!OPEN.has(r + "," + c)) {
+        g += '<rect x="' + (X(c) + 1) + '" y="' + (Y(r) + 1) + '" width="' + (S - 2) + '" height="' + (S - 2) + '" style="fill:var(--rack)"/>' +
+          '<line x1="' + (X(c) + 6) + '" x2="' + (X(c) + S - 6) + '" y1="' + (Y(r) + S / 2) + '" y2="' + (Y(r) + S / 2) + '" style="stroke:var(--beam);stroke-width:3"/>';
+        continue;
+      }
+      g += '<rect x="' + (X(c) + 1) + '" y="' + (Y(r) + 1) + '" width="' + (S - 2) + '" height="' + (S - 2) + '" rx="4" style="fill:var(--floor);stroke:var(--line)"/>' +
+        '<text x="' + (X(c) + 6) + '" y="' + (Y(r) + 15) + '" style="font-size:13px;fill:var(--ink2)">' + (r === 0 ? "P" : c) + "</text>";
+    }
+    /* goals */
+    g += '<rect x="' + (X(6) + 7) + '" y="' + (Y(1) + 7) + '" width="' + (S - 14) + '" height="' + (S - 14) + '" rx="5" style="fill:none;stroke:var(--s1);stroke-width:2.5;stroke-dasharray:5 3"/>' +
+      '<text x="' + (X(6) + S / 2) + '" y="' + (Y(1) + S - 5) + '" text-anchor="middle" style="font-size:11px;font-weight:600;fill:var(--s1)">A goal</text>';
+    g += '<rect x="' + (X(0) + 7) + '" y="' + (Y(1) + 7) + '" width="' + (S - 14) + '" height="' + (S - 14) + '" rx="5" style="fill:none;stroke:var(--s2);stroke-width:2.5;stroke-dasharray:5 3"/>' +
+      '<text x="' + (X(0) + S / 2) + '" y="' + (Y(1) + S - 5) + '" text-anchor="middle" style="font-size:11px;font-weight:600;fill:var(--s2)">B goal</text>';
+    /* full paths as faint trails */
+    for (const id of ["A", "B"]) {
+      const path = plan[id];
+      if (!path) continue;
+      const off = id === "A" ? -5 : 5;
+      const pts = path.map((p) => (X(p[1]) + S / 2) + "," + (Y(p[0]) + S / 2 + off)).join(" ");
+      g += '<polyline points="' + pts + '" style="fill:none;stroke:var(' + COLOR[id] + ');stroke-width:3;opacity:.45;stroke-linejoin:round;stroke-linecap:round"/>';
+    }
+    /* robots at tick t */
+    const a = at(plan.A, t), b = at(plan.B, t);
+    const clash = same(a, b);
+    const robot = (id, p, dx, faded) => '<circle cx="' + (X(p[1]) + S / 2 + dx) + '" cy="' + (Y(p[0]) + S / 2) + '" r="16" style="fill:var(' + (faded ? "--ink2" : COLOR[id]) + ");stroke:var(--panel);stroke-width:3" + (faded ? ";opacity:.6" : "") + '"/>' +
+      '<text x="' + (X(p[1]) + S / 2 + dx) + '" y="' + (Y(p[0]) + S / 2 + 5) + '" text-anchor="middle" style="font-size:15px;font-weight:700;fill:#fff">' + id + "</text>";
+    if (b) g += robot("B", b, clash ? 9 : 0, false);
+    if (a) g += robot("A", a, clash ? -9 : 0, false);
+    else {
+      g += '<text x="' + (X(1) + 4) + '" y="' + (Y(2) + 22) + '" style="font-size:14px;font-weight:600;fill:var(--block);paint-order:stroke;stroke:var(--panel);stroke-width:4px">A: no path found</text>';
+    }
+    if (clash) g += '<rect x="' + (X(a[1]) + 2) + '" y="' + (Y(a[0]) + 2) + '" width="' + (S - 4) + '" height="' + (S - 4) + '" rx="6" style="fill:none;stroke:var(--block);stroke-width:4"/>';
+    $("corr").innerHTML = g;
+  }
+
+  function drawTable() {
+    const plan = PLANS[mode];
+    let h = "<thead><tr><th>Tick</th>" + COLS.map((c) => "<th>" + c + "</th>").join("") + "</tr></thead><tbody>";
+    for (let k = 0; k <= TMAX; k++) {
+      const occ = {};
+      for (const id of ["A", "B"]) {
+        const path = plan[id];
+        if (!path) continue;
+        const p = at(path, k);
+        (occ[key(p)] = occ[key(p)] || []).push({ id, stay: k >= path.length });
+      }
+      h += '<tr class="' + (k === t ? "now" : "") + '"><td>' + k + "</td>";
+      for (const c of COLS) {
+        const o = occ[c];
+        if (!o) { h += "<td></td>"; continue; }
+        if (o.length > 1) { h += '<td class="ab">A B</td>'; continue; }
+        h += '<td class="' + o[0].id.toLowerCase() + (o[0].stay ? " stay" : "") + '">' + o[0].id + "</td>";
+      }
+      h += "</tr>";
+    }
+    $("rt").innerHTML = h + "</tbody>";
+  }
+
+  function render() {
+    document.querySelectorAll("[data-m]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.m === mode)));
+    $("t").value = t;
+    $("tOut").textContent = t;
+    drawCorridor();
+    drawTable();
+    const plan = PLANS[mode];
+    const a = at(plan.A, t), b = at(plan.B, t);
+    const where = (p) => (p ? (p[0] === 0 ? "the pocket P" : "cell " + p[1]) : "no path");
+    const c = plan.A ? conflictAt(plan, t) : null;
+    $("status").innerHTML = "Tick " + t + ": " + (a ? "A in " + where(a) : "A has no path") + ", B in " + where(b) + "." +
+      (c ? ' <b style="color:var(--block)">' + (c.type === "vertex" ? "Vertex conflict in cell " + c.cell + "." : "Swap conflict.") + "</b>" : "");
+    $("modeNote").innerHTML = NOTES[mode];
+  }
+
+  function stop() { if (timer) { clearInterval(timer); timer = null; } $("play").setAttribute("aria-pressed", "false"); $("play").textContent = "Play"; }
+  $("play").addEventListener("click", () => {
+    if (timer) { stop(); return; }
+    if (t >= TMAX) t = 0;
+    $("play").setAttribute("aria-pressed", "true"); $("play").textContent = "Pause";
+    render();
+    timer = setInterval(() => { t++; render(); if (t >= TMAX) stop(); }, 700);
+  });
+  $("t").addEventListener("input", () => { stop(); t = Number($("t").value); render(); });
+  document.querySelectorAll("[data-m]").forEach((b) => b.addEventListener("click", () => { stop(); mode = b.dataset.m; t = mode === "alone" ? 3 : 0; render(); }));
+  t = 3;
+  render();
+
+  /* ---------- BFS distances on the 6 x 6 study map ---------- */
+  const OBS = new Set(["2,2", "2,3", "3,2", "3,3"]);
+  let goal = [0, 5], showMan = false;
+  function bfs(gl) {
+    const d = {}, q = [gl];
+    d[gl[0] + "," + gl[1]] = 0;
+    while (q.length) {
+      const [r, c] = q.shift();
+      for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nr = r + dr, nc = c + dc, k = nr + "," + nc;
+        if (nr < 0 || nc < 0 || nr > 5 || nc > 5 || OBS.has(k) || k in d) continue;
+        d[k] = d[r + "," + c] + 1;
+        q.push([nr, nc]);
+      }
+    }
+    return d;
+  }
+  function drawBFS() {
+    const d = bfs(goal);
+    let h = "";
+    for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) {
+      const k = r + "," + c;
+      if (OBS.has(k)) { h += '<span aria-hidden="true"></span>'; continue; }
+      const man = Math.abs(r - goal[0]) + Math.abs(c - goal[1]);
+      const isGoal = r === goal[0] && c === goal[1];
+      const v = showMan ? man : d[k];
+      const cls = isGoal ? "goal" : (d[k] > man ? "far" : "");
+      h += '<button type="button" class="' + cls + '" data-r="' + r + '" data-c="' + c + '" aria-label="Row ' + (r + 1) + ", column " + (c + 1) + ": BFS distance " + d[k] + ", Manhattan " + man + (isGoal ? ". This is the goal" : ". Make this the goal") + '">' + (isGoal ? "goal" : v) + "</button>";
+    }
+    $("bfs").innerHTML = h;
+  }
+  $("bfs").addEventListener("click", (ev) => {
+    const b = ev.target.closest("button");
+    if (!b) return;
+    goal = [Number(b.dataset.r), Number(b.dataset.c)];
+    drawBFS();
+    const again = $("bfs").querySelector('[data-r="' + goal[0] + '"][data-c="' + goal[1] + '"]');
+    if (again) again.focus();
+  });
+  $("man").addEventListener("click", () => {
+    showMan = !showMan;
+    $("man").setAttribute("aria-pressed", String(showMan));
+    $("man").textContent = showMan ? "Show BFS distance" : "Show Manhattan distance";
+    drawBFS();
+  });
+  drawBFS();
+
+  /* ---------- goal-rule boxes ---------- */
+  {
+    let g = "";
+    for (let k = 0; k <= 8; k++) {
+      const x = 20 + k * 47, y = 40;
+      const reserved = k === 5, free = k >= 6;
+      g += '<rect x="' + x + '" y="' + y + '" width="42" height="42" rx="5" style="fill:' + (reserved ? "var(--s1)" : free ? "color-mix(in srgb,var(--free) 30%,var(--panel))" : "var(--panel)") + ';stroke:var(--line);stroke-width:1.5"/>';
+      if (reserved) g += '<text x="' + (x + 21) + '" y="' + (y + 27) + '" text-anchor="middle" style="font-size:16px;font-weight:700;fill:#fff">A</text>';
+      g += '<text x="' + (x + 21) + '" y="' + (y + 60) + '" text-anchor="middle" style="font-size:13px;fill:var(--ink2)">' + k + "</text>";
+    }
+    g += '<text x="' + (20 + 6 * 47) + '" y="34" style="font-size:13px;font-weight:600;fill:var(--good)">C may stop</text>';
+    $("goalBoxes").innerHTML = g;
+  }
+}
+</script>
+</body>
+</html>

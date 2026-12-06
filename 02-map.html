@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Map and segments</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="assets/explainer.css">
+<style>
+.maphead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 18px;margin-bottom:10px}
+.maphead h2{margin:0;font-size:clamp(22px,2.4vw,28px)}
+.maphead .key{margin:0}
+.mapframe{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.graphfig{max-width:640px}
+.runfig{max-width:520px}
+.cellnote{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:start;margin:12px 0}
+.dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;flex:none}
+.dot.a{background:var(--ink);color:var(--bg)}
+.dot.b{background:var(--m1);color:#fff}
+</style>
+</head>
+<body data-step="2">
+<header class="top">
+  <a class="home" href="index.html" aria-label="Overview of all steps"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="22" height="20" rx="5" style="fill:var(--rack)"/><rect x="9" y="10" width="14" height="7" rx="2" style="fill:var(--tape)"/><circle cx="11" cy="21.5" r="1.8" style="fill:#fff"/><circle cx="21" cy="21.5" r="1.8" style="fill:#fff"/></svg><span>Warehouse robots, step by step</span></a>
+  <nav class="strip" aria-label="All steps"></nav>
+</header>
+<main>
+<section class="hero band"><div class="wrap">
+  <div class="station" aria-hidden="true">2</div>
+  <div>
+    <h1>The map is a grid of cells, cut into straight aisle segments</h1>
+    <p class="lede">We use two real warehouse layouts from the public MovingAI benchmark. Each layout is a grid. A cell is open floor or a shelf. The project cuts the open floor into straight aisle segments. Each segment gets one hidden congestion state.</p>
+    <ul class="facts">
+      <li><b>Map 1</b>161 × 63 cells, 1,201 segments</li>
+      <li><b>Map 2</b>170 × 84 cells, 1,402 segments</li>
+      <li><b>Source</b>data/movingai/</li>
+      <li><b>Code</b>benchmarks/aisle_segments.py</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="pic" aria-label="Map 1 with all of its aisle segments">
+<figure>
+  <div class="maphead">
+    <h2>Map 1: warehouse-10-20-10-2-1</h2>
+    <ul class="key">
+      <li><span class="sw" style="background:var(--rack)"></span>Shelf (not a node)</li>
+      <li><span class="sw" style="background:var(--tape)"></span>Horizontal segment</li>
+      <li><span class="sw" style="background:var(--seq1)"></span><span class="sw" style="background:var(--grid)"></span>Vertical segments, two tints</li>
+    </ul>
+  </div>
+  <div class="mapframe"><div id="map1"></div></div>
+  <figcaption>Drawn from <code>data/movingai/warehouse-10-20-10-2-1.map</code> and the saved segment mapping. Every open cell belongs to exactly one segment. Yellow rows are the 21 long corridors. The small tiles between the shelves are 2-cell vertical segments; neighbours get different tints. The box at the top left marks the zoom further down this page.</figcaption>
+</figure>
+</section>
+
+<section class="sec"><div class="wrap two">
+  <div>
+    <h2>A cell is a node, and a move is an edge</h2>
+    <p>The planner sees the map as a graph. Each open cell is a <b>node</b>. Two nodes connect when their cells touch on one side. This is the <b>four-neighbour graph</b> G = (V, E).</p>
+    <p>In one tick, a robot does one of five things. It moves up, down, left or right, or it waits in its cell. It cannot move diagonally. It cannot enter a shelf, because shelves are not nodes.</p>
+    <p>The paths of all later steps are walks on this graph. A path cost counts the moves, and each move takes one tick.</p>
+  </div>
+  <figure>
+    <svg class="draw graphfig" viewBox="0 0 640 270" role="img" aria-label="A small grid with a shelf block, and the same grid as a graph of open cells">
+      <defs><marker id="g-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--m3)"/></marker></defs>
+      <g transform="translate(20,20)">
+        <g style="stroke:var(--line);stroke-width:1.5">
+          <rect x="0" y="0" width="275" height="220" rx="4" style="fill:var(--panel)"/>
+          <path d="M55 0V220M110 0V220M165 0V220M220 0V220M0 55H275M0 110H275M0 165H275" style="fill:none"/>
+        </g>
+        <rect x="55" y="55" width="165" height="110" style="fill:var(--rack)"/>
+        <path d="M55 82H220M55 137H220" style="stroke:var(--beam);stroke-width:4"/>
+        <text x="137" y="248" text-anchor="middle" style="font-size:16px;font-weight:600">Grid: 20 cells, 6 shelves</text>
+      </g>
+      <g transform="translate(345,20)">
+        <rect x="0" y="0" width="275" height="220" rx="4" style="fill:var(--panel);stroke:var(--line);stroke-width:1.5"/>
+        <rect x="55" y="55" width="165" height="110" rx="3" style="fill:var(--floor)"/>
+        <g style="stroke:var(--ink2);stroke-width:2.5">
+          <path d="M27 27H248M27 192H248M27 27V192M248 27V192"/>
+        </g>
+        <g style="fill:var(--ink)">
+          <circle cx="27" cy="27" r="7"/><circle cx="82" cy="27" r="7"/><circle cx="137" cy="27" r="7"/><circle cx="192" cy="27" r="7"/><circle cx="248" cy="27" r="7"/>
+          <circle cx="27" cy="82" r="7"/><circle cx="248" cy="82" r="7"/><circle cx="27" cy="137" r="7"/><circle cx="248" cy="137" r="7"/>
+          <circle cx="27" cy="192" r="7"/><circle cx="82" cy="192" r="7"/><circle cx="137" cy="192" r="7"/><circle cx="192" cy="192" r="7"/><circle cx="248" cy="192" r="7"/>
+        </g>
+        <circle cx="137" cy="27" r="13" style="fill:var(--tape);stroke:var(--ink);stroke-width:2"/>
+        <path d="M150 27h28" style="stroke:var(--m3);stroke-width:3" marker-end="url(#g-ar)"/>
+        <path d="M124 27h-28" style="stroke:var(--m3);stroke-width:3" marker-end="url(#g-ar)"/>
+        <path d="M128 14c-8 -22 26 -22 18 0" style="fill:none;stroke:var(--m3);stroke-width:3" marker-end="url(#g-ar)"/>
+        <text x="137" y="110" text-anchor="middle" style="font-size:15px">no node inside the shelf</text>
+        <text x="137" y="248" text-anchor="middle" style="font-size:16px;font-weight:600">Graph: 14 nodes</text>
+      </g>
+    </svg>
+    <figcaption>Left: a tiny grid with one shelf block. Right: the same grid as a graph. The robot (yellow) can move left, move right or wait. It cannot move down into the shelf, and it cannot move up past the edge of the grid.</figcaption>
+  </figure>
+</div></section>
+
+<section class="sec alt"><div class="wrap two wide">
+  <div>
+    <h2>One rule cuts the open floor into segments</h2>
+    <p>A <b>segment</b> is a straight piece of aisle. The project makes the segments with one fixed rule:</p>
+    <ol class="steps">
+      <li>For each open cell, measure the straight run of open cells through it, across and up-down.</li>
+      <li>The cell joins the longer run. On a tie, it joins the horizontal run.</li>
+      <li>Each run splits where a shelf, or a cell of the other direction, interrupts it.</li>
+    </ol>
+    <div class="cellnote"><span class="dot a">A</span><p>Cell (1, 20) is on the top corridor. Its horizontal run is 159 cells and its vertical run is 61 cells. It joins the corridor segment of 159 cells.</p></div>
+    <div class="cellnote"><span class="dot b">B</span><p>Cell (2, 20) is in the open area left of the shelves. Its horizontal run is only 25 cells, so it joins the vertical run of 61. The corridor cells cut that run, so its segment has 2 cells.</p></div>
+    <p>The result: every open cell belongs to exactly one segment, and no segment has a single cell.</p>
+  </div>
+  <figure>
+    <div class="mapframe"><div id="zoom"></div></div>
+    <figcaption>Zoom on rows 0–13 and columns 12–62 of Map 1, from the saved mapping. The dark outline marks the corridor segment of cell A. The violet outline marks the 2-cell segment of cell B. Each tile is one cell.</figcaption>
+  </figure>
+</div></section>
+
+<section class="sec"><div class="wrap two even">
+  <div>
+    <h2>Why the project uses one state per segment</h2>
+    <p>Congestion belongs to a stretch of aisle, not to one floor tile. So all cells of a segment share one hidden state. If the segment is Blocked, every cell in it is Blocked.</p>
+    <p>This also makes M1 smaller. M1 keeps one filter per segment: 1,201 filters on Map 1 instead of 5,699, one for each open cell.</p>
+    <p>One report from any cell of a segment updates the belief of the whole segment. A report from one point of the top corridor changes the risk of all its 159 cells.</p>
+    <p class="note"><b>Remember.</b> Segments are our own partition of the map. They are not real sensor zones, and no real sensor produced them.</p>
+  </div>
+  <div>
+    <div class="scroll"><table aria-label="Map and segment statistics">
+      <thead><tr><th></th><th class="r">Map 1</th><th class="r">Map 2</th></tr></thead>
+      <tbody>
+        <tr><td>Grid size (columns × rows)</td><td class="r">161 × 63</td><td class="r">170 × 84</td></tr>
+        <tr><td>Open cells (graph nodes)</td><td class="r">5,699</td><td class="r">9,776</td></tr>
+        <tr><td>Shelf and wall cells</td><td class="r">4,444</td><td class="r">4,504</td></tr>
+        <tr class="hi"><td>Segments</td><td class="r">1,201</td><td class="r">1,402</td></tr>
+        <tr><td>Horizontal / vertical</td><td class="r">21 / 1,180</td><td class="r">42 / 1,360</td></tr>
+        <tr><td>Segment size, min / median / max</td><td class="r">2 / 2 / 159</td><td class="r">2 / 2 / 168</td></tr>
+        <tr><td>Aisle and corridor width</td><td class="r">1 cell</td><td class="r">2 cells</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">From <code>results/m3_d5_proposal_maps/segment_mappings/segment_mapping_summary.txt</code> and the map files.</p>
+  </div>
+</div></section>
+
+<section class="sec alt" aria-label="Map 2 with all of its aisle segments"><div class="wrap">
+  <div class="maphead">
+    <h2>Map 2 has the same shelves, with two-cell aisles</h2>
+    <ul class="key">
+      <li><span class="sw" style="background:var(--rack)"></span>Shelf</li>
+      <li><span class="sw" style="background:var(--tape)"></span>Horizontal segment</li>
+      <li><span class="sw" style="background:var(--seq1)"></span><span class="sw" style="background:var(--grid)"></span>Vertical segments</li>
+    </ul>
+  </div>
+  <div class="two wide">
+    <div>
+      <p>Map 2 is <code>warehouse-10-20-10-2-2</code>. Its corridors and its gaps between shelves are two cells wide. Two robots can pass side by side, so it has fewer narrow places.</p>
+      <p>Each two-row corridor makes two horizontal segments, one per row. That gives 42 horizontal segments, twice the count of Map 1.</p>
+      <p>Each map also comes with scenario files: lists of start and goal cells. The studies take robot start cells from them. Tasks, congestion and reports are synthetic. Step 3 shows how the simulator makes them.</p>
+    </div>
+    <figure>
+      <div class="mapframe"><div id="map2"></div></div>
+      <figcaption>Map 2 drawn from <code>data/movingai/warehouse-10-20-10-2-2.map</code> and its saved mapping: 9,776 open cells in 1,402 segments.</figcaption>
+    </figure>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap two even">
+  <div>
+    <h2>Where this lives in the code</h2>
+    <ul class="code">
+      <li><code>src/mapf_warehouse/benchmarks/movingai.py</code><span>Reads the <code>.map</code> grid and the <code>.scen</code> start and goal lists.</span></li>
+      <li><code>src/mapf_warehouse/benchmarks/aisle_segments.py</code><span><code>derive_aisle_segments</code> applies the longer-run rule; <code>validate_aisle_segments</code> checks full, straight coverage.</span></li>
+      <li><code>src/mapf_warehouse/models/warehouse.py</code><span><code>Warehouse.is_valid(position)</code> says which cells are open.</span></li>
+      <li><code>results/m3_d5_proposal_maps/segment_mappings/</code><span>The saved cell-to-segment CSV for each map. All studies read these files.</span></li>
+    </ul>
+  </div>
+  <div class="quiz">
+    <h2>Check yourself</h2>
+    <details><summary>Can a robot move diagonally?</summary><p>No. It moves to one of its four side neighbours or it waits. Diagonal moves are not edges of the graph.</p></details>
+    <details><summary>Why do most segments have only 2 cells?</summary><p>Each shelf block is two rows tall. The corridor rows cut every vertical run between the blocks, so most vertical pieces are 2 cells long.</p></details>
+    <details><summary>A report arrives from one cell of the top corridor. Which cells change risk?</summary><p>All 159 cells of that corridor segment. They share one hidden state and one belief.</p></details>
+    <details><summary>Is the warehouse real?</summary><p>The layout is a real public benchmark map. The congestion, the reports and the tasks on it are synthetic. No real robot or sensor was used.</p></details>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap"><nav id="pager" class="pager" aria-label="Previous and next step"></nav></div></section>
+</main>
+<footer class="foot"><p>Sources: <code>data/movingai/</code> (map files), <code>results/m3_d5_proposal_maps/segment_mappings/</code> (segments and their summary), <code>src/mapf_warehouse/benchmarks/aisle_segments.py</code>, and <code>paper/main.tex</code> (Problem and Shared Simulator section). Your browser draws the maps on this page from a compact copy of these files, <code>assets/data.js</code>.</p></footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/explainer.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const CROP = [0, 12, 13, 62];
+  EX.drawMap($("map1"), { map: "map1", mode: "segments", outline: [[CROP[0], CROP[1], CROP[2], CROP[3], "--ink"]],
+    label: "Map 1: 161 by 63 cells with 1,201 aisle segments" });
+  EX.drawMap($("map2"), { map: "map2", mode: "segments", label: "Map 2: 170 by 84 cells with 1,402 aisle segments" });
+  EX.drawMap($("zoom"), {
+    map: "map1", mode: "segments", crop: CROP,
+    outline: [[1, 1, 1, 159, "--ink"], [2, 20, 3, 20, "--m1"]],
+    label: "Zoom on the top left of Map 1, with cell A on the corridor and cell B in a 2-cell vertical segment",
+    after: (g, s, crop) => {
+      const mark = (r, c, txt, fill, ink) => {
+        const cx = (c - crop[1] + 0.5) * s, cy = (r - crop[0] + 0.5) * s, rad = Math.max(6, s * 0.44);
+        g.beginPath(); g.arc(cx, cy, rad, 0, 7); g.fillStyle = EX.color(fill); g.fill();
+        g.fillStyle = EX.color(ink); g.font = "700 " + Math.round(rad * 1.15) + "px Barlow, system-ui, sans-serif";
+        g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, cx, cy + 0.5);
+      };
+      mark(1, 20, "A", "--ink", "--bg");
+      mark(2, 20, "B", "--m1", "#ffffff");
+    }
+  });
+}
+</script>
+</body>
+</html>

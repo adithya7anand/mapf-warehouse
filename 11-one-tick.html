@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One full tick</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="assets/explainer.css">
+<style>
+.replay{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:start}
+.board{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.boardfig{position:relative;width:100%;aspect-ratio:1/1;max-width:560px;margin:0 auto}
+.boardfig>svg{position:absolute;inset:0;width:100%;height:100%}
+.boardfig svg text{font-family:Barlow,system-ui,sans-serif}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.ctl .tick{font:700 26px/1 "Barlow Condensed",system-ui,sans-serif;min-width:4.6em;white-space:nowrap}
+.ctl input[type=range]{flex:1 1 180px}
+.heat{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink2);margin-top:8px;flex-wrap:wrap}
+.heat i{display:block;width:120px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--panel),color-mix(in srgb,var(--block) 90%,var(--panel)));border:1px solid var(--line)}
+.side{display:grid;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.card h3{margin:0 0 6px;font-size:20px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card p{font-size:15px;margin:0 0 8px}
+.card .lab{font-size:14px;color:var(--ink2);margin:6px 0 4px}
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:600;font-size:15px;border:2px solid var(--line);white-space:nowrap}
+.chip.free{border-color:var(--free)}.chip.cong{border-color:var(--cong)}.chip.block{border-color:var(--block)}
+.cands{width:100%;font-size:14px}
+.cands td,.cands th{padding:4px 6px}
+.cands tr.win td{background:color-mix(in srgb,var(--m2) 14%,transparent);font-weight:600}
+.tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;list-style:none;padding:0;margin:0;max-width:none}
+.tot li{margin:0;border-top:1px solid var(--line);padding-top:6px}
+.tot b{display:block;font:700 26px/1.05 "Barlow Condensed",system-ui,sans-serif}
+.tot span{font-size:13px;color:var(--ink2)}
+.ringfig{min-height:420px}
+.ringfig svg text{font-size:14px}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mini figure{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px}
+.mini figcaption{margin-top:4px;font-size:14px;color:var(--ink);line-height:1.3}
+.mini figcaption b{display:block}
+@media(max-width:900px){.replay{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.mini{grid-template-columns:repeat(2,minmax(0,1fr))}.tot{grid-template-columns:repeat(2,minmax(0,1fr))}.ringfig{min-height:360px}}
+</style>
+</head>
+<body data-step="11">
+<header class="top">
+  <a class="home" href="index.html" aria-label="Overview of all steps"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="22" height="20" rx="5" style="fill:var(--rack)"/><rect x="9" y="10" width="14" height="7" rx="2" style="fill:var(--tape)"/><circle cx="11" cy="21.5" r="1.8" style="fill:#fff"/><circle cx="21" cy="21.5" r="1.8" style="fill:#fff"/></svg><span>Warehouse robots, step by step</span></a>
+  <nav class="strip" aria-label="All steps"></nav>
+</header>
+<main>
+<section class="hero band"><div class="wrap">
+  <div class="station" aria-hidden="true">11</div>
+  <div>
+    <h1>In one tick, the three modules take turns</h1>
+    <p class="lede">The simulator moves time in ticks. In each tick, M2 assigns work, the hidden aisles change, M1 reads new reports, M3 plans the next move, and the simulator executes it. This page replays one real run, tick by tick.</p>
+    <ul class="facts">
+      <li><b>Loop</b>Algorithm 1 in the paper</li>
+      <li><b>Code</b>assignment/environment.py</li>
+      <li><b>Demo</b>6 × 6 map, 4 robots, 60 ticks</li>
+      <li><b>Owner</b>joint work</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="pic" aria-label="Replay of one saved run">
+<figure>
+  <div class="replay" id="replay">
+    <div class="board">
+      <div class="boardfig" id="board"></div>
+      <div class="heat"><span>Risk 0</span><i></i><span>1</span></div>
+      <ul class="key" aria-label="Board key">
+        <li><span class="sw" style="background:none;border:3px solid var(--tape)"></span>M1 probe segment</li>
+        <li><span class="sw" style="background:var(--rack)"></span>shelf</li>
+        <li><span class="sw" style="background:var(--ink);border-radius:50%"></span>busy robot</li>
+        <li><span class="sw" style="border:3px solid var(--ink);border-radius:50%"></span>idle robot</li>
+        <li><span class="sw" style="background:var(--m2)"></span>waiting task (pickup)</li>
+        <li><span class="sw" style="border:3px solid var(--m2)"></span>goal: pickup</li>
+        <li><span class="sw" style="border:3px solid var(--m2);transform:rotate(45deg) scale(.8)"></span>goal: delivery</li>
+      </ul>
+      <div class="ctl" role="group" aria-label="Replay controls">
+        <button class="btn" type="button" id="back" aria-label="Previous tick">◀</button>
+        <button class="btn" type="button" id="play" aria-pressed="false">Play</button>
+        <button class="btn" type="button" id="fwd" aria-label="Next tick">▶</button>
+        <span class="tick" id="tickLab" aria-live="polite">Tick 1</span>
+        <input type="range" id="slider" min="1" max="60" value="1" aria-label="Tick">
+      </div>
+    </div>
+    <div class="side">
+      <div class="card">
+        <h3><span class="tag m2">M2</span> Assign the oldest task</h3>
+        <p id="m2txt"></p>
+        <div class="scroll"><table class="cands" id="cands" aria-label="Candidate robots for the oldest task"></table></div>
+      </div>
+      <div class="card">
+        <h3><span class="tag m1">M1</span> Read reports, update beliefs</h3>
+        <p id="m1txt"></p>
+        <div class="lab">Belief at the start of the tick (M2 used this)</div><div id="pPrior"></div>
+        <div class="lab" id="repLab"></div>
+        <div class="lab">Belief after the report (M3 plans with this)</div><div id="pPost"></div>
+      </div>
+      <div class="card">
+        <h3><span class="tag m3">M3</span><span class="tag sys">Simulator</span> Plan, then execute</h3>
+        <p id="m3txt"></p>
+        <ul class="tot" id="tot"></ul>
+      </div>
+    </div>
+  </div>
+  <figcaption><b>Replay of one saved run of the real Python stack</b> (<code>examples/run_presentation_demo.py</code>, seed 9000): risk-aware greedy assignment with α = 5, rolling WHCA* with window w = 8, commit h = 1 and risk weight β = 0.3, and the frozen learned HMM. Circles show executed positions after each tick, not planned routes; dashed lines point from a busy robot to its current goal. This run ended at tick 60 with 16 tasks generated, 12 completed and 4 unfinished, 13 movement delays, 54 blocked-entry attempts and 0 committed collisions. The counts describe one demo run. They are not study evidence. Keys: ◀ and ▶ step, the slider jumps.</figcaption>
+</figure>
+</section>
+
+<section class="sec"><div class="wrap two">
+  <div>
+    <h2>Eleven steps make one tick</h2>
+    <p>The paper writes the loop as Algorithm 1. The same order runs in training, in every study and in the demo above.</p>
+    <ol class="steps">
+      <li><span class="tag m2">M2</span> Form the decision context: queue, robots and current risk.</li>
+      <li><span class="tag m2">M2</span> Assign the oldest task to a valid robot, or wait.</li>
+      <li><span class="tag m2">M2</span> Apply the choice. Count the reward r = −U, with U unfinished tasks.</li>
+      <li><span class="tag sys">Simulator</span> Advance the clock and every hidden segment chain once.</li>
+      <li><span class="tag m1">M1</span> Make noisy reports near robots. Update the beliefs.</li>
+      <li><span class="tag m3">M3</span> Replan from the observed positions and current goals, if needed.</li>
+      <li><span class="tag m3">M3</span> Propose the next move. Stay if planning fails.</li>
+      <li><span class="tag sys">Simulator</span> Apply hidden blocks and delays. Resolve conflicts.</li>
+      <li><span class="tag sys">Simulator</span> Update positions, pickups, deliveries and idle status.</li>
+      <li><span class="tag m2">M2</span> Sample this tick’s new task arrivals.</li>
+      <li><span class="tag sys">Harness</span> Record reward, tasks, sensing, planning and execution.</li>
+    </ol>
+  </div>
+  <figure>
+    <div class="fig ringfig" id="ring"></div>
+    <figcaption>The tick is a loop. After step 11, the next tick starts again at step 1. Colours show the owner of each step: <span class="tag m2">M2</span> <span class="tag m1">M1</span> <span class="tag m3">M3</span> <span class="tag sys">simulator</span>.</figcaption>
+  </figure>
+</div></section>
+
+<section class="sec alt"><div class="wrap two">
+  <div>
+    <h2>Assignment and routing see different beliefs</h2>
+    <p>The order inside the tick decides which information each module gets.</p>
+    <ul>
+      <li><b>M2</b> decides first. It uses the belief from the end of the previous tick.</li>
+      <li>The <b>reward</b> is counted after the assignment and before any robot moves.</li>
+      <li>Then the hidden chains move and robots make reports. M1 updates its beliefs.</li>
+      <li><b>M3</b> plans after that update. It uses the newest belief.</li>
+      <li>New arrivals come last. They start to add cost on the next tick.</li>
+    </ul>
+    <p>The replay shows this split. The M1 card shows the belief at the start of the tick, which M2 used, and the belief after the report, which M3 used.</p>
+  </div>
+  <figure>
+    <div class="scroll"><svg class="draw" viewBox="0 0 640 300" style="min-width:520px" role="img" aria-label="Timeline of one tick: M2 reads the old belief, the reward is counted, hidden chains move, M1 updates, M3 reads the new belief, the simulator executes, arrivals come last">
+      <defs><marker id="ta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--ink2)"/></marker></defs>
+      <line x1="20" y1="150" x2="620" y2="150" style="stroke:var(--ink2);stroke-width:2" marker-end="url(#ta)"/>
+      <text x="20" y="182" style="font-size:14px;fill:var(--ink2)">start of tick t</text>
+      <text x="620" y="182" text-anchor="end" style="font-size:14px;fill:var(--ink2)">end of tick t</text>
+      <rect x="28" y="40" width="120" height="50" rx="8" style="fill:color-mix(in srgb,var(--m1) 16%,var(--panel));stroke:var(--m1)"/>
+      <text x="88" y="62" text-anchor="middle" style="font-size:14px;font-weight:600">belief</text><text x="88" y="80" text-anchor="middle" style="font-size:14px">from tick t − 1</text>
+      <rect x="40" y="200" width="96" height="44" rx="8" style="fill:var(--m2)"/><text x="88" y="227" text-anchor="middle" style="fill:#fff;font-weight:600;font-size:15px">M2 assigns</text>
+      <path d="M88 92 V196" style="stroke:var(--m1);stroke-width:2;stroke-dasharray:5 4" marker-end="url(#ta)"/>
+      <circle cx="176" cy="150" r="9" style="fill:var(--tape)"/><text x="176" y="128" text-anchor="middle" style="font-size:14px">reward −U</text>
+      <rect x="208" y="200" width="104" height="44" rx="8" style="fill:#3b4048"/><text x="260" y="220" text-anchor="middle" style="fill:#fff;font-weight:600;font-size:14px">hidden chains</text><text x="260" y="236" text-anchor="middle" style="fill:#fff;font-size:14px">move</text>
+      <rect x="330" y="40" width="120" height="50" rx="8" style="fill:var(--m1)"/><text x="390" y="62" text-anchor="middle" style="fill:#fff;font-weight:600;font-size:14px">M1 reports</text><text x="390" y="80" text-anchor="middle" style="fill:#fff;font-size:14px">new belief</text>
+      <rect x="384" y="200" width="96" height="44" rx="8" style="fill:var(--m3)"/><text x="432" y="227" text-anchor="middle" style="fill:#fff;font-weight:600;font-size:15px">M3 plans</text>
+      <path d="M408 92 V196" style="stroke:var(--m1);stroke-width:2;stroke-dasharray:5 4" marker-end="url(#ta)"/>
+      <rect x="496" y="40" width="84" height="50" rx="8" style="fill:#3b4048"/><text x="538" y="62" text-anchor="middle" style="fill:#fff;font-weight:600;font-size:14px">execute</text><text x="538" y="80" text-anchor="middle" style="fill:#fff;font-size:14px">moves</text>
+      <rect x="512" y="200" width="96" height="44" rx="8" style="fill:color-mix(in srgb,var(--m2) 20%,var(--panel));stroke:var(--m2)"/><text x="560" y="227" text-anchor="middle" style="font-size:14px;font-weight:600">new arrivals</text>
+      <g style="stroke:var(--line);stroke-width:1.5"><line x1="88" y1="140" x2="88" y2="160"/><line x1="260" y1="140" x2="260" y2="160"/><line x1="390" y1="140" x2="390" y2="160"/><line x1="432" y1="140" x2="432" y2="160"/><line x1="538" y1="140" x2="538" y2="160"/><line x1="560" y1="140" x2="560" y2="160"/></g>
+    </svg></div>
+    <figcaption>Dashed lines show which belief each module reads. M2 reads the old belief; M3 reads the belief after this tick’s reports.</figcaption>
+  </figure>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <h2>The simulator checks every proposed move</h2>
+  <div class="two">
+    <div>
+      <p>M3 proposes one move per robot: stay, or step to a neighbour cell. The simulator then applies the hidden truth. It looks only at the <b>destination</b> cell.</p>
+      <ul>
+        <li>Entry into a <span class="st free">Free</span> cell succeeds.</li>
+        <li>Entry into a <span class="st cong">Congested</span> cell waits one tick with probability q = 0.2. This is a <b>movement delay</b>.</li>
+        <li>Entry into a <span class="st block">Blocked</span> cell fails. The robot stays. This is a <b>blocked-entry attempt</b>.</li>
+        <li>A robot can always leave a cell that became blocked.</li>
+      </ul>
+      <p>Next, the simulator removes conflicts. It goes through the robots in a stable ID order:</p>
+      <ul>
+        <li>Two robots that try to swap cells both stay.</li>
+        <li>When two robots want one cell, the lower ID gets it. The other robot stays.</li>
+        <li>A robot cannot move into a cell where another robot stays. The check repeats until no conflict remains.</li>
+      </ul>
+      <p>Each removed move adds to a conflict counter. A final check counts committed collisions separately. A valid step always has zero; the code stops with an error otherwise.</p>
+    </div>
+    <div class="mini" id="rules"></div>
+  </div>
+</div></section>
+
+<section class="sec alt"><div class="wrap two">
+  <div>
+    <h2>Safe does not mean progress</h2>
+    <p>The rules above stop collisions. They do not promise that robots finish their tasks. Robots can wait for each other, or move back and forth.</p>
+    <p>A <b>stall indicator</b> watches this. For each busy robot, it records the best BFS distance to the robot’s current goal. BFS distance is the shortest path length around the shelves.</p>
+    <ul>
+      <li>A new best distance is progress. It resets the robot’s streak to 0.</li>
+      <li>Any other tick adds 1 to the streak. Detours and back-and-forth moves add too.</li>
+      <li>A robot is stalled when its streak reaches 20 ticks.</li>
+      <li>A group stall starts when at least two robots are stalled at the same time.</li>
+    </ul>
+    <p class="note"><b>Remember.</b> A stall is a warning, not a proof of deadlock. A long valid detour can also trigger it. In the full-system study E9, the indicator fired twice in 120 episodes.</p>
+  </div>
+  <figure>
+    <svg class="draw" viewBox="0 0 520 300" role="img" aria-label="Best distance to goal over ticks: a streak of 20 ticks without a new best distance marks a stall">
+      <g style="stroke:var(--grid)"><line x1="50" y1="40" x2="500" y2="40"/><line x1="50" y1="100" x2="500" y2="100"/><line x1="50" y1="160" x2="500" y2="160"/><line x1="50" y1="220" x2="500" y2="220"/></g>
+      <line x1="50" y1="250" x2="500" y2="250" style="stroke:var(--axis)"/>
+      <text x="44" y="44" text-anchor="end" style="font-size:13px;fill:var(--ink2)">12</text><text x="44" y="164" text-anchor="end" style="font-size:13px;fill:var(--ink2)">4</text><text x="44" y="254" text-anchor="end" style="font-size:13px;fill:var(--ink2)">0</text>
+      <text x="275" y="285" text-anchor="middle" style="font-size:13px;fill:var(--ink2)">ticks</text>
+      <path d="M60 40 L80 55 L100 70 L120 85 L140 100 L160 115 L180 130 L200 145 L210 160 L220 175 L240 160 L260 175 L280 160 L300 175 L320 160 L340 175 L360 160 L380 175 L400 160 L420 175 L440 160" style="fill:none;stroke:var(--ink2);stroke-width:2;stroke-dasharray:4 4"/>
+      <path d="M60 40 L80 55 L100 70 L120 85 L140 100 L160 115 L180 130 L200 145 L210 160 L220 175 L440 175" style="fill:none;stroke:var(--m3);stroke-width:3"/>
+      <rect x="220" y="190" width="220" height="26" rx="6" style="fill:color-mix(in srgb,var(--block) 18%,var(--panel));stroke:var(--block)"/>
+      <text x="330" y="208" text-anchor="middle" style="font-size:14px;font-weight:600">no new best for 20 ticks</text>
+      <text x="236" y="64" style="font-size:14px;fill:var(--ink)">solid: best distance so far</text>
+      <text x="236" y="84" style="font-size:14px;fill:var(--ink2)">dashed: actual distance (back and forth)</text>
+      <circle cx="440" cy="175" r="7" style="fill:var(--block)"/><text x="452" y="168" style="font-size:14px;font-weight:600">stalled</text>
+    </svg>
+    <figcaption>An illustration, not data from a run. The robot gets closer, then moves back and forth. Its best distance stops improving, so the streak grows to 20.</figcaption>
+  </figure>
+</div></section>
+
+<section class="sec"><div class="wrap two">
+  <div>
+    <h2>Only the simulator sees the hidden truth</h2>
+    <p>The hidden state of each segment is ground truth. The simulator uses it for three jobs only: to make reports, to block or delay moves, and to score results.</p>
+    <p>M2 and M3 receive only risk estimates from M1. The learners never see hidden states in their inputs, their exploration or their replay memory.</p>
+    <p>Some study conditions break this rule on purpose. The <b>oracle</b> conditions give the current hidden state to the planner, or to both assignment and routing. They are labelled, and they run only in evaluation. The oracle sees the present state, not the future.</p>
+  </div>
+  <figure>
+    <svg class="draw" viewBox="0 0 520 300" role="img" aria-label="Hidden truth stays inside the simulator; policies receive reports and risk; the oracle path is dashed and evaluation only">
+      <defs><marker id="ib" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--ink2)"/></marker></defs>
+      <rect x="12" y="14" width="200" height="272" rx="12" style="fill:color-mix(in srgb,#3b4048 12%,var(--panel));stroke:#3b4048"/>
+      <text x="112" y="40" text-anchor="middle" style="font-size:15px;font-weight:600">Simulator only</text>
+      <rect x="36" y="58" width="152" height="40" rx="8" style="fill:var(--panel);stroke:var(--line)"/><text x="112" y="83" text-anchor="middle" style="font-size:14px">hidden segment states</text>
+      <rect x="36" y="128" width="152" height="40" rx="8" style="fill:var(--panel);stroke:var(--line)"/><text x="112" y="153" text-anchor="middle" style="font-size:14px">blocks and delays</text>
+      <rect x="36" y="198" width="152" height="40" rx="8" style="fill:var(--panel);stroke:var(--line)"/><text x="112" y="223" text-anchor="middle" style="font-size:14px">scores for evaluation</text>
+      <rect x="300" y="14" width="208" height="272" rx="12" style="fill:var(--panel);stroke:var(--line)"/>
+      <text x="404" y="40" text-anchor="middle" style="font-size:15px;font-weight:600">Policies see</text>
+      <rect x="326" y="58" width="156" height="40" rx="8" style="fill:var(--m1)"/><text x="404" y="83" text-anchor="middle" style="fill:#fff;font-size:14px;font-weight:600">reports → M1 risk</text>
+      <rect x="326" y="128" width="156" height="40" rx="8" style="fill:var(--m2)"/><text x="404" y="153" text-anchor="middle" style="fill:#fff;font-size:14px;font-weight:600">M2 assignment</text>
+      <rect x="326" y="198" width="156" height="40" rx="8" style="fill:var(--m3)"/><text x="404" y="223" text-anchor="middle" style="fill:#fff;font-size:14px;font-weight:600">M3 routing</text>
+      <path d="M190 78 H322" style="stroke:var(--ink2);stroke-width:2" marker-end="url(#ib)"/><text x="256" y="70" text-anchor="middle" style="font-size:13px;fill:var(--ink2)">noisy reports</text>
+      <path d="M190 88 C250 120 270 200 322 216" style="stroke:var(--tape);stroke-width:3;stroke-dasharray:7 5;fill:none" marker-end="url(#ib)"/>
+      <text x="250" y="262" text-anchor="middle" style="font-size:13px;fill:var(--ink)">oracle: evaluation only</text>
+    </svg>
+    <figcaption>The solid arrow is the normal path: reports only. The dashed yellow path is an oracle condition. It exists only in labelled evaluation runs.</figcaption>
+  </figure>
+</div></section>
+
+<section class="sec alt"><div class="wrap two">
+  <div>
+    <h2>One seed makes six separate random streams</h2>
+    <p>Each run has one seed. The code turns it into six independent streams of random numbers, one per job. It hashes the seed with the stream name, so the same seed always gives the same streams.</p>
+    <p>Because the streams are separate, a change of policy cannot change the task arrivals or the hidden congestion. So three conditions with one seed get the same tasks and the same congestion. The study checks this with trace hashes.</p>
+    <p>Reports and delays can still differ between conditions. They depend on where the robots go.</p>
+  </div>
+  <figure>
+    <svg class="draw" viewBox="0 0 520 300" role="img" aria-label="One seed branches into six named random streams">
+      <rect x="16" y="120" width="104" height="56" rx="10" style="fill:var(--tape)"/><text x="68" y="144" text-anchor="middle" style="fill:#15181c;font-weight:600;font-size:15px">seed</text><text x="68" y="164" text-anchor="middle" style="fill:#15181c;font-size:14px">e.g. 20000</text>
+      <g style="fill:none;stroke:var(--ink2);stroke-width:1.6">
+        <path d="M120 148 C170 148 180 34 230 34"/><path d="M120 148 C170 148 180 82 230 82"/><path d="M120 148 C170 148 180 130 230 130"/><path d="M120 148 C170 148 180 178 230 178"/><path d="M120 148 C170 148 180 226 230 226"/><path d="M120 148 C170 148 180 274 230 274"/>
+      </g>
+      <g style="font-size:14px">
+        <rect x="232" y="16" width="272" height="36" rx="8" style="fill:color-mix(in srgb,var(--m2) 16%,var(--panel));stroke:var(--m2)"/><text x="246" y="39">tasks: arrivals and endpoints</text>
+        <rect x="232" y="64" width="272" height="36" rx="8" style="fill:color-mix(in srgb,#3b4048 14%,var(--panel));stroke:#3b4048"/><text x="246" y="87">hidden states: segment chains</text>
+        <rect x="232" y="112" width="272" height="36" rx="8" style="fill:color-mix(in srgb,var(--m1) 14%,var(--panel));stroke:var(--m1)"/><text x="246" y="135">sensor emissions: report noise</text>
+        <rect x="232" y="160" width="272" height="36" rx="8" style="fill:color-mix(in srgb,var(--m1) 14%,var(--panel));stroke:var(--m1)"/><text x="246" y="183">sensor dropout: lost reports</text>
+        <rect x="232" y="208" width="272" height="36" rx="8" style="fill:color-mix(in srgb,var(--m3) 14%,var(--panel));stroke:var(--m3)"/><text x="246" y="231">movement delays: q = 0.2 draws</text>
+        <rect x="232" y="256" width="272" height="36" rx="8" style="fill:var(--panel);stroke:var(--line)"/><text x="246" y="279">policy: its own seed (19000)</text>
+      </g>
+    </svg>
+    <figcaption>From <code>EpisodeConfig.streams()</code>. Each stream seed is the first 8 bytes of a SHA-256 hash of “seed:stream name”. The policy stream uses its own policy seed.</figcaption>
+  </figure>
+</div></section>
+
+<section class="sec"><div class="wrap two even">
+  <div>
+    <h2>The loop is shared, so every study uses it</h2>
+    <p>Training of the learners, the held-out studies and this demo all call the same environment step. Results from different studies therefore follow the same rules for time, reward, sensing and movement.</p>
+    <p>The demo uses a small 6 × 6 map with four shelf cells and 12 segments: each row splits into a left and a right half. The studies use the two large MovingAI maps from step 2.</p>
+  </div>
+  <div>
+    <h3 style="margin-top:0">Where this lives in the code</h3>
+    <ul class="code">
+      <li><code>src/mapf_warehouse/assignment/environment.py</code><span><code>TaskAssignmentEnvironment.step()</code>: steps 2–11; <code>_resolve_execution()</code> applies blocks, delays and conflicts.</span></li>
+      <li><code>src/mapf_warehouse/simulation/environment.py</code><span><code>SimulationEnvironment.step()</code>: hidden chains, reporters and M1 updates.</span></li>
+      <li><code>src/mapf_warehouse/simulation/progress.py</code><span><code>StallMonitor</code>: streaks, threshold 20, group stalls.</span></li>
+      <li><code>src/mapf_warehouse/simulation/random_seeds.py</code><span><code>derive_seed()</code>: one named stream per job.</span></li>
+      <li><code>src/mapf_warehouse/experiments/runner.py</code><span><code>build_environment()</code> and <code>run_episode()</code>: risk conditions, oracle and metrics.</span></li>
+      <li><code>examples/run_presentation_demo.py</code><span>Records the replay shown at the top of this page.</span></li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="sec alt quiz"><div class="wrap">
+  <h2>Check yourself</h2>
+  <details><summary>Why does M2 use an older belief than M3 in the same tick?</summary><p>M2 decides at the start of the tick. The reports for this tick arrive later, in step 5. M3 plans after step 5, so it gets the newer belief.</p></details>
+  <details><summary>A robot plans to enter a congested cell. What can happen?</summary><p>With probability 0.2, the robot waits one tick in its old cell. The simulator counts one movement delay. Otherwise the move succeeds, if no conflict stops it.</p></details>
+  <details><summary>Two robots want the same free cell. Which one moves?</summary><p>The robot with the lower ID in the stable sort order moves. The other robot stays in its cell, and the conflict counter goes up by one.</p></details>
+  <details><summary>Does a stall prove a deadlock?</summary><p>No. A stall means no new best distance for 20 ticks. A valid long detour can do that. A deadlock proof needs much more.</p></details>
+</div></section>
+
+<section class="sec"><div class="wrap"><nav id="pager" class="pager" aria-label="Previous and next step"></nav></div></section>
+</main>
+<footer class="foot"><p>Sources: <code>paper/main.tex</code> (Algorithm 1, “Execution and safety”, “Timing and information”, E9 text), <code>docs/module_interfaces.md</code>, <code>docs/experiment_harness.md</code>, <code>docs/presentation_demo.md</code>, the code files listed above. The replay data is a compact copy of <code>tmp/presentation-demo/trace.json</code>, recorded at commit 7d4a94e with uncommitted local changes in the working tree.</p></footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/demo-trace.js"></script>
+<script src="assets/explainer.js"></script>
+<script>
+{
+  const T = window.DEMO_TRACE;
+  const $ = (id) => document.getElementById(id);
+  const esc = EX.esc;
+  const ROWS = T.warehouse.rows, COLS = T.warehouse.cols;
+  const OBST = new Set(T.warehouse.obstacles.map((p) => p[0] + "," + p[1]));
+  const ALPHA = T.config.policy_risk_weight;
+  const PROBE = T.frames[0].probe.pos;
+  const segOf = (r, c) => r + "-" + Math.floor(c / 3);
+  const probeCells = [];
+  for (let c = 0; c < COLS; c++) if (!OBST.has(PROBE[0] + "," + c) && segOf(PROBE[0], c) === segOf(PROBE[0], PROBE[1])) probeCells.push([PROBE[0], c]);
+  const num = (id) => String(Number(id.split("-").pop()));
+  const REPORT = { CLEAR: ["clear", "free"], BUSY: ["busy", "cong"], STUCK: ["stuck", "block"] };
+
+  /* task book and per-frame robot goals, derived in order from the trace */
+  const tasks = {};
+  const note = (t) => { if (t && !tasks[t[0]]) tasks[t[0]] = { pickup: t[1], delivery: t[2], arrival: t[3] }; };
+  T.frames.forEach((f) => { note(f.dec.task); f.pending.forEach(note); });
+  const picked = {};
+  const goals = T.frames.map((f) => f.robots.map((rb) => {
+    const id = rb[3];
+    if (!id || !tasks[id]) return null;
+    const tk = tasks[id];
+    if (!picked[id] && rb[0] === tk.pickup[0] && rb[1] === tk.pickup[1]) picked[id] = true;
+    return { id, cell: picked[id] ? tk.delivery : tk.pickup, phase: picked[id] ? "delivery" : "pickup" };
+  }));
+
+  /* the 6 x 6 board */
+  const board = $("board");
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("role", "img");
+  board.appendChild(svg);
+  let i = 0;
+  function drawBoard() {
+    const W = board.clientWidth, H = board.clientHeight;
+    if (!W || !H) return;
+    const f = T.frames[i];
+    const pad = 4, s = (Math.min(W, H) - 2 * pad) / COLS;
+    const X = (c) => pad + c * s, Y = (r) => pad + r * s;
+    let h = "";
+    for (let r = 0; r < ROWS; r++) {
+      for (let a = 0; a < 2; a++) {
+        const cells = [];
+        for (let c = a * 3; c < a * 3 + 3; c++) if (!OBST.has(r + "," + c)) cells.push(c);
+        if (!cells.length) continue;
+        const risk = f.risk[r][cells[0]];
+        const pct = Math.round(90 * (risk == null ? 0 : risk));
+        const c0 = Math.min(...cells), c1 = Math.max(...cells);
+        h += '<rect x="' + (X(c0) + 2) + '" y="' + (Y(r) + 2) + '" width="' + ((c1 - c0 + 1) * s - 4) + '" height="' + (s - 4) + '" rx="6" style="fill:color-mix(in srgb,var(--block) ' + pct + '%,var(--panel));stroke:var(--line)"><title>Segment row ' + r + ', ' + (a ? "right" : "left") + " half: risk " + (risk == null ? "–" : risk.toFixed(2)) + "</title></rect>";
+        if (s >= 54) h += '<text x="' + (X(c1 + 1) - 8) + '" y="' + (Y(r) + s - 10) + '" text-anchor="end" style="font-size:12px;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3px">' + risk.toFixed(2) + "</text>";
+      }
+    }
+    for (const key of OBST) {
+      const [r, c] = key.split(",").map(Number);
+      h += '<rect x="' + (X(c) + 2) + '" y="' + (Y(r) + 2) + '" width="' + (s - 4) + '" height="' + (s - 4) + '" rx="4" style="fill:var(--rack)"/>' +
+        '<line x1="' + (X(c) + 6) + '" x2="' + (X(c) + s - 6) + '" y1="' + (Y(r) + s * 0.35) + '" y2="' + (Y(r) + s * 0.35) + '" style="stroke:var(--beam);stroke-width:3"/>' +
+        '<line x1="' + (X(c) + 6) + '" x2="' + (X(c) + s - 6) + '" y1="' + (Y(r) + s * 0.7) + '" y2="' + (Y(r) + s * 0.7) + '" style="stroke:var(--beam);stroke-width:3"/>';
+    }
+    const pc0 = Math.min(...probeCells.map((p) => p[1])), pc1 = Math.max(...probeCells.map((p) => p[1]));
+    h += '<rect x="' + (X(pc0) + 1) + '" y="' + (Y(PROBE[0]) + 1) + '" width="' + ((pc1 - pc0 + 1) * s - 2) + '" height="' + (s - 2) + '" rx="7" style="fill:none;stroke:var(--tape);stroke-width:4"/>';
+    /* pending tasks: pickup squares with the task number */
+    const tag = s * 0.3;
+    f.pending.forEach((t, k) => {
+      const [r, c] = t[1];
+      const ox = X(c) + 6 + (k % 3) * (tag + 3), oy = Y(r) + 6;
+      h += '<rect x="' + ox + '" y="' + oy + '" width="' + tag + '" height="' + tag + '" rx="3" style="fill:var(--m2)"><title>Waiting task ' + num(t[0]) + ": pickup here, delivery at (" + t[2] + ")</title></rect>";
+      if (tag >= 14) h += '<text x="' + (ox + tag / 2) + '" y="' + (oy + tag / 2 + 4) + '" text-anchor="middle" style="font-size:' + Math.min(13, tag * 0.7) + 'px;fill:#fff;font-weight:600">' + num(t[0]) + "</text>";
+    });
+    /* trails, goal lines, robots */
+    f.robots.forEach((rb, k) => {
+      const trail = [];
+      for (let j = Math.max(0, i - 4); j <= i; j++) trail.push(T.frames[j].robots[k]);
+      if (trail.length > 1) h += '<polyline points="' + trail.map((p) => (X(p[1]) + s / 2) + "," + (Y(p[0]) + s / 2)).join(" ") + '" style="fill:none;stroke:var(--ink2);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.35"/>';
+      const g = goals[i][k];
+      if (g) {
+        const gx = X(g.cell[1]) + s / 2, gy = Y(g.cell[0]) + s / 2;
+        h += '<line x1="' + (X(rb[1]) + s / 2) + '" y1="' + (Y(rb[0]) + s / 2) + '" x2="' + gx + '" y2="' + gy + '" style="stroke:var(--ink);stroke-width:2;stroke-dasharray:5 5;opacity:.7"/>';
+        h += g.phase === "pickup"
+          ? '<rect x="' + (gx - s * 0.17) + '" y="' + (gy - s * 0.17) + '" width="' + (s * 0.34) + '" height="' + (s * 0.34) + '" rx="3" style="fill:none;stroke:var(--m2);stroke-width:3"><title>Robot ' + k + " goes to the pickup of task " + num(g.id) + "</title></rect>"
+          : '<path d="M' + gx + " " + (gy - s * 0.2) + " L" + (gx + s * 0.2) + " " + gy + " L" + gx + " " + (gy + s * 0.2) + " L" + (gx - s * 0.2) + " " + gy + 'Z" style="fill:none;stroke:var(--m2);stroke-width:3"><title>Robot ' + k + " carries task " + num(g.id) + " to its delivery</title></path>";
+      }
+    });
+    f.robots.forEach((rb, k) => {
+      const cx = X(rb[1]) + s / 2, cy = Y(rb[0]) + s / 2, rad = s * 0.27;
+      h += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (rad + 2) + '" style="fill:var(--panel)"/><circle cx="' + cx + '" cy="' + cy + '" r="' + rad + '" style="fill:' + (rb[2] ? "var(--panel)" : "var(--ink)") + ';stroke:var(--ink);stroke-width:3"><title>Robot ' + k + (rb[2] ? " is idle" : " carries task " + num(rb[3])) + "</title></circle>" +
+        '<text x="' + cx + '" y="' + (cy + rad * 0.42) + '" text-anchor="middle" style="font-weight:600;font-size:' + Math.round(rad * 1.15) + "px;fill:" + (rb[2] ? "var(--ink)" : "var(--panel)") + '">' + k + "</text>";
+    });
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.setAttribute("aria-label", "Board after tick " + f.dec.tick + ": " + f.robots.map((rb, k) => "robot " + k + " at row " + rb[0] + " column " + rb[1]).join(", "));
+    svg.innerHTML = h;
+  }
+  EX.fig(board, drawBoard);
+
+  function panels() {
+    const f = T.frames[i], d = f.dec;
+    $("tickLab").textContent = "Tick " + d.tick;
+    $("slider").value = String(f.t);
+    /* M2 */
+    if (!d.task) {
+      $("m2txt").innerHTML = "Decision at tick " + d.tick + ": the queue is empty, so the only valid action is <b>wait</b>.";
+      $("cands").innerHTML = "";
+    } else if (!d.cands.length) {
+      $("m2txt").innerHTML = "Decision at tick " + d.tick + ": task " + esc(num(d.task[0])) + " waits, but no robot is idle. The only valid action is <b>wait</b>.";
+      $("cands").innerHTML = "";
+    } else {
+      $("m2txt").innerHTML = "Decision at tick " + d.tick + ": the oldest task is " + esc(num(d.task[0])) + " (pickup (" + d.task[1] + "), delivery (" + d.task[2] + ")). Risk-aware greedy picks the lowest score d + " + ALPHA + "·R. Action: <b>" + esc(d.action.replace("robot-", "robot ")) + "</b>.";
+      const win = d.action.replace("assign ", "");
+      $("cands").innerHTML = '<thead><tr><th>Robot</th><th class="r">distance d</th><th class="r">risk sum R</th><th class="r">score</th></tr></thead><tbody>' +
+        d.cands.map((c) => '<tr class="' + (c[0] === win ? "win" : "") + '"><td>' + esc(num(c[0])) + (c[0] === win ? " (chosen)" : "") + '</td><td class="r">' + c[1] + '</td><td class="r">' + c[2].toFixed(2) + '</td><td class="r">' + (c[1] + ALPHA * c[2]).toFixed(2) + "</td></tr>").join("") + "</tbody>";
+    }
+    /* M1 probe */
+    const p = f.probe;
+    const before = Object.values(f.before);
+    let reporter = null, best = 9;
+    before.forEach((pos, k) => {
+      const dist = Math.min(...probeCells.map((c) => Math.abs(pos[0] - c[0]) + Math.abs(pos[1] - c[1])));
+      if (dist <= 1 && dist < best) { best = dist; reporter = k; }
+    });
+    let why;
+    if (p.report) why = "Robot " + reporter + " is next to the probe segment and sends “" + REPORT[p.report][0] + "”.";
+    else if (reporter == null) why = "No robot is next to the probe segment, so no report arrives. M1 runs the predict step only.";
+    else why = "Robot " + reporter + " is next to the segment, but its report dropped (10% chance). M1 runs the predict step only.";
+    $("m1txt").textContent = why;
+    EX.belief($("pPrior"), p.prior, { label: "Belief before" });
+    EX.belief($("pPost"), p.post, { label: "Belief after" });
+    $("repLab").innerHTML = "Report: " + (p.report ? '<span class="chip ' + REPORT[p.report][1] + '">' + REPORT[p.report][0] + "</span>" : '<span class="chip">no report</span>') +
+      ". Risk " + (1 - p.prior[0]).toFixed(2) + " → " + (1 - p.post[0]).toFixed(2) + ".";
+    /* M3 and execution */
+    const inf = f.info, tot = f.totals;
+    const moved = f.robots.filter((rb, k) => { const b = before[k]; return b[0] !== rb[0] || b[1] !== rb[1]; }).length;
+    const bits = [];
+    bits.push(inf.planner_called ? "WHCA* planned a new window." : "WHCA* reused its plan.");
+    bits.push(moved + " of 4 robots moved.");
+    if (inf.movement_delays) bits.push(inf.movement_delays + " move" + (inf.movement_delays > 1 ? "s" : "") + " delayed by congestion.");
+    if (inf.blocked_move_attempts) bits.push(inf.blocked_move_attempts + " entr" + (inf.blocked_move_attempts > 1 ? "ies" : "y") + " into a blocked cell failed.");
+    if (inf.execution_conflicts) bits.push(inf.execution_conflicts + " conflicting move removed.");
+    if (inf.completed_task_ids.length) bits.push("Completed: task " + inf.completed_task_ids.map(num).join(", ") + ".");
+    if (inf.arrived_task_ids.length) bits.push("New: task " + inf.arrived_task_ids.map(num).join(", ") + ".");
+    $("m3txt").textContent = bits.join(" ");
+    const items = [["generated", tot.generated], ["completed", tot.completed], ["unfinished", tot.remaining], ["delays", tot.movement_delays], ["blocked entries", tot.blocked_entries], ["collisions", tot.vertex_collisions + tot.edge_swap_collisions]];
+    $("tot").innerHTML = items.map((x) => "<li><b>" + x[1] + "</b><span>" + x[0] + " so far</span></li>").join("");
+  }
+
+  function show(k) { i = Math.max(0, Math.min(T.frames.length - 1, k)); panels(); drawBoard(); }
+  let timer = null;
+  const stop = () => { clearInterval(timer); timer = null; $("play").textContent = "Play"; $("play").setAttribute("aria-pressed", "false"); };
+  $("play").addEventListener("click", () => {
+    if (timer) { stop(); return; }
+    if (i >= T.frames.length - 1) show(0);
+    $("play").textContent = "Pause"; $("play").setAttribute("aria-pressed", "true");
+    timer = setInterval(() => { if (i >= T.frames.length - 1) { stop(); return; } show(i + 1); }, 700);
+  });
+  $("back").addEventListener("click", () => { stop(); show(i - 1); });
+  $("fwd").addEventListener("click", () => { stop(); show(i + 1); });
+  $("slider").addEventListener("input", (e) => { stop(); show(Number(e.target.value) - 1); });
+  document.addEventListener("keydown", (e) => {
+    if (e.target.closest && e.target.closest("input,textarea,select")) return;
+    if (e.key === "ArrowRight") { stop(); show(i + 1); }
+    else if (e.key === "ArrowLeft") { stop(); show(i - 1); }
+  });
+
+  /* start mid-use: the first assignment with two or more candidates and a real report */
+  let start = T.frames.findIndex((f) => f.dec.cands.length >= 2 && f.probe.report);
+  if (start < 0) start = T.frames.findIndex((f) => f.dec.cands.length >= 2);
+  show(Math.max(0, start));
+
+  /* the eleven-step ring */
+  const STEP = [["context", "--m2"], ["assign or wait", "--m2"], ["reward −U", "--m2"], ["hidden chains", "#3b4048"], ["reports + M1", "--m1"], ["replan", "--m3"], ["propose move", "--m3"], ["blocks, delays", "#3b4048"], ["positions", "#3b4048"], ["arrivals", "--m2"], ["record", "#3b4048"]];
+  const ring = $("ring");
+  const rsvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  rsvg.setAttribute("role", "img");
+  rsvg.setAttribute("aria-label", "Eleven steps of one tick arranged in a loop");
+  ring.appendChild(rsvg);
+  EX.fig(ring, (W, H) => {
+    const wide = W >= 480;
+    const cx = W / 2, cy = H / 2, R = Math.min(W * (wide ? 0.3 : 0.36), H * 0.36), nr = Math.max(15, Math.min(22, R * 0.15));
+    let h = '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" style="fill:none;stroke:var(--tape);stroke-width:8"/>';
+    h += '<text x="' + cx + '" y="' + (cy - 4) + '" text-anchor="middle" style="font:700 26px Barlow Condensed,system-ui,sans-serif;fill:var(--ink)">one tick</text><text x="' + cx + '" y="' + (cy + 18) + '" text-anchor="middle" style="font-size:14px;fill:var(--ink2)">then repeat</text>';
+    STEP.forEach((st, k) => {
+      const ang = -Math.PI / 2 + k * 2 * Math.PI / STEP.length;
+      const x = cx + R * Math.cos(ang), y = cy + R * Math.sin(ang);
+      const col = st[1].startsWith("--") ? "var(" + st[1] + ")" : st[1];
+      h += '<circle cx="' + x + '" cy="' + y + '" r="' + nr + '" style="fill:' + col + ';stroke:var(--panel);stroke-width:3"/><text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" style="fill:' + (st[1] === "--cong" ? "#0b0b0b" : "#fff") + ';font-weight:600;font-size:15px">' + (k + 1) + "</text>";
+      if (wide) {
+        const lx = cx + (R + nr + 10) * Math.cos(ang), ly = cy + (R + nr + 10) * Math.sin(ang);
+        const anchor = Math.abs(Math.cos(ang)) < 0.2 ? "middle" : (Math.cos(ang) > 0 ? "start" : "end");
+        h += '<text x="' + lx + '" y="' + (ly + 5) + '" text-anchor="' + anchor + '" style="fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px">' + st[0] + "</text>";
+      }
+    });
+    rsvg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    rsvg.innerHTML = h;
+  });
+
+  /* six small rule pictures */
+  const cell = (x, y, kind, extra) => '<rect x="' + x + '" y="' + y + '" width="40" height="40" rx="5" style="fill:' + (kind ? "color-mix(in srgb,var(--" + kind + ") 45%,var(--panel))" : "var(--panel)") + ';stroke:var(--line)"/>' + (extra || "");
+  const bot = (x, y, n, fill) => '<circle cx="' + x + '" cy="' + y + '" r="13" style="fill:' + (fill || "var(--ink)") + '"/><text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" style="fill:var(--panel);font-weight:600;font-size:14px">' + n + "</text>";
+  const arr = (x1, y1, x2, y2, ok) => '<path d="M' + x1 + " " + y1 + " L" + x2 + " " + y2 + '" style="stroke:' + (ok ? "var(--ink)" : "var(--block)") + ';stroke-width:2.5;fill:none"' + ' marker-end="url(#' + (ok ? "ok" : "no") + ')"/>';
+  const defs = '<defs><marker id="ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker><marker id="no" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--block)"/></marker></defs>';
+  const cross = (x, y) => '<path d="M' + (x - 7) + " " + (y - 7) + " l14 14 M" + (x + 7) + " " + (y - 7) + ' l-14 14" style="stroke:var(--block);stroke-width:3"/>';
+  const RULES = [
+    ["Free: the move succeeds", cell(16, 20) + cell(60, 20, "free") + bot(36, 40, 1) + arr(52, 40, 66, 40, true)],
+    ["Congested: waits with chance 0.2", cell(16, 20) + cell(60, 20, "cong") + bot(36, 40, 1) + arr(52, 40, 66, 40, false) + '<text x="80" y="76" text-anchor="middle" style="font-size:13px">q = 0.2</text>'],
+    ["Blocked: entry fails", cell(16, 20) + cell(60, 20, "block") + bot(36, 40, 1) + arr(52, 40, 66, 40, false) + cross(80, 40)],
+    ["Swap: both stay", cell(16, 20) + cell(60, 20) + bot(36, 40, 1) + bot(80, 40, 2, "var(--ink2)") + arr(50, 30, 66, 30, false) + arr(66, 50, 50, 50, false) + cross(58, 40)],
+    ["One cell, two robots: lower ID wins", cell(16, 20) + cell(60, 20) + cell(104, 20) + bot(36, 40, 1) + bot(124, 40, 2, "var(--ink2)") + arr(50, 40, 68, 40, true) + arr(110, 40, 94, 40, false) + cross(100, 40)],
+    ["Into a robot that stays: rejected", cell(16, 20) + cell(60, 20) + bot(36, 40, 1) + bot(80, 40, 2, "var(--ink2)") + arr(50, 40, 64, 40, false) + cross(58, 40)]
+  ];
+  $("rules").innerHTML = RULES.map((r, k) => '<figure><svg class="draw" viewBox="0 0 160 84" role="img" aria-label="' + esc(r[0]) + '">' + (k === 0 ? defs : "") + r[1] + "</svg><figcaption><b>" + esc(r[0]) + "</b></figcaption></figure>").join("");
+}
+</script>
+</body>
+</html>

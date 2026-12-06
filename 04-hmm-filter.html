@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HMM filter step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="assets/explainer.css">
+<style>
+.machine{display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr) 64px minmax(0,1fr) 64px minmax(0,.8fr);align-items:stretch;gap:0}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.stage h3{margin:0 0 4px;font-size:21px}
+.stage .sub{font-size:14px;color:var(--ink2);margin:0 0 10px;min-height:2.6em}
+.stage .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:8px;font-size:14px;font-variant-numeric:tabular-nums}
+.stage .nums span{white-space:nowrap}
+.arrow{display:grid;place-items:center;text-align:center;font-size:13px;color:var(--ink2);line-height:1.2;padding:0 4px}
+.arrow svg{width:46px;height:18px;display:block;margin:4px auto}
+.risk .big{font:700 clamp(40px,4.4vw,56px)/1 "Barlow Condensed",system-ui,sans-serif}
+.meter{height:12px;border-radius:6px;background:color-mix(in srgb,var(--block) 18%,var(--grid));overflow:hidden;margin-top:10px}
+.meter i{display:block;height:100%;background:var(--block);border-radius:0 6px 6px 0;transition:width .35s ease}
+.colB{display:grid;grid-template-columns:auto minmax(0,1fr) 3.2em;gap:3px 8px;align-items:center;font-size:14px;margin-top:8px}
+.colB .t{height:10px;background:var(--grid);border-radius:3px;overflow:hidden}
+.colB .t i{display:block;height:100%;border-radius:0 3px 3px 0}
+.colB .v{text-align:right;font-variant-numeric:tabular-nums}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 6px}
+.controls .lab{font-size:15px;color:var(--ink2);margin-right:4px}
+#hist{min-height:190px;margin-top:8px}
+.waitbar{height:28px;border:2px dashed var(--line);border-radius:4px;display:grid;place-items:center;font-size:14px;color:var(--ink2)}
+.statefig{max-width:430px;margin:0 auto}
+.drift{min-height:250px}
+@media(max-width:900px){.machine{grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr)}.machine .arrow.wrapbreak{display:none}.arrow svg{width:30px}}
+@media(max-width:600px){.machine{grid-template-columns:minmax(0,1fr)}.arrow{padding:6px 0}.arrow svg{transform:rotate(90deg);width:26px}.machine .arrow.wrapbreak{display:grid}}
+</style>
+</head>
+<body data-step="4">
+<header class="top">
+  <a class="home" href="index.html" aria-label="Overview of all steps"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="22" height="20" rx="5" style="fill:var(--rack)"/><rect x="9" y="10" width="14" height="7" rx="2" style="fill:var(--tape)"/><circle cx="11" cy="21.5" r="1.8" style="fill:#fff"/><circle cx="21" cy="21.5" r="1.8" style="fill:#fff"/></svg><span>Warehouse robots, step by step</span></a>
+  <nav class="strip" aria-label="All steps"></nav>
+</header>
+<main>
+<section class="hero band"><div class="wrap">
+  <div class="station" aria-hidden="true">4</div>
+  <div>
+    <h1>The HMM filter keeps one belief for each aisle segment</h1>
+    <p class="lede">Module 1 cannot see the hidden aisle state. It keeps a belief: three probabilities for Free, Congested and Blocked. Each tick, it predicts the belief one tick forward. Then it corrects the belief with a robot report, if a report arrives.</p>
+    <ul class="facts">
+      <li><b>Owner</b>Adithya Anand (M1)</li>
+      <li><b>Code</b>probabilistic/filter.py</li>
+      <li><b>Runs</b>once per segment, every tick</li>
+      <li><b>Map 1</b>1,201 filters</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="pic" aria-label="Interactive filter for one segment">
+<figure>
+  <div class="machine" id="machine">
+    <div class="stage"><h3>1. Belief now</h3><p class="sub">What M1 thinks after the last tick.</p><div id="bNow"></div><div class="nums" id="nNow"></div></div>
+    <div class="arrow"><div><svg viewBox="0 0 46 18" aria-hidden="true"><path d="M2 9h36" style="stroke:var(--ink2);stroke-width:2"/><path d="M36 3l8 6-8 6z" style="fill:var(--ink2)"/></svg>predict<br>with A</div></div>
+    <div class="stage"><h3>2. Predicted</h3><p class="sub">The chain moves one tick. No report is used yet.</p><div id="bPred"></div><div class="nums" id="nPred"></div></div>
+    <div class="arrow wrapbreak"><div><svg viewBox="0 0 46 18" aria-hidden="true"><path d="M2 9h36" style="stroke:var(--ink2);stroke-width:2"/><path d="M36 3l8 6-8 6z" style="fill:var(--ink2)"/></svg>correct<br>with B</div></div>
+    <div class="stage"><h3>3. Corrected</h3><p class="sub" id="corrSub">Multiply by the report likelihood, then rescale to 1.</p><div id="bPost"></div><div class="nums" id="nPost"></div><div class="colB" id="colB"></div></div>
+    <div class="arrow"><div><svg viewBox="0 0 46 18" aria-hidden="true"><path d="M2 9h36" style="stroke:var(--ink2);stroke-width:2"/><path d="M36 3l8 6-8 6z" style="fill:var(--ink2)"/></svg>1 − Free</div></div>
+    <div class="stage risk"><h3>4. Risk</h3><p class="sub">M2 and M3 receive this number.</p><div class="big" id="risk">0.00</div><div class="meter"><i id="riskBar"></i></div></div>
+  </div>
+  <div class="controls" role="group" aria-label="Send one report">
+    <span class="lab">Send a report for the next tick:</span>
+    <button class="btn free" type="button" data-y="0">Clear</button>
+    <button class="btn cong" type="button" data-y="1">Busy</button>
+    <button class="btn block" type="button" data-y="2">Stuck</button>
+    <button class="btn" type="button" data-y="none">No report</button>
+    <button class="btn" type="button" id="play" aria-pressed="false">Play 30 ticks</button>
+    <button class="btn" type="button" id="reset">Reset</button>
+  </div>
+  <div class="fig" id="hist"></div>
+  <figcaption>Each column is the corrected belief after one tick. The letters under it show the report: C clear, B busy, S stuck, a dash for no report. <b>Play</b> draws a hidden truth with the simulator’s true parameters and a 10% chance that a report drops. The thin row of dots shows that truth for teaching only. M1 never sees it.</figcaption>
+</figure>
+</section>
+
+<section class="sec"><div class="wrap two">
+  <div>
+    <h2>A belief is three probabilities that add to one</h2>
+    <p>The simulator gives each segment one hidden state. The state is Free, Congested or Blocked. M1 does not know the state. It holds a probability for each state.</p>
+    <p>The three numbers always add to 1. A tall Free share means “this aisle is probably clear”. An even split means “I do not know”.</p>
+    <p>At the start, every segment holds the same belief: the initial distribution <code>π = (0.70, 0.20, 0.10)</code>.</p>
+    <ul class="key"><li><span class="sw free"></span>Free</li><li><span class="sw cong"></span>Congested</li><li><span class="sw block"></span>Blocked</li></ul>
+  </div>
+  <figure class="panel">
+    <p class="cap" style="margin-top:0">Sure it is free</p><div id="ex1"></div>
+    <p class="cap">No idea</p><div id="ex2"></div>
+    <p class="cap">Probably blocked</p><div id="ex3"></div>
+    <p class="cap">Start belief π</p><div id="ex4"></div>
+  </figure>
+</div></section>
+
+<section class="sec alt"><div class="wrap two">
+  <div>
+    <h2>Step 1, predict: the hidden chain moves one tick</h2>
+    <p>Congestion changes by itself. The transition matrix <b>A</b> gives the chance to move from one state to the next in one tick. The arrows in the drawing show A.</p>
+    <p>To predict, M1 spreads each state’s share along these arrows and adds the results:</p>
+    <div class="eq">b̄(z) = Σ b(z′) · A[z′ → z]</div>
+    <p>Worked example from the start belief:</p>
+    <div class="eq">Free       0.70·0.80 + 0.20·0.20 + 0.10·0.10 = 0.610
+Congested  0.70·0.17 + 0.20·0.65 + 0.10·0.25 = 0.274
+Blocked    0.70·0.03 + 0.20·0.15 + 0.10·0.65 = 0.116</div>
+    <p>The prediction alone always moves the belief toward the long-run mix of states. It never adds new information.</p>
+  </div>
+  <figure>
+    <svg class="draw statefig" viewBox="0 0 420 360" role="img" aria-label="State diagram of the transition matrix A with self-loops 0.80, 0.65 and 0.65">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink2)"/></marker></defs>
+      <g style="fill:none;stroke:var(--ink2);stroke-width:1.6">
+        <path d="M150 92 Q210 60 268 92" marker-end="url(#ar)"/>
+        <path d="M268 118 Q210 150 150 118" marker-end="url(#ar)"/>
+        <path d="M110 140 Q118 210 175 252" marker-end="url(#ar)"/>
+        <path d="M200 240 Q160 190 132 146" marker-end="url(#ar)"/>
+        <path d="M310 140 Q302 210 248 252" marker-end="url(#ar)"/>
+        <path d="M222 240 Q262 190 290 146" marker-end="url(#ar)"/>
+        <path d="M84 84 C40 40 120 20 112 66" marker-end="url(#ar)"/>
+        <path d="M336 84 C380 40 300 20 308 66" marker-end="url(#ar)"/>
+        <path d="M196 312 C170 352 250 352 226 312" marker-end="url(#ar)"/>
+      </g>
+      <circle cx="110" cy="105" r="42" style="fill:var(--free)"/><text x="110" y="110" text-anchor="middle" style="fill:#fff;font-weight:600;font-size:16px">Free</text>
+      <circle cx="310" cy="105" r="42" style="fill:var(--cong)"/><text x="310" y="110" text-anchor="middle" style="fill:#0b0b0b;font-weight:600;font-size:16px">Congested</text>
+      <circle cx="211" cy="275" r="42" style="fill:var(--block)"/><text x="211" y="280" text-anchor="middle" style="fill:#fff;font-weight:600;font-size:16px">Blocked</text>
+      <g style="font-size:14px" class="lbl">
+        <text x="209" y="62" text-anchor="middle">0.17</text>
+        <text x="209" y="158" text-anchor="middle">0.20</text>
+        <text x="104" y="215" text-anchor="end">0.03</text>
+        <text x="178" y="196" text-anchor="end">0.10</text>
+        <text x="318" y="215">0.15</text>
+        <text x="246" y="196">0.25</text>
+        <text x="58" y="30">0.80 stay</text>
+        <text x="362" y="30" text-anchor="end">0.65 stay</text>
+        <text x="211" y="352" text-anchor="middle" dy="4">0.65 stay</text>
+      </g>
+    </svg>
+    <figcaption>The simulator’s true transition matrix A (from <code>HMMModel</code>). Each state keeps most of its share. Blocked aisles clear slowly: 0.65 stay blocked for one more tick.</figcaption>
+  </figure>
+</div></section>
+
+<section class="sec"><div class="wrap two">
+  <div>
+    <h2>Step 2, correct: weigh each state by how well it explains the report</h2>
+    <p>A report is noisy. The emission matrix <b>B</b> gives the chance of each report in each state. A Free aisle says “clear” 85% of the time, but it says “busy” 12% of the time.</p>
+    <p>M1 multiplies each predicted share by the chance of the received report. Then it rescales the three numbers so that they add to 1.</p>
+    <div class="eq">b(z) = B[z, y] · b̄(z)  /  Σ B[z′, y] · b̄(z′)</div>
+    <p>Worked example: the report is <b>busy</b>.</p>
+    <div class="eq">Free       0.610 × 0.12 = 0.0732  → 0.259
+Congested  0.274 × 0.70 = 0.1918  → 0.679
+Blocked    0.116 × 0.15 = 0.0174  → 0.062
+                  sum 0.2824</div>
+    <p>One “busy” report moves Congested from 27% to 68%. Risk rises from 0.39 to 0.74.</p>
+  </div>
+  <figure class="panel">
+    <div class="scroll"><table aria-label="Emission matrix B">
+      <thead><tr><th>Hidden state</th><th class="r">says clear</th><th class="r">says busy</th><th class="r">says stuck</th></tr></thead>
+      <tbody>
+        <tr><td><span class="st free">Free</span></td><td class="r"><b>0.85</b></td><td class="r">0.12</td><td class="r">0.03</td></tr>
+        <tr><td><span class="st cong">Congested</span></td><td class="r">0.15</td><td class="r"><b>0.70</b></td><td class="r">0.15</td></tr>
+        <tr><td><span class="st block">Blocked</span></td><td class="r">0.05</td><td class="r">0.15</td><td class="r"><b>0.80</b></td></tr>
+      </tbody>
+    </table></div>
+    <figcaption>The true emission matrix B. Each row adds to 1. The correct step reads one <i>column</i>: the column of the report that arrived.</figcaption>
+  </figure>
+</div></section>
+
+<section class="sec alt"><div class="wrap two wide">
+  <div>
+    <h2>No report? Predict only, and the old news fades</h2>
+    <p>Most segments get no report on most ticks. Robots report only on segments next to them, and 10% of those reports drop.</p>
+    <p>When no report arrives, M1 keeps the predicted belief. The code calls <code>update(None)</code>. After a few silent ticks, the belief returns to the long-run mix of the chain: about 45% Free, 36% Congested and 19% Blocked.</p>
+    <p>This fade is the main reason the filter is better calibrated than “keep the last report”. A held report stays 100% sure for ever. The filter becomes less sure as the report ages.</p>
+    <p class="note"><b>Remember.</b> With no reports, the risk of every segment settles near 0.55, the long-run chance of “not free”. On the big maps, robots see under 1% of segment-ticks, so most of the risk map sits at this value.</p>
+  </div>
+  <figure>
+    <div class="fig drift" id="drift"></div>
+    <figcaption>One “stuck” report at tick 0, then no reports. Lines show the three state probabilities; after 8 ticks they are within 2 points of the long-run mix. Computed on this page from the true A and B.</figcaption>
+  </figure>
+</div></section>
+
+<section class="sec"><div class="wrap two even">
+  <div>
+    <h2>The filter is small; the hard part is elsewhere</h2>
+    <p>The filter needs only A, B and π. With the true values, it gave the best probability scores in study E1. With 75% of reports missing, its log loss was 0.877, against 1.161 for “keep the last report” and 1.042 for the stationary prior. Lower is better.</p>
+    <p>Two problems remain, and later steps show them:</p>
+    <ul>
+      <li>M1 must <b>learn</b> A, B and π from noisy reports. Step 6 shows that this learning can fail.</li>
+      <li>Robots see only a few segments. Step 5 shows how the beliefs become a risk map, and why most of it stays near the prior.</li>
+    </ul>
+  </div>
+  <div>
+    <h3 style="margin-top:0">Where this lives in the code</h3>
+    <ul class="code">
+      <li><code>src/mapf_warehouse/probabilistic/hmm.py</code><span><code>HMMModel</code>: states, reports and the true A, B, π.</span></li>
+      <li><code>src/mapf_warehouse/probabilistic/filter.py</code><span><code>HMMFilter.predict()</code> and <code>update(report)</code>; <code>None</code> means no report.</span></li>
+      <li><code>src/mapf_warehouse/integration/risk_map.py</code><span><code>RiskMap</code>: one filter per segment; risk = P(Congested) + P(Blocked).</span></li>
+      <li><code>src/mapf_warehouse/simulation/environment.py</code><span>Each tick: advance hidden states, pick reporters, call <code>risk_map.update</code>.</span></li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="sec alt quiz"><div class="wrap">
+  <h2>Check yourself</h2>
+  <details><summary>A report is missing. Does the belief stay the same?</summary><p>No. M1 still runs the predict step with A. The belief moves toward the long-run mix. Only the correct step is skipped.</p></details>
+  <details><summary>Why does M1 rescale after it multiplies by B?</summary><p>The products do not add to 1. They are only proportional to the new probabilities. Division by their sum makes them a true probability distribution again.</p></details>
+  <details><summary>Is risk the expected delay?</summary><p>No. Risk is the chance that the segment is not free: P(Congested) + P(Blocked). Congested and Blocked have different effects on movement, but they get the same weight in this number.</p></details>
+  <details><summary>Who uses the hidden truth row in the picture above?</summary><p>Nobody in the real system. The simulator uses the truth to make reports and to block or delay moves. M1, M2 and M3 receive only reports and beliefs. The row is for teaching only.</p></details>
+</div></section>
+
+<section class="sec"><div class="wrap"><nav id="pager" class="pager" aria-label="Previous and next step"></nav></div></section>
+</main>
+<footer class="foot"><p>Sources: <code>paper/main.tex</code> (M1 section and Table 2), <code>src/mapf_warehouse/probabilistic/</code>. The numbers in the calculator come from the true model in <code>HMMModel</code>. The full-system study E9 used a learned copy of these parameters.</p></footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/explainer.js"></script>
+<script>
+{
+  const A = [[0.80, 0.17, 0.03], [0.20, 0.65, 0.15], [0.10, 0.25, 0.65]];
+  const B = [[0.85, 0.12, 0.03], [0.15, 0.70, 0.15], [0.05, 0.15, 0.80]];
+  const PI = [0.70, 0.20, 0.10];
+  const OBS = ["clear", "busy", "stuck"], LET = ["C", "B", "S"];
+  const SC = ["--free", "--cong", "--block"];
+  const norm = (v) => { const s = v[0] + v[1] + v[2]; return v.map((x) => x / s); };
+  const predict = (b) => [0, 1, 2].map((j) => b[0] * A[0][j] + b[1] * A[1][j] + b[2] * A[2][j]);
+  const correct = (p, y) => norm(p.map((x, i) => x * B[i][y]));
+  const f3 = (x) => x.toFixed(3);
+  const $ = (id) => document.getElementById(id);
+
+  EX.belief($("ex1"), [0.94, 0.05, 0.01], { label: "Sure it is free" });
+  EX.belief($("ex2"), [0.34, 0.33, 0.33], { label: "No idea" });
+  EX.belief($("ex3"), [0.06, 0.16, 0.78], { label: "Probably blocked" });
+  EX.belief($("ex4"), PI, { label: "Start belief" });
+
+  let b = PI.slice(), last = null, hist = [], truth = null, timer = null;
+  let seed = 20261204;
+  const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const draw = (row) => { const u = rnd(); let c = 0; for (let i = 0; i < 3; i++) { c += row[i]; if (u < c) return i; } return 2; };
+
+  const nums = (el, v) => { el.innerHTML = ["F", "C", "B"].map((s, i) => "<span>" + s + " " + f3(v[i]) + "</span>").join(""); };
+  function render() {
+    const pred = last ? last.pred : predict(b);
+    const post = last ? last.post : b;
+    EX.belief($("bNow"), last ? last.prior : b, { label: "Belief now" }); nums($("nNow"), last ? last.prior : b);
+    EX.belief($("bPred"), pred, { label: "Predicted" }); nums($("nPred"), pred);
+    if (last) { EX.belief($("bPost"), post, { label: "Corrected" }); nums($("nPost"), post); }
+    else { const bp = $("bPost"); bp.className = ""; bp.removeAttribute("role"); bp.removeAttribute("aria-label"); bp.innerHTML = '<div class="waitbar">Send a report below</div>'; $("nPost").innerHTML = ""; }
+    if (last && last.y != null) {
+      $("corrSub").textContent = "Report “" + OBS[last.y] + "”: multiply by its column of B, then rescale.";
+      $("colB").innerHTML = ["Free", "Congested", "Blocked"].map((s, i) => "<span>" + s + '</span><span class="t"><i style="width:' + (100 * B[i][last.y]) + "%;background:var(" + SC[i] + ')"></i></span><span class="v">' + B[i][last.y].toFixed(2) + "</span>").join("");
+    } else {
+      $("corrSub").textContent = last ? "No report: the corrected belief equals the prediction." : "Multiply by the report likelihood, then rescale to 1.";
+      $("colB").innerHTML = "";
+    }
+    const risk = 1 - post[0];
+    $("risk").textContent = risk.toFixed(2);
+    $("riskBar").style.width = (100 * risk).toFixed(1) + "%";
+    EX.redraw();
+  }
+  function step(y, z) {
+    const prior = b.slice(), pred = predict(b);
+    const post = y == null ? pred : correct(pred, y);
+    last = { prior, pred, post, y };
+    hist.push({ post, y, z });
+    if (hist.length > 40) hist.shift();
+    b = post;
+    render();
+  }
+  function stopPlay() { clearInterval(timer); timer = null; $("play").setAttribute("aria-pressed", "false"); $("play").textContent = "Play 30 ticks"; }
+  document.querySelectorAll("[data-y]").forEach((btn) => btn.addEventListener("click", () => {
+    stopPlay(); truth = null;
+    step(btn.dataset.y === "none" ? null : Number(btn.dataset.y), null);
+  }));
+  $("reset").addEventListener("click", () => { stopPlay(); b = PI.slice(); last = null; hist = []; truth = null; render(); });
+  $("play").addEventListener("click", () => {
+    if (timer) { stopPlay(); return; }
+    $("play").setAttribute("aria-pressed", "true"); $("play").textContent = "Stop";
+    let n = 0;
+    const tick = () => {
+      truth = truth == null ? draw(PI) : draw(A[truth]);
+      const y = rnd() < 0.1 ? null : draw(B[truth]);
+      step(y, truth);
+      if (++n >= 30) stopPlay();
+    };
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) { for (let i = 0; i < 30; i++) tick(); } else { tick(); timer = setInterval(tick, 380); }
+  });
+
+  /* history strip */
+  const H = $("hist");
+  const hsvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  hsvg.setAttribute("role", "img");
+  hsvg.setAttribute("aria-label", "History of corrected beliefs, one column per tick");
+  H.appendChild(hsvg);
+  EX.fig(H, (W, Ht) => {
+    const n = 40, m = { l: 8, r: 8, t: 8, b: 44 };
+    const cw = (W - m.l - m.r) / n, ih = Ht - m.t - m.b;
+    let s = '<rect x="' + m.l + '" y="' + m.t + '" width="' + (W - m.l - m.r) + '" height="' + ih + '" rx="6" style="fill:var(--panel);stroke:var(--line)"/>';
+    if (!hist.length) s += '<text x="' + W / 2 + '" y="' + (m.t + ih / 2 + 5) + '" text-anchor="middle" style="fill:var(--ink2)">Send a report or press Play to start the history.</text>';
+    hist.forEach((h, i) => {
+      const x = m.l + i * cw + 1.5, w = Math.max(1, cw - 3);
+      let y = m.t + ih;
+      h.post.forEach((p, k) => {
+        const hh = p * ih;
+        y -= hh;
+        s += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + Math.max(0, hh - 1).toFixed(1) + '" style="fill:var(' + SC[k] + ')"/>';
+      });
+      const cx = x + w / 2;
+      if (cw >= 11) s += '<text x="' + cx + '" y="' + (m.t + ih + 17) + '" text-anchor="middle" style="font-size:13px;fill:var(--ink)">' + (h.y == null ? "–" : LET[h.y]) + "</text>";
+      if (h.z != null) s += '<circle cx="' + cx + '" cy="' + (m.t + ih + 32) + '" r="' + Math.min(5, cw / 3) + '" style="fill:var(' + SC[h.z] + ')"/>';
+    });
+    hsvg.setAttribute("viewBox", "0 0 " + W + " " + Ht);
+    hsvg.innerHTML = s;
+  });
+
+  /* drift without reports, from one stuck report */
+  const series = [[], [], []];
+  let d = correct(predict(PI), 2);
+  for (let t = 0; t <= 14; t++) { d.forEach((p, k) => series[k].push([t, p])); d = predict(d); }
+  EX.line($("drift"), {
+    label: "State probabilities fade toward the long-run mix after one stuck report",
+    x: { min: 0, max: 14, ticks: [0, 2, 4, 6, 8, 10, 12, 14], label: "Ticks since the last report" },
+    y: { min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1], fmt: (v) => Math.round(v * 100) + "%" },
+    series: [
+      { name: "Free", c: "--free", pts: series[0] },
+      { name: "Congested", c: "--cong", pts: series[1] },
+      { name: "Blocked", c: "--block", pts: series[2] }
+    ],
+    tip: (x, rows) => "<div>Tick " + x + "</div>" + rows.map((r) => "<div><b>" + (100 * r.y).toFixed(1) + "%</b> " + r.s.name + "</div>").join("")
+  });
+
+  render();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The problem we study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="assets/explainer.css">
+<style>
+.scene{max-width:880px;margin:0 auto}
+.scene svg{min-width:600px}
+.timeline svg{min-width:640px}
+.pkey{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:8px 18px;list-style:none;padding:0;margin:14px auto 0;max-width:880px;font-size:15px}
+.pkey li{margin:0;display:flex;gap:8px;align-items:flex-start}
+.pkey svg{width:22px;height:22px;flex:none;margin-top:1px}
+.cards .panel h3{margin:10px 0 6px;font-size:21px}
+.cards .panel p{margin-bottom:0}
+.mods .panel h3{margin:0 0 6px;font-size:22px}
+.mods dl{margin:8px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;font-size:15px}
+.mods dt{color:var(--ink2)}
+.mods dd{margin:0}
+.hyp{list-style:none;padding:0;margin:0;display:grid;gap:12px;max-width:none}
+.hyp li{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.hyp .no{font:700 26px/1 "Barlow Condensed",system-ui,sans-serif;grid-row:span 2}
+.hyp small{color:var(--ink2);font-size:14px}
+.studies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.studies .panel{padding:12px 14px}
+.studies b{font:700 22px/1 "Barlow Condensed",system-ui,sans-serif;margin-right:6px}
+.studies p{margin:6px 0 0;font-size:15px}
+.studies small{display:block;color:var(--ink2);font-size:14px;margin-top:4px}
+@media(max-width:900px){.studies{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.studies{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body data-step="1">
+<header class="top">
+  <a class="home" href="index.html" aria-label="Overview of all steps"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="22" height="20" rx="5" style="fill:var(--rack)"/><rect x="9" y="10" width="14" height="7" rx="2" style="fill:var(--tape)"/><circle cx="11" cy="21.5" r="1.8" style="fill:#fff"/><circle cx="21" cy="21.5" r="1.8" style="fill:#fff"/></svg><span>Warehouse robots, step by step</span></a>
+  <nav class="strip" aria-label="All steps"></nav>
+</header>
+<main>
+<section class="hero band"><div class="wrap">
+  <div class="station" aria-hidden="true">1</div>
+  <div>
+    <h1>Robots must serve tasks in aisles that nobody can fully see</h1>
+    <p class="lede">Tasks arrive at random times. Each task sends one robot to a pickup cell and then to a delivery cell. Some aisles are congested or blocked, and their states change over time. Robots report only on the aisles next to them. The project asks how estimation, assignment and routing work together under these conditions.</p>
+    <ul class="facts">
+      <li><b>Course</b>CS 5100, Fall 2026</li>
+      <li><b>Team</b>3 students, 3 modules</li>
+      <li><b>Maps</b>2 MovingAI warehouses</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="pic" aria-label="A warehouse scene with robots, hidden congestion and a task">
+<figure>
+  <div class="scene scroll">
+    <svg class="draw" viewBox="0 0 760 600" role="img" aria-label="Warehouse scene. Four yellow robots move in aisles between blue racks. One aisle is congested and one is blocked. Robot 1 reports busy for the aisle beside it. Robot 2 carries a box to the delivery cell D. Robot 3 drives to the pickup cell P. Robot 4 is idle. Question marks show aisles with no recent report.">
+      <defs>
+        <g id="pbRack"><rect width="170" height="50" rx="4" style="fill:var(--rack)"/><path d="M34 5V45M68 5V45M102 5V45M136 5V45" style="stroke:color-mix(in srgb,var(--panel) 30%,var(--rack));stroke-width:2"/><path d="M5 25H165" style="stroke:var(--beam);stroke-width:3"/></g>
+        <g id="pbBot"><rect x="-17" y="-17" width="34" height="34" rx="8" style="fill:var(--tape);stroke:var(--tape-ink);stroke-width:2"/><rect x="-10" y="-11" width="20" height="7" rx="2" style="fill:var(--tape-ink)"/></g>
+        <pattern id="pbStripe" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="12" style="fill:var(--block)"/><rect x="6" width="6" height="12" style="fill:#fff"/></pattern>
+        <marker id="pbArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--ink)"/></marker>
+      </defs>
+      <rect x="10" y="10" width="740" height="580" rx="14" style="fill:var(--panel);stroke:var(--line);stroke-width:2"/>
+      <rect x="300" y="140" width="170" height="70" style="fill:color-mix(in srgb,var(--cong) 34%,var(--panel))"/>
+      <rect x="520" y="380" width="170" height="70" style="fill:color-mix(in srgb,var(--block) 24%,var(--panel))"/>
+      <use href="#pbRack" x="80" y="90"/><use href="#pbRack" x="300" y="90"/><use href="#pbRack" x="520" y="90"/>
+      <use href="#pbRack" x="80" y="210"/><use href="#pbRack" x="300" y="210"/><use href="#pbRack" x="520" y="210"/>
+      <use href="#pbRack" x="80" y="330"/><use href="#pbRack" x="300" y="330"/><use href="#pbRack" x="520" y="330"/>
+      <use href="#pbRack" x="80" y="450"/><use href="#pbRack" x="300" y="450"/><use href="#pbRack" x="520" y="450"/>
+
+      <path d="M346,150l12,12l-12,12M376,150l12,12l-12,12M406,150l12,12l-12,12" style="fill:none;stroke:color-mix(in srgb,var(--cong) 70%,var(--ink));stroke-width:4;stroke-linecap:round;stroke-linejoin:round"/>
+      <text x="385" y="200" text-anchor="middle" style="font-size:18px;font-weight:600">congested</text>
+
+      <rect x="528" y="396" width="16" height="38" style="fill:url(#pbStripe);stroke:var(--block);stroke-width:2"/>
+      <rect x="562" y="396" width="36" height="36" rx="3" transform="rotate(15 580 414)" style="fill:color-mix(in srgb,var(--beam) 75%,var(--panel));stroke:var(--tape-ink);stroke-width:1.5"/>
+      <path d="M564,412L598,416" transform="rotate(15 580 414)" style="stroke:var(--tape-ink);stroke-width:1.5"/>
+      <text x="650" y="420" text-anchor="middle" style="font-size:18px;font-weight:600">blocked</text>
+
+      <g style="font-size:18px;font-weight:600">
+        <circle cx="165" cy="295" r="14" style="fill:var(--grid);stroke:var(--ink2);stroke-width:1.5"/><text x="165" y="301" text-anchor="middle">?</text>
+        <circle cx="600" cy="50" r="14" style="fill:var(--grid);stroke:var(--ink2);stroke-width:1.5"/><text x="600" y="56" text-anchor="middle">?</text>
+        <circle cx="430" cy="545" r="14" style="fill:var(--grid);stroke:var(--ink2);stroke-width:1.5"/><text x="430" y="551" text-anchor="middle">?</text>
+        <circle cx="720" cy="300" r="14" style="fill:var(--grid);stroke:var(--ink2);stroke-width:1.5"/><text x="720" y="306" text-anchor="middle">?</text>
+        <circle cx="45" cy="470" r="14" style="fill:var(--grid);stroke:var(--ink2);stroke-width:1.5"/><text x="45" y="476" text-anchor="middle">?</text>
+      </g>
+
+      <circle cx="495" cy="175" r="58" style="fill:none;stroke:var(--ink2);stroke-width:2;stroke-dasharray:6 5"/>
+      <path d="M514,170L548,166" style="stroke:var(--ink);stroke-width:2"/>
+      <rect x="548" y="148" width="80" height="36" rx="10" style="fill:var(--panel);stroke:var(--ink);stroke-width:2"/>
+      <text x="588" y="173" text-anchor="middle" style="font-size:18px;font-weight:600">busy</text>
+      <use href="#pbBot" x="495" y="175"/><text x="495" y="188" text-anchor="middle" style="font-size:14px;font-weight:600;fill:var(--tape-ink)">1</text>
+
+      <path d="M275,316V526" marker-end="url(#pbArrow)" style="fill:none;stroke:var(--ink);stroke-width:2.5;stroke-dasharray:7 5"/>
+      <use href="#pbBot" x="275" y="296"/><text x="275" y="309" text-anchor="middle" style="font-size:14px;font-weight:600;fill:var(--tape-ink)">2</text>
+      <rect x="282" y="270" width="18" height="18" rx="2" style="fill:color-mix(in srgb,var(--beam) 75%,var(--panel));stroke:var(--tape-ink);stroke-width:1.5"/>
+      <circle cx="275" cy="548" r="16" style="fill:var(--ink)"/><text x="275" y="554" text-anchor="middle" style="font-size:16px;font-weight:600;fill:var(--panel)">D</text>
+      <text x="298" y="554" style="font-size:16px">delivery</text>
+
+      <path d="M144,415H350" marker-end="url(#pbArrow)" style="fill:none;stroke:var(--ink);stroke-width:2.5;stroke-dasharray:7 5"/>
+      <use href="#pbBot" x="125" y="415"/><text x="125" y="428" text-anchor="middle" style="font-size:14px;font-weight:600;fill:var(--tape-ink)">3</text>
+      <circle cx="372" cy="415" r="16" style="fill:var(--ink)"/><text x="372" y="421" text-anchor="middle" style="font-size:16px;font-weight:600;fill:var(--panel)">P</text>
+      <text x="395" y="421" style="font-size:16px">pickup</text>
+
+      <use href="#pbBot" x="45" y="46"/><text x="45" y="59" text-anchor="middle" style="font-size:14px;font-weight:600;fill:var(--tape-ink)">4</text>
+      <text x="45" y="83" text-anchor="middle" style="font-size:14px;fill:var(--ink2)">idle</text>
+    </svg>
+  </div>
+  <ul class="pkey">
+    <li><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="1" width="20" height="20" rx="4" style="fill:color-mix(in srgb,var(--cong) 34%,var(--panel));stroke:var(--line)"/></svg><span><b>Congested aisle.</b> A move into it is delayed with a chance of 0.2.</span></li>
+    <li><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="1" width="20" height="20" rx="4" style="fill:color-mix(in srgb,var(--block) 24%,var(--panel));stroke:var(--line)"/></svg><span><b>Blocked aisle.</b> A move into it fails.</span></li>
+    <li><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" style="fill:var(--grid);stroke:var(--ink2)"/><text x="11" y="15.5" text-anchor="middle" style="font-size:13px;font-weight:600;fill:var(--ink)">?</text></svg><span><b>No recent report.</b> Nobody knows the state now.</span></li>
+    <li><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" style="fill:none;stroke:var(--ink2);stroke-width:2;stroke-dasharray:3 3"/></svg><span><b>Report range.</b> Robot 1 reports on the aisles at its cell or one step away.</span></li>
+    <li><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" style="fill:var(--ink)"/><text x="11" y="15.5" text-anchor="middle" style="font-size:12px;font-weight:600;fill:var(--panel)">P</text></svg><span><b>Pickup and delivery.</b> Each task has one of each.</span></li>
+  </ul>
+  <figcaption style="margin-left:auto;margin-right:auto;max-width:880px">A made-up moment in a small warehouse, drawn for this guide. The real maps are much larger: Map 1 has 5,699 open cells in 1,201 aisle segments (step 2). On a narrow screen, scroll the picture sideways.</figcaption>
+</figure>
+</section>
+
+<section class="sec"><div class="wrap">
+  <h2>One task, from arrival to delivery</h2>
+  <div class="timeline scroll">
+    <svg class="draw" viewBox="0 0 900 250" role="img" aria-label="Five stages of one task: it arrives, waits in the queue, gets a robot from M2, the robot drives to the pickup with moves from M3, and the robot delivers it. Service time runs from arrival to delivery.">
+      <path d="M90,62H810" style="stroke:var(--tape);stroke-width:8;stroke-linecap:round"/>
+      <g style="font-size:15px">
+        <circle cx="90" cy="62" r="34" style="fill:var(--panel);stroke:var(--tape);stroke-width:4"/>
+        <rect x="70" y="48" width="40" height="28" rx="5" style="fill:var(--panel);stroke:var(--ink);stroke-width:2"/>
+        <text x="90" y="67" text-anchor="middle" style="font-size:12px;font-weight:600">P→D</text>
+        <text x="90" y="124" text-anchor="middle" style="font-size:18px;font-weight:600">Arrives</text>
+        <text x="90" y="146" text-anchor="middle">at a random tick,</text>
+        <text x="90" y="166" text-anchor="middle">with a P and a D</text>
+
+        <circle cx="270" cy="62" r="34" style="fill:var(--panel);stroke:var(--tape);stroke-width:4"/>
+        <rect x="252" y="40" width="36" height="12" rx="3" style="fill:var(--panel);stroke:var(--ink);stroke-width:2"/>
+        <rect x="252" y="56" width="36" height="12" rx="3" style="fill:var(--panel);stroke:var(--ink);stroke-width:2"/>
+        <rect x="252" y="72" width="36" height="12" rx="3" style="fill:var(--tape);stroke:var(--ink);stroke-width:2"/>
+        <text x="270" y="124" text-anchor="middle" style="font-size:18px;font-weight:600">Waits</text>
+        <text x="270" y="146" text-anchor="middle">in the queue;</text>
+        <text x="270" y="166" text-anchor="middle">oldest task first</text>
+
+        <circle cx="450" cy="62" r="34" style="fill:var(--panel);stroke:var(--tape);stroke-width:4"/>
+        <use href="#pbBot" x="450" y="62"/>
+        <text x="450" y="124" text-anchor="middle" style="font-size:18px;font-weight:600">Gets a robot</text>
+        <text x="450" y="146" text-anchor="middle">M2 picks a robot,</text>
+        <text x="450" y="166" text-anchor="middle">or all robots wait</text>
+
+        <circle cx="630" cy="62" r="34" style="fill:var(--panel);stroke:var(--tape);stroke-width:4"/>
+        <path d="M612,74C620,52 632,50 646,52" marker-end="url(#pbArrow)" style="fill:none;stroke:var(--ink);stroke-width:2.5"/>
+        <circle cx="616" cy="76" r="6" style="fill:var(--tape);stroke:var(--tape-ink);stroke-width:1.5"/>
+        <text x="630" y="124" text-anchor="middle" style="font-size:18px;font-weight:600">Drives to P</text>
+        <text x="630" y="146" text-anchor="middle">M3 plans the moves;</text>
+        <text x="630" y="166" text-anchor="middle">aisles can delay it</text>
+
+        <circle cx="810" cy="62" r="34" style="fill:var(--panel);stroke:var(--tape);stroke-width:4"/>
+        <path d="M794,62l11,11l20,-22" style="fill:none;stroke:var(--good);stroke-width:5;stroke-linecap:round;stroke-linejoin:round"/>
+        <text x="810" y="124" text-anchor="middle" style="font-size:18px;font-weight:600">Delivered</text>
+        <text x="810" y="146" text-anchor="middle">after the robot</text>
+        <text x="810" y="166" text-anchor="middle">reaches D</text>
+      </g>
+      <path d="M90,196V206H810V196" style="fill:none;stroke:var(--ink2);stroke-width:2"/>
+      <text x="450" y="232" text-anchor="middle" style="font-size:16px">service time = delivery tick − arrival tick (completed tasks only)</text>
+    </svg>
+  </div>
+  <div class="two even" style="margin-top:18px">
+    <div>
+      <p>The number of new tasks at each tick is random (a Poisson count). The pickup and the delivery are two different cells that a robot can reach. This is a made-up workload, not real order data.</p>
+      <p>Each robot carries at most one task. It must drive to the pickup cell and then to the delivery cell. In one tick, each robot moves one cell or waits.</p>
+    </div>
+    <div>
+      <p>The studies measure three things in 600 measured ticks:</p>
+      <ul>
+        <li><b>Throughput:</b> completed tasks per tick.</li>
+        <li><b>Backlog:</b> tasks that are not finished.</li>
+        <li><b>Service time:</b> ticks from arrival to delivery, for completed tasks.</li>
+      </ul>
+      <p>Service time counts only completed tasks. So the studies always show it together with backlog.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec alt"><div class="wrap">
+  <h2>Three things make this hard</h2>
+  <div class="three cards">
+    <div class="panel">
+      <svg class="draw" viewBox="0 0 300 120" role="img" aria-label="Example: the hidden state of one aisle over ten ticks, and the two reports that M1 gets">
+        <text x="2" y="16" style="font-size:14px;fill:var(--ink2)">Hidden state of one aisle (example)</text>
+        <rect x="2" y="24" width="26" height="26" rx="3" style="fill:var(--free)"/><rect x="32" y="24" width="26" height="26" rx="3" style="fill:var(--free)"/><rect x="62" y="24" width="26" height="26" rx="3" style="fill:var(--free)"/><rect x="92" y="24" width="26" height="26" rx="3" style="fill:var(--cong)"/><rect x="122" y="24" width="26" height="26" rx="3" style="fill:var(--cong)"/><rect x="152" y="24" width="26" height="26" rx="3" style="fill:var(--cong)"/><rect x="182" y="24" width="26" height="26" rx="3" style="fill:var(--block)"/><rect x="212" y="24" width="26" height="26" rx="3" style="fill:var(--block)"/><rect x="242" y="24" width="26" height="26" rx="3" style="fill:var(--cong)"/><rect x="272" y="24" width="26" height="26" rx="3" style="fill:var(--free)"/>
+        <text x="2" y="76" style="font-size:14px;fill:var(--ink2)">Reports that M1 gets</text>
+        <g style="fill:none;stroke:var(--ink2);stroke-dasharray:3 3">
+          <rect x="3" y="85" width="24" height="24" rx="3"/><rect x="33" y="85" width="24" height="24" rx="3"/><rect x="63" y="85" width="24" height="24" rx="3"/><rect x="123" y="85" width="24" height="24" rx="3"/><rect x="153" y="85" width="24" height="24" rx="3"/><rect x="183" y="85" width="24" height="24" rx="3"/><rect x="243" y="85" width="24" height="24" rx="3"/><rect x="273" y="85" width="24" height="24" rx="3"/>
+        </g>
+        <rect x="92" y="84" width="26" height="26" rx="3" style="fill:var(--cong)"/><text x="105" y="102" text-anchor="middle" style="font-size:14px;font-weight:600;fill:#0b0b0b">B</text>
+        <rect x="212" y="84" width="26" height="26" rx="3" style="fill:var(--block)"/><text x="225" y="102" text-anchor="middle" style="font-size:14px;font-weight:600;fill:#fff">S</text>
+      </svg>
+      <h3>The aisle states are hidden</h3>
+      <p>Each aisle segment is Free, Congested or Blocked. The state can change at every tick. The robots never see the state itself. They get only a noisy report: clear, busy (B) or stuck (S).</p>
+    </div>
+    <div class="panel">
+      <svg class="draw" viewBox="0 0 300 120" role="img" aria-label="Example: one robot reports on the aisle beside it; the other aisles have no report">
+        <rect x="0" y="0" width="300" height="16" rx="3" style="fill:var(--rack)"/><rect x="0" y="52" width="300" height="16" rx="3" style="fill:var(--rack)"/><rect x="0" y="104" width="300" height="16" rx="3" style="fill:var(--rack)"/>
+        <rect x="40" y="18" width="96" height="32" rx="3" style="fill:color-mix(in srgb,var(--cong) 40%,var(--panel))"/>
+        <circle cx="88" cy="34" r="26" style="fill:none;stroke:var(--ink2);stroke-width:2;stroke-dasharray:4 4"/>
+        <rect x="79" y="25" width="18" height="18" rx="4" style="fill:var(--tape);stroke:var(--tape-ink);stroke-width:1.5"/>
+        <text x="150" y="40" style="font-size:15px;font-weight:600">busy</text>
+        <g style="font-size:15px;font-weight:600">
+          <circle cx="232" cy="34" r="11" style="fill:var(--grid);stroke:var(--ink2)"/><text x="232" y="39" text-anchor="middle">?</text>
+          <circle cx="60" cy="86" r="11" style="fill:var(--grid);stroke:var(--ink2)"/><text x="60" y="91" text-anchor="middle">?</text>
+          <circle cx="150" cy="86" r="11" style="fill:var(--grid);stroke:var(--ink2)"/><text x="150" y="91" text-anchor="middle">?</text>
+          <circle cx="240" cy="86" r="11" style="fill:var(--grid);stroke:var(--ink2)"/><text x="240" y="91" text-anchor="middle">?</text>
+        </g>
+      </svg>
+      <h3>Reports come only from near robots</h3>
+      <p>A robot reports on the aisles at its cell or one step away, and 10% of the reports drop. In the full system, robots observed under 1% of the segment-ticks (step 3).</p>
+    </div>
+    <div class="panel">
+      <svg class="draw" viewBox="0 0 300 120" role="img" aria-label="Example: two robots meet in a narrow aisle; one steps into a side gap and waits so the other can pass">
+        <path d="M0,20H130V46H0ZM170,20H300V46H170ZM0,86H300V112H0Z" style="fill:var(--rack)"/>
+        <rect x="70" y="53" width="26" height="26" rx="6" style="fill:var(--tape);stroke:var(--tape-ink);stroke-width:1.5"/>
+        <rect x="204" y="53" width="26" height="26" rx="6" style="fill:var(--tape);stroke:var(--tape-ink);stroke-width:1.5"/>
+        <path d="M100,66H126" marker-end="url(#pbArrow)" style="fill:none;stroke:var(--ink);stroke-width:2.5"/>
+        <path d="M200,66H174" marker-end="url(#pbArrow)" style="fill:none;stroke:var(--ink);stroke-width:2.5"/>
+        <path d="M98,58C122,58 150,66 150,36" marker-end="url(#pbArrow)" style="fill:none;stroke:var(--m3);stroke-width:2.5;stroke-dasharray:5 4"/>
+        <text x="150" y="14" text-anchor="middle" style="font-size:13px;fill:var(--m3);font-weight:600">wait in the gap</text>
+      </svg>
+      <h3>Robots share narrow aisles</h3>
+      <p>Two robots cannot use one cell at the same tick, and they cannot swap cells. One robot may step aside and wait. A delay from congestion can break a plan, so the planner plans again.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <h2>At each tick, three modules make three decisions</h2>
+  <div class="three mods">
+    <div class="panel">
+      <h3><span class="tag m1">M1</span> Estimation</h3>
+      <p>What is the chance that each aisle segment is congested or blocked?</p>
+      <dl><dt>Owner</dt><dd>Adithya Anand</dd><dt>Methods</dt><dd>HMM filter, Baum–Welch learning</dd><dt>Studies</dt><dd>E1, E2, E3</dd><dt>Steps</dt><dd><a href="04-hmm-filter.html">4</a>, <a href="05-risk-map.html">5</a>, <a href="06-baum-welch.html">6</a></dd></dl>
+    </div>
+    <div class="panel">
+      <h3><span class="tag m2">M2</span> Assignment</h3>
+      <p>Which robot takes the oldest task now? Or do all robots wait?</p>
+      <dl><dt>Owner</dt><dd>Soham Bagayatkar</dd><dt>Methods</dt><dd>Greedy rules, tabular Q-learning, DQN, Double DQN</dd><dt>Studies</dt><dd>E4, E5</dd><dt>Steps</dt><dd><a href="07-assignment.html">7</a>, <a href="08-learned-assignment.html">8</a></dd></dl>
+    </div>
+    <div class="panel">
+      <h3><span class="tag m3">M3</span> Routing</h3>
+      <p>Which moves bring each robot to its goal without a collision?</p>
+      <dl><dt>Owner</dt><dd>Minseong Kim</dd><dt>Methods</dt><dd>CA*, WHCA*, windowed ECBS, a CBS reference</dd><dt>Studies</dt><dd>E6, E7, E8</dd><dt>Steps</dt><dd><a href="09-collision-free-paths.html">9</a>, <a href="10-rolling-windows.html">10</a></dd></dl>
+    </div>
+  </div>
+  <p style="margin-top:16px">The shared simulator, the integration loop, the test harness and study E9 are joint work of all three students. Step <a href="11-one-tick.html">11</a> follows one tick of the full system.</p>
+</div></section>
+
+<section class="sec alt"><div class="wrap two">
+  <div>
+    <h2>What is real and what is made up</h2>
+    <p>The maps are real benchmark maps. The rest of the world is synthetic. This keeps each part under control, but it limits what the results can say about a real warehouse.</p>
+  </div>
+  <div class="scroll"><table aria-label="Real and synthetic parts of the study">
+    <thead><tr><th>Part</th><th>Real or synthetic</th></tr></thead>
+    <tbody>
+      <tr><td>Maps</td><td>Real: the MovingAI warehouses <code>warehouse-10-20-10-2-1</code> (Map 1) and <code>warehouse-10-20-10-2-2</code> (Map 2), with their scenario files.</td></tr>
+      <tr><td>Aisle segments</td><td>Made by the project from the maps. They are pieces of the map, not labels from real sensors.</td></tr>
+      <tr><td>Congestion</td><td>Synthetic: each segment follows its own Markov chain. Robots do not cause it; they only observe it.</td></tr>
+      <tr><td>Sensors</td><td>Synthetic: a report is drawn from the emission matrix B.</td></tr>
+      <tr><td>Tasks</td><td>Synthetic: Poisson arrivals and random reachable pickup and delivery cells.</td></tr>
+      <tr><td>Motion</td><td>Grid moves of one cell per tick, with no robot kinematics.</td></tr>
+      <tr><td>Fleet</td><td>4 robots in E4, E5 and E9; at most 8 in the routing studies.</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="sec"><div class="wrap two">
+  <div>
+    <h2>Four questions from the proposal</h2>
+    <p>The proposal stated four hypotheses. The project treats them as questions to test, not as known benefits.</p>
+    <p>Each study compares a method with simple baselines on held-out seeds. Step <a href="12-fair-tests.html">12</a> explains the test rules. Step <a href="17-verdict.html">17</a> gives the answer to each question.</p>
+  </div>
+  <ol class="hyp">
+    <li><span class="no">H1</span><span><span class="tag m1">M1</span> Filtering beats the last report and the stationary prior. Its lead grows as reports get sparser and noisier.</span><small>Tested in E1 and E2</small></li>
+    <li><span class="no">H2</span><span><span class="tag m2">M2</span> Under heavy load, DQN beats the nearest-robot rule and the risk-aware greedy rule.</span><small>Tested in E5</small></li>
+    <li><span class="no">H3</span><span><span class="tag m3">M3</span> CA* is fastest but fails most as the number of robots grows. Windowed ECBS gives the fewest delays at the highest planning cost.</span><small>Tested in E6 and E8</small></li>
+    <li><span class="no">H4</span><span><span class="tag sys">All</span> The risk map raises throughput over no risk. The gap to an oracle that knows the current states measures the cost of uncertainty.</span><small>Tested in E9</small></li>
+  </ol>
+</div></section>
+
+<section class="sec alt"><div class="wrap">
+  <h2>Nine studies test the questions</h2>
+  <div class="studies">
+    <div class="panel"><b>E1</b><span class="tag m1">M1</span><p>Four estimators under report noise and missing reports.</p><small>5 seeds × 5 noise levels × 4 missing levels</small></div>
+    <div class="panel"><b>E2</b><span class="tag m1">M1</span><p>Does Baum–Welch recover the true parameters?</p><small>55 fits: 11 groups × 5 random starts</small></div>
+    <div class="panel"><b>E3</b><span class="tag m1">M1</span><p>How much of the real maps can robots observe?</p><small>5 seeds × 2 maps × 9 sensing settings</small></div>
+    <div class="panel"><b>E4</b><span class="tag m2">M2</span><p>Learning curves of the three learners.</p><small>3 training seeds × 3 learners, 6 × 6 map</small></div>
+    <div class="panel"><b>E5</b><span class="tag m2">M2</span><p>Learned assignment against the greedy rules.</p><small>5 task seeds × 3 maps × 2 loads</small></div>
+    <div class="panel"><b>E6</b><span class="tag m3">M3</span><p>Planners under live congestion as the fleet grows.</p><small>10 instances × 2 maps × 4 or 8 robots</small></div>
+    <div class="panel"><b>E7</b><span class="tag m3">M3</span><p>Planner settings, one at a time, and the failure at a high risk weight.</p><small>160 live episodes, 10 static instances</small></div>
+    <div class="panel"><b>E8</b><span class="tag m3">M3</span><p>Path cost against the optimal CBS reference.</p><small>500 instances, 2 to 6 robots</small></div>
+    <div class="panel"><b>E9</b><span class="tag sys">All</span><p>The value of risk information in the full system.</p><small>10 seeds × 2 maps × 2 loads × 3 risk inputs</small></div>
+  </div>
+  <p class="cap">From Table 1 of <code>paper/main.tex</code>. Steps 13 to 16 show the results.</p>
+</div></section>
+
+<section class="sec"><div class="wrap two even">
+  <div>
+    <h2>Where to start in the repository</h2>
+    <ul class="code">
+      <li><code>README.md</code><span>How to install, test and run the project.</span></li>
+      <li><code>paper/main.tex</code><span>The paper: methods, studies and results.</span></li>
+      <li><code>src/mapf_warehouse/simulation/</code><span>The shared simulator: congestion, reports, execution.</span></li>
+      <li><code>src/mapf_warehouse/probabilistic/</code><span>M1: the HMM, the filter and Baum–Welch.</span></li>
+      <li><code>src/mapf_warehouse/assignment/</code><span>M2: greedy rules and the learned policies.</span></li>
+      <li><code>src/mapf_warehouse/algorithms/</code><span>M3: CA*, WHCA*, ECBS and CBS.</span></li>
+      <li><code>src/mapf_warehouse/integration/</code><span>The risk map that joins M1 to M2 and M3.</span></li>
+    </ul>
+  </div>
+  <div class="quiz">
+    <h2>Check yourself</h2>
+    <details><summary>Can a robot see the state of an aisle?</summary><p>No. It gets a noisy report, and only for the aisles at its cell or one step away. 10% of the reports drop.</p></details>
+    <details><summary>Do robots cause the congestion in this model?</summary><p>No. Each aisle segment changes state on its own. Robots only decide which aisles get observed.</p></details>
+    <details><summary>Which task does M2 assign?</summary><p>Always the oldest task in the queue. M2 picks a robot for it, or lets all robots wait.</p></details>
+    <details><summary>Why is the shortest path to a pickup not always the fastest?</summary><p>A hidden blocked or congested aisle can stop or delay the robot. Other robots can also hold the cells it needs.</p></details>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap"><nav id="pager" class="pager" aria-label="Previous and next step"></nav></div></section>
+</main>
+<footer class="foot"><p>Sources: <code>paper/main.tex</code> (abstract, introduction, problem and simulator section, Table 1, Table 7 and the contributions) and <code>src/mapf_warehouse/experiments/runner.py</code> (throughput, backlog and service time). The warehouse scene and the small pictures are drawings for this guide, not data.</p></footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/explainer.js"></script>
+<script>
+{
+  /* This page is static. The shared script builds the step strip and the pager. */
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build timeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="assets/explainer.css">
+<style>
+.tl{min-height:420px}
+.tl svg text.g{font-weight:600;fill:var(--ink);font-size:14px}
+.tl svg tspan.k{fill:var(--ink);font-weight:600}
+.sw.dot{border-radius:50%}
+.sw.commit{background:var(--tape);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.sw.local{background:var(--panel);box-shadow:inset 0 0 0 2px var(--ink)}
+.sw.open{background:transparent;border:1.5px dashed var(--ink2)}
+.drops td:first-child{font-weight:600;white-space:nowrap}
+.drops td:nth-child(3),.drops td:nth-child(4){white-space:nowrap}
+.drops td.early{white-space:nowrap}
+.talk{max-width:640px}
+</style>
+</head>
+<body data-step="18">
+<header class="top">
+  <a class="home" href="index.html" aria-label="Overview of all steps"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="22" height="20" rx="5" style="fill:var(--rack)"/><rect x="9" y="10" width="14" height="7" rx="2" style="fill:var(--tape)"/><circle cx="11" cy="21.5" r="1.8" style="fill:#fff"/><circle cx="21" cy="21.5" r="1.8" style="fill:#fff"/></svg><span>Warehouse robots, step by step</span></a>
+  <nav class="strip" aria-label="All steps"></nav>
+</header>
+<main>
+<section class="hero band"><div class="wrap">
+  <div class="station" aria-hidden="true">18</div>
+  <div>
+    <h1>How we built it, and what remains</h1>
+    <p class="lede">The team split the remaining work into numbered packages called drops. The plan ran from November 21 to December 14 and kept December 15 free. All ten planned drops had commits by November 25, and a poster drop was added the same day. Today is December 4. The talk is on December 7. The paper is due on December 15 at midnight.</p>
+    <ul class="facts">
+      <li><b>Plan</b>docs/completion_plan.md</li>
+      <li><b>Branch</b>submission-drops</li>
+      <li><b>Talk</b>Mon Dec 7</li>
+      <li><b>Due</b>Tue Dec 15, midnight</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="pic" aria-label="Planned and actual dates of every drop">
+<figure>
+  <ul class="key">
+    <li><span class="sw" style="background:var(--seq1)"></span>planned window</li>
+    <li><span class="sw dot commit"></span>commit on submission-drops</li>
+    <li><span class="sw dot local"></span>local file, not committed yet</li>
+    <li><span class="sw open"></span>remaining work, from today to its limit</li>
+  </ul>
+  <div class="fig tl" id="tl"></div>
+  <figcaption>True time scale, November 21 to December 15, 2026. Commit times come from <code>git log</code> on the <code>submission-drops</code> branch. Planned windows come from the milestone table in <code>docs/completion_plan.md</code>. This page computes “days early” as the first planned day minus the day of the drop’s last commit. Point at a dot to read it.</figcaption>
+</figure>
+</section>
+
+<section class="sec"><div class="wrap">
+  <h2>Drop by drop</h2>
+  <p>Each drop had one theme and an owner. Commit messages start with the drop number, and one drop can have several commits. A commit can come after the work: Drop 2 was verified on November 22 and committed on November 23.</p>
+  <div class="scroll"><table class="drops" aria-label="Every drop with its plan, commits and output">
+    <thead><tr><th>Drop</th><th>Owner</th><th>Planned</th><th>Committed</th><th>Main output</th><th>Against the plan</th></tr></thead>
+    <tbody>
+      <tr><td>1 Hygiene and scope</td><td>Adithya</td><td>Nov 21–22</td><td>Nov 21, Nov 23</td><td>14 Ruff findings fixed; requirement-to-evidence matrix, experiment plan, paper outline. <code>3a1da4e</code>, <code>9d17b56</code></td><td class="early">on plan; outline 1 day after</td></tr>
+      <tr><td>2 Routing fixes</td><td>Minseong</td><td>Nov 23–24</td><td>Nov 23</td><td>CA* goal fix (all 110 historical cases valid), windowed ECBS, shared BFS distances, stall metric; 295 tests. <code>5f03c62</code></td><td class="early">on plan</td></tr>
+      <tr><td>3 Harness and statistics</td><td>all</td><td>Nov 25–26</td><td>Nov 23</td><td>Experiment harness and CLI, bootstrap interval and sign test, four smoke profiles, 24 validation pilot cases; 326 tests. <code>bb4e073</code></td><td class="early">2 days early</td></tr>
+      <tr><td>4 M1 studies E1–E3</td><td>Adithya</td><td>Nov 27–28</td><td>Nov 23</td><td>245 of 245 held-out jobs, nine figures, 21.9 runner-minutes. <code>1409f35</code>, <code>5e12a4e</code></td><td class="early">4 days early</td></tr>
+      <tr><td>5 M2 studies E4–E5</td><td>Soham</td><td>Nov 29–Dec 1</td><td>Nov 24</td><td>Nine training runs, 330 held-out cases, 90 decision replays, seven figures; 366 tests; 172.5 runner-minutes. <code>fd1f18c</code>, <code>0975472</code>, <code>4d85a68</code></td><td class="early">5 days early</td></tr>
+      <tr><td>6 M3 studies E6–E8</td><td>Minseong</td><td>Dec 2–3</td><td>Nov 24–25</td><td>550 held-out jobs (543 complete, 7 capped), five figures; 396 tests; 93.7 runner-minutes. <code>2e2f82c</code>, <code>1917d0e</code></td><td class="early">7 days early</td></tr>
+      <tr><td>7 System study E9</td><td>all</td><td>Dec 4–6</td><td>Nov 25</td><td>120 primary and 36 focused held-out cases; 64.6 runner-minutes. <code>ed5b3bf</code>, <code>37fb40f</code></td><td class="early">9 days early</td></tr>
+      <tr><td>8 Paper: methods</td><td>all</td><td>Dec 7–9</td><td>Nov 25</td><td>AAAI-27 template, hashed author kit, build script, methods draft. <code>2b3c5bc</code></td><td class="early">12 days early</td></tr>
+      <tr><td>9 Paper: results</td><td>all</td><td>Dec 10–12</td><td>Nov 25</td><td>Full draft: 12 pages, 5 figures, 7 tables; 408 tests. <code>aa0fc2e</code></td><td class="early">15 days early</td></tr>
+      <tr><td>10 Release checks</td><td>Adithya</td><td>Dec 13–14</td><td>Nov 25</td><td>Fresh-clone check, paper number check, README reproduction map; 413 tests. <code>4f8c5fa</code></td><td class="early">18 days early</td></tr>
+      <tr><td>11 Poster deck</td><td>all</td><td>Nov 25</td><td>Nov 25</td><td>12-slide poster, printed as a grid of 3 × 4 letter pages. <code>7d4a94e</code></td><td class="early">added to the plan</td></tr>
+    </tbody>
+  </table></div>
+  <p class="cap">Owners and outputs from the milestone table and the drop records in <code>docs/</code>. Runner-minutes include pilots (Table 1 of the paper). The plan let Drops 4–6 run in parallel after Drop 3, because they touch separate modules.</p>
+</div></section>
+
+<section class="sec alt"><div class="wrap two">
+  <div>
+    <h2>After the drops: getting ready to explain the work</h2>
+    <p>After November 25 the study results stayed frozen. The work turned to teaching and presenting.</p>
+    <ul>
+      <li><b>Viva guide</b> (<code>docs/viva/</code>): expanded on November 29 from a November 27 guide. It has 127 questions with answers, worked examples and a 20-minute mock viva.</li>
+      <li><b>Demo replay</b> (<code>examples/run_presentation_demo.py</code>): runs the shared simulator for 60 ticks and exports a replay. Step 11 of this guide plays that replay.</li>
+      <li><b>Talk plan and team script</b> (<code>docs/presentation_plan.md</code>): updated on December 2, with a 10-minute cut and a 15-minute rehearsal version.</li>
+      <li><b>This step-by-step guide</b> (<code>docs/explainer/</code>): written on December 4.</li>
+      <li><b>Small updates</b>: the installed <code>mapf-warehouse</code> command now starts the real experiment CLI, and the README and the plan were updated.</li>
+    </ul>
+    <p class="note">These files are local work. The completion plan says that they still need a reviewed commit.</p>
+  </div>
+  <div>
+    <h3 style="margin-top:0">The talk on Monday, December 7</h3>
+    <p>The slot is 10 minutes of talk and 10 minutes of questions. A demo is optional. The speakers go in module order.</p>
+    <svg class="draw talk" viewBox="0 0 480 150" role="img" aria-label="Ten-minute talk: Adithya from 0:00 to 3:20 on M1, Soham from 3:20 to 6:40 on M2, Min from 6:40 to 10:00 on M3 and the results, then 10 minutes of questions.">
+      <rect x="10" y="30" width="76.7" height="54" rx="6" style="fill:var(--m1)"/>
+      <rect x="86.7" y="30" width="76.7" height="54" style="fill:var(--m2)"/>
+      <rect x="163.3" y="30" width="76.7" height="54" style="fill:var(--m3)"/>
+      <rect x="240" y="30" width="230" height="54" rx="6" style="fill:var(--floor);stroke:var(--line)"/>
+      <text x="48.3" y="54" text-anchor="middle" style="fill:#fff;font-size:16px;font-weight:600">Adithya</text><text x="48.3" y="74" text-anchor="middle" style="fill:#fff;font-size:15px">M1</text>
+      <text x="125" y="54" text-anchor="middle" style="fill:#fff;font-size:16px;font-weight:600">Soham</text><text x="125" y="74" text-anchor="middle" style="fill:#fff;font-size:15px">M2</text>
+      <text x="201.7" y="54" text-anchor="middle" style="fill:#fff;font-size:16px;font-weight:600">Min</text><text x="201.7" y="74" text-anchor="middle" style="fill:#fff;font-size:15px">M3, E9</text>
+      <text x="355" y="62" text-anchor="middle" style="font-size:16px;font-weight:600">Questions, 10 min</text>
+      <text x="10" y="20" style="font-size:15px;font-weight:600">Talk, 10 min</text>
+      <g style="font-size:15px">
+        <text x="10" y="106">0:00</text><text x="86.7" y="106" text-anchor="middle">3:20</text><text x="163.3" y="106" text-anchor="middle">6:40</text><text x="240" y="106" text-anchor="middle">10:00</text><text x="470" y="106" text-anchor="end">20:00</text>
+      </g>
+      <text x="10" y="136" style="font-size:15px">Observe the other teams first: Thursday, December 3.</text>
+    </svg>
+    <p class="cap">From <code>docs/presentation_plan.md</code>. Min (Minseong) closes the talk with the full-system result and the conclusion.</p>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap two">
+  <div>
+    <h2>What remains before December 15</h2>
+    <p>The completion plan lists five tasks, in presentation order.</p>
+    <ol class="steps">
+      <li><b>Demo rehearsal.</b> Run the demo on the presenting laptop. Keep the offline replay and its trace ready.</li>
+      <li><b>Understanding.</b> Each person studies their own module and the shared loop. Then the team runs a mock Q&amp;A with the viva guide.</li>
+      <li><b>Oral presentation.</b> Make an oral deck from the poster material, give each part to its speaker, and rehearse.</li>
+      <li><b>Paper sign-off.</b> Each author confirms their own contribution statement. Then remove the draft marker and proofread the final PDF.</li>
+      <li><b>Release and submission.</b> Include the local preparation files, reconcile the branches, create the final tag, publish the reviewed revision and check it from a fresh clone. Then submit the PDF and the code link on Canvas. Each of these release steps needs the team’s approval.</li>
+    </ol>
+  </div>
+  <div>
+    <ul class="figs">
+      <li><span class="n">3 days</span><span class="l">to the talk on Monday, December 7</span></li>
+      <li><span class="n">11 days</span><span class="l">to the deadline, Tuesday, December 15, midnight</span></li>
+      <li><span class="n">0</span><span class="l">extensions: the course allows none</span></li>
+    </ul>
+    <p class="cap">Counted from Friday, December 4, 2026.</p>
+    <h3>How the team works</h3>
+    <ul>
+      <li>A code drop ends with its tests, a clean <code>ruff check .</code> and an updated progress row.</li>
+      <li>The team reviews the diff and the checks, and approves, before anything is staged or committed.</li>
+      <li>Final study runs refuse uncommitted code (step 12 shows this gate).</li>
+      <li>Tags mark accepted milestones and never move. Each tag needs approval. Two exist so far: <code>baseline-pre-drops</code> (the starting point, <code>210ac70</code>) and <code>drop-01</code> (<code>3a1da4e</code>).</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="sec alt quiz"><div class="wrap">
+  <h2>Check yourself</h2>
+  <details><summary>Why is December 15 empty in the plan?</summary><p>It is a buffer day. The plan keeps it free for problems, so a late fix does not miss the deadline.</p></details>
+  <details><summary>The drops finished early. Is the project finished?</summary><p>No. The studies and the paper draft are done, but the talk, the author sign-off, the final release steps and the Canvas submission are still open.</p></details>
+  <details><summary>Why can a commit time differ from the day the work was done?</summary><p>The team commits only after a review. So reviewed work can wait for its commit. Drop 2 was verified on November 22 and committed on November 23.</p></details>
+  <details><summary>Which recent files are not in a commit yet?</summary><p>The viva guide, the demo script and its notes, the talk plan and team script, this guide, and small updates to the README, the plan and the command entry point. The plan says they still need a reviewed commit.</p></details>
+</div></section>
+
+<section class="sec"><div class="wrap"><nav id="pager" class="pager" aria-label="Previous and next step"></nav></div></section>
+</main>
+<footer class="foot"><p>Sources: <code>git log</code> of the <code>submission-drops</code> branch (commit times), <code>git tag</code>, <code>docs/completion_plan.md</code> (milestone table, checklist of December 1, Git conventions), <code>docs/presentation_plan.md</code>, <code>docs/viva/README.md</code> and <code>paper/main.tex</code> (Table 1).</p></footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/explainer.js"></script>
+<script>
+{
+  const T0 = Date.UTC(2026, 10, 21);
+  /* days after 00:00 on November 21, 2026; month 11 = November, 12 = December */
+  const d = (mo, day, hh, mm) => (Date.UTC(2026, mo - 1, day, hh || 0, mm || 0) - T0) / 86400000;
+  const SPAN = 25;
+  const MON = ["Nov", "Dec"];
+  const fmtDay = (v) => { const t = new Date(T0 + v * 86400000); return MON[t.getUTCMonth() - 10] + " " + t.getUTCDate(); };
+  const fmtTime = (v) => { const t = new Date(T0 + v * 86400000); return fmtDay(v) + ", " + String(t.getUTCHours()).padStart(2, "0") + ":" + String(t.getUTCMinutes()).padStart(2, "0"); };
+
+  const DROPS = [
+    { n: 1, t: "Hygiene and scope", plan: [d(11, 21), d(11, 23)], c: [["3a1da4e", d(11, 21, 21, 58), "clean repository and fix lint findings"], ["9d17b56", d(11, 23, 5, 2), "define scope, evidence checklist and paper outline"]], note: "on plan" },
+    { n: 2, t: "Routing fixes", plan: [d(11, 23), d(11, 25)], c: [["5f03c62", d(11, 23, 5, 3), "fix reservations, add windowed ECBS and stall diagnostics"]], note: "on plan" },
+    { n: 3, t: "Experiment harness", plan: [d(11, 25), d(11, 27)], c: [["bb4e073", d(11, 23, 5, 3), "add reproducible experiment harness and paired analysis"]] },
+    { n: 4, t: "M1 studies E1–E3", plan: [d(11, 27), d(11, 29)], c: [["1409f35", d(11, 23, 5, 4), "add matched M1 studies and freeze validated configuration"], ["5e12a4e", d(11, 23, 5, 16), "record held-out M1 results and close acceptance"]] },
+    { n: 5, t: "M2 studies E4–E5", plan: [d(11, 29), d(12, 2)], c: [["fd1f18c", d(11, 24, 2, 57), "add shared-simulator learning studies and freeze validated protocol"], ["0975472", d(11, 24, 16, 50), "freeze trained checkpoints and held-out assignment grid"], ["4d85a68", d(11, 24, 22, 16), "record assignment study results and close acceptance"]] },
+    { n: 6, t: "M3 studies E6–E8", plan: [d(12, 2), d(12, 4)], c: [["2e2f82c", d(11, 24, 23, 59), "add live routing studies and freeze validated protocol"], ["1917d0e", d(11, 25, 1, 20), "record routing study results and close acceptance"]] },
+    { n: 7, t: "System study E9", plan: [d(12, 4), d(12, 7)], c: [["ed5b3bf", d(11, 25, 5, 34), "add E9 system studies and freeze validated protocol"], ["37fb40f", d(11, 25, 6, 34), "record E9 held-out results and close acceptance"]] },
+    { n: 8, t: "Paper: methods", plan: [d(12, 7), d(12, 10)], c: [["2b3c5bc", d(11, 25, 11, 55), "add AAAI-27 template, bibliography and methods draft"]] },
+    { n: 9, t: "Paper: results", plan: [d(12, 10), d(12, 13)], c: [["aa0fc2e", d(11, 25, 11, 56), "write experiments, results and conclusion; full paper draft"]] },
+    { n: 10, t: "Release checks", plan: [d(12, 13), d(12, 15)], c: [["4f8c5fa", d(11, 25, 13, 8), "add release checks, number check and reproduction map"]] },
+    { n: 11, t: "Poster deck", plan: [d(11, 25), d(11, 26)], c: [["7d4a94e", d(11, 25, 22, 36), "add poster deck for the class poster session"]], note: "added" }
+  ];
+  const LOCAL = [
+    { t: "Viva guide", p: [[d(11, 27, 12), "Viva guide, first local version", "Nov 27"], [d(11, 29, 12), "Viva guide expanded to 127 questions", "Nov 29"]] },
+    { t: "Demo replay script", p: [[d(12, 1, 2), "Demo replay script and notes", "Dec 1"]] },
+    { t: "Talk plan and script", p: [[d(12, 2, 19), "Talk plan and team script updated", "Dec 2"]] },
+    { t: "This guide", p: [[d(12, 4, 12), "Step-by-step guide written", "Dec 4"]] }
+  ];
+  const TODAY = d(12, 4, 12), TALK = d(12, 7, 12), DUE = d(12, 16);
+  const TODO = [
+    { t: "Rehearse talk, Q&A", w: [TODAY, TALK], by: "by the talk" },
+    { t: "Paper sign-off", w: [TODAY, DUE], by: "before release" },
+    { t: "Release and Canvas", w: [TODAY, DUE], by: "by Dec 15, midnight" }
+  ];
+  const MARKS = [
+    { x: d(12, 3, 12), t: "Observe, Thu Dec 3", c: "--ink2", dash: true, row: 0, side: "end" },
+    { x: TODAY, t: "Today, Fri Dec 4", c: "--tape", wide: true, row: 1, side: "start" },
+    { x: TALK, t: "Talk, Mon Dec 7", c: "--m3", row: 2, side: "start" },
+    { x: DUE, t: "Due Dec 15, midnight", c: "--block", row: 0, side: "end" }
+  ];
+  const GROUPS = [["Planned drops", DROPS.length], ["After the drops: local files", LOCAL.length], ["Still to do", TODO.length]];
+
+  const el = document.getElementById("tl");
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", "Timeline from November 21 to December 15, 2026. Planned windows for drops 1 to 10 run from November 21 to December 14. Every drop has commits between November 21 and November 25. Local preparation files follow from November 27 to December 4. Remaining work runs from today, December 4, to the talk on December 7 and the deadline at the end of December 15.");
+  el.appendChild(svg);
+  const tip = document.createElement("div"); tip.className = "tip"; el.appendChild(tip);
+  const tw = (s, px) => s.length * px * 0.5;
+
+  EX.fig(el, (W, H) => {
+    const narrow = W < 600;
+    const rowH = narrow ? 40 : 26, headH = narrow ? 30 : 28;
+    const m = { l: narrow ? 8 : 170, r: 14, t: 62, b: 34 };
+    const rows = GROUPS.reduce((s, g) => s + g[1], 0);
+    const want = Math.round(m.t + GROUPS.length * headH + rows * rowH + m.b);
+    if (Math.abs(H - want) > 1) { el.style.height = want + "px"; return; }
+    const X = (v) => m.l + v / SPAN * (W - m.l - m.r);
+    const ppd = (W - m.l - m.r) / SPAN;
+    const step = ppd >= 34 ? 2 : ppd >= 17 ? 4 : 7;
+    let h = "";
+    const top = m.t - 6, bottom = H - m.b;
+    for (let v = 0; v <= SPAN; v++) h += '<line x1="' + X(v) + '" x2="' + X(v) + '" y1="' + top + '" y2="' + bottom + '" style="stroke:var(--grid);stroke-width:' + (v % step === 0 ? 1 : 0.5) + '"/>';
+    for (let v = 0; v < SPAN; v += step) {
+      const lx = X(v) + 3, fits = lx + tw(fmtDay(v), 13) + 4 <= W;
+      h += '<text x="' + (fits ? lx : W - 2) + '" y="' + (H - 12) + '"' + (fits ? "" : ' text-anchor="end"') + ">" + fmtDay(v) + "</text>";
+    }
+    h += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + bottom + '" y2="' + bottom + '" style="stroke:var(--axis)"/>';
+
+    const hits = [];
+    let y = m.t;
+    const label = (txt, cy, y0, num) => narrow
+      ? '<text x="' + m.l + '" y="' + (y0 + 13) + '" class="k">' + (num ? num + "  " : "") + EX.esc(txt) + "</text>"
+      : '<text x="' + (m.l - 10) + '" y="' + (cy + 4) + '" text-anchor="end">' + (num ? '<tspan class="k">' + num + "</tspan>  " : "") + EX.esc(txt) + "</text>";
+    const centre = (y0) => narrow ? y0 + 27 : y0 + rowH / 2;
+
+    /* group 1: drops */
+    h += '<text x="' + (narrow ? m.l : 8) + '" y="' + (y + 19) + '" class="g">' + GROUPS[0][0] + "</text>"; y += headH;
+    for (const dr of DROPS) {
+      const cy = centre(y);
+      h += label(dr.t, cy, y, dr.n);
+      h += '<rect x="' + X(dr.plan[0]) + '" y="' + (cy - 7) + '" width="' + (X(dr.plan[1]) - X(dr.plan[0])) + '" height="14" rx="4" style="fill:var(--seq1)"/>';
+      const last = dr.c[dr.c.length - 1][1];
+      if (!dr.note) {
+        const early = Math.round(dr.plan[0] - Math.floor(last));
+        const x0 = X(last) + 8, x1 = X(dr.plan[0]) - 4, txt = early + " days early";
+        h += '<line x1="' + x0 + '" x2="' + x1 + '" y1="' + cy + '" y2="' + cy + '" style="stroke:var(--ink2);stroke-dasharray:3 4"/>';
+        if (x1 - x0 > tw(txt, 13) + 14) h += '<text x="' + ((x0 + x1) / 2) + '" y="' + (cy + 4) + '" text-anchor="middle" class="halo">' + txt + "</text>";
+      }
+      for (const c of dr.c) {
+        h += '<circle cx="' + X(c[1]) + '" cy="' + cy + '" r="5.5" style="fill:var(--tape);stroke:var(--ink);stroke-width:1.5"/>';
+        hits.push({ x: X(c[1]), y: cy, html: "<b>drop-" + String(dr.n).padStart(2, "0") + " " + c[0] + "</b><div>" + fmtTime(c[1]) + "</div><div>" + EX.esc(c[2]) + "</div>" });
+      }
+      y += rowH;
+    }
+    /* group 2: local files */
+    h += '<text x="' + (narrow ? m.l : 8) + '" y="' + (y + 19) + '" class="g">' + GROUPS[1][0] + "</text>"; y += headH;
+    for (const lo of LOCAL) {
+      const cy = centre(y);
+      h += label(lo.t, cy, y);
+      for (const p of lo.p) {
+        h += '<circle cx="' + X(p[0]) + '" cy="' + cy + '" r="5.5" style="fill:var(--panel);stroke:var(--ink);stroke-width:2"/>';
+        hits.push({ x: X(p[0]), y: cy, html: "<b>" + EX.esc(p[1]) + "</b><div>" + p[2] + ", local file</div>" });
+      }
+      y += rowH;
+    }
+    /* group 3: remaining work */
+    h += '<text x="' + (narrow ? m.l : 8) + '" y="' + (y + 19) + '" class="g">' + GROUPS[2][0] + "</text>"; y += headH;
+    for (const td of TODO) {
+      const cy = centre(y);
+      h += label(td.t, cy, y);
+      h += '<rect x="' + X(td.w[0]) + '" y="' + (cy - 7) + '" width="' + (X(td.w[1]) - X(td.w[0])) + '" height="14" rx="4" style="fill:none;stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:5 4"/>';
+      if (X(td.w[0]) - 8 - tw(td.by, 13) > (narrow ? m.l : m.l + 4)) h += '<text x="' + (X(td.w[0]) - 8) + '" y="' + (cy + 4) + '" text-anchor="end">' + td.by + "</text>";
+      y += rowH;
+    }
+    /* date markers with stacked labels */
+    for (const mk of MARKS) {
+      const x = X(mk.x), ly = 16 + mk.row * 17;
+      h += '<line x1="' + x + '" x2="' + x + '" y1="' + (ly + 4) + '" y2="' + bottom + '" style="stroke:var(' + mk.c + ");stroke-width:" + (mk.wide ? 3 : 2) + (mk.dash ? ";stroke-dasharray:4 4" : "") + '"/>';
+      let side = mk.side, w = tw(mk.t, 13);
+      if (side === "start" && x + 6 + w > W - 2) side = "end";
+      if (side === "end" && x - 6 - w < 2) side = "start";
+      h += '<text x="' + (side === "start" ? x + 6 : x - 6) + '" y="' + ly + '" text-anchor="' + side + '" class="k halo">' + mk.t + "</text>";
+    }
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.innerHTML = h;
+    svg.onpointermove = (ev) => {
+      const b = svg.getBoundingClientRect(), px = ev.clientX - b.left, py = ev.clientY - b.top;
+      let best = null, bd = 1e9;
+      for (const p of hits) { const dd = Math.hypot(p.x - px, p.y - py); if (dd < bd) { bd = dd; best = p; } }
+      if (!best || bd > 22) { tip.style.display = "none"; return; }
+      tip.innerHTML = best.html; tip.style.display = "block";
+      tip.style.left = Math.max(0, Math.min(W - tip.offsetWidth, best.x + 12)) + "px";
+      tip.style.top = Math.max(0, best.y - tip.offsetHeight - 10) + "px";
+    };
+    svg.onpointerleave = () => { tip.style.display = "none"; };
+  });
+}
+</script>
+</body>
+</html>

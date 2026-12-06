@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Congestion and reports</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="assets/explainer.css">
+<style>
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pair h3{margin:0 0 8px;font-size:21px}
+.mapframe{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.tally{font-size:16px;margin:12px 0 4px;max-width:none}
+.tally b{font-variant-numeric:tabular-nums}
+#strip{min-height:210px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;list-style:none;padding:0;margin:0;max-width:none}
+.cards li{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.cards svg{display:block;width:100%;max-width:240px;height:auto;margin-bottom:8px}
+.cards h3{margin:0 0 4px;font-size:20px}
+.cards p{font-size:15px;margin:0}
+.flow{max-width:560px}
+.truthfig{max-width:600px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.pair,.cards{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body data-step="3">
+<header class="top">
+  <a class="home" href="index.html" aria-label="Overview of all steps"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="22" height="20" rx="5" style="fill:var(--rack)"/><rect x="9" y="10" width="14" height="7" rx="2" style="fill:var(--tape)"/><circle cx="11" cy="21.5" r="1.8" style="fill:#fff"/><circle cx="21" cy="21.5" r="1.8" style="fill:#fff"/></svg><span>Warehouse robots, step by step</span></a>
+  <nav class="strip" aria-label="All steps"></nav>
+</header>
+<main>
+<section class="hero band"><div class="wrap">
+  <div class="station" aria-hidden="true">3</div>
+  <div>
+    <h1>The simulator hides the congestion, and robots report only on nearby aisles</h1>
+    <p class="lede">Each segment has a hidden state that changes by itself every tick. A robot can report on a segment only when it stands in it or one cell away. Reports are noisy, and 10% of them drop. M1 never sees the hidden state.</p>
+    <ul class="facts">
+      <li><b>States</b>Free, Congested, Blocked</li>
+      <li><b>Reports</b>clear, busy, stuck, or none</li>
+      <li><b>Dropout</b>10% of eligible reports</li>
+      <li><b>Code</b>simulation/environment.py</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="pic" aria-label="Hidden states beside the reports that M1 receives">
+<figure>
+  <div class="pair">
+    <div><h3>What the simulator knows</h3><div class="mapframe"><div id="truth"></div></div></div>
+    <div><h3>What M1 receives this tick</h3><div class="mapframe"><div id="seen"></div></div></div>
+  </div>
+  <p class="tally" id="tally" aria-live="polite"></p>
+  <div class="row">
+    <button class="btn" type="button" id="next">Next tick</button>
+    <ul class="key">
+      <li><span class="sw free"></span>Free / clear</li>
+      <li><span class="sw cong"></span>Congested / busy</li>
+      <li><span class="sw block"></span>Blocked / stuck</li>
+      <li><span class="sw" style="background:color-mix(in srgb,var(--ink2) 45%,var(--panel))"></span>Report dropped</li>
+      <li><span class="sw" style="background:var(--ink)"></span>Robot</li>
+    </ul>
+  </div>
+  <figcaption>Rows 0–16 and columns 14–66 of the real Map 1. “What the simulator knows” shows the hidden state of every segment. “What M1 receives this tick” shows that only the segments next to a robot get a report; all others get nothing. <b>Next tick</b> moves each robot one random step and advances every hidden state once. This is an illustration computed in your browser with the simulator’s true parameters and the real one-cell rule. It is not study output.</figcaption>
+</figure>
+</section>
+
+<section class="sec"><div class="wrap two wide">
+  <div>
+    <h2>The hidden state changes by itself, one step every tick</h2>
+    <p>Each segment follows its own <b>Markov chain</b>. A Markov chain is a random process in which the next state depends only on the current state. The transition matrix A gives these chances (step 4 draws it).</p>
+    <p>On the first tick, the state comes from the start mix π = (0.70, 0.20, 0.10). After that, every segment moves once per tick with A.</p>
+    <p>Robots do not change the chain. They change only what the system can <b>observe</b>. A robot near a segment can report on it; a robot far away cannot.</p>
+    <p>The strip shows one segment over 60 ticks. A robot passes the segment three times. Only then can a report arrive, and some reports are wrong or lost.</p>
+  </div>
+  <figure>
+    <div class="fig" id="strip"></div>
+    <figcaption>Illustration: one segment, 60 ticks, true parameters. Top row: the hidden state. Middle row: ticks with a robot within one cell. Bottom row: the report, C clear, B busy, S stuck, and a dash for a dropped report. Most ticks have no report at all.</figcaption>
+  </figure>
+</div></section>
+
+<section class="sec alt"><div class="wrap two">
+  <div>
+    <h2>The one-cell rule decides who may report</h2>
+    <p>A robot is <b>eligible</b> for a segment when it stands in the segment, or in a cell next to it. “Next to” means Manhattan distance 1: one step up, down, left or right.</p>
+    <p>Many robots can be eligible for one segment. The simulator then picks the nearest one. On a tie, the robot with the smaller ID reports. So each segment gets at most one report per tick.</p>
+    <p>The place of the robot matters a lot:</p>
+    <ul>
+      <li>Robot 1 stands in the open area. It touches its own 2-cell segment, its two side neighbours and the corridor above: <b>4 segments</b>.</li>
+      <li>Robot 2 stands on a corridor between shelves. Shelves are above and below it, so it touches only its corridor: <b>1 segment</b>.</li>
+    </ul>
+    <p>The corridor is one segment of 159 cells. So Robot 2 still reports on a long stretch of floor.</p>
+  </div>
+  <figure>
+    <div class="mapframe"><div id="range"></div></div>
+    <figcaption>Rows 0–6 and columns 15–44 of Map 1. Dashed squares: the cells one step from each robot. Violet outlines: the 4 segments that Robot 1 may report. Blue outline: the single corridor segment that Robot 2 may report.</figcaption>
+  </figure>
+</div></section>
+
+<section class="sec"><div class="wrap two">
+  <div>
+    <h2>Reports are noisy, and some never arrive</h2>
+    <p>An eligible report goes through two random draws:</p>
+    <ol class="steps">
+      <li>With probability 0.1, the report <b>drops</b>. M1 gets nothing.</li>
+      <li>Otherwise, the report comes from the emission matrix B. A Free aisle says “clear” 85% of the time, but it says “busy” 12% and “stuck” 3% of the time.</li>
+    </ol>
+    <p>M1 gets a <b>missing value</b> in two cases: no robot is eligible, or the report dropped. The filter treats both the same way: it predicts and does not correct.</p>
+    <p>The studies count the two cases apart. <b>Eligibility</b> measures sensor coverage. <b>Dropout</b> measures sensor loss. In study E3, about 90% of eligible reports arrived, as the 10% dropout prescribes.</p>
+  </div>
+  <figure>
+    <svg class="draw flow" viewBox="0 0 560 330" role="img" aria-label="Decision flow for one segment: robot within one cell, then a 10 percent drop, then a report drawn from B">
+      <defs><marker id="f-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink2)"/></marker></defs>
+      <g style="stroke:var(--ink2);stroke-width:2;fill:none">
+        <path d="M140 52V82" marker-end="url(#f-ar)"/>
+        <path d="M140 142V172" marker-end="url(#f-ar)"/>
+        <path d="M140 232V262" marker-end="url(#f-ar)"/>
+        <path d="M222 112H330" marker-end="url(#f-ar)"/>
+        <path d="M222 202H330" marker-end="url(#f-ar)"/>
+        <path d="M222 292H330" marker-end="url(#f-ar)"/>
+        <path d="M470 132V170" marker-end="url(#f-ar)"/>
+        <path d="M470 220V262" marker-end="url(#f-ar)"/>
+      </g>
+      <rect x="60" y="12" width="160" height="40" rx="8" style="fill:var(--panel);stroke:var(--line)"/>
+      <text x="140" y="38" text-anchor="middle" style="font-size:16px;font-weight:600">one segment, one tick</text>
+      <path d="M140 84L222 112L140 140L58 112Z" style="fill:var(--panel);stroke:var(--ink2);stroke-width:1.5"/>
+      <text x="140" y="117" text-anchor="middle" style="font-size:15px">robot within 1?</text>
+      <path d="M140 174L222 202L140 230L58 202Z" style="fill:var(--panel);stroke:var(--ink2);stroke-width:1.5"/>
+      <text x="140" y="207" text-anchor="middle" style="font-size:15px">drops? (10%)</text>
+      <rect x="60" y="264" width="160" height="56" rx="8" style="fill:var(--panel);stroke:var(--line)"/>
+      <text x="140" y="288" text-anchor="middle" style="font-size:15px;font-weight:600">draw report from B</text>
+      <text x="140" y="308" text-anchor="middle" style="font-size:14px">clear, busy or stuck</text>
+      <text x="276" y="104" text-anchor="middle" style="font-size:14px">no</text>
+      <text x="276" y="194" text-anchor="middle" style="font-size:14px">yes</text>
+      <text x="150" y="160" style="font-size:14px">yes</text>
+      <text x="150" y="250" style="font-size:14px">no</text>
+      <rect x="332" y="92" width="200" height="40" rx="8" style="fill:color-mix(in srgb,var(--ink2) 18%,var(--panel));stroke:var(--line)"/>
+      <text x="432" y="117" text-anchor="middle" style="font-size:15px">missing: not eligible</text>
+      <rect x="332" y="182" width="200" height="38" rx="8" style="fill:color-mix(in srgb,var(--ink2) 18%,var(--panel));stroke:var(--line)"/>
+      <text x="432" y="206" text-anchor="middle" style="font-size:15px">missing: dropped</text>
+      <rect x="332" y="264" width="200" height="56" rx="8" style="fill:color-mix(in srgb,var(--m1) 16%,var(--panel));stroke:var(--m1)"/>
+      <text x="432" y="288" text-anchor="middle" style="font-size:15px;font-weight:600">M1 updates the belief</text>
+      <text x="432" y="308" text-anchor="middle" style="font-size:14px">missing: predict only</text>
+    </svg>
+    <figcaption>The path of one possible report. The two grey boxes both reach M1 as “no report”, but the studies count them separately.</figcaption>
+  </figure>
+</div></section>
+
+<section class="sec alt"><div class="wrap">
+  <h2>One tick of sensing, in the order of the code</h2>
+  <ol class="cards">
+    <li>
+      <svg viewBox="0 0 160 78" aria-hidden="true">
+        <rect x="8" y="30" width="38" height="30" rx="5" style="fill:var(--free)"/><rect x="61" y="30" width="38" height="30" rx="5" style="fill:var(--cong)"/><rect x="114" y="30" width="38" height="30" rx="5" style="fill:var(--free)"/>
+        <path d="M18 24c4 -16 18 -16 22 0M71 24c4 -16 18 -16 22 0M124 24c4 -16 18 -16 22 0" style="fill:none;stroke:var(--ink2);stroke-width:2"/>
+      </svg>
+      <h3>1. Advance</h3><p>Every segment draws its next hidden state with A. This happens on every segment, seen or not.</p>
+    </li>
+    <li>
+      <svg viewBox="0 0 160 78" aria-hidden="true">
+        <rect x="56" y="6" width="48" height="66" rx="4" style="fill:none;stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:4 4"/>
+        <rect x="8" y="28" width="144" height="22" rx="4" style="fill:color-mix(in srgb,var(--m1) 22%,var(--panel));stroke:var(--m1);stroke-width:2"/>
+        <circle cx="80" cy="39" r="10" style="fill:var(--ink)"/>
+      </svg>
+      <h3>2. Find reporters</h3><p>For each segment, find the robots within one cell. The nearest robot reports; a tie goes to the smaller ID.</p>
+    </li>
+    <li>
+      <svg viewBox="0 0 160 78" aria-hidden="true">
+        <path d="M30 14h100a10 10 0 0 1 10 10v26a10 10 0 0 1 -10 10h-60l-18 14v-14h-22a10 10 0 0 1 -10 -10v-26a10 10 0 0 1 10 -10z" style="fill:var(--panel);stroke:var(--ink2);stroke-width:2"/>
+        <text x="80" y="43" text-anchor="middle" style="font-size:16px;font-weight:600;fill:var(--ink)">busy</text>
+        <path d="M36 18L124 56" style="stroke:var(--block);stroke-width:4;stroke-linecap:round"/>
+      </svg>
+      <h3>3. Drop some</h3><p>Each eligible report drops with probability 0.1. The others draw a report word from B.</p>
+    </li>
+    <li>
+      <svg viewBox="0 0 160 78" aria-hidden="true">
+        <rect x="8" y="20" width="62" height="16" rx="3" style="fill:var(--free)"/><rect x="70" y="20" width="44" height="16" style="fill:var(--cong)"/><rect x="114" y="20" width="38" height="16" rx="3" style="fill:var(--block)"/>
+        <rect x="8" y="48" width="22" height="16" rx="3" style="fill:var(--free)"/><rect x="30" y="48" width="96" height="16" style="fill:var(--cong)"/><rect x="126" y="48" width="26" height="16" rx="3" style="fill:var(--block)"/>
+      </svg>
+      <h3>4. Update M1</h3><p>M1 updates every segment. With a report it predicts and corrects. Without one it only predicts.</p>
+    </li>
+  </ol>
+</div></section>
+
+<section class="sec"><div class="wrap two even">
+  <div>
+    <h2>Robots see only a very small part of the map</h2>
+    <p>Map 1 has 1,201 segments, and four robots serve the tasks. Each robot touches between 1 and 4 segments in a tick. So almost all segments get no report on almost all ticks.</p>
+    <p>A <b>segment-tick</b> is one segment during one tick. Coverage is the share of segment-ticks with an eligible robot.</p>
+    <p>This sparse sensing limits every estimator, not only the HMM. A segment that nobody sees keeps a belief near the long-run mix. Step 5 shows the effect on the risk map.</p>
+  </div>
+  <ul class="figs">
+    <li><span class="n">0.62–0.83%</span><span class="l">of segment-ticks observed in the full system (E9, four task robots)</span></li>
+    <li><span class="n">0.28–6.4%</span><span class="l">of segment-ticks eligible in patrol tests (E3, 4–16 robots, radius 0–2)</span></li>
+    <li><span class="n">about 90%</span><span class="l">of eligible reports arrived (E3), as the 10% dropout prescribes</span></li>
+    <li><span class="n" id="picPct">–</span><span class="l" id="picNote">segments eligible in the picture above, this tick</span></li>
+  </ul>
+</div></section>
+
+<section class="sec alt"><div class="wrap two">
+  <div>
+    <h2>The truth has three users, and no policy is one of them</h2>
+    <p>The hidden state exists only inside the simulator. Three parts of the project may read it:</p>
+    <ol class="steps">
+      <li><b>Reports.</b> The simulator draws each report from the true state.</li>
+      <li><b>Execution.</b> A move into a Blocked cell fails. A move into a Congested cell waits one tick with probability 0.2. A move into a Free cell succeeds.</li>
+      <li><b>Evaluation.</b> Scores compare beliefs with the truth. A labelled <b>oracle</b> condition gives the current true state instead of the estimate, only to measure the value of information.</li>
+    </ol>
+    <p>M1, M2 and M3 get only reports and beliefs. The learners never see the truth in training or in replay.</p>
+  </div>
+  <figure>
+    <svg class="draw truthfig" viewBox="0 0 600 330" role="img" aria-label="The hidden state feeds reports, execution and evaluation; the modules see only reports and beliefs">
+      <defs><marker id="t-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink2)"/></marker></defs>
+      <rect x="200" y="14" width="200" height="56" rx="10" style="fill:var(--ink)"/>
+      <text x="300" y="40" text-anchor="middle" style="fill:var(--bg);font-size:17px;font-weight:600">hidden state Z</text>
+      <text x="300" y="60" text-anchor="middle" style="fill:var(--bg);font-size:14px">inside the simulator</text>
+      <g style="stroke:var(--ink2);stroke-width:2;fill:none">
+        <path d="M232 70L110 128" marker-end="url(#t-ar)"/>
+        <path d="M300 70V128" marker-end="url(#t-ar)"/>
+        <path d="M368 70L490 128" marker-end="url(#t-ar)"/>
+        <path d="M110 178V236" marker-end="url(#t-ar)"/>
+      </g>
+      <rect x="20" y="130" width="180" height="48" rx="8" style="fill:var(--panel);stroke:var(--line)"/>
+      <text x="110" y="160" text-anchor="middle" style="font-size:16px">1. reports</text>
+      <rect x="210" y="130" width="180" height="48" rx="8" style="fill:var(--panel);stroke:var(--line)"/>
+      <text x="300" y="160" text-anchor="middle" style="font-size:16px">2. execution</text>
+      <rect x="400" y="130" width="180" height="48" rx="8" style="fill:var(--panel);stroke:var(--line)"/>
+      <text x="490" y="160" text-anchor="middle" style="font-size:16px">3. evaluation, oracle</text>
+      <path d="M14 214H586" style="stroke:var(--block);stroke-width:2.5;stroke-dasharray:8 6"/>
+      <text x="586" y="206" text-anchor="end" style="font-size:14px">no hidden state below this line</text>
+      <rect x="20" y="238" width="560" height="72" rx="10" style="fill:color-mix(in srgb,var(--tape) 14%,var(--panel));stroke:var(--line)"/>
+      <rect x="40" y="252" width="150" height="44" rx="8" style="fill:var(--m1)"/>
+      <text x="115" y="280" text-anchor="middle" style="fill:#fff;font-size:16px;font-weight:600">M1 estimate</text>
+      <rect x="225" y="252" width="150" height="44" rx="8" style="fill:var(--m2)"/>
+      <text x="300" y="280" text-anchor="middle" style="fill:#fff;font-size:16px;font-weight:600">M2 assign</text>
+      <rect x="410" y="252" width="150" height="44" rx="8" style="fill:var(--m3)"/>
+      <text x="485" y="280" text-anchor="middle" style="fill:#fff;font-size:16px;font-weight:600">M3 route</text>
+    </svg>
+    <figcaption>Only reports cross the line into the modules. Execution and evaluation read the truth, but they are not decision makers.</figcaption>
+  </figure>
+</div></section>
+
+<section class="sec"><div class="wrap two even">
+  <div>
+    <h2>Where this lives in the code</h2>
+    <ul class="code">
+      <li><code>src/mapf_warehouse/simulation/congestion_generator.py</code><span><code>advance()</code> moves a hidden state; <code>report()</code> applies the dropout, then draws from B.</span></li>
+      <li><code>src/mapf_warehouse/simulation/environment.py</code><span><code>step()</code>: advance each segment, find the nearest eligible robot, call <code>risk_map.update</code>.</span></li>
+      <li><code>src/mapf_warehouse/simulation/random_seeds.py</code><span>Separate random streams for states, emissions and dropout.</span></li>
+      <li><code>src/mapf_warehouse/probabilistic/hmm.py</code><span>The true A, B and π used by the simulator.</span></li>
+    </ul>
+  </div>
+  <div class="quiz">
+    <h2>Check yourself</h2>
+    <details><summary>No robot is near a segment. What does M1 receive?</summary><p>A missing value. M1 runs the predict step only, so the belief moves toward the long-run mix.</p></details>
+    <details><summary>Two robots are both one cell from a segment. Which one reports?</summary><p>The nearer one. If both are equally near, the robot with the smaller ID reports. A segment gets at most one report per tick.</p></details>
+    <details><summary>Do robots make an aisle more congested in this simulator?</summary><p>No. The hidden chain does not depend on the robots. Robots change only which segments are observed.</p></details>
+    <details><summary>Why count “not eligible” and “dropped” separately?</summary><p>They have different causes. Eligibility measures how much of the map the robots cover. Dropout measures how many reports the sensor loses.</p></details>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap"><nav id="pager" class="pager" aria-label="Previous and next step"></nav></div></section>
+</main>
+<footer class="foot"><p>Sources: <code>paper/main.tex</code> (Problem and Shared Simulator section; E3 and E9 text), <code>src/mapf_warehouse/simulation/</code>, <code>docs/module_interfaces.md</code> and <code>docs/architecture.md</code>. The pictures on this page are illustrations computed in your browser with the true model and the real segment mapping of Map 1.</p></footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/explainer.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const M = window.EXPLAINER_DATA.maps.map1;
+  const A = [[0.80, 0.17, 0.03], [0.20, 0.65, 0.15], [0.10, 0.25, 0.65]];
+  const B = [[0.85, 0.12, 0.03], [0.15, 0.70, 0.15], [0.05, 0.15, 0.80]];
+  const PI = [0.70, 0.20, 0.10];
+  const SC = ["--free", "--cong", "--block"], LET = ["C", "B", "S"];
+  let seed = 30303;
+  const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const pick = (row) => { const u = rnd(); let c = 0; for (let i = 0; i < 3; i++) { c += row[i]; if (u < c) return i; } return 2; };
+  const nS = M.segments.length;
+  const segOf = new Int32Array(M.rows * M.cols).fill(-1);
+  M.segments.forEach((s, k) => { for (let r = s[0]; r <= s[2]; r++) for (let c = s[1]; c <= s[3]; c++) segOf[r * M.cols + c] = k; });
+  const open = (r, c) => r >= 0 && c >= 0 && r < M.rows && c < M.cols && M.grid[r][c] === ".";
+
+  /* palette resolved once per drawing pass */
+  let pal = null;
+  const P = () => pal || (pal = {
+    s: SC.map((v) => EX.color(v)),
+    drop: EX.color("color-mix(in srgb, var(--ink2) 45%, var(--panel))")
+  });
+  const reset = () => { pal = null; };
+
+  /* main picture: hidden truth beside the reports */
+  const CROP = [0, 14, 16, 66];
+  const inCrop = (r, c) => r >= CROP[0] && r <= CROP[2] && c >= CROP[1] && c <= CROP[3];
+  const z = new Uint8Array(nS);
+  for (let k = 0; k < nS; k++) { let s = pick(PI); for (let t = 0; t < 25; t++) s = pick(A[s]); z[k] = s; }
+  const robots = [
+    { id: "R1", r: 2, c: 20, color: "--ink", label: "1" },
+    { id: "R2", r: 4, c: 40, color: "--ink", label: "2" },
+    { id: "R3", r: 8, c: 47, color: "--ink", label: "3" },
+    { id: "R4", r: 11, c: 25, color: "--ink", label: "4" }
+  ];
+  const rep = new Int8Array(nS);
+  const outl = [];
+  function sense() {
+    rep.fill(-2);
+    const best = new Map();
+    for (const rb of robots) {
+      for (const [r, c, d] of [[rb.r, rb.c, 0], [rb.r - 1, rb.c, 1], [rb.r + 1, rb.c, 1], [rb.r, rb.c - 1, 1], [rb.r, rb.c + 1, 1]]) {
+        if (!open(r, c)) continue;
+        const k = segOf[r * M.cols + c], cur = best.get(k);
+        if (!cur || d < cur[0] || (d === cur[0] && rb.id < cur[1])) best.set(k, [d, rb.id]);
+      }
+    }
+    outl.length = 0;
+    let arrived = 0, wrong = 0;
+    for (const k of best.keys()) {
+      rep[k] = rnd() < 0.1 ? -1 : pick(B[z[k]]);
+      if (rep[k] >= 0) { arrived++; if (rep[k] !== z[k]) wrong++; }
+      const s = M.segments[k];
+      outl.push([s[0], s[1], s[2], s[3], "--ink"]);
+    }
+    const n = best.size, pct = (100 * n / nS).toFixed(2);
+    $("tally").innerHTML = "This tick: <b>" + n + "</b> of 1,201 segments (<b>" + pct + "%</b>) have an eligible robot. <b>" + arrived +
+      "</b> reports arrive and <b>" + (n - arrived) + "</b> drop. <b>" + wrong + "</b> of the arrived reports do not match the hidden state.";
+    $("picPct").textContent = pct + "%";
+    $("picNote").textContent = n + " of 1,201 segments eligible in the picture above, this tick (illustration)";
+  }
+  function nextTick() {
+    for (let k = 0; k < nS; k++) z[k] = pick(A[z[k]]);
+    for (const rb of robots) {
+      const opts = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].map(([dr, dc]) => [rb.r + dr, rb.c + dc])
+        .filter(([r, c]) => open(r, c) && inCrop(r, c) && !robots.some((o) => o !== rb && o.r === r && o.c === c));
+      const [r, c] = opts[Math.floor(rnd() * opts.length)];
+      rb.r = r; rb.c = c;
+    }
+    sense();
+    EX.redraw();
+  }
+  sense();
+  EX.drawMap($("truth"), { map: "map1", crop: CROP, robots, label: "Hidden state of every segment in the crop",
+    fill: (r, c, k) => P().s[z[k]], after: reset });
+  EX.drawMap($("seen"), { map: "map1", crop: CROP, robots, outline: outl, label: "Reports received by M1 in the crop",
+    fill: (r, c, k) => (rep[k] === -2 ? null : rep[k] === -1 ? P().drop : P().s[rep[k]]), after: reset });
+  $("next").addEventListener("click", nextTick);
+
+  /* one-cell rule zoom */
+  const RC = [0, 15, 6, 44];
+  EX.drawMap($("range"), {
+    map: "map1", mode: "segments", crop: RC, label: "Robot 1 may report 4 segments; Robot 2 may report 1",
+    robots: [{ r: 2, c: 20, color: "--m1", label: "1" }, { r: 4, c: 40, color: "--m3", label: "2" }],
+    outline: [[2, 20, 3, 20, "--m1"], [1, 1, 1, 159, "--m1"], [2, 19, 3, 19, "--m1"], [2, 21, 3, 21, "--m1"], [4, 1, 4, 159, "--m3"]],
+    after: (g, s, crop) => {
+      g.save(); g.setLineDash([4, 3]); g.lineWidth = 1.5; g.strokeStyle = EX.color("--ink");
+      for (const [r, c] of [[2, 20], [4, 40]]) for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const x = (c + dc - crop[1]) * s + 3, y = (r + dr - crop[0]) * s + 3;
+        g.strokeRect(x, y, s - 6, s - 6);
+      }
+      g.restore();
+    }
+  });
+
+  /* strip: one segment over 60 ticks */
+  const T = 60, near = new Set();
+  [[8, 13], [30, 33], [47, 52]].forEach(([a, b]) => { for (let t = a; t <= b; t++) near.add(t); });
+  const truthRow = [], repRow = [];
+  let st = pick(PI);
+  for (let t = 0; t < T; t++) {
+    if (t > 0) st = pick(A[st]);
+    truthRow.push(st);
+    repRow.push(near.has(t) ? (rnd() < 0.1 ? -1 : pick(B[st])) : null);
+  }
+  const host = $("strip");
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", "Hidden state over 60 ticks, with reports only on the 16 ticks when a robot is near");
+  host.appendChild(svg);
+  EX.fig(host, (W, H) => {
+    const m = { l: 92, r: 8 }, cw = (W - m.l - m.r) / T;
+    const narrow = W < 520;
+    const rows = [["hidden", 18], ["robot near", 82], ["report", 128]];
+    let h = "";
+    rows.forEach(([name, y]) => { h += '<text x="' + (m.l - 10) + '" y="' + (y + 18) + '" text-anchor="end" class="k">' + name + "</text>"; });
+    truthRow.forEach((s, t) => { h += '<rect x="' + (m.l + t * cw).toFixed(1) + '" y="18" width="' + Math.max(1, cw - 1).toFixed(1) + '" height="34" style="fill:var(' + SC[s] + ')"/>'; });
+    for (let t = 0; t < T; t++) if (near.has(t)) h += '<circle cx="' + (m.l + (t + 0.5) * cw).toFixed(1) + '" cy="96" r="' + Math.min(5, cw / 2.6).toFixed(1) + '" style="fill:var(--ink)"/>';
+    repRow.forEach((y, t) => {
+      if (y == null) return;
+      const x = m.l + t * cw;
+      if (y < 0) { h += '<text x="' + (x + cw / 2).toFixed(1) + '" y="150" text-anchor="middle" style="fill:var(--ink2);font-size:14px">–</text>'; return; }
+      h += '<rect x="' + x.toFixed(1) + '" y="128" width="' + Math.max(1, cw - 1).toFixed(1) + '" height="34" rx="2" style="fill:var(' + SC[y] + ')"/>';
+      if (!narrow && cw >= 11) h += '<text x="' + (x + cw / 2).toFixed(1) + '" y="150" text-anchor="middle" style="font-size:13px;font-weight:600;fill:' + (y === 1 ? "#0b0b0b" : "#fff") + '">' + LET[y] + "</text>";
+    });
+    [0, 15, 30, 45, 59].forEach((t) => { h += '<text x="' + (m.l + (t + 0.5) * cw).toFixed(1) + '" y="190" text-anchor="middle">' + t + "</text>"; });
+    h += '<text x="' + (m.l + (W - m.l - m.r) / 2) + '" y="' + (H - 2) + '" text-anchor="middle">tick</text>';
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.innerHTML = h;
+  });
+}
+</script>
+</body>
+</html>
