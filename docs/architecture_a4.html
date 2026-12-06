@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAPF Warehouse Architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow+Semi+Condensed:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Ubuntu+Mono:wght@400;700&display=swap">
+<style>
+/* VOICE   work: a one-page engineering reference for the team, dense and exact, made to print on A4
+   IDEA    a warehouse floor drawing: each module is a zone, yellow floor-tape markers name sections and tick steps, a title block closes the sheet
+   PICTURE section A draws the shared loop as stations on the floor with labelled data arrows; F stacks the code layers; G runs the evidence pipeline
+   COLOUR  white paper, racking-blue title band, floor-tape yellow markers, module colours M1 purple, M2 orange, M3 blue, simulator slate
+   TYPE    Barlow Condensed 700 for titles, Barlow Semi Condensed for text (the explainer's family), Ubuntu Mono for code names
+   LAYOUT  fixed A4 portrait sheet: title band; loop plus tick order; three module cards; simulator plus layers; pipeline; repository map and title block. Screens scale the sheet to fit */
+:root{color-scheme:light;--paper:#fff;--desk:#d9d6cf;--floor:#efede7;--ink:#14171b;--ink2:#565d67;--line:#d3cfc5;--band:#1b4b97;--band2:#d4e0f5;--tape:#ffc61a;--tapeink:#15181c;--m1:#9c36b5;--m2:#e0611c;--m3:#257de0;--sim:#3b4048;--exp:#1b4b97;--free:#00b894;--cong:#f2a600;--block:#ec4647}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--desk)}
+body{color:var(--ink);font:6.6pt/1.2 "Barlow Semi Condensed","Arial Narrow",Barlow,system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact;overflow-x:clip}
+code,.mono{font-family:"Ubuntu Mono","SFMono-Regular",Menlo,Consolas,monospace;font-size:1.07em;overflow-wrap:anywhere}
+b{font-weight:600}
+i{font-style:italic}
+sub,sup{font-size:.72em;line-height:0}
+p,ul,ol,dl,h1,h2,h3,figure{margin:0}
+ul,ol{padding:0;list-style:none}
+.bar{max-width:210mm;margin:0 auto;padding:12px 16px 10px;font:14px/1.4 "Barlow Semi Condensed",system-ui,sans-serif;color:#2b2f35}
+.sheet{width:210mm;height:297mm;margin:0 auto 24px;background:var(--paper);padding:7mm;display:flex;flex-direction:column;justify-content:space-between;gap:1.8mm;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+
+/* title band */
+.top{background:var(--band);color:#fff;border-radius:1.6mm;padding:2.3mm 3.4mm;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3mm;align-items:center}
+.top svg{width:10.5mm;height:10.5mm;display:block}
+.top h1{font:700 17pt/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:-.01em}
+.top p{color:var(--band2);font-size:7.2pt;line-height:1.22;margin-top:.9mm;max-width:112mm}
+.facts{display:grid;grid-template-columns:repeat(3,auto);gap:.9mm 1.1mm}
+.facts li{background:rgba(255,255,255,.13);border-radius:4mm;padding:.45mm 1.8mm;font-size:6.8pt;white-space:nowrap}
+.facts b{color:var(--tape);font-weight:700}
+
+/* sections */
+.sec{border:.3mm solid var(--line);border-radius:1.6mm;padding:1.8mm 2.3mm 2mm}
+.sh{display:flex;align-items:center;gap:1.6mm;margin-bottom:1.4mm}
+.badge{width:4.6mm;height:4.6mm;border-radius:50%;background:var(--tape);color:var(--tapeink);display:grid;place-items:center;font:700 8.4pt/1 "Barlow Condensed",sans-serif;flex:none;box-shadow:0 0 0 .5mm rgba(255,198,26,.35)}
+.sh h2{font:700 10pt/1 "Barlow Condensed","Arial Narrow",sans-serif;white-space:nowrap}
+.sh .meta{margin-left:auto;color:var(--ink2);text-align:right}
+.tag{display:inline-block;border-radius:.7mm;padding:.1mm .9mm;color:#fff;font-weight:700;font-size:6pt;line-height:1.25}
+.tag.m1{background:var(--m1)}.tag.m2{background:var(--m2)}.tag.m3{background:var(--m3)}.tag.sim{background:var(--sim)}.tag.exp{background:var(--exp)}
+
+/* A: loop */
+.loopwrap{display:grid;grid-template-columns:125mm minmax(0,1fr);gap:3mm;align-items:start}
+.loop{width:125mm;height:59mm;display:block}
+.loop text{font-family:"Barlow Semi Condensed","Arial Narrow",sans-serif}
+.loop .tg{font-size:2.1px;font-weight:700;fill:#fff;text-anchor:middle}
+.loop .bt{font-size:2.75px;font-weight:600;fill:var(--ink)}
+.loop .bm{font-family:"Ubuntu Mono",Menlo,monospace;font-size:2.5px;fill:var(--ink)}
+.loop .bd{font-size:2.3px;fill:var(--ink2)}
+.loop .pn{font-family:"Barlow Condensed",sans-serif;font-size:2.5px;font-weight:700;fill:var(--tapeink);text-anchor:middle}
+.loop .lab{font-size:2.2px;fill:var(--ink2);text-anchor:middle;paint-order:stroke;stroke:var(--floor);stroke-width:.7px;stroke-linejoin:round}
+.side h3{font:700 8pt/1 "Barlow Condensed",sans-serif;margin-bottom:.9mm}
+.side h3+ol{margin-bottom:1.7mm}
+.steps{counter-reset:s;display:grid;gap:.5mm}
+.steps li{counter-increment:s;position:relative;padding-left:4.2mm}
+.steps li::before{content:counter(s);position:absolute;left:0;top:-.1mm;width:3.2mm;height:3.2mm;border-radius:50%;background:var(--tape);color:var(--tapeink);font:700 6.5pt/3.2mm "Barlow Condensed",sans-serif;text-align:center}
+.rules{display:grid;gap:.5mm}
+.rules li{position:relative;padding-left:2.6mm}
+.rules li::before{content:"";position:absolute;left:.4mm;top:.95mm;width:1.2mm;height:1.2mm;background:var(--sim);border-radius:.2mm}
+
+/* B-D: module cards */
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.4mm}
+.card{--c:var(--sim);border:.3mm solid var(--c);border-radius:1.6mm;overflow:hidden;display:flex;flex-direction:column}
+.card.m1{--c:var(--m1)}.card.m2{--c:var(--m2)}.card.m3{--c:var(--m3)}
+.card>header{background:var(--c);color:#fff;display:flex;align-items:center;gap:1.6mm;padding:1.2mm 2.2mm}
+.card>header h2{font:700 10.5pt/1 "Barlow Condensed","Arial Narrow",sans-serif}
+.card>header .who{margin-left:auto;font-weight:600;font-size:6.8pt}
+.body{padding:1.5mm 2.2mm 1.9mm;display:flex;flex-direction:column;gap:1.15mm;flex:1}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) 24mm;gap:2mm;align-items:center}
+.intro .pth{color:var(--ink2)}
+.intro .ask{font-weight:600;font-size:7pt;line-height:1.18;margin-top:.5mm}
+.pic{width:24mm;height:12mm;display:block}
+.pic text{font-family:"Barlow Semi Condensed",sans-serif}
+.pic .pl{font-size:2.15px;fill:var(--ink2);text-anchor:middle}
+.pic .pw{font-size:2.3px;font-weight:700;fill:#fff;text-anchor:middle}
+.pic .pm{font-family:"Ubuntu Mono",Menlo,monospace;font-size:2.3px;font-weight:700;text-anchor:middle}
+.api{display:grid;gap:.45mm}
+.api li{padding-left:2.2mm;text-indent:-2.2mm}
+.api .f{font-weight:700;color:var(--c)}
+.eq{background:color-mix(in srgb,var(--c) 8%,#fff);border-radius:1mm;padding:1mm 1.6mm;display:grid;gap:.3mm}
+.eq .k{display:inline-block;min-width:10.5mm;font-weight:600;color:var(--c)}
+.op{font-family:"STIX Two Math","Cambria Math","Noto Sans Math","Segoe UI Symbol",serif;font-size:1.12em;line-height:0}
+.studies{display:grid;gap:.45mm;margin-top:auto}
+.studies li{padding-left:6mm;text-indent:-6mm}
+.studies .e{display:inline-block;width:5mm;text-indent:0;text-align:center;background:var(--c);color:#fff;border-radius:.7mm;font-weight:700;font-size:6.2pt;margin-right:1mm}
+.find{border-top:.25mm solid var(--line);padding-top:1mm;font-weight:500}
+.find b{color:var(--c)}
+
+/* E-F */
+.row2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:2.4mm}
+.sec.e .api .f{color:var(--sim)}
+.sec.e .api{margin-bottom:1.3mm}
+table{border-collapse:collapse;width:100%}
+th{font-weight:600;color:var(--ink2);text-align:left;font-size:6.2pt;padding:0 1.4mm .35mm 0;border-bottom:.25mm solid var(--line);white-space:nowrap}
+td{padding:.2mm 1.4mm .2mm 0;border-bottom:.2mm solid #ebe8e1;vertical-align:top}
+tr:last-child td{border-bottom:0}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nw{white-space:nowrap}
+.pk{display:inline-block;border-radius:.7mm;padding:0 .9mm;color:#fff;font-family:"Ubuntu Mono",Menlo,monospace;font-weight:700;font-size:6.6pt;line-height:1.12}
+.pk.m1{background:var(--m1)}.pk.m2{background:var(--m2)}.pk.m3{background:var(--m3)}.pk.sim{background:var(--sim)}.pk.exp{background:var(--exp)}.pk.top{background:#8a8f98}
+.lay{color:var(--ink2);text-align:center;white-space:nowrap}
+
+/* G: pipeline */
+.pipe{display:grid;grid-template-columns:.85fr 1.45fr 1.25fr 1.15fr 1.05fr 1.15fr;gap:3.4mm}
+.st{position:relative;background:#f5f7fc;border:.25mm solid #c9d5ec;border-radius:1.2mm;padding:1.1mm 1.5mm 1.3mm}
+.st:not(:last-child)::after{content:"";position:absolute;right:-2.8mm;top:50%;margin-top:-1.3mm;border-left:2.1mm solid var(--band);border-top:1.3mm solid transparent;border-bottom:1.3mm solid transparent}
+.st h3{font:700 8pt/1 "Barlow Condensed",sans-serif;color:var(--band);margin-bottom:.7mm}
+.checks{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2.4mm;margin-top:1.5mm}
+.checks p{background:var(--floor);border-radius:1mm;padding:.9mm 1.6mm}
+
+/* H: repository map and title block */
+.last{display:grid;grid-template-columns:minmax(0,1fr) 60mm;gap:2.4mm}
+.repo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55mm 1.8mm}
+.repo code{font-weight:700;color:var(--band)}
+.repo span{color:var(--ink2)}
+.tb{border:.4mm solid var(--ink);border-radius:1mm;display:grid;grid-template-columns:auto minmax(0,1fr);align-content:stretch}
+.tb dt{padding:.45mm 1.5mm;border-bottom:.25mm solid var(--ink);border-right:.25mm solid var(--ink);font-weight:700;background:var(--floor);white-space:nowrap;display:flex;align-items:center}
+.tb dd{margin:0;padding:.45mm 1.5mm;border-bottom:.25mm solid var(--ink);display:flex;align-items:center;gap:.6mm;flex-wrap:wrap}
+.tb dt:last-of-type,.tb dd:last-of-type{border-bottom:0}
+
+@media screen{:root[data-theme=dark]{--desk:#25272b}:root[data-theme=dark] .bar{color:#c3c7ce}}
+@media screen and (prefers-color-scheme:dark){:root:not([data-theme=light]){--desk:#25272b}:root:not([data-theme=light]) .bar{color:#c3c7ce}}
+@page{size:A4 portrait;margin:0}
+@media print{html,body{background:#fff}.bar{display:none}.sheet{margin:0;box-shadow:none;zoom:1!important}}
+</style>
+</head>
+<body>
+<p class="bar">A4 print sheet. Print <code>docs/architecture_a4.pdf</code>, or this page from a browser, at 100% scale with no added margins; the sheet keeps its own 7&nbsp;mm border.</p>
+<main class="sheet" id="sheet">
+
+<header class="top">
+  <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15.5" fill="#ffc61a"/><rect x="7.5" y="8.5" width="17" height="15" rx="3.5" fill="#1b4b97"/><rect x="10.5" y="11.5" width="11" height="5" rx="1.5" fill="#ffc61a"/><circle cx="11.5" cy="20.2" r="1.6" fill="#fff"/><circle cx="20.5" cy="20.2" r="1.6" fill="#fff"/></svg>
+  <div>
+    <h1>MAPF Warehouse: system architecture</h1>
+    <p>Robots carry pickup-and-delivery tasks through aisles. Hidden congestion blocks and delays them. A shared simulator joins M1 estimation, M2 assignment and M3 routing.</p>
+  </div>
+  <ul class="facts">
+    <li>package <b>mapf_warehouse</b></li>
+    <li><b>70</b> files, <b>11,800</b> lines</li>
+    <li><b>413</b> tests</li>
+    <li><b>9</b> studies, E1–E9</li>
+    <li>AAAI-27 paper, <b>12</b> pages</li>
+    <li>numpy, pandas, matplotlib</li>
+  </ul>
+</header>
+
+<section class="sec">
+  <div class="sh"><span class="badge">A</span><h2>The shared loop: one simulator tick</h2><span class="meta"><code>TaskAssignmentEnvironment.step(action)</code> in <code>assignment/environment.py</code></span></div>
+  <div class="loopwrap">
+    <svg class="loop" viewBox="0 0 125 59" role="img" aria-label="One tick of the shared simulator. Task arrivals enter the queue. M2 assigns the oldest task and sends goals to M3. Hidden congestion emits reports near robots. M1 filters the reports into risk for M2 and M3. M3 sends moves to execution, where the true state blocks and delays robots. New robot positions decide which segments report. A dashed oracle path gives the true state to the planner in evaluation runs only.">
+      <defs>
+        <marker id="ah" viewBox="0 0 6 6" refX="5.6" refY="3" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse"><path d="M0,.5 L6,3 L0,5.5 Z" fill="#14171b"/></marker>
+        <marker id="ag" viewBox="0 0 6 6" refX="5.6" refY="3" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse"><path d="M0,.5 L6,3 L0,5.5 Z" fill="#6b7079"/></marker>
+      </defs>
+      <rect width="125" height="59" rx="1.4" fill="#efede7"/>
+
+      <rect x="4" y="2" width="34" height="12" rx="1" fill="#fff" stroke="#3b4048" stroke-width=".3"/>
+      <rect x="5.2" y="3.3" width="6.6" height="3.3" rx=".8" fill="#3b4048"/><text class="tg" x="8.5" y="5.75">SIM</text>
+      <text class="bt" x="13.2" y="5.9">Task arrivals</text>
+      <text class="bm" x="5.5" y="9.6">PoissonTaskGenerator</text>
+      <text class="bd" x="5.5" y="12.75">pickup → delivery, rate λ</text>
+      <circle cx="35.6" cy="2" r="2" fill="#ffc61a" stroke="#fff" stroke-width=".35"/><text class="pn" x="35.6" y="2.85">8</text>
+
+      <rect x="45" y="2" width="34" height="12" rx="1" fill="#fff" stroke="#e0611c" stroke-width=".3"/>
+      <rect x="46.2" y="3.3" width="6.6" height="3.3" rx=".8" fill="#e0611c"/><text class="tg" x="49.5" y="5.75">M2</text>
+      <text class="bt" x="54.2" y="5.9">Assignment</text>
+      <text class="bm" x="46.5" y="9.6">select_action(context)</text>
+      <text class="bd" x="46.5" y="12.75">oldest task → robot, or Wait</text>
+      <rect x="70.6" y=".1" width="7.4" height="3.8" rx="1.9" fill="#ffc61a" stroke="#fff" stroke-width=".35"/><text class="pn" x="74.3" y="2.85">1–3</text>
+
+      <rect x="86" y="2" width="34" height="12" rx="1" fill="#fff" stroke="#1b4b97" stroke-width=".3"/>
+      <rect x="87.2" y="3.3" width="6.6" height="3.3" rx=".8" fill="#1b4b97"/><text class="tg" x="90.5" y="5.75">EXP</text>
+      <text class="bt" x="95.2" y="5.9">Tick record</text>
+      <text class="bm" x="87.5" y="9.6">run_episode()</text>
+      <text class="bd" x="87.5" y="12.75">reward, tasks, timings → G</text>
+
+      <rect x="4" y="21" width="34" height="12" rx="1" fill="#fff" stroke="#3b4048" stroke-width=".3"/>
+      <rect x="5.2" y="22.3" width="6.6" height="3.3" rx=".8" fill="#3b4048"/><text class="tg" x="8.5" y="24.75">SIM</text>
+      <text class="bt" x="13.2" y="24.9">Sensing Y<tspan font-size="1.9" dy=".45">t</tspan></text>
+      <text class="bm" x="5.5" y="28.6">SimulationEnvironment</text>
+      <text class="bd" x="5.5" y="31.75">nearest robot within 1 cell</text>
+      <circle cx="35.6" cy="21" r="2" fill="#ffc61a" stroke="#fff" stroke-width=".35"/><text class="pn" x="35.6" y="21.85">4</text>
+
+      <rect x="45" y="21" width="34" height="12" rx="1" fill="#fff" stroke="#9c36b5" stroke-width=".3"/>
+      <rect x="46.2" y="22.3" width="6.6" height="3.3" rx=".8" fill="#9c36b5"/><text class="tg" x="49.5" y="24.75">M1</text>
+      <text class="bt" x="54.2" y="24.9">HMM filter</text>
+      <text class="bm" x="46.5" y="28.6">RiskMap.update(), .risk()</text>
+      <text class="bd" x="46.5" y="31.75">ρ(v) = 1 − P(FREE)</text>
+      <circle cx="76.6" cy="21" r="2" fill="#ffc61a" stroke="#fff" stroke-width=".35"/><text class="pn" x="76.6" y="21.85">4</text>
+
+      <rect x="86" y="21" width="34" height="12" rx="1" fill="#fff" stroke="#257de0" stroke-width=".3"/>
+      <rect x="87.2" y="22.3" width="6.6" height="3.3" rx=".8" fill="#257de0"/><text class="tg" x="90.5" y="24.75">M3</text>
+      <text class="bt" x="95.2" y="24.9">Rolling planner</text>
+      <text class="bm" x="87.5" y="28.6">plan_whca_window()</text>
+      <text class="bd" x="87.5" y="31.75">WHCA* or ECBS, w = 8, h = 1</text>
+      <circle cx="117.6" cy="21" r="2" fill="#ffc61a" stroke="#fff" stroke-width=".35"/><text class="pn" x="117.6" y="21.85">5</text>
+
+      <rect x="4" y="40" width="34" height="12" rx="1" fill="#fff" stroke="#3b4048" stroke-width=".3"/>
+      <rect x="5.2" y="41.3" width="6.6" height="3.3" rx=".8" fill="#3b4048"/><text class="tg" x="8.5" y="43.75">SIM</text>
+      <text class="bt" x="13.2" y="43.9">Hidden state Z<tspan font-size="1.9" dy=".45">t</tspan></text>
+      <text class="bm" x="5.5" y="47.6">CongestionGenerator</text>
+      <rect x="5.5" y="48.95" width="2" height="2" rx=".3" fill="#00b894"/><text class="bd" x="8.2" y="50.75">free</text>
+      <rect x="13.4" y="48.95" width="2" height="2" rx=".3" fill="#f2a600"/><text class="bd" x="16.1" y="50.75">congested</text>
+      <rect x="26.4" y="48.95" width="2" height="2" rx=".3" fill="#ec4647"/><text class="bd" x="29.1" y="50.75">blocked</text>
+      <circle cx="35.6" cy="40" r="2" fill="#ffc61a" stroke="#fff" stroke-width=".35"/><text class="pn" x="35.6" y="40.85">4</text>
+
+      <rect x="86" y="40" width="34" height="12" rx="1" fill="#fff" stroke="#3b4048" stroke-width=".3"/>
+      <rect x="87.2" y="41.3" width="6.6" height="3.3" rx=".8" fill="#3b4048"/><text class="tg" x="90.5" y="43.75">SIM</text>
+      <text class="bt" x="95.2" y="43.9">Execution</text>
+      <text class="bm" x="87.5" y="47.6">_resolve_execution()</text>
+      <text class="bd" x="87.5" y="50.75">blocks, delays, conflicts</text>
+      <rect x="111.6" y="38.1" width="7.4" height="3.8" rx="1.9" fill="#ffc61a" stroke="#fff" stroke-width=".35"/><text class="pn" x="115.3" y="40.85">6–7</text>
+
+      <g fill="none" stroke="#14171b" stroke-width=".3" marker-end="url(#ah)">
+        <path d="M38 8H45"/>
+        <path d="M79 8H86"/>
+        <path d="M75 14V17.5H90V21"/>
+        <path d="M62 21V14"/>
+        <path d="M38 27H45"/>
+        <path d="M79 27H86"/>
+        <path d="M14 40V33"/>
+        <path d="M38 46H86"/>
+        <path d="M103 33V40" marker-start="url(#ah)"/>
+        <path d="M90 40V36.5H28V33"/>
+      </g>
+      <path d="M21 52V56.7H122.6V27H120" fill="none" stroke="#6b7079" stroke-width=".3" stroke-dasharray="1.1 .8" marker-end="url(#ag)"/>
+
+      <text class="lab" x="41.5" y="6.8">queue</text>
+      <text class="lab" x="82.5" y="6.8">r, info</text>
+      <text class="lab" x="82.5" y="16.7">goals</text>
+      <text class="lab" x="64.2" y="18.7" style="text-anchor:start">ρ</text>
+      <text class="lab" x="41.5" y="25.8">Y<tspan font-size="1.6" dy=".4">t</tspan></text>
+      <text class="lab" x="82.5" y="25.8">ρ</text>
+      <text class="lab" x="15.5" y="37.5" style="text-anchor:start">emission</text>
+      <text class="lab" x="59" y="35.6">robot positions decide which segments report</text>
+      <text class="lab" x="62" y="44.9">true state Z<tspan font-size="1.6" dy=".4">t</tspan></text>
+      <text class="lab" x="62" y="49.4">blocked: entry fails; congested: waits (q = 0.2)</text>
+      <text class="lab" x="104.6" y="37.5" style="text-anchor:start">moves, positions</text>
+      <text class="lab" x="71" y="55.6">oracle runs (evaluation only): the true state replaces ρ in the planner</text>
+    </svg>
+
+    <div class="side">
+      <h3>Tick order</h3>
+      <ol class="steps">
+        <li><b>Decide.</b> M2 gives the oldest task to an idle robot, or waits.</li>
+        <li><b>Assign.</b> The robot gets an A* route: pickup, then delivery.</li>
+        <li><b>Reward.</b> r = −U, the unfinished tasks before any move.</li>
+        <li><b>Sense.</b> Every hidden state steps once; the nearest robot within 1 cell reports (dropout 0.1); M1 filters. No report: predict only.</li>
+        <li><b>Plan.</b> M3 plans from real positions and goals with the new ρ.</li>
+        <li><b>Move.</b> Blocked entry fails; congested entry waits (q = 0.2).</li>
+        <li><b>Resolve.</b> Lowest robot ID wins a cell; swaps are rejected. Tasks progress only at the real cell.</li>
+        <li><b>Arrive.</b> Clock + 1; Poisson arrivals join the FIFO queue.</li>
+      </ol>
+      <h3>Information rules</h3>
+      <ul class="rules">
+        <li>Policies and M1 never see the hidden state.</li>
+        <li><code>hidden_state_at()</code> serves execution and evaluation only.</li>
+        <li>One master seed derives separate streams for tasks, hidden state, emission, dropout and movement; the policy has its own seed.</li>
+        <li>Risk conditions: <code>no_risk</code>, <code>hmm_risk</code>, oracle (planner or system).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="cards">
+  <section class="card m1">
+    <header><span class="badge">B</span><h2>M1 Estimation</h2><span class="who">Adithya Anand</span></header>
+    <div class="body">
+      <div class="intro">
+        <div>
+          <p class="pth"><code>probabilistic/</code>, <code>integration/</code></p>
+          <p class="ask">How likely is each aisle segment to be congested or blocked now?</p>
+        </div>
+        <svg class="pic" viewBox="0 0 24 12" role="img" aria-label="Three hidden states, free, congested and blocked; each emits a report: clear, busy or stuck, or the report is missing">
+          <defs><marker id="pa" viewBox="0 0 6 6" refX="5.6" refY="3" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,.5 L6,3 L0,5.5 Z" fill="#565d67"/></marker></defs>
+          <path d="M6.6 3.1H9.4M14.6 3.1H17.4" stroke="#565d67" stroke-width=".3" marker-start="url(#pa)" marker-end="url(#pa)"/>
+          <circle cx="4" cy="3.1" r="2.5" fill="#00b894"/><text class="pw" x="4" y="3.92">F</text>
+          <circle cx="12" cy="3.1" r="2.5" fill="#f2a600"/><text class="pw" x="12" y="3.92">C</text>
+          <circle cx="20" cy="3.1" r="2.5" fill="#ec4647"/><text class="pw" x="20" y="3.92">B</text>
+          <path d="M4 5.8V7.3M12 5.8V7.3M20 5.8V7.3" stroke="#565d67" stroke-width=".3" stroke-dasharray=".6 .45" marker-end="url(#pa)"/>
+          <text class="pm" x="4" y="9.2" fill="#00866b">CLEAR</text>
+          <text class="pm" x="12" y="9.2" fill="#a86f00">BUSY</text>
+          <text class="pm" x="20" y="9.2" fill="#c4282a">STUCK</text>
+          <text class="pl" x="12" y="11.4">or missing (None)</text>
+        </svg>
+      </div>
+      <ul class="api">
+        <li><code class="f">hmm.py</code> <code>HMMModel</code>: π, A, B; <code>canonicalize_states()</code></li>
+        <li><code class="f">filter.py</code> <code>HMMFilter</code>: <code>predict()</code>, <code>update(y)</code></li>
+        <li><code class="f">baum_welch.py</code> <code>fit_baum_welch()</code>: learns π, A, B</li>
+        <li><code class="f">baselines.py</code> static, stationary, last observation</li>
+        <li><code class="f">io.py</code> <code>load_hmm_model()</code>; <code class="f">robustness.py</code> noise tests</li>
+        <li><code class="f">integration/risk_map.py</code> <code>RiskMap</code>: filter per segment</li>
+        <li><code class="f">integration/controller.py</code> risk into the M3 planner</li>
+      </ul>
+      <div class="eq">
+        <p><span class="k">Filter</span><i>b′</i> = <i>b</i>A, then <i>b</i> <span class="op">∝</span> <i>b′</i> <span class="op">⊙</span> B[·, <i>y</i>]; missing <i>y</i>: <i>b</i> = <i>b′</i></p>
+        <p><span class="k">Risk</span><i>ρ</i>(<i>v</i>) = 1 − <i>b</i><sub>s(v)</sub>&#8201;(FREE)</p>
+      </div>
+      <ul class="studies">
+        <li><span class="e">E1</span>Four estimators under noise and missing reports</li>
+        <li><span class="e">E2</span>Baum–Welch parameter recovery, 55 fits</li>
+        <li><span class="e">E3</span>Report coverage on the two proposal maps</li>
+      </ul>
+      <p class="find"><b>Result.</b> Known-parameter filtering is robust and best calibrated. Baum–Welch learning fails under noise. Robots see under 1% of segment-ticks, so beliefs stay near the prior.</p>
+    </div>
+  </section>
+
+  <section class="card m2">
+    <header><span class="badge">C</span><h2>M2 Assignment</h2><span class="who">Soham Bagayatkar</span></header>
+    <div class="body">
+      <div class="intro">
+        <div>
+          <p class="pth"><code>assignment/</code></p>
+          <p class="ask">Which idle robot takes the oldest task, or should the fleet wait?</p>
+        </div>
+        <svg class="pic" viewBox="0 0 24 12" role="img" aria-label="The oldest task in the queue goes to one of the three nearest idle robots, or the policy waits">
+          <rect x=".4" y="4.4" width="2.5" height="3.1" rx=".4" fill="none" stroke="#e0611c" stroke-width=".3"/>
+          <rect x="3.4" y="4.4" width="2.5" height="3.1" rx=".4" fill="none" stroke="#e0611c" stroke-width=".3"/>
+          <rect x="6.4" y="4.4" width="2.5" height="3.1" rx=".4" fill="#e0611c"/>
+          <text class="pl" x="4.65" y="10.2">queue</text>
+          <path d="M9.2 6L14.9 1.6M9.2 6L14.9 4.5M9.2 6L14.9 7.4M9.2 6L14.9 10.4" stroke="#565d67" stroke-width=".25" fill="none"/>
+          <circle cx="16.1" cy="1.6" r="1.15" fill="#e0611c"/><text class="pl" x="20.6" y="2.35">d = 3</text>
+          <circle cx="16.1" cy="4.5" r="1.15" fill="#fff" stroke="#e0611c" stroke-width=".3"/><text class="pl" x="20.6" y="5.25">d = 5</text>
+          <circle cx="16.1" cy="7.4" r="1.15" fill="#fff" stroke="#e0611c" stroke-width=".3"/><text class="pl" x="20.6" y="8.15">d = 8</text>
+          <rect x="15" y="9.3" width="8.8" height="2.3" rx=".5" fill="#f3f1ec"/><text class="pl" x="19.4" y="11.05">Wait</text>
+        </svg>
+      </div>
+      <ul class="api">
+        <li><code class="f">environment.py</code> <code>TaskAssignmentEnvironment</code> owns the queue, robots, reward and the tick.</li>
+        <li><code>decision_context()</code>, then <code>step(action)</code></li>
+        <li><code class="f">state.py</code> actions and <code>CandidateFeatures</code> (<i>d</i>, <i>R</i>, idle)</li>
+        <li><code class="f">baselines.py</code> nearest greedy; risk-aware greedy, <i>d</i> + 5<i>R</i></li>
+        <li><code class="f">q_learning.py</code> <code>TabularQLearning</code> on binned features</li>
+        <li><code class="f">dqn.py</code>, <code class="f">double_dqn.py</code> 32-unit nets, Adam, replay</li>
+        <li>Every policy: <code>select_action(context, explore)</code></li>
+      </ul>
+      <div class="eq">
+        <p><span class="k">Reward</span><i>r</i><sub>t</sub> = −<i>U</i><sub>t</sub>, the unfinished tasks</p>
+        <p><span class="k">DQN</span><i>y</i> = <i>r</i> + <i>γ</i> max<sub>a′</sub> <i>Q</i><sub>target</sub>(<i>o′</i>, <i>a′</i>)</p>
+        <p><span class="k">Double</span><i>y</i> = <i>r</i> + <i>γ Q</i><sub>target</sub>(<i>o′</i>, argmax<sub>a′</sub> <i>Q</i>(<i>o′</i>, <i>a′</i>))</p>
+      </div>
+      <ul class="studies">
+        <li><span class="e">E4</span>Learning curves: 6 × 6 map, 1,000 episodes, 3 seeds</li>
+        <li><span class="e">E5</span>Learned against greedy: 330 held-out cases</li>
+      </ul>
+      <p class="find"><b>Result.</b> DQN and Double DQN did not beat greedy assignment under heavy load.</p>
+    </div>
+  </section>
+
+  <section class="card m3">
+    <header><span class="badge">D</span><h2>M3 Routing</h2><span class="who">Minseong Kim</span></header>
+    <div class="body">
+      <div class="intro">
+        <div>
+          <p class="pth"><code>algorithms/</code></p>
+          <p class="ask">Which collision-free moves reach all goals at low cost?</p>
+        </div>
+        <svg class="pic" viewBox="0 0 24 12" role="img" aria-label="A rolling window of eight moves is planned; only the first move is committed, then the planner runs again">
+          <text class="pl" x="12.6" y="2.3">window w = 8</text>
+          <g stroke="#257de0" stroke-width=".3">
+            <rect x="2.4" y="3.5" width="2.4" height="2.9" fill="#257de0"/><rect x="4.8" y="3.5" width="2.4" height="2.9" fill="#fff"/><rect x="7.2" y="3.5" width="2.4" height="2.9" fill="#fff"/><rect x="9.6" y="3.5" width="2.4" height="2.9" fill="#fff"/><rect x="12" y="3.5" width="2.4" height="2.9" fill="#fff"/><rect x="14.4" y="3.5" width="2.4" height="2.9" fill="#fff"/><rect x="16.8" y="3.5" width="2.4" height="2.9" fill="#fff"/><rect x="19.2" y="3.5" width="2.4" height="2.9" fill="#fff"/>
+          </g>
+          <circle cx="1.1" cy="4.95" r=".95" fill="#14171b"/>
+          <path d="M22.5 2.8V7M22.5 2.8L23.9 3.45L22.5 4.1" stroke="#14171b" stroke-width=".3" fill="none"/>
+          <text class="pl" x="3.6" y="9">h = 1</text>
+          <path d="M3.6 9.7C3.6 11.6 7.4 11.6 8.6 11.1" stroke="#565d67" stroke-width=".25" fill="none"/>
+          <text class="pl" x="15.6" y="11.6">then replan</text>
+        </svg>
+      </div>
+      <ul class="api">
+        <li><code class="f">astar.py</code>, <code class="f">distances.py</code> A* and the BFS heuristic</li>
+        <li><code class="f">risk_aware_astar.py</code> one robot, cell cost 1 + βρ</li>
+        <li><code class="f">prioritized_planning.py</code> CA* with time reservations</li>
+        <li><code class="f">whca_star.py</code> <code>plan_whca_window()</code>, rotating priorities</li>
+        <li><code class="f">ecbs.py</code> <code>ecbs_window()</code>: focal ω = 1.5, 25-node cap</li>
+        <li><code class="f">cbs.py</code>, <code class="f">conflicts.py</code> optimal CBS; vertex, swap checks</li>
+        <li><code class="f">pbs.py</code>, <code class="f">pure_whca_star.py</code> older baselines</li>
+      </ul>
+      <div class="eq">
+        <p><span class="k">Window</span><i>J</i><sub>w</sub> = Σ<sub>i</sub> [Σ<sub>τ≤w</sub> <i>c</i>(<i>x</i><sub>τ−1</sub>, <i>x</i><sub>τ</sub>) + <i>d</i><sub>G</sub>(<i>x</i><sub>w</sub>, <i>g</i><sub>i</sub>)]</p>
+        <p><span class="k">Step</span><i>c</i> = 1 + <i>βρ</i>(<i>v</i>) + <i>η</i><sub>W</sub>[wait]; <i>β</i> = 0.3, <i>η</i><sub>W</sub> = 1.3</p>
+      </div>
+      <ul class="studies">
+        <li><span class="e">E6</span>Planner scaling under live congestion, 280 runs</li>
+        <li><span class="e">E7</span>Sensitivity sweeps and the high-β failure</li>
+        <li><span class="e">E8</span>Suboptimality against CBS, 500 instances</li>
+      </ul>
+      <p class="find"><b>Result.</b> Planner choice changes runtime more than cost. β = 0.3 cuts path cost by 6–8%. If β(ρ<sub>max</sub> − ρ<sub>min</sub>) ≥ 1, a window can postpone a risky crossing forever.</p>
+    </div>
+  </section>
+</div>
+
+<div class="row2">
+  <section class="sec e">
+    <div class="sh"><span class="badge">E</span><h2>Shared simulator and core</h2><span class="meta"><code>simulation/</code>, <code>models/</code>, <code>benchmarks/</code></span></div>
+    <ul class="api">
+      <li><code class="f">models/</code> <code>Warehouse(rows, cols, obstacles)</code>, <code>Agent(agent_id, start, goal)</code></li>
+      <li><code class="f">environment.py</code> <code>SimulationEnvironment.step(robot_positions)</code> advances, senses, updates M1 and returns the risk snapshot; <code>hidden_state_at()</code> is for execution and evaluation only.</li>
+      <li><code class="f">congestion_generator.py</code> hidden chains and reports; <code class="f">task_generator.py</code> Poisson tasks</li>
+      <li><code class="f">random_seeds.py</code> SHA-256 streams; <code class="f">progress.py</code> stall monitor; <code class="f">deadlines.py</code> time limits</li>
+      <li><code class="f">benchmarks/</code> <code>load_map()</code>, <code>load_scenarios()</code> (MovingAI), <code>derive_aisle_segments()</code></li>
+    </ul>
+    <table>
+      <thead><tr><th>Map</th><th>Grid</th><th class="num">Free cells</th><th class="num">Segments</th><th>Use</th></tr></thead>
+      <tbody>
+        <tr><td>small 6 × 6</td><td>4 blocked cells</td><td class="num">32</td><td class="num">12</td><td>M2 training, smoke runs</td></tr>
+        <tr><td class="nw">Map 1 <code>warehouse-10-20-10-2-1</code></td><td>63 × 161</td><td class="num">5,699</td><td class="num">1,201</td><td>evaluation</td></tr>
+        <tr><td class="nw">Map 2 <code>warehouse-10-20-10-2-2</code></td><td>84 × 170</td><td class="num">9,776</td><td class="num">1,402</td><td>evaluation</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="sec">
+    <div class="sh"><span class="badge">F</span><h2>Package layers: who imports whom</h2><span class="meta"><code>src/mapf_warehouse/</code></span></div>
+    <table>
+      <thead><tr><th>Layer</th><th>Package</th><th class="num">Files</th><th class="num">Lines</th><th>Imports from (lower layers only, so no cycles)</th></tr></thead>
+      <tbody>
+        <tr><td class="lay">5</td><td><span class="pk exp">experiments</span></td><td class="num">24</td><td class="num">4,809</td><td>every lower package except integration</td></tr>
+        <tr><td class="lay">4</td><td><span class="pk m2">assignment</span></td><td class="num">7</td><td class="num">1,932</td><td>simulation, algorithms, models</td></tr>
+        <tr><td class="lay">3</td><td><span class="pk sim">simulation</span></td><td class="num">7</td><td class="num">493</td><td>integration, algorithms, probabilistic, models</td></tr>
+        <tr><td class="lay">2</td><td><span class="pk m1">integration</span></td><td class="num">3</td><td class="num">190</td><td>algorithms, probabilistic, models</td></tr>
+        <tr><td class="lay">1</td><td><span class="pk m3">algorithms</span></td><td class="num">11</td><td class="num">2,653</td><td>models</td></tr>
+        <tr><td class="lay">1</td><td><span class="pk sim">benchmarks</span></td><td class="num">4</td><td class="num">424</td><td>models</td></tr>
+        <tr><td class="lay">0</td><td><span class="pk m1">probabilistic</span></td><td class="num">8</td><td class="num">809</td><td>nothing</td></tr>
+        <tr><td class="lay">0</td><td><span class="pk sim">models</span></td><td class="num">3</td><td class="num">77</td><td>nothing</td></tr>
+        <tr><td class="lay">top</td><td><span class="pk top">*.py</span></td><td class="num">3</td><td class="num">413</td><td>animation, visualization: algorithms, models</td></tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<section class="sec">
+  <div class="sh"><span class="badge">G</span><h2>Experiments and evidence: from a config file to the paper</h2><span class="meta"><code>experiments/</code>, <code>configs/</code>, <code>results/</code>, <code>paper/</code></span></div>
+  <div class="pipe">
+    <div class="st"><h3>Configs</h3><p>17 JSON grids; <code>protocol.json</code> fixes every seed.</p></div>
+    <div class="st"><h3>Command line</h3><p><code>python -m</code><br><code>mapf_warehouse.experiments</code><br>Add <code>m1</code>, <code>m2</code>, <code>m3</code>, <code>e9</code> or a profile.</p></div>
+    <div class="st"><h3>Study runners</h3><p>E1–E3 <code>m1_study</code><br>E4–E5 <code>m2_train</code>, <code>m2_eval</code><br>E6–E8 <code>m3_study</code><br>E9 <code>run_batch()</code></p></div>
+    <div class="st"><h3>Frozen results</h3><p><code>results/paper/</code><br><code>manifest.json</code>: commit, hashes, seeds; <code>episodes.csv</code></p></div>
+    <div class="st"><h3>Reports</h3><p><code>*_report.py</code>: tables and PNG/PDF figures; <code>paired_summary()</code>: bootstrap and sign test.</p></div>
+    <div class="st"><h3>Paper</h3><p><code>figures.py</code> → <code>check_numbers.py</code> → <code>build.py</code> → <code>main.pdf</code>. Every number is checked.</p></div>
+  </div>
+  <div class="checks">
+    <p><b>Checks.</b> 413 pytest tests, Ruff and 8 smoke runs. Final runs refuse uncommitted source. <code>fresh_clone_check.sh</code> rebuilds every report and figure from a fresh clone and compares bytes.</p>
+    <p><b>E9, the whole loop.</b> No risk, HMM risk and oracle on 2 maps × 2 loads × 10 seeds. Under heavy load HMM risk cut blocked entries by 14–28% and delays by 7–11%; throughput did not rise detectably.</p>
+  </div>
+</section>
+
+<div class="last">
+  <section class="sec">
+    <div class="sh"><span class="badge">H</span><h2>Repository map</h2></div>
+    <ul class="repo">
+      <li><code>src/mapf_warehouse/</code> <span>package, B–F</span></li>
+      <li><code>tests/</code> <span>35 files, 413 tests</span></li>
+      <li><code>configs/experiments/</code> <span>study configs</span></li>
+      <li><code>data/movingai/</code> <span>2 maps, 50 scenarios</span></li>
+      <li><code>results/paper/</code> <span>final outputs, G</span></li>
+      <li><code>results/</code> <span>older runs, kept for tracing</span></li>
+      <li><code>paper/</code> <span>AAAI-27 source and checks</span></li>
+      <li><code>poster/</code> <span>12-slide poster deck</span></li>
+      <li><code>docs/</code> <span>contracts, methods, drop records</span></li>
+      <li><code>docs/explainer/</code>, <code>viva/</code> <span>guides</span></li>
+      <li><code>examples/</code> <span>96 demo and history scripts</span></li>
+      <li><code>pyproject.toml</code>, <code>uv.lock</code> <span>Python 3.11+</span></li>
+    </ul>
+  </section>
+  <dl class="tb">
+    <dt>Project</dt><dd>MAPF Warehouse, CS 5100, Fall 2026</dd>
+    <dt>Team</dt><dd>Anand M1, Bagayatkar M2, Kim M3</dd>
+    <dt>Key</dt><dd><span class="tag m1">M1</span><span class="tag m2">M2</span><span class="tag m3">M3</span><span class="tag sim">SIM</span><span class="tag exp">EXP</span> yellow: sections, steps</dd>
+    <dt>Source</dt><dd><code>submission-drops</code> at <code>796e198</code></dd>
+    <dt>Sheet</dt><dd>A4, 1 of 1, 5 Dec 2026</dd>
+  </dl>
+</div>
+
+</main>
+<script>
+{
+  const sheet = document.getElementById('sheet');
+  const fit = () => {
+    const room = document.documentElement.clientWidth - 24;
+    const z = Math.min(1, room / 794);
+    sheet.style.zoom = z < 1 ? String(z) : '';
+  };
+  addEventListener('resize', fit);
+  addEventListener('beforeprint', () => { sheet.style.zoom = ''; });
+  addEventListener('afterprint', fit);
+  fit();
+}
+</script>
+</body>
+</html>
