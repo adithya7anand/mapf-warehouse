@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baum–Welch step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="assets/explainer.css">
+<style>
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,40px);align-items:start}
+.pair svg{max-width:460px;margin:0 auto}
+@media(max-width:760px){.pair{grid-template-columns:minmax(0,1fr)}}
+#estep{min-height:0;height:330px}
+#curve{min-height:0;height:300px}
+#e1chart,#pool{min-height:0;height:280px}
+.noise{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 6px}
+.noise .lab{font-size:15px;color:var(--ink2);margin-right:4px}
+.noise .btn{min-width:58px;justify-content:center}
+.status{font-size:16px;min-height:3.2em;margin:8px 0 10px;max-width:none}
+.mats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin-top:14px}
+.mats h3{margin:0 0 4px;font-size:19px}
+.mats th{white-space:nowrap}
+@media(max-width:600px){.mats{grid-template-columns:minmax(0,1fr)}}
+.runs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.runs h3{margin:0 0 6px;font-size:20px}
+@media(max-width:760px){.runs{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body data-step="6">
+<header class="top">
+  <a class="home" href="index.html" aria-label="Overview of all steps"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="22" height="20" rx="5" style="fill:var(--rack)"/><rect x="9" y="10" width="14" height="7" rx="2" style="fill:var(--tape)"/><circle cx="11" cy="21.5" r="1.8" style="fill:#fff"/><circle cx="21" cy="21.5" r="1.8" style="fill:#fff"/></svg><span>Warehouse robots, step by step</span></a>
+  <nav class="strip" aria-label="All steps"></nav>
+</header>
+<main>
+<section class="hero band"><div class="wrap">
+  <div class="station" aria-hidden="true">6</div>
+  <div>
+    <h1>M1 learns its model from the reports alone</h1>
+    <p class="lede">The filter of step 4 needs the start mix π, the transition matrix A and the emission matrix B. Nobody gives M1 these numbers. Baum–Welch starts from a random guess and improves it in rounds. It uses only the reports, never the hidden states. Clean reports give a good model. Noisy reports can give a wrong model that looks finished.</p>
+    <ul class="facts">
+      <li><b>Method</b>Baum–Welch (expectation–maximization)</li>
+      <li><b>Starts</b>5 random starts per fit</li>
+      <li><b>Code</b>probabilistic/baum_welch.py</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="pic" aria-label="One fit of Baum–Welch and the rules that keep one model">
+<figure>
+  <div class="pair">
+    <svg class="draw" viewBox="0 0 420 580" role="img" aria-label="One fit: report logs and a random guess go into a loop of E-step, M-step and check. The loop repeats until the score stops changing. The result is one fitted model.">
+      <defs><marker id="bwArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--ink)"/></marker></defs>
+      <g>
+        <rect x="26" y="18" width="12" height="12" rx="2" style="fill:var(--free)"/><rect x="41" y="18" width="12" height="12" rx="2" style="fill:var(--free)"/><rect x="56" y="18" width="12" height="12" rx="2" style="fill:var(--free)"/><rect x="71" y="18" width="12" height="12" rx="2" style="fill:var(--cong)"/><rect x="86" y="18" width="12" height="12" rx="2" style="fill:var(--cong)"/><rect x="101.5" y="18.5" width="11" height="11" rx="2" style="fill:none;stroke:var(--ink2);stroke-dasharray:2 2"/><rect x="116" y="18" width="12" height="12" rx="2" style="fill:var(--free)"/><rect x="131" y="18" width="12" height="12" rx="2" style="fill:var(--free)"/><rect x="146" y="18" width="12" height="12" rx="2" style="fill:var(--free)"/>
+        <rect x="26" y="40" width="12" height="12" rx="2" style="fill:var(--free)"/><rect x="41" y="40" width="12" height="12" rx="2" style="fill:var(--cong)"/><rect x="56" y="40" width="12" height="12" rx="2" style="fill:var(--cong)"/><rect x="71" y="40" width="12" height="12" rx="2" style="fill:var(--cong)"/><rect x="86.5" y="40.5" width="11" height="11" rx="2" style="fill:none;stroke:var(--ink2);stroke-dasharray:2 2"/><rect x="101" y="40" width="12" height="12" rx="2" style="fill:var(--block)"/><rect x="116" y="40" width="12" height="12" rx="2" style="fill:var(--block)"/><rect x="131" y="40" width="12" height="12" rx="2" style="fill:var(--free)"/><rect x="146" y="40" width="12" height="12" rx="2" style="fill:var(--free)"/>
+        <rect x="26" y="62" width="12" height="12" rx="2" style="fill:var(--free)"/><rect x="41" y="62" width="12" height="12" rx="2" style="fill:var(--free)"/><rect x="56.5" y="62.5" width="11" height="11" rx="2" style="fill:none;stroke:var(--ink2);stroke-dasharray:2 2"/><rect x="71" y="62" width="12" height="12" rx="2" style="fill:var(--free)"/><rect x="86" y="62" width="12" height="12" rx="2" style="fill:var(--free)"/><rect x="101" y="62" width="12" height="12" rx="2" style="fill:var(--free)"/><rect x="116" y="62" width="12" height="12" rx="2" style="fill:var(--cong)"/><rect x="131" y="62" width="12" height="12" rx="2" style="fill:var(--free)"/><rect x="146" y="62" width="12" height="12" rx="2" style="fill:var(--free)"/>
+        <text x="92" y="102" text-anchor="middle" style="font-size:17px;font-weight:600">Report logs</text>
+        <text x="92" y="121" text-anchor="middle" style="font-size:14px;fill:var(--ink2)">no hidden states</text>
+      </g>
+      <g>
+        <rect x="262" y="18" width="56" height="56" rx="10" style="fill:var(--panel);stroke:var(--ink);stroke-width:2.5"/>
+        <circle cx="276" cy="32" r="4.5" style="fill:var(--ink)"/><circle cx="304" cy="32" r="4.5" style="fill:var(--ink)"/><circle cx="290" cy="46" r="4.5" style="fill:var(--ink)"/><circle cx="276" cy="60" r="4.5" style="fill:var(--ink)"/><circle cx="304" cy="60" r="4.5" style="fill:var(--ink)"/>
+        <text x="290" y="102" text-anchor="middle" style="font-size:17px;font-weight:600">Random start</text>
+        <text x="290" y="121" text-anchor="middle" style="font-size:14px;fill:var(--ink2)">a guess of π, A and B</text>
+      </g>
+      <path d="M112,128L166,148" marker-end="url(#bwArrow)" style="fill:none;stroke:var(--ink);stroke-width:2"/>
+      <path d="M272,128L218,148" marker-end="url(#bwArrow)" style="fill:none;stroke:var(--ink);stroke-width:2"/>
+
+      <rect x="30" y="152" width="320" height="92" rx="12" style="fill:var(--panel);stroke:var(--m1);stroke-width:2.5"/>
+      <circle cx="56" cy="178" r="13" style="fill:var(--tape)"/><text x="56" y="183.5" text-anchor="middle" style="font-size:15px;font-weight:600;fill:var(--tape-ink)">1</text>
+      <text x="78" y="185" style="font-size:20px;font-weight:600">E-step</text>
+      <text x="46" y="212" style="font-size:15px">Chance of each state</text>
+      <text x="46" y="232" style="font-size:15px">at every tick: γ and ξ</text>
+      <g>
+        <rect x="262" y="166" width="10" height="57.6" style="fill:var(--free)"/><rect x="262" y="223.6" width="10" height="5.1" style="fill:var(--cong)"/><rect x="262" y="228.7" width="10" height="1.3" style="fill:var(--block)"/>
+        <rect x="275" y="166" width="10" height="35.2" style="fill:var(--free)"/><rect x="275" y="201.2" width="10" height="25.6" style="fill:var(--cong)"/><rect x="275" y="226.8" width="10" height="3.2" style="fill:var(--block)"/>
+        <rect x="288" y="166" width="10" height="9.6" style="fill:var(--free)"/><rect x="288" y="175.6" width="10" height="51.2" style="fill:var(--cong)"/><rect x="288" y="226.8" width="10" height="3.2" style="fill:var(--block)"/>
+        <rect x="301" y="166" width="10" height="6.4" style="fill:var(--free)"/><rect x="301" y="172.4" width="10" height="28.8" style="fill:var(--cong)"/><rect x="301" y="201.2" width="10" height="28.8" style="fill:var(--block)"/>
+        <rect x="314" y="166" width="10" height="1.9" style="fill:var(--free)"/><rect x="314" y="167.9" width="10" height="10.9" style="fill:var(--cong)"/><rect x="314" y="178.8" width="10" height="51.2" style="fill:var(--block)"/>
+        <rect x="327" y="166" width="10" height="38.4" style="fill:var(--free)"/><rect x="327" y="204.4" width="10" height="19.2" style="fill:var(--cong)"/><rect x="327" y="223.6" width="10" height="6.4" style="fill:var(--block)"/>
+      </g>
+      <path d="M190,244V270" marker-end="url(#bwArrow)" style="fill:none;stroke:var(--ink);stroke-width:2"/>
+
+      <rect x="30" y="274" width="320" height="92" rx="12" style="fill:var(--panel);stroke:var(--m1);stroke-width:2.5"/>
+      <circle cx="56" cy="300" r="13" style="fill:var(--tape)"/><text x="56" y="305.5" text-anchor="middle" style="font-size:15px;font-weight:600;fill:var(--tape-ink)">2</text>
+      <text x="78" y="307" style="font-size:20px;font-weight:600">M-step</text>
+      <text x="46" y="334" style="font-size:15px">Add up the chances,</text>
+      <text x="46" y="354" style="font-size:15px">divide each row by its total</text>
+      <g>
+        <rect x="270" y="288" width="18" height="18" rx="2" style="fill:color-mix(in srgb,var(--m1) 75%,var(--panel))"/><rect x="292" y="288" width="18" height="18" rx="2" style="fill:color-mix(in srgb,var(--m1) 22%,var(--panel))"/><rect x="314" y="288" width="18" height="18" rx="2" style="fill:color-mix(in srgb,var(--m1) 8%,var(--panel))"/>
+        <rect x="270" y="310" width="18" height="18" rx="2" style="fill:color-mix(in srgb,var(--m1) 25%,var(--panel))"/><rect x="292" y="310" width="18" height="18" rx="2" style="fill:color-mix(in srgb,var(--m1) 62%,var(--panel))"/><rect x="314" y="310" width="18" height="18" rx="2" style="fill:color-mix(in srgb,var(--m1) 18%,var(--panel))"/>
+        <rect x="270" y="332" width="18" height="18" rx="2" style="fill:color-mix(in srgb,var(--m1) 12%,var(--panel))"/><rect x="292" y="332" width="18" height="18" rx="2" style="fill:color-mix(in srgb,var(--m1) 28%,var(--panel))"/><rect x="314" y="332" width="18" height="18" rx="2" style="fill:color-mix(in srgb,var(--m1) 62%,var(--panel))"/>
+      </g>
+      <path d="M190,366V392" marker-end="url(#bwArrow)" style="fill:none;stroke:var(--ink);stroke-width:2"/>
+
+      <rect x="30" y="396" width="320" height="112" rx="12" style="fill:var(--panel);stroke:var(--m1);stroke-width:2.5"/>
+      <circle cx="56" cy="422" r="13" style="fill:var(--tape)"/><text x="56" y="427.5" text-anchor="middle" style="font-size:15px;font-weight:600;fill:var(--tape-ink)">3</text>
+      <text x="78" y="429" style="font-size:20px;font-weight:600">Check</text>
+      <text x="46" y="456" style="font-size:15px">Did the score change by</text>
+      <text x="46" y="476" style="font-size:15px">10⁻⁶ per tick or less?</text>
+      <text x="46" y="498" style="font-size:13px;fill:var(--ink2)">Also stop at 300 rounds or 120 s.</text>
+      <path d="M266,486C278,440 298,428 336,424" style="fill:none;stroke:var(--s1);stroke-width:3;stroke-linecap:round"/>
+      <path d="M298,424H340" style="fill:none;stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:4 3"/>
+
+      <path d="M350,452H384V198H356" marker-end="url(#bwArrow)" style="fill:none;stroke:var(--ink);stroke-width:2"/>
+      <text transform="translate(402,325) rotate(-90)" text-anchor="middle" style="font-size:15px">no: next round</text>
+      <path d="M190,508V534" marker-end="url(#bwArrow)" style="fill:none;stroke:var(--ink);stroke-width:2"/>
+      <text x="200" y="526" style="font-size:14px">yes</text>
+      <rect x="100" y="540" width="180" height="34" rx="17" style="fill:var(--tape)"/>
+      <text x="190" y="562" text-anchor="middle" style="font-size:16px;font-weight:600;fill:var(--tape-ink)">One fitted model</text>
+    </svg>
+
+    <svg class="draw" viewBox="0 0 420 580" role="img" aria-label="From five fits to one model: name the states from B, drop a fit that cannot name them, score the rest on separate reports, keep the highest score. The true model is used only afterward to measure error.">
+      <text x="210" y="24" text-anchor="middle" style="font-size:18px;font-weight:600">Five fits, one kept model</text>
+      <circle cx="24" cy="51" r="11" style="fill:var(--tape)"/><text x="24" y="56" text-anchor="middle" style="font-size:14px;font-weight:600;fill:var(--tape-ink)">1</text>
+      <text x="42" y="56" style="font-size:15px">Five fits, from five random starts</text>
+      <g>
+        <rect x="24" y="68" width="60" height="52" rx="8" style="fill:var(--panel);stroke:var(--line);stroke-width:2"/>
+        <rect x="102" y="68" width="60" height="52" rx="8" style="fill:var(--panel);stroke:var(--line);stroke-width:2"/>
+        <rect x="180" y="68" width="60" height="52" rx="8" style="fill:var(--panel);stroke:var(--line);stroke-width:2"/>
+        <rect x="258" y="68" width="60" height="52" rx="8" style="fill:var(--panel);stroke:var(--line);stroke-width:2"/>
+        <rect x="336" y="68" width="60" height="52" rx="8" style="fill:var(--panel);stroke:var(--line);stroke-width:2"/>
+        <path d="M33,82h12M48,82h12M63,82h12M33,94h12M48,94h12M63,94h12M33,106h12M48,106h12M63,106h12M111,82h12M126,82h12M141,82h12M111,94h12M126,94h12M141,94h12M111,106h12M126,106h12M141,106h12M189,82h12M204,82h12M219,82h12M189,94h12M204,94h12M219,94h12M189,106h12M204,106h12M219,106h12M267,82h12M282,82h12M297,82h12M267,94h12M282,94h12M297,94h12M267,106h12M282,106h12M297,106h12M345,82h12M360,82h12M375,82h12M345,94h12M360,94h12M375,94h12M345,106h12M360,106h12M375,106h12" style="fill:none;stroke:color-mix(in srgb,var(--m1) 45%,var(--panel));stroke-width:9"/>
+        <text x="54" y="138" text-anchor="middle" style="font-size:13px;fill:var(--ink2)">start 1</text>
+        <text x="132" y="138" text-anchor="middle" style="font-size:13px;fill:var(--ink2)">start 2</text>
+        <text x="210" y="138" text-anchor="middle" style="font-size:13px;fill:var(--ink2)">start 3</text>
+        <text x="288" y="138" text-anchor="middle" style="font-size:13px;fill:var(--ink2)">start 4</text>
+        <text x="366" y="138" text-anchor="middle" style="font-size:13px;fill:var(--ink2)">start 5</text>
+      </g>
+
+      <circle cx="24" cy="165" r="11" style="fill:var(--tape)"/><text x="24" y="170" text-anchor="middle" style="font-size:14px;font-weight:600;fill:var(--tape-ink)">2</text>
+      <text x="42" y="170" style="font-size:15px">Name the states from B</text>
+      <g>
+        <rect x="32" y="184" width="44" height="12" rx="2" style="fill:var(--free)"/><rect x="32" y="200" width="44" height="12" rx="2" style="fill:var(--cong)"/><rect x="32" y="216" width="44" height="12" rx="2" style="fill:var(--block)"/>
+        <rect x="110" y="184" width="44" height="12" rx="2" style="fill:var(--free)"/><rect x="110" y="200" width="44" height="12" rx="2" style="fill:var(--cong)"/><rect x="110" y="216" width="44" height="12" rx="2" style="fill:var(--block)"/>
+        <rect x="188" y="184" width="44" height="12" rx="2" style="fill:var(--free)"/><rect x="188" y="200" width="44" height="12" rx="2" style="fill:var(--cong)"/><rect x="188" y="216" width="44" height="12" rx="2" style="fill:var(--block)"/>
+        <rect x="266" y="184" width="44" height="12" rx="2" style="fill:var(--grid)"/><rect x="266" y="200" width="44" height="12" rx="2" style="fill:var(--grid)"/><rect x="266" y="216" width="44" height="12" rx="2" style="fill:var(--grid)"/>
+        <path d="M272,184L304,228M304,184L272,228" style="fill:none;stroke:var(--block);stroke-width:4;stroke-linecap:round"/>
+        <rect x="344" y="184" width="44" height="12" rx="2" style="fill:var(--free)"/><rect x="344" y="200" width="44" height="12" rx="2" style="fill:var(--cong)"/><rect x="344" y="216" width="44" height="12" rx="2" style="fill:var(--block)"/>
+        <text x="288" y="248" text-anchor="middle" style="font-size:13px;fill:var(--ink2)">no names</text>
+      </g>
+
+      <circle cx="24" cy="279" r="11" style="fill:var(--tape)"/><text x="24" y="284" text-anchor="middle" style="font-size:14px;font-weight:600;fill:var(--tape-ink)">3</text>
+      <text x="42" y="284" style="font-size:15px">Score on separate logs, reports only</text>
+      <g>
+        <rect x="42" y="322" width="24" height="34" rx="3" style="fill:var(--s1)"/>
+        <rect x="120" y="300" width="24" height="56" rx="3" style="fill:var(--s1)"/>
+        <rect x="198" y="330" width="24" height="26" rx="3" style="fill:var(--s1)"/>
+        <text x="288" y="350" text-anchor="middle" style="font-size:15px;fill:var(--ink2)">out</text>
+        <rect x="354" y="312" width="24" height="44" rx="3" style="fill:var(--s1)"/>
+        <path d="M24,357H396" style="fill:none;stroke:var(--axis);stroke-width:1.5"/>
+      </g>
+
+      <circle cx="24" cy="391" r="11" style="fill:var(--tape)"/><text x="24" y="396" text-anchor="middle" style="font-size:14px;font-weight:600;fill:var(--tape-ink)">4</text>
+      <text x="42" y="396" style="font-size:15px">Keep the highest score</text>
+      <rect x="170" y="408" width="80" height="62" rx="10" style="fill:var(--panel);stroke:var(--tape);stroke-width:5"/>
+      <path d="M186,424h12M204,424h12M222,424h12M186,439h12M204,439h12M222,439h12M186,454h12M204,454h12M222,454h12" style="fill:none;stroke:color-mix(in srgb,var(--m1) 55%,var(--panel));stroke-width:11"/>
+      <text x="210" y="490" text-anchor="middle" style="font-size:15px;font-weight:600">start 2 is kept</text>
+
+      <rect x="30" y="506" width="360" height="62" rx="10" style="fill:none;stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:6 4"/>
+      <text x="210" y="531" text-anchor="middle" style="font-size:15px">True model: hidden during the fit.</text>
+      <text x="210" y="553" text-anchor="middle" style="font-size:15px">Used only afterward, to measure error.</text>
+    </svg>
+  </div>
+  <figcaption>The loop diagram shows one fit. One round is an E-step and an M-step. The rounds stop when the score changes by 10⁻⁶ per tick or less, after 300 rounds, or after 120 seconds. “Five fits, one kept model” shows the rules that keep one model out of five fits. Both are diagrams of the rules, not data. The section “Try it” below runs the real recipe in your browser.</figcaption>
+</figure>
+</section>
+
+<section class="sec"><div class="wrap two">
+  <div>
+    <h2>E-step: the chance of each state at each tick</h2>
+    <p>The E-step uses the current guess of π, A and B. It runs the forward–backward method on each report log.</p>
+    <ul>
+      <li>The <b>forward</b> pass is the filter of step 4. It uses the reports up to each tick.</li>
+      <li>The <b>backward</b> pass adds the later reports. The log is already complete, so the learner can look ahead.</li>
+    </ul>
+    <p>Together they give γ, the smoothed chance of each state at each tick. They also give ξ, the chance of each pair of states at two ticks in a row. ξ counts the moves from one state to the next.</p>
+    <p>In the example, no report arrives at tick 7. The filter gives Blocked 20%. The smoother also sees the “stuck” reports at ticks 8 and 9, so it gives Blocked 54%. At the last tick the two rows are equal, because no later reports exist.</p>
+  </div>
+  <figure>
+    <div class="fig" id="estep"></div>
+    <ul class="key"><li><span class="sw free"></span>Free</li><li><span class="sw cong"></span>Congested</li><li><span class="sw block"></span>Blocked</li><li>Reports: C clear, B busy, S stuck, ? missing</li></ul>
+    <figcaption>One made-up log of 12 ticks. The beliefs are computed on this page with the true model. Grey columns: ticks with no report.</figcaption>
+  </figure>
+</div></section>
+
+<section class="sec alt"><div class="wrap two">
+  <div>
+    <h2>M-step: add up the chances, then divide</h2>
+    <p>The M-step makes the next guess from the E-step chances. It adds them up over all logs and all ticks:</p>
+    <div class="eq">A(i → j) ∝ ε + sum of ξ(i, j) over all ticks
+B(i, y)  ∝ ε + sum of γ(i) at the ticks with report y
+π(i)     ∝ ε + sum of γ(i) at tick 1 of each log</div>
+    <p>Then it divides each row by its total, so that each row adds up to 1. The small number ε = 10⁻⁶ keeps every entry above zero.</p>
+    <p>A missing report adds nothing to B. Its tick still links the tick before and the tick after, so it stays in the counts for A.</p>
+    <p>All logs share one A, one B and one π. This is called pooling: every segment helps to learn the same three tables.</p>
+  </div>
+  <figure class="panel">
+    <p class="cap" style="margin-top:0">The Free row of A, from the run in the next section</p>
+    <div class="scroll"><table aria-label="Free row of A: expected moves and the new row">
+      <thead><tr><th>From Free to</th><th class="r">Free</th><th class="r">Congested</th><th class="r">Blocked</th><th class="r">Total</th></tr></thead>
+      <tbody>
+        <tr><td>Expected moves (sum of ξ)</td><td class="r" id="mc0">–</td><td class="r" id="mc1">–</td><td class="r" id="mc2">–</td><td class="r" id="mct">–</td></tr>
+        <tr class="hi"><td>New row (divide by total)</td><td class="r" id="mr0">–</td><td class="r" id="mr1">–</td><td class="r" id="mr2">–</td><td class="r">1</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">Computed in your browser for the kept model of the run below. The true row is 0.80, 0.17, 0.03.</p>
+  </figure>
+</div></section>
+
+<section class="sec" id="try"><div class="wrap">
+  <h2>Try it: learn the model in your browser</h2>
+  <p>This page runs the recipe of study E1 on simulated logs. Your browser makes 24 report logs of 200 ticks, with 10% of the reports missing. It hides the true states. Then it fits the model from 5 random starts and keeps the start with the best validation score.</p>
+  <p>Choose the report noise λ. Noise mixes each row of B with an even mix: (1 − λ) × B + λ / 3. At noise 0 the reports follow the true B. At noise 1 every report is random and says nothing about the state.</p>
+  <div class="noise" role="group" aria-label="Report noise">
+    <span class="lab">Report noise</span>
+    <button class="btn" type="button" data-noise="0" aria-pressed="true">0</button>
+    <button class="btn" type="button" data-noise="0.25" aria-pressed="false">0.25</button>
+    <button class="btn" type="button" data-noise="0.5" aria-pressed="false">0.5</button>
+    <button class="btn" type="button" data-noise="0.75" aria-pressed="false">0.75</button>
+    <button class="btn" type="button" data-noise="1" aria-pressed="false">1</button>
+    <button class="btn" type="button" id="again">New random starts</button>
+  </div>
+  <p class="status" id="status" aria-live="polite">Starting…</p>
+  <div class="two wide">
+    <figure>
+      <div class="fig" id="curve"></div>
+      <figcaption>Score per tick (log-likelihood of the training reports) of each start, round by round. The first rounds start below the bottom edge. Grey: the other starts. Blue: the kept start. Illustration computed in your browser, not study output.</figcaption>
+    </figure>
+    <div>
+      <div class="scroll"><table aria-label="The five random starts of this run">
+        <thead><tr><th>Start</th><th class="r">Rounds</th><th>Converged</th><th>Named</th><th class="r">Validation score</th><th class="r">Error in A</th></tr></thead>
+        <tbody id="startRows"><tr><td colspan="6">Fitting…</td></tr></tbody>
+      </table></div>
+      <p class="cap">Validation score: the log-likelihood of 8 separate logs of 200 ticks. M1 sees only this score. The error in A compares the fit with the true A, so M1 cannot see it.</p>
+    </div>
+  </div>
+  <div class="mats" id="mats"></div>
+  <p class="cap" id="errs"></p>
+</div></section>
+
+<section class="sec alt"><div class="wrap">
+  <h2>How M1 keeps one model out of five</h2>
+  <div class="two">
+    <ol class="steps">
+      <li>Run all 5 starts. A start that does not converge within 300 rounds stays in the race.</li>
+      <li>Name the states from B. The state with the highest chance of “clear” is Free. The state with the highest chance of “stuck” is Blocked. The last state is Congested. If one state wins both, the fit has no names and drops out.</li>
+      <li>Score each named fit on separate validation logs. The score uses only reports.</li>
+      <li>Keep the highest score. If no fit has names, M1 reports the model as unavailable.</li>
+      <li>Only after this, compare the kept model with the true model to measure its error.</li>
+    </ol>
+    <div>
+      <p>The state numbers of a fit are arbitrary. State 1 of a fit can be the Blocked state. So M1 names the states from what they report. A valid name order does not prove that the model is right.</p>
+      <p>In study E1, at noise 0, all five starts landed close to the truth. At noise 0.5, the highest score picked start 31002, with error 0.260 in A. Start 31004 had error 0.138, but its score was lower. The score cannot see the truth.</p>
+    </div>
+  </div>
+  <div class="runs">
+    <div class="panel">
+      <h3>Noise 0</h3>
+      <div class="scroll"><table aria-label="Study E1 fits at noise 0">
+        <thead><tr><th>Start seed</th><th class="r">Rounds</th><th>Converged</th><th class="r">Validation score</th><th class="r">Error in A</th></tr></thead>
+        <tbody>
+          <tr><td>31000</td><td class="r">300</td><td>no</td><td class="r">−1407.53</td><td class="r">0.031</td></tr>
+          <tr><td>31001</td><td class="r">172</td><td>yes</td><td class="r">−1407.38</td><td class="r">0.021</td></tr>
+          <tr><td>31002</td><td class="r">300</td><td>no</td><td class="r">−1407.73</td><td class="r">0.047</td></tr>
+          <tr><td>31003</td><td class="r">266</td><td>yes</td><td class="r">−1407.43</td><td class="r">0.017</td></tr>
+          <tr class="hi"><td>31004 (kept)</td><td class="r">144</td><td>yes</td><td class="r">−1407.32</td><td class="r">0.019</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="panel">
+      <h3>Noise 0.5</h3>
+      <div class="scroll"><table aria-label="Study E1 fits at noise 0.5">
+        <thead><tr><th>Start seed</th><th class="r">Rounds</th><th>Converged</th><th class="r">Validation score</th><th class="r">Error in A</th></tr></thead>
+        <tbody>
+          <tr><td>31000</td><td class="r">286</td><td>yes</td><td class="r">−1556.58</td><td class="r">0.237</td></tr>
+          <tr><td>31001</td><td class="r">300</td><td>no</td><td class="r">−1557.20</td><td class="r">0.122</td></tr>
+          <tr class="hi"><td>31002 (kept)</td><td class="r">106</td><td>yes</td><td class="r">−1556.13</td><td class="r">0.260</td></tr>
+          <tr><td>31003</td><td class="r">153</td><td>yes</td><td class="r">−1558.33</td><td class="r">0.423</td></tr>
+          <tr><td>31004</td><td class="r">118</td><td>yes</td><td class="r">−1556.77</td><td class="r">0.138</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+  <p class="cap">Study E1 fits from <code>results/paper/m1/drop04-heldout/fits.csv</code>: 24 logs of 200 ticks, 10% missing. All ten fits could name their states. Error in A is the root mean squared error against the true A.</p>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <h2>Converged does not mean correct</h2>
+  <ul class="figs">
+    <li><span class="n">36 of 55</span><span class="l">fits converged within 300 rounds (11 groups × 5 starts)</span></li>
+    <li><span class="n">54 of 55</span><span class="l">fits could name their states</span></li>
+    <li><span class="n">106</span><span class="l">rounds for the kept noise-0.5 fit to converge</span></li>
+    <li><span class="n">0.197</span><span class="l">its mean error even after the best renaming of its states</span></li>
+  </ul>
+  <div class="two">
+    <div>
+      <p>Study E2 asks if Baum–Welch finds the true parameters. With clean reports, it does. The kept noise-0 model has errors of 0.019 in A, 0.023 in B and 0.087 in π.</p>
+      <p>With noisy reports, a fit can converge to wrong values. The kept noise-0.5 model converged after 106 rounds, but its errors are 0.260, 0.163 and 0.328.</p>
+      <h3>Error in A of the kept model, by noise</h3>
+      <ul id="errBars"></ul>
+      <p class="cap">From <code>selected_models.json</code>. At noise 0.25 and noise 1 the kept start did not converge within 300 rounds.</p>
+    </div>
+    <figure>
+      <h3 style="margin-top:0">What a wrong model does to the filter</h3>
+      <div class="fig" id="e1chart"></div>
+      <figcaption>Study E1, 75% of reports missing, mean of five held-out seeds. With the true model, the filter never falls below the prior. With the learned model, it falls below the prior from noise 0.5. At noise 1 it reaches 22.2%, against 46.2% for the prior. The weak link is the learning, not the filter. Step 13 shows all of E1.</figcaption>
+    </figure>
+  </div>
+</div></section>
+
+<section class="sec alt"><div class="wrap two">
+  <div>
+    <h2>More logs help only when each log is long</h2>
+    <p>E2 also pooled 2, 8 or 24 segments for each of the 3 training seeds, with logs of 50 or 200 ticks, at noise 0.</p>
+    <p>With 200-tick logs, more segments cut the mean error in A from 0.185 to 0.027 and then 0.018.</p>
+    <p>With 50-tick logs, the error did not fall in a steady line: 0.144, 0.220, then 0.122. Short logs hold few moves between states, so they teach A less well.</p>
+  </div>
+  <figure>
+    <div class="fig" id="pool"></div>
+    <figcaption>Mean error in A over the 5 starts of each group, at noise 0. From <code>fits.csv</code> and <code>learning_groups.csv</code>.</figcaption>
+  </figure>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <h2>The model inside the full system</h2>
+  <div class="two">
+    <div>
+      <p>The integrated studies and the demo run of step 11 use an earlier learned model. It came from dense logs: 3 seeds × 8 segments × 100 ticks, with 10% of the reports missing. It did not learn from the sparse reports of the full system.</p>
+      <p>Three random starts ran. Start 2 converged after 254 rounds and had the best training score, so it was kept. This earlier rule used the training score. The E1 rule above uses a separate validation score.</p>
+    </div>
+    <div>
+      <ul class="figs">
+        <li><span class="n">75.2%</span><span class="l">of 2,400 held-out segment-ticks got the true state as the most likely state</span></li>
+        <li><span class="n">0.031</span><span class="l">mean absolute error in A (0.040 in B, 0.133 in π)</span></li>
+        <li><span class="n">0.554</span><span class="l">long-run risk, against 0.548 for the true model (step 5)</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="mats" id="c3"></div>
+  <p class="cap">From <code>results/hmm_segment_learning_m1_c3/learned_model.json</code> and <code>heldout_metrics.json</code>. π has the largest error: only the first tick of each log teaches π, and there are only 24 first ticks.</p>
+  <p class="note" style="margin-top:14px"><b>Two start rules.</b> Offline, the log-likelihood starts with π(i) × B(i, first report). Online, the simulator first advances the hidden chain and then filters, so the first prediction is π × A. Do not mix the two rules when you score data.</p>
+</div></section>
+
+<section class="sec alt"><div class="wrap two even">
+  <div>
+    <h2>Where this lives in the code</h2>
+    <ul class="code">
+      <li><code>src/mapf_warehouse/probabilistic/baum_welch.py</code><span><code>fit_baum_welch</code> and <code>_forward_backward</code>: pooled counts, ε, the tolerance and the round limit.</span></li>
+      <li><code>src/mapf_warehouse/probabilistic/hmm.py</code><span><code>canonicalize_states</code>: names Free, Congested and Blocked from B.</span></li>
+      <li><code>src/mapf_warehouse/probabilistic/robustness.py</code><span><code>with_emission_noise</code>: (1 − λ) × B + λ / 3.</span></li>
+      <li><code>src/mapf_warehouse/experiments/m1_study.py</code><span><code>fit_case</code>: random starts, validation score, then the error diagnostics.</span></li>
+      <li><code>src/mapf_warehouse/experiments/m1_metrics.py</code><span><code>log_likelihood</code>: the validation score, from reports only.</span></li>
+      <li><code>configs/experiments/m1_study.json</code><span>The final settings: 300 rounds, tolerance 10⁻⁶ per tick, 120 s per fit, start seeds 31000–31004. <code>m1_config.py</code> reads and checks them.</span></li>
+      <li><code>results/paper/m1/drop04-heldout/</code><span><code>fits.csv</code>, <code>learning_groups.csv</code>, <code>selected_models.json</code>.</span></li>
+    </ul>
+  </div>
+  <div class="quiz">
+    <h2>Check yourself</h2>
+    <details><summary>Why does Baum–Welch use several random starts?</summary><p>A fit only climbs. It stops at the nearest peak of the score, and that peak is not always the highest one. Different starts can reach different peaks.</p></details>
+    <details><summary>A fit converged. Is its model right?</summary><p>Not always. The kept noise-0.5 fit converged after 106 rounds, but its error in A was 0.260.</p></details>
+    <details><summary>Why not keep the start that is closest to the true model?</summary><p>In real use, nobody knows the true model. The rule may use only reports. The truth only measures the error afterward.</p></details>
+    <details><summary>What does a missing report add to the counts?</summary><p>Nothing to B. Its tick still links its neighbours in time, so it stays in the counts for A.</p></details>
+    <details><summary>Why must M1 name the states after the fit?</summary><p>The fit numbers its states in any order. M1 uses B to find which state is Free and which is Blocked.</p></details>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap"><nav id="pager" class="pager" aria-label="Previous and next step"></nav></div></section>
+</main>
+<footer class="foot"><p>Sources: <code>paper/main.tex</code> (parameter learning, Algorithm 2, E1 and E2 text), <code>results/paper/m1/drop04-heldout/</code> (<code>fits.csv</code>, <code>learning_groups.csv</code>, <code>selected_models.json</code>, <code>config.json</code>), E1 means through <code>assets/data.js</code>, and <code>results/hmm_segment_learning_m1_c3/</code>. The E-step example and the “Try it” run are illustrations computed in your browser.</p></footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/explainer.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const A0 = [[0.80, 0.17, 0.03], [0.20, 0.65, 0.15], [0.10, 0.25, 0.65]];
+  const B0 = [[0.85, 0.12, 0.03], [0.15, 0.70, 0.15], [0.05, 0.15, 0.80]];
+  const PI0 = [0.70, 0.20, 0.10];
+  const SN = ["Free", "Congested", "Blocked"], ON = ["clear", "busy", "stuck"], SC = ["--free", "--cong", "--block"];
+  const NS = "http://www.w3.org/2000/svg";
+  const f3 = (v) => v.toFixed(3), f2 = (v) => v.toFixed(2);
+  const neg = (s) => s.replace("-", "−");
+  const norm = (r) => { const s = r[0] + r[1] + r[2]; return [r[0] / s, r[1] / s, r[2] / s]; };
+  const noisyB = (lam) => B0.map((r) => r.map((p) => (1 - lam) * p + lam / 3));
+  const rng = (seed) => { let s = seed % 2147483647; if (s <= 0) s += 2147483646; return () => (s = s * 16807 % 2147483647) / 2147483647; };
+  const pick = (u, row) => { let c = 0; for (let i = 0; i < 3; i++) { c += row[i]; if (u < c) return i; } return 2; };
+  const rmse = (P, Q) => { const a = P.flat(), b = Q.flat(); let s = 0; for (let i = 0; i < a.length; i++) s += (a[i] - b[i]) ** 2; return Math.sqrt(s / a.length); };
+  const newSvg = (el, label) => { const s = document.createElementNS(NS, "svg"); s.setAttribute("role", "img"); s.setAttribute("aria-label", label); el.appendChild(s); return s; };
+
+  /* ---------- E-step example: filter against smoother ---------- */
+  const ys = [0, 0, -1, 1, 1, -1, -1, 2, 2, -1, 0, 0];
+  function filterSmooth(y) {
+    const T = y.length, f = [], c = [];
+    for (let t = 0; t < T; t++) {
+      const p = [0, 1, 2].map((j) => (t === 0 ? PI0[j] : f[t - 1][0] * A0[0][j] + f[t - 1][1] * A0[1][j] + f[t - 1][2] * A0[2][j]) * (y[t] >= 0 ? B0[j][y[t]] : 1));
+      const s = p[0] + p[1] + p[2];
+      c.push(s); f.push(p.map((v) => v / s));
+    }
+    const b = new Array(T); b[T - 1] = [1, 1, 1];
+    for (let t = T - 2; t >= 0; t--) b[t] = [0, 1, 2].map((i) => [0, 1, 2].reduce((a, j) => a + A0[i][j] * (y[t + 1] >= 0 ? B0[j][y[t + 1]] : 1) * b[t + 1][j], 0) / c[t + 1]);
+    return { f, g: f.map((p, t) => norm([p[0] * b[t][0], p[1] * b[t][1], p[2] * b[t][2]])) };
+  }
+  const FS = filterSmooth(ys);
+  const esvg = newSvg($("estep"), "Filter and smoother beliefs for a 12-tick log with reports clear, clear, missing, busy, busy, missing, missing, stuck, stuck, missing, clear, clear");
+  EX.fig($("estep"), (W, H) => {
+    const n = ys.length, ml = 4, cw = (W - 8) / n, bw = Math.min(30, cw * 0.7), bh = 80, sz = Math.min(26, cw * 0.8);
+    const L = ["C", "B", "S"];
+    let s = "";
+    ys.forEach((y, t) => { if (y < 0) s += '<rect x="' + (ml + t * cw + 1).toFixed(1) + '" y="20" width="' + (cw - 2).toFixed(1) + '" height="272" rx="4" style="fill:var(--grid)"/>'; });
+    s += '<text x="' + ml + '" y="13" class="k">Reports</text>';
+    s += '<text x="' + ml + '" y="82" class="k">Filter: reports up to this tick</text>';
+    s += '<text x="' + ml + '" y="196" class="k">Smoother: the whole log (used by the E-step)</text>';
+    ys.forEach((y, t) => {
+      const cx = ml + (t + 0.5) * cw, x = cx - sz / 2;
+      s += y >= 0
+        ? '<rect x="' + x.toFixed(1) + '" y="24" width="' + sz.toFixed(1) + '" height="' + sz.toFixed(1) + '" rx="4" style="fill:var(' + SC[y] + ')"/><text x="' + cx.toFixed(1) + '" y="' + (24 + sz / 2 + 4.5).toFixed(1) + '" text-anchor="middle" style="font-weight:600;fill:' + (y === 1 ? "#0b0b0b" : "#fff") + '">' + L[y] + "</text>"
+        : '<rect x="' + (x + 1).toFixed(1) + '" y="25" width="' + (sz - 2).toFixed(1) + '" height="' + (sz - 2).toFixed(1) + '" rx="4" style="fill:var(--panel);stroke:var(--ink2);stroke-dasharray:3 2"/><text x="' + cx.toFixed(1) + '" y="' + (24 + sz / 2 + 4.5).toFixed(1) + '" text-anchor="middle" class="k">?</text>';
+      [[FS.f[t], 90], [FS.g[t], 204]].forEach(([p, y0]) => {
+        let top = y0;
+        p.forEach((v, i) => { const h = v * bh; s += '<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" style="fill:var(' + SC[i] + ')"><title>Tick ' + (t + 1) + ": " + SN[i] + " " + Math.round(100 * v) + "%</title></rect>"; top += h; });
+      });
+      s += '<text x="' + cx.toFixed(1) + '" y="312" text-anchor="middle">' + (t + 1) + "</text>";
+    });
+    s += '<text x="' + (W / 2).toFixed(1) + '" y="328" text-anchor="middle">tick</text>';
+    esvg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    esvg.innerHTML = s;
+  });
+
+  /* ---------- Baum–Welch, as in fit_baum_welch ---------- */
+  const EPS = 1e-6, MAXR = 300;
+  const AL = new Float64Array(600), BE = new Float64Array(600), CS = new Float64Array(200), XI = new Float64Array(9);
+  function fb(m, y, C) {
+    const T = y.length;
+    let ll = 0;
+    for (let t = 0; t < T; t++) {
+      let s = 0;
+      for (let j = 0; j < 3; j++) {
+        let p = t === 0 ? m.pi[j] : AL[3 * t - 3] * m.A[0][j] + AL[3 * t - 2] * m.A[1][j] + AL[3 * t - 1] * m.A[2][j];
+        if (y[t] >= 0) p *= m.B[j][y[t]];
+        AL[3 * t + j] = p; s += p;
+      }
+      if (!(s > 0) || !isFinite(s)) return -Infinity;
+      CS[t] = s; ll += Math.log(s);
+      AL[3 * t] /= s; AL[3 * t + 1] /= s; AL[3 * t + 2] /= s;
+    }
+    if (!C) return ll;
+    BE[3 * T - 3] = 1; BE[3 * T - 2] = 1; BE[3 * T - 1] = 1;
+    for (let t = T - 2; t >= 0; t--) {
+      const y1 = y[t + 1];
+      for (let i = 0; i < 3; i++) {
+        let s = 0;
+        for (let j = 0; j < 3; j++) s += m.A[i][j] * (y1 >= 0 ? m.B[j][y1] : 1) * BE[3 * t + 3 + j];
+        BE[3 * t + i] = s / CS[t + 1];
+      }
+    }
+    for (let t = 0; t < T; t++) {
+      let g0 = AL[3 * t] * BE[3 * t], g1 = AL[3 * t + 1] * BE[3 * t + 1], g2 = AL[3 * t + 2] * BE[3 * t + 2];
+      const gs = g0 + g1 + g2; g0 /= gs; g1 /= gs; g2 /= gs;
+      if (t === 0) { C.pi[0] += g0; C.pi[1] += g1; C.pi[2] += g2; }
+      if (y[t] >= 0) { C.B[0][y[t]] += g0; C.B[1][y[t]] += g1; C.B[2][y[t]] += g2; }
+      if (t < T - 1) {
+        const y1 = y[t + 1];
+        let tot = 0;
+        for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+          const v = AL[3 * t + i] * m.A[i][j] * (y1 >= 0 ? m.B[j][y1] : 1) * BE[3 * t + 3 + j];
+          XI[3 * i + j] = v; tot += v;
+        }
+        for (let k = 0; k < 9; k++) C.A[(k / 3) | 0][k % 3] += XI[k] / tot;
+      }
+    }
+    return ll;
+  }
+  const counts = () => ({ pi: [EPS, EPS, EPS], A: [[EPS, EPS, EPS], [EPS, EPS, EPS], [EPS, EPS, EPS]], B: [[EPS, EPS, EPS], [EPS, EPS, EPS], [EPS, EPS, EPS]] });
+  function* fitGen(seqs, m, tol) {
+    const hist = [];
+    let r = 1, conv = false;
+    for (; r <= MAXR; r++) {
+      const C = counts();
+      let ll = 0;
+      for (const y of seqs) ll += fb(m, y, C);
+      hist.push(ll);
+      m = { pi: norm(C.pi), A: C.A.map(norm), B: C.B.map(norm) };
+      if (hist.length >= 2 && Math.abs(hist[hist.length - 1] - hist[hist.length - 2]) <= tol) { conv = true; break; }
+      yield hist;
+    }
+    let fin = 0;
+    for (const y of seqs) fin += fb(m, y, null);
+    if (fin !== hist[hist.length - 1]) hist.push(fin);
+    return { model: m, hist, rounds: Math.min(r, MAXR), conv };
+  }
+  function randomModel(seed) {
+    const u = rng(seed);
+    const dir = () => norm([-Math.log(1 - u()), -Math.log(1 - u()), -Math.log(1 - u())]);
+    return { pi: dir(), A: [dir(), dir(), dir()], B: [dir(), dir(), dir()] };
+  }
+  function uniqueArgmax(v) {
+    const top = Math.max(v[0], v[1], v[2]), win = [0, 1, 2].filter((i) => Math.abs(v[i] - top) <= 1e-12);
+    return win.length === 1 ? win[0] : -1;
+  }
+  function nameStates(m) {
+    const f = uniqueArgmax(m.B.map((r) => r[0])), b = uniqueArgmax(m.B.map((r) => r[2]));
+    if (f < 0 || b < 0 || f === b) return null;
+    const o = [f, 3 - f - b, b];
+    return { pi: o.map((i) => m.pi[i]), A: o.map((i) => o.map((j) => m.A[i][j])), B: o.map((i) => m.B[i].slice()) };
+  }
+  function simulate(seed, nSeq, T, B) {
+    const u = rng(seed), out = [];
+    for (let n = 0; n < nSeq; n++) {
+      const y = new Int8Array(T);
+      let z = pick(u(), PI0);
+      for (let t = 0; t < T; t++) {
+        if (t) z = pick(u(), A0[z]);
+        const o = pick(u(), B[z]);
+        y[t] = u() < 0.1 ? -1 : o;
+      }
+      out.push(y);
+    }
+    return out;
+  }
+
+  /* ---------- output: curve, table, matrices, M-step row ---------- */
+  const TICKS = 24 * 200;
+  let noise = 0, run = 0, token = 0, fits = [], cur = null, kept = -1, Bt = B0, train = [];
+  const curveEl = $("curve"), csvg = newSvg(curveEl, "Score per tick of each random start, round by round");
+  function paint(W, H) {
+    const all = fits.map((f) => f.hist).concat(cur && cur.hist.length ? [cur.hist] : []);
+    const m = { l: 54, r: 14, t: 24, b: 40 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+    let lo = Infinity, hi = -Infinity;
+    for (const h of all) for (let i = Math.min(2, h.length - 1); i < h.length; i++) { const q = h[i] / TICKS; if (isFinite(q)) { lo = Math.min(lo, q); hi = Math.max(hi, q); } }
+    if (!isFinite(lo)) { lo = -1.1; hi = -0.85; }
+    if (hi - lo < 0.02) { lo -= 0.01; hi += 0.01; }
+    const pad = (hi - lo) * 0.06; lo -= pad; hi += pad;
+    const X = (i) => m.l + Math.min(i, MAXR) / MAXR * iw, Y = (v) => Math.min(m.t + ih, Math.max(m.t, m.t + ih - (v - lo) / (hi - lo) * ih));
+    let s = "";
+    for (const v of EX.niceTicks(lo, hi, 4)) s += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" style="stroke:var(--grid)"/><text x="' + (m.l - 8) + '" y="' + (Y(v) + 4).toFixed(1) + '" text-anchor="end">' + neg(v.toFixed(2)) + "</text>";
+    s += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + (m.t + ih) + '" y2="' + (m.t + ih) + '" style="stroke:var(--axis)"/>';
+    [0, 100, 200, 300].forEach((v) => { s += '<text x="' + X(v).toFixed(1) + '" y="' + (m.t + ih + 18) + '" text-anchor="middle">' + v + "</text>"; });
+    s += '<text x="' + (m.l + iw / 2).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">round</text><text x="4" y="13">score per tick (higher is better)</text>';
+    const path = (h) => "M" + h.map((v, i) => X(i + 1).toFixed(1) + "," + Y(v / TICKS).toFixed(1)).join("L");
+    fits.forEach((f, i) => { if (i !== kept) s += '<path d="' + path(f.hist) + '" style="fill:none;stroke:var(--ink2);stroke-width:1.5;opacity:.6"/>'; });
+    if (kept >= 0) {
+      const h = fits[kept].hist, ex = X(h.length), ey = Y(h[h.length - 1] / TICKS);
+      s += '<path d="' + path(h) + '" style="fill:none;stroke:var(--s1);stroke-width:3;stroke-linejoin:round"/><circle cx="' + ex.toFixed(1) + '" cy="' + ey.toFixed(1) + '" r="5" style="fill:var(--s1);stroke:var(--panel);stroke-width:2"/>' +
+        '<text x="' + Math.min(ex, W - m.r - 4).toFixed(1) + '" y="' + (ey + 20).toFixed(1) + '" text-anchor="end" class="k halo">kept: start ' + (kept + 1) + "</text>";
+    }
+    if (cur && cur.hist.length > 1) s += '<path d="' + path(cur.hist) + '" style="fill:none;stroke:var(--s1);stroke-width:2.5"/>';
+    csvg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    csvg.innerHTML = s;
+  }
+  EX.fig(curveEl, paint);
+  const drawCurve = () => paint(curveEl.clientWidth, curveEl.clientHeight);
+
+  const shade = (v) => "background:color-mix(in srgb,var(--m1) " + Math.round(v * 45) + "%,transparent)";
+  function matTable(title, M, cols, rows) {
+    return "<div><h3>" + EX.esc(title) + '</h3><div class="scroll"><table><thead><tr><th></th>' + cols.map((c) => '<th class="r">' + c + "</th>").join("") + "</tr></thead><tbody>" +
+      M.map((row, i) => "<tr><th>" + (rows || SN)[i] + "</th>" + row.map((v) => '<td class="r" style="' + shade(v) + '">' + f2(v) + "</td>").join("") + "</tr>").join("") + "</tbody></table></div></div>";
+  }
+  const MCELLS = ["mc0", "mc1", "mc2", "mct", "mr0", "mr1", "mr2"];
+  function clearOut() {
+    $("mats").innerHTML = "";
+    $("errs").textContent = "";
+    MCELLS.forEach((id) => { $(id).textContent = "–"; });
+  }
+  function report() {
+    const k = kept >= 0 ? fits[kept].named : null;
+    $("startRows").innerHTML = fits.map((f, i) => "<tr" + (i === kept ? ' class="hi"' : "") + "><td>" + (i + 1) + (i === kept ? " (kept)" : "") + '</td><td class="r">' + f.rounds + "</td><td>" + (f.conv ? "yes" : "no") + "</td><td>" + (f.named ? "yes" : "no") +
+      '</td><td class="r">' + (isFinite(f.valid) ? neg(f.valid.toFixed(1)) : "–") + '</td><td class="r">' + (f.named ? f3(rmse(f.named.A, A0)) : "–") + "</td></tr>").join("");
+    const tb = "True B" + (noise ? " (noise " + noise + ")" : "");
+    $("mats").innerHTML = matTable("True A", A0, SN) + (k ? matTable("Learned A, start " + (kept + 1), k.A, SN) : "<div><h3>Learned A</h3><p>No model.</p></div>") +
+      matTable(tb, Bt, ON) + (k ? matTable("Learned B, start " + (kept + 1), k.B, ON) : "<div><h3>Learned B</h3><p>No model.</p></div>");
+    $("errs").textContent = k ? "Error of the kept model against the truth (root mean squared error, a diagnostic that M1 never sees): A " + f3(rmse(k.A, A0)) + ", B " + f3(rmse(k.B, Bt)) + ", π " + f3(rmse(k.pi, PI0)) + "." : "";
+    if (!k) { MCELLS.forEach((id) => { $(id).textContent = "–"; }); return; }
+    const C = counts();
+    for (const y of train) fb(k, y, C);
+    const row = C.A[0], tot = row[0] + row[1] + row[2];
+    [0, 1, 2].forEach((j) => { $("mc" + j).textContent = row[j].toFixed(1); $("mr" + j).textContent = f3(row[j] / tot); });
+    $("mct").textContent = tot.toFixed(1);
+  }
+  function finish() {
+    kept = -1;
+    fits.forEach((f, i) => { if (f.named && isFinite(f.valid) && (kept < 0 || f.valid > fits[kept].valid)) kept = i; });
+    cur = null;
+    drawCurve();
+    report();
+    const conv = fits.filter((f) => f.conv).length, named = fits.filter((f) => f.named).length;
+    $("status").textContent = "Done at noise " + noise + ". " + conv + " of 5 starts converged within 300 rounds. " + named + " of 5 could name their states. " +
+      (kept < 0 ? "No start could name its states, so M1 reports the model as unavailable." : "Start " + (kept + 1) + " has the best validation score, so M1 keeps it.");
+  }
+
+  /* ---------- run five starts in small slices, so the page stays responsive ---------- */
+  const reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const later = (f) => (window.requestAnimationFrame ? window.requestAnimationFrame(f) : setTimeout(f, 16));
+  function start() {
+    const my = ++token;
+    Bt = noisyB(noise);
+    train = simulate(10000, 24, 200, Bt);
+    const valid = simulate(9000, 8, 200, Bt), tol = 1e-6 * TICKS;
+    fits = []; cur = null; kept = -1;
+    $("startRows").innerHTML = '<tr><td colspan="6">Fitting…</td></tr>';
+    clearOut();
+    drawCurve();
+    let k = 0, gen = null;
+    const step = () => {
+      if (my !== token) return;
+      const t0 = Date.now();
+      while (Date.now() - t0 < 14) {
+        if (!gen) { gen = fitGen(train, randomModel(31000 + 5 * run + k), tol); cur = { hist: [] }; }
+        const r = gen.next();
+        if (!r.done) { cur.hist = r.value; continue; }
+        const res = r.value, named = nameStates(res.model);
+        let v = 0;
+        for (const y of valid) v += fb(res.model, y, null);
+        fits.push({ model: res.model, hist: res.hist, rounds: res.rounds, conv: res.conv, named, valid: v });
+        gen = null; cur = null; k++;
+        if (k >= 5) { finish(); return; }
+      }
+      $("status").textContent = "Fitting start " + (k + 1) + " of 5, round " + (cur ? cur.hist.length : 0) + ".";
+      if (!reduce) drawCurve();
+      later(step);
+    };
+    later(step);
+  }
+  const nb = Array.from(document.querySelectorAll("[data-noise]"));
+  nb.forEach((b) => b.addEventListener("click", () => {
+    noise = Number(b.dataset.noise);
+    nb.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    start();
+  }));
+  $("again").addEventListener("click", () => { run++; start(); });
+
+  /* ---------- study numbers ---------- */
+  EX.bars($("errBars"), [
+    { label: "Noise 0", v: 0.019, c: "--s2" }, { label: "Noise 0.25", v: 0.031, c: "--s2" }, { label: "Noise 0.5", v: 0.260, c: "--s2" },
+    { label: "Noise 0.75", v: 0.259, c: "--s2" }, { label: "Noise 1", v: 0.386, c: "--s2" }
+  ], { max: 0.4, fmt: (v) => v.toFixed(3) });
+
+  const e1 = window.EXPLAINER_DATA.e1.byNoise, lv = ["0.0", "0.25", "0.5", "0.75", "1.0"];
+  const at75 = (est) => lv.map((n) => [Number(n), e1[n][est].find((r) => r[0] === 0.75)[1]]);
+  EX.line($("e1chart"), {
+    label: "E1 accuracy with 75% of reports missing, by report noise",
+    x: { min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1], label: "report noise" },
+    y: { min: 0.2, max: 0.6, ticks: [0.2, 0.3, 0.4, 0.5, 0.6], fmt: (v) => Math.round(v * 100) + "%" },
+    series: [{ name: "Filter with the true model", c: "--s1", pts: at75("known_hmm") }, { name: "Filter with the learned model", c: "--s2", pts: at75("learned_hmm") }],
+    refs: [{ y: e1["0.0"].stationary[0][1], name: "Stationary prior" }]
+  });
+
+  EX.line($("pool"), {
+    label: "Mean error in A against segments pooled per training seed, for 200-tick and 50-tick logs",
+    x: { min: 0, max: 26, ticks: [2, 8, 24], label: "segments pooled per training seed" },
+    y: { min: 0, max: 0.25, ticks: [0, 0.05, 0.1, 0.15, 0.2, 0.25], fmt: (v) => v.toFixed(2) },
+    series: [{ name: "200-tick logs", c: "--ink", pts: [[2, 0.185], [8, 0.027], [24, 0.018]] }, { name: "50-tick logs", c: "--ink2", dash: true, pts: [[2, 0.144], [8, 0.220], [24, 0.122]] }]
+  });
+
+  /* ---------- the integrated model (results/hmm_segment_learning_m1_c3/learned_model.json) ---------- */
+  const C3 = {
+    pi: [0.8590, 0.0000, 0.1410],
+    A: [[0.8165, 0.1480, 0.0355], [0.1523, 0.7013, 0.1463], [0.1378, 0.2793, 0.5829]],
+    B: [[0.8083, 0.1621, 0.0296], [0.1375, 0.7112, 0.1512], [0.0004, 0.0750, 0.9246]]
+  };
+  $("c3").innerHTML = matTable("Start mix π", [PI0, C3.pi], SN, ["True", "Learned"]) + "<div></div>" +
+    matTable("True A", A0, SN) + matTable("Learned A", C3.A, SN) + matTable("True B", B0, ON) + matTable("Learned B", C3.B, ON);
+
+  start();
+}
+</script>
+</body>
+</html>

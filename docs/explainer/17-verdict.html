@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hypothesis verdict</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="assets/explainer.css">
+<style>
+.verdicts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.vcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.vhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hn{font:700 34px/1 "Barlow Condensed",system-ui,sans-serif}
+.stamp{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:color-mix(in srgb,var(--block) 15%,var(--panel));font-weight:600;font-size:15px;white-space:nowrap}
+.stamp svg{width:14px;height:14px;flex:none}
+.vcard h3{margin:0;font-size:24px}
+.po{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 12px;margin:0}
+.po dt{font-weight:600;color:var(--ink2);font-size:15px;padding-top:2px}
+.po dd{margin:0;font-size:16px;line-height:1.45}
+.mini{min-height:200px}
+.vcard .key{margin:0}
+.vcard .cap{margin:0}
+.why{margin:0;font-size:16px;line-height:1.45}
+.more{font-weight:600;min-height:44px;display:inline-flex;align-items:center;align-self:flex-start}
+.mfig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;list-style:none;padding:0;margin:0;max-width:none}
+.mfig li{margin:0;background:var(--floor);border-radius:10px;padding:8px 10px}
+.mfig b{display:block;font:700 26px/1.1 "Barlow Condensed",system-ui,sans-serif;white-space:nowrap}
+.mfig span{font-size:14px;color:var(--ink2);line-height:1.3;display:block}
+.hf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.hf .panel{display:flex;flex-direction:column;gap:8px}
+.hf p{margin:0;font-size:16px;line-height:1.45;display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px}
+.hf svg{width:20px;height:20px;margin-top:2px}
+.lesson .tag{margin-bottom:8px}
+.lesson p{margin:0}
+@media(max-width:900px){.verdicts{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.hf{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.po{grid-template-columns:minmax(0,1fr)}.po dd{margin-bottom:4px}}
+</style>
+</head>
+<body data-step="17">
+<header class="top">
+  <a class="home" href="index.html" aria-label="Overview of all steps"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="22" height="20" rx="5" style="fill:var(--rack)"/><rect x="9" y="10" width="14" height="7" rx="2" style="fill:var(--tape)"/><circle cx="11" cy="21.5" r="1.8" style="fill:#fff"/><circle cx="21" cy="21.5" r="1.8" style="fill:#fff"/></svg><span>Warehouse robots, step by step</span></a>
+  <nav class="strip" aria-label="All steps"></nav>
+</header>
+<main>
+<section class="hero band"><div class="wrap">
+  <div class="station" aria-hidden="true">17</div>
+  <div>
+    <h1>None of the four hypotheses held as stated</h1>
+    <p class="lede">The proposal made four predictions: one for each module and one for the whole system. The held-out studies tested all four. None was supported as stated. But each result taught us something, and most came with an explanation that the study could test.</p>
+    <ul class="facts">
+      <li><b>Hypotheses</b>H1–H4 from the proposal</li>
+      <li><b>Supported</b>0 of 4 as stated</li>
+      <li><b>Evidence</b>E1–E9 on held-out seeds</li>
+      <li><b>Paper</b>Discussion and Conclusion</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="pic" aria-label="The four hypotheses and their outcomes">
+<figure>
+  <div class="verdicts">
+    <article class="vcard" aria-labelledby="h1t">
+      <div class="vhead"><span class="tag m1">M1</span><span class="hn">H1</span><span class="stamp"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" style="stroke:var(--block);stroke-width:2.6;stroke-linecap:round"/></svg>Not supported</span></div>
+      <h3 id="h1t">Filtering wins by more as reports get worse</h3>
+      <dl class="po">
+        <dt>Predicted</dt><dd>The filter beats the last report and the stationary prior. Its gain grows as reports get sparser and noisier.</dd>
+        <dt>Observed</dt><dd>With known parameters, the filter never fell below the prior, but its gain shrank as noise grew. The learned filter fell below the prior from noise 0.5 upward.</dd>
+      </dl>
+      <div class="fig mini" id="h1fig"></div>
+      <p class="cap">Accuracy gain over the stationary prior, in percentage points, with 75% of reports missing (E1). At noise 0 the learned gain is +12.0 points; at noise 1 it is −24.0.</p>
+      <p class="why"><b>Why.</b> Baum–Welch can converge to wrong parameters when reports are noisy. In E2, the noise-0.5 model converged, but its parameter errors were 0.260, 0.163 and 0.328. Convergence is not recovery.</p>
+      <a class="more" href="13-results-m1.html">Step 13: estimation results</a>
+    </article>
+
+    <article class="vcard" aria-labelledby="h2t">
+      <div class="vhead"><span class="tag m2">M2</span><span class="hn">H2</span><span class="stamp"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" style="stroke:var(--block);stroke-width:2.6;stroke-linecap:round"/></svg>Not supported</span></div>
+      <h3 id="h2t">DQN beats the greedy rules under heavy load</h3>
+      <dl class="po">
+        <dt>Predicted</dt><dd>DQN beats nearest and risk-aware greedy assignment under heavy load.</dd>
+        <dt>Observed</dt><dd>DQN had more backlog than risk-aware greedy on all three maps, for all five seeds on each map (p = 0.0625). In the focused E9 cases it completed 28–29% fewer tasks.</dd>
+      </dl>
+      <div class="fig mini" id="h2fig"></div>
+      <p class="cap">DQN minus risk-aware greedy: backlog area at heavy load (unfinished tasks summed over ticks), with 95% intervals (E5). Right of zero means more backlog for DQN.</p>
+      <p class="why"><b>Why (plausible, not isolated).</b> The greedy rules use short pickup distance directly. The learners had to find it from a delayed, noisy reward. Checkpoint selection on validation seeds also overstated their quality.</p>
+      <a class="more" href="14-results-m2.html">Step 14: assignment results</a>
+    </article>
+
+    <article class="vcard" aria-labelledby="h3t">
+      <div class="vhead"><span class="tag m3">M3</span><span class="hn">H3</span><span class="stamp"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" style="stroke:var(--block);stroke-width:2.6;stroke-linecap:round"/></svg>Not supported</span></div>
+      <h3 id="h3t">CA* is fastest but fails most; windowed ECBS delays robots least</h3>
+      <dl class="po">
+        <dt>Predicted</dt><dd>CA* is fastest but fails most as the fleet grows. Windowed ECBS gives the fewest delays at the highest planning cost.</dd>
+        <dt>Observed</dt><dd>Windowed ECBS was the fastest per call and had equal delays. CA* was the slowest and finished every E6 episode.</dd>
+      </dl>
+      <ul class="key"><li><span class="sw" style="background:var(--seq1)"></span>4 robots</li><li><span class="sw" style="background:var(--seq2)"></span>8 robots</li></ul>
+      <div class="fig mini" id="h3fig"></div>
+      <p class="cap">Planning time per call in milliseconds (E6, both maps, no risk). The ranking describes these Python implementations.</p>
+      <p class="why"><b>Why.</b> Completion, not cost, separates the planners on dense maps. In E8 with six robots, WHCA* failed on 18 and windowed ECBS on 23 of 100 instances. Full-trip ECBS solved all 500.</p>
+      <a class="more" href="15-results-m3.html">Step 15: routing results</a>
+    </article>
+
+    <article class="vcard" aria-labelledby="h4t">
+      <div class="vhead"><span class="tag sys">System</span><span class="hn">H4</span><span class="stamp"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" style="stroke:var(--block);stroke-width:2.6;stroke-linecap:round"/></svg>Not supported</span></div>
+      <h3 id="h4t">The risk map raises throughput</h3>
+      <dl class="po">
+        <dt>Predicted</dt><dd>The risk map raises throughput over no risk. The gap to the oracle measures the cost of uncertainty.</dd>
+        <dt>Observed</dt><dd>At the higher load, HMM risk cut blocked entries and delays on all ten seeds (p = 0.002). Throughput did not change detectably. The oracle did not dominate the estimate.</dd>
+      </dl>
+      <ul class="mfig">
+        <li><b>−14% / −28%</b><span>blocked entries, Map 1 / Map 2</span></li>
+        <li><b>−7% / −11%</b><span>movement delays, Map 1 / Map 2</span></li>
+      </ul>
+      <div class="fig mini" id="h4fig"></div>
+      <p class="cap">Throughput change with HMM risk, in tasks per 100 ticks, with 95% intervals (E9, 0.05 tasks/tick). Both intervals include zero.</p>
+      <p class="why"><b>Why.</b> The load was far beyond capacity: 30.1 tasks arrived per window, and only 9.2–10.2 were completed. On Map 2 the saved robot-ticks could buy only about 0.7 more completions per window.</p>
+      <a class="more" href="16-results-system.html">Step 16: full-system results</a>
+    </article>
+  </div>
+  <figcaption>The four hypotheses of the proposal and the outcome of each, from the hypotheses table of the paper. All numbers come from the held-out studies. Point at a chart to read its values.</figcaption>
+</figure>
+</section>
+
+<section class="sec"><div class="wrap two">
+  <div>
+    <h2>One pattern explains the results</h2>
+    <p>Across the modules, a method helped when it acted on information that was present and relevant to its decision. It failed when its objective or its data left out something important.</p>
+    <p>So “not supported” does not mean “useless”. HMM risk did remove blocked entries. A small risk weight did lower the executed cost. The hypotheses predicted <i>specific patterns</i>, and those patterns did not appear as stated.</p>
+    <div class="note"><b>The main lesson.</b> Most negative results came with an explanation that the study then tested. For the DQN result, the paper can give only plausible causes. The team calls this the main lesson of the project: test explanations, not only outcomes.</div>
+  </div>
+  <div class="hf" role="list" aria-label="Where each module helped and failed">
+    <div class="panel" role="listitem">
+      <span><span class="tag m1">M1 estimation</span></span>
+      <p><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" style="fill:var(--free)"/><path d="M5.5 10.5l3 3 6-7" style="fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"/></svg><span><b>Helped</b> when the parameters were right and the reports carried state information. The filter then tied or beat the last report and was much better calibrated.</span></p>
+      <p><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" style="fill:var(--block)"/><path d="M6.5 6.5l7 7M13.5 6.5l-7 7" style="stroke:#fff;stroke-width:2.4;stroke-linecap:round"/></svg><span><b>Failed</b> when Baum–Welch learned wrong parameters from noisy reports, and when sparse sensing kept every estimate near the prior.</span></p>
+    </div>
+    <div class="panel" role="listitem">
+      <span><span class="tag m2">M2 assignment</span></span>
+      <p><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" style="fill:var(--free)"/><path d="M5.5 10.5l3 3 6-7" style="fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"/></svg><span><b>Improved</b> during training: the neural learners lost their early habit of waiting and came near the greedy rules.</span></p>
+      <p><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" style="fill:var(--block)"/><path d="M6.5 6.5l7 7M13.5 6.5l-7 7" style="stroke:#fff;stroke-width:2.4;stroke-linecap:round"/></svg><span><b>Failed</b> to beat the greedy rules on held-out seeds. Completed-task latency alone would have hidden this failure.</span></p>
+    </div>
+    <div class="panel" role="listitem">
+      <span><span class="tag m3">M3 routing</span></span>
+      <p><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" style="fill:var(--free)"/><path d="M5.5 10.5l3 3 6-7" style="fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"/></svg><span><b>Helped</b> with a small risk weight. Robots avoided blocked cells, and the executed cost fell by 6–8%.</span></p>
+      <p><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" style="fill:var(--block)"/><path d="M6.5 6.5l7 7M13.5 6.5l-7 7" style="stroke:#fff;stroke-width:2.4;stroke-linecap:round"/></svg><span><b>Failed</b> with a large weight, because of a flaw of finite windows (Proposition 1). Dense corridors also caused controller cycles without risk.</span></p>
+    </div>
+    <div class="panel" role="listitem">
+      <span><span class="tag sys">Full system</span></span>
+      <p><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" style="fill:var(--free)"/><path d="M5.5 10.5l3 3 6-7" style="fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"/></svg><span><b>Helped</b> where risk acted locally: fewer blocked entries and fewer delays.</span></p>
+      <p><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" style="fill:var(--block)"/><path d="M6.5 6.5l7 7M13.5 6.5l-7 7" style="stroke:#fff;stroke-width:2.4;stroke-linecap:round"/></svg><span><b>Failed</b> to raise throughput, because the load was far beyond capacity. The oracle did not dominate; a plausible reason is that a current-state snapshot is not a forecast.</span></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec alt"><div class="wrap">
+  <h2>Three lessons, one per module</h2>
+  <div class="three">
+    <div class="panel lesson"><span class="tag m1">M1</span><p>A converged EM fit is not a recovered model. Validation likelihood, state-ordering checks and known-parameter baselines separate filtering from learning.</p></div>
+    <div class="panel lesson"><span class="tag m2">M2</span><p>A learned policy must beat the strongest simple rule on held-out seeds. Report backlog together with completed-task latency.</p></div>
+    <div class="panel lesson"><span class="tag m3">M3</span><p>An objective can cause failures that a correct search reproduces faithfully. The analysis of the window objective, not of the search code, explained the high-β failure.</p></div>
+  </div>
+  <p class="cap">From the “Contributions and Lessons” section of the paper. That section is still a draft: each author must confirm their own statement before submission.</p>
+</div></section>
+
+<section class="sec"><div class="wrap two">
+  <div>
+    <h2>What this study cannot show</h2>
+    <ul>
+      <li>The congestion is synthetic. Each segment’s chain changes on its own, and the sensor is a simple emission table. No real warehouse data is used.</li>
+      <li>The fleets are small: four robots in E4, E5 and E9, and at most eight in routing. Motion is on a grid, without kinematics.</li>
+      <li>E9 uses an earlier M1 model that was trained on dense reports, not one learned from its own sparse reports. The assignment policies come from the small map.</li>
+      <li>Inference rests on few independent units. So the intervals describe these units, and the tests are not adjusted.</li>
+      <li>Runtimes describe this Python code.</li>
+      <li>The stall indicator is not a proof of deadlock.</li>
+      <li>Proposition 1 covers one robot with fixed risk.</li>
+      <li>The oracle shows only the current state. It is not an optimal scheduler and not an upper bound.</li>
+    </ul>
+  </div>
+  <div>
+    <h3 style="margin-top:0">Independent units behind each comparison</h3>
+    <ul id="units" aria-label="Independent units per study"></ul>
+    <p class="cap">From the Limitations section of the paper. Each unit is one seed or one routing instance, never a tick. Step 12 explains why.</p>
+  </div>
+</div></section>
+
+<section class="sec alt"><div class="wrap two">
+  <div>
+    <h2>What to try next</h2>
+    <p>The paper names four next steps. Each one answers a result on this page.</p>
+  </div>
+  <ol class="steps">
+    <li><span class="tag m3">H3</span> Add a risk-aware terminal cost to the rolling windows. The high-β failure came from the finite-window objective.</li>
+    <li><span class="tag m2">H2</span> Train assignment with a richer state and a longer budget.</li>
+    <li><span class="tag sys">H4</span> Run the system near capacity, where saved robot-ticks can become completions.</li>
+    <li><span class="tag m1">H1</span> Validate the estimator on real sensor data.</li>
+  </ol>
+</div></section>
+
+<section class="sec quiz"><div class="wrap">
+  <h2>Check yourself</h2>
+  <details><summary>Does “not supported” mean that the methods were useless?</summary><p>No. HMM risk cut blocked entries by 14–28% at the higher load, and a small risk weight cut the executed cost by 6–8%. The hypotheses predicted specific patterns, and those patterns did not appear as stated.</p></details>
+  <details><summary>Why did fewer blocked entries not raise throughput?</summary><p>At the higher load, 30.1 tasks arrived per window, but only 9.2–10.2 were completed. On Map 2, HMM risk saved about 188 robot-ticks per episode. That could buy only about 0.7 more completions per window, which the study cannot detect.</p></details>
+  <details><summary>Why is the oracle not an upper bound?</summary><p>It shows the current state, not the future. Congestion changes while a robot travels. So a sharp current-state risk can steer robots to choices that age badly.</p></details>
+  <details><summary>Which negative result has no tested explanation?</summary><p>DQN against the greedy rules. The paper gives three plausible reasons, but no ablation isolates them.</p></details>
+</div></section>
+
+<section class="sec"><div class="wrap"><nav id="pager" class="pager" aria-label="Previous and next step"></nav></div></section>
+</main>
+<footer class="foot"><p>Sources: <code>paper/main.tex</code> (hypotheses table, Discussion, Limitations, Conclusion, Contributions and Lessons, and the E1, E2, E5, E6, E8 and E9 text). The H1 chart uses the E1 table in <code>assets/data.js</code>, which a read-only script made from the frozen result files.</p></footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/explainer.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const sgn = (v, d) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d);
+
+  /* H1: learned and known filter minus stationary prior, 75% missing, by emission noise (E1) */
+  const E1 = window.EXPLAINER_DATA.e1.byNoise;
+  const levels = Object.keys(E1).sort((a, b) => Number(a) - Number(b));
+  const at75 = (est, key) => E1[key][est].find((r) => Math.abs(r[0] - 0.75) < 1e-9)[1];
+  const gain = (est) => levels.map((key) => [Number(key), 100 * (at75(est, key) - at75("stationary", key))]);
+  EX.line($("h1fig"), {
+    x: { min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1], fmt: (v) => String(v), label: "emission noise (0 = clean, 1 = no information)" },
+    y: { min: -30, max: 20, ticks: [-30, -20, -10, 0, 10, 20], fmt: (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v) },
+    series: [
+      { name: "known parameters", c: "--m1", pts: gain("known_hmm") },
+      { name: "learned by Baum–Welch", c: "--s2", pts: gain("learned_hmm"), dash: true }
+    ],
+    refs: [{ y: 0, name: "stationary prior" }],
+    ml: 44,
+    label: "Accuracy gain over the stationary prior at 75% missing reports. Known parameters stay at or above zero. The learned filter drops below zero from noise 0.5.",
+    tip: (x, rows) => "<div>noise " + x + "</div>" + rows.map((r) => "<div><b>" + sgn(r.y, 1) + " points</b> " + EX.esc(r.s.name) + "</div>").join("")
+  });
+
+  /* H2: DQN minus risk-aware greedy backlog area, heavy load (E5) */
+  EX.ci($("h2fig"), {
+    rows: [
+      { label: "Small map", items: [{ name: "DQN minus risk-aware greedy", c: "--m2", d: 466, lo: 231, hi: 701, note: "5 of 5 seeds higher" }] },
+      { label: "Map 1", items: [{ name: "DQN minus risk-aware greedy", c: "--m2", d: 746, lo: 492, hi: 933, note: "5 of 5 seeds higher" }] },
+      { label: "Map 2", items: [{ name: "DQN minus risk-aware greedy", c: "--m2", d: 491, lo: 328, hi: 674, note: "5 of 5 seeds higher" }] }
+    ],
+    fmt: (v) => sgn(v, 0),
+    unit: "task-ticks",
+    ml: 86,
+    label: "DQN minus risk-aware greedy backlog area: small map +466 (231 to 701), Map 1 +746 (492 to 933), Map 2 +491 (328 to 674). All intervals are above zero."
+  });
+
+  /* H3: planning time per call, ms (E6) */
+  const h3 = $("h3fig");
+  const h3svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  h3svg.setAttribute("role", "img");
+  h3svg.setAttribute("aria-label", "Time per planning call in milliseconds. CA*: 22.0 with 4 robots and 60.7 with 8. WHCA*: 19.2 and 38.1. Windowed ECBS: 12.5 and 17.4.");
+  h3.appendChild(h3svg);
+  const PLAN = [["CA*", 22.0, 60.7], ["WHCA*", 19.2, 38.1], ["Windowed ECBS", 12.5, 17.4]];
+  EX.fig(h3, (W, H) => {
+    const m = { l: 40, r: 8, t: 18, b: 30 };
+    const ih = H - m.t - m.b, gw = (W - m.l - m.r) / PLAN.length, bw = Math.min(46, gw * 0.32);
+    const Y = (v) => m.t + ih - v / 70 * ih;
+    let h = "";
+    for (const v of [0, 20, 40, 60]) h += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" style="stroke:var(' + (v ? "--grid" : "--axis") + ')"/><text x="' + (m.l - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + v + "</text>";
+    h += '<text x="' + (m.l - 8) + '" y="' + (m.t - 6) + '" text-anchor="end">ms</text>';
+    PLAN.forEach((p, i) => {
+      const cx = m.l + gw * (i + 0.5);
+      [[p[1], "--seq1", cx - bw - 2], [p[2], "--seq2", cx + 2]].forEach(([v, c, x]) => {
+        h += '<rect x="' + x + '" y="' + Y(v) + '" width="' + bw + '" height="' + (Y(0) - Y(v)) + '" rx="3" style="fill:var(' + c + ')"/>' +
+          '<text x="' + (x + bw / 2) + '" y="' + (Y(v) - 5) + '" text-anchor="middle" class="k">' + v.toFixed(1) + "</text>";
+      });
+      h += '<text x="' + cx + '" y="' + (H - 8) + '" text-anchor="middle" class="k">' + (W < 380 && p[0] === "Windowed ECBS" ? "W-ECBS" : p[0]) + "</text>";
+    });
+    h3svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    h3svg.innerHTML = h;
+  });
+
+  /* H4: throughput change with HMM risk, tasks per 100 ticks (E9, higher load) */
+  EX.ci($("h4fig"), {
+    rows: [
+      { label: "Map 1", items: [{ name: "HMM risk minus no risk", c: "--s1", d: 0.10, lo: -0.07, hi: 0.27 }] },
+      { label: "Map 2", items: [{ name: "HMM risk minus no risk", c: "--s1", d: 0.03, lo: -0.08, hi: 0.13 }] }
+    ],
+    fmt: (v) => sgn(v, 2),
+    unit: "tasks per 100 ticks",
+    ml: 70,
+    label: "Throughput change with HMM risk: Map 1 +0.10 (−0.07 to 0.27), Map 2 +0.03 (−0.08 to 0.13). Both intervals include zero."
+  });
+
+  /* independent units per comparison (Limitations) */
+  EX.bars($("units"), [
+    { label: "E1 seeds", v: 5, c: "--m1" },
+    { label: "E5 seeds", v: 5, c: "--m2" },
+    { label: "E6 instances", v: 20, c: "--m3" },
+    { label: "E7 instances", v: 10, c: "--m3" },
+    { label: "E9 seeds per map", v: 10, c: "--ink2" },
+    { label: "E9 focused cases", v: 2, c: "--ink2" }
+  ], { max: 20, fmt: (v) => String(v) });
+}
+</script>
+</body>
+</html>

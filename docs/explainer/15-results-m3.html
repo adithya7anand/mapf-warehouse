@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Routing results</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="assets/explainer.css">
+<style>
+.pic h2{font-size:clamp(23px,2.6vw,30px);max-width:46ch;margin-bottom:4px}
+.picgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:6px;align-items:start}
+.pane{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 12px 6px}
+.pane h3{margin:0;font-size:19px}
+.pane .cap{margin:0 0 4px;font-size:14px}
+.socf{min-height:340px}
+.blkf{min-height:280px}
+.cif{min-height:190px}
+.e8f{min-height:300px}
+.key svg{flex:none}
+table.heat{font-size:15px}
+table.heat th,table.heat td{text-align:center;padding:8px 6px}
+table.heat th:first-child,table.heat td:first-child{text-align:left}
+table.heat td.c{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+table.heat .cut{border-left:2px dashed var(--ink)}
+table.heat .rng th{font-weight:400;font-size:13px}
+.ms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ms h3{margin-top:0}
+.done{list-style:none;padding:0;margin:8px 0;max-width:none}
+.done li{display:grid;grid-template-columns:minmax(10.5em,max-content) minmax(0,1fr);gap:4px 12px;align-items:center;margin:4px 0;font-size:15px}
+.done .cells{display:flex;flex-wrap:wrap;gap:3px}
+.done i{width:11px;height:11px;border-radius:2px;background:var(--free);display:block}
+.done i.no{background:transparent;box-shadow:inset 0 0 0 2px var(--block)}
+.done li.k8{margin-top:10px}
+details.nums{margin-top:14px}
+details.nums summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.verdict{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.verdict .x{width:52px;height:52px;border-radius:50%;background:var(--block);display:grid;place-items:center;grid-row:span 3}
+.verdict p{margin:0 0 6px}
+@media(max-width:760px){.picgrid,.ms{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.done li{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body data-step="15">
+<header class="top">
+  <a class="home" href="index.html" aria-label="Overview of all steps"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="22" height="20" rx="5" style="fill:var(--rack)"/><rect x="9" y="10" width="14" height="7" rx="2" style="fill:var(--tape)"/><circle cx="11" cy="21.5" r="1.8" style="fill:#fff"/><circle cx="21" cy="21.5" r="1.8" style="fill:#fff"/></svg><span>Warehouse robots, step by step</span></a>
+  <nav class="strip" aria-label="All steps"></nav>
+</header>
+<main>
+<section class="hero band"><div class="wrap">
+  <div class="station" aria-hidden="true">15</div>
+  <div>
+    <h1>Small risk weights help; large ones stall rolling windows</h1>
+    <p class="lede">Three studies test Module 3. E6 compares planners under live congestion. E7 changes one setting at a time and explains a failure at high risk weight. E8 checks path costs against the optimal CBS planner. Hypothesis H3 is not supported.</p>
+    <ul class="facts">
+      <li><b>Owner</b>Minseong Kim (M3)</li>
+      <li><b>E6</b>280 episodes</li>
+      <li><b>E7</b>160 live episodes, 10 static instances</li>
+      <li><b>E8</b>500 instances</li>
+      <li><b>Runner time</b>93.7 min</li>
+      <li><b>H3</b>not supported</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="pic" aria-label="E6 path cost and E7 completion">
+<figure>
+  <h2>At β = 0.3, live risk made paths cheaper; at β = 2 and 5, rolling windows mostly did not finish the static replays</h2>
+  <div class="picgrid">
+    <div class="pane">
+      <h3>E6: a small risk weight, β = 0.3</h3>
+      <p class="cap">SOC/LB on finished episodes; lower is better.</p>
+      <ul class="key" aria-label="Planners and risk conditions">
+        <li><span class="sw" style="background:var(--s1)"></span>CA*</li>
+        <li><span class="sw" style="background:var(--s2)"></span>WHCA*</li>
+        <li><span class="sw" style="background:var(--s3)"></span>W-ECBS</li>
+        <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" style="fill:var(--panel);stroke:var(--ink);stroke-width:2"/></svg>No risk</li>
+        <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" style="fill:var(--ink)"/></svg>HMM risk</li>
+        <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" style="fill:var(--ink)"/></svg>Oracle risk</li>
+      </ul>
+      <div class="fig socf" id="socf"></div>
+    </div>
+    <div class="pane">
+      <h3>E7: large risk weights, static replay</h3>
+      <p class="cap">Runs finished out of 10, ten historical two-robot instances.</p>
+      <div class="scroll"><table class="heat" id="heat"></table></div>
+      <p class="cap">Right of the dashed line, β(ρ<sub>max</sub> − ρ<sub>min</sub>) ≥ 1, and Proposition 1 gives no guarantee. Full-trip ECBS supports only η<sub>W</sub> = 0.</p>
+    </div>
+  </div>
+  <figcaption><b>SOC/LB</b> is the executed sum of costs over the free-flow lower bound. The sum of costs (SOC) adds up the steps of all robots until they arrive, waits included. The lower bound (LB) adds up each robot’s shortest path with no other robots and no congestion. So 1.0 means that no time was lost. In E6, each row has 20 instances over both maps.</figcaption>
+  <details class="nums"><summary>Show the SOC/LB values</summary><div class="scroll"><table id="soctab"></table></div></details>
+</figure>
+</section>
+
+<section class="sec"><div class="wrap">
+  <h2>E6: windowed ECBS planned fastest, and path costs were almost equal</h2>
+  <div class="two">
+    <div>
+      <p>E6 runs three planners on 10 instances per map with 4 or 8 robots. Congestion changes during each episode. WHCA* and W-ECBS each get no risk, the M1 risk estimate, or the true current state (the oracle). CA* runs without risk.</p>
+      <ul>
+        <li>Without risk, the sums of costs of the three planners were within 1.6% of one another. Most instances gave identical results.</li>
+        <li>Windowed ECBS (W-ECBS) planned fastest: 12.5 and 17.4 ms per call for 4 and 8 robots.</li>
+        <li>WHCA* took 19.2 and 38.1 ms. CA* took 22.0 and 60.7 ms.</li>
+      </ul>
+      <p class="note">This ranking reflects the project’s Python code. For example, WHCA* computes a new distance map for each robot and each call.</p>
+    </div>
+    <div class="ms">
+      <figure><h3>4 robots</h3><ul id="ms4" aria-label="Planning time per call with 4 robots, no risk"></ul></figure>
+      <figure><h3>8 robots</h3><ul id="ms8" aria-label="Planning time per call with 8 robots, no risk"></ul></figure>
+      <p class="cap" style="grid-column:1/-1">Mean planning time per call in milliseconds, no risk. Both panels use the same scale. Bars start at zero.</p>
+    </div>
+  </div>
+  <details class="nums"><summary>Show paper Table 4 (all E6 rows)</summary><div class="scroll"><table id="t4"></table></div>
+  <p class="cap">Done: episodes finished before the 1,000-tick cap, of 20. ms/call: mean planning time per call. Blocked: attempted entries into blocked cells.</p></details>
+</div></section>
+
+<section class="sec alt"><div class="wrap">
+  <h2>Live M1 risk cut cost and blocked entries; the oracle added nothing detectable</h2>
+  <div class="two">
+    <div>
+      <p>With β = 0.3, live M1 risk changed WHCA* as follows:</p>
+      <ul class="figs" style="margin-top:6px">
+        <li><span class="n">−8.2%</span><span class="l">Sum of costs, 4 robots. 95% interval [−56.7, −27.9] steps. Lower on 18 of 20 instances, p = 0.0004.</span></li>
+        <li><span class="n">−6.3%</span><span class="l">Sum of costs, 8 robots. Lower on 17 of 20 instances, p = 0.0026.</span></li>
+        <li><span class="n">−30%, −24%</span><span class="l">Blocked entry attempts, 4 and 8 robots.</span></li>
+        <li><span class="n">−19 to −22%</span><span class="l">Movement delays.</span></li>
+      </ul>
+      <p>The oracle gave no detectable further gain at this weight. A plausible reason: robots sense only nearby segments, and a small weight changes only local choices. So more distant information has little to act on.</p>
+      <p class="note"><b>Terms.</b> The <i>95% interval</i> is a percentile bootstrap: resample the paired instance differences 10,000 times and keep the middle 95%. The <i>sign test</i> counts the instances that favour each side.</p>
+    </div>
+    <div>
+      <figure>
+        <ul class="key" aria-label="Planners and risk conditions in the blocked-entry chart">
+          <li><span class="sw" style="background:var(--s2)"></span>WHCA*</li>
+          <li><span class="sw" style="background:var(--s3)"></span>W-ECBS</li>
+          <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" style="fill:var(--panel);stroke:var(--ink);stroke-width:2"/></svg>No risk</li>
+          <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" style="fill:var(--ink)"/></svg>HMM risk</li>
+          <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" style="fill:var(--ink)"/></svg>Oracle risk</li>
+        </ul>
+        <div class="fig blkf" id="blkf"></div>
+        <figcaption>Attempted entries into blocked cells per episode, E6 means; lower is better.</figcaption>
+      </figure>
+      <figure style="margin-top:18px">
+        <h3 style="margin-top:0">Oracle minus HMM risk, WHCA* sum of costs</h3>
+        <div class="fig cif" id="cif"></div>
+        <figcaption>Mean paired difference in steps, with the 95% bootstrap interval. Both intervals include 0.</figcaption>
+        <div class="scroll"><table aria-label="Oracle minus HMM risk">
+          <thead><tr><th>Robots</th><th class="r">Difference (steps)</th><th class="r">95% interval</th></tr></thead>
+          <tbody><tr><td>4</td><td class="r">+6.5</td><td class="r">[−5.9, 20.2]</td></tr><tr><td>8</td><td class="r">−2.8</td><td class="r">[−19.9, 13.9]</td></tr></tbody>
+        </table></div>
+      </figure>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap two">
+  <div>
+    <h2>H3 is contradicted: CA* finished every episode, and W-ECBS was the cheapest</h2>
+    <p><b>H3</b> predicted two things. CA* is fastest but fails most as the fleet grows. Windowed ECBS gives the fewest delays at the highest planning cost.</p>
+    <ul>
+      <li>CA* had the highest time per call, and it finished every E6 episode.</li>
+      <li>W-ECBS was the cheapest per call. It delayed robots as often as the other planners.</li>
+      <li>The only E6 failures of W-ECBS were three episodes on one Map 1 instance. There, the 25-node high-level cap returned no window in 214–380 calls. The last robot made no progress for 820–829 ticks.</li>
+    </ul>
+  </div>
+  <figure>
+    <ul class="done" id="done" aria-label="E6 episodes finished per row"></ul>
+    <figcaption>One square per E6 episode, 20 per row. Filled green square: finished before the 1,000-tick cap. Hollow red square: not finished.</figcaption>
+  </figure>
+</div></section>
+
+<section class="sec alt"><div class="wrap">
+  <h2>E7 sweeps: the risk weight was the only sensitive setting</h2>
+  <div class="two">
+    <div>
+      <p>E7 changes one setting at a time from the default. Each sweep uses 8 robots on 10 paired instances.</p>
+      <div class="scroll"><table aria-label="E7 one-factor sweeps">
+        <thead><tr><th>Setting</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td>Commit interval h = 2 or 4</td><td>Total planning time −23 to −40%. Sum of costs changed by at most 3.2%; the sign test could not distinguish this.</td></tr>
+          <tr><td>WHCA* window w = 16</td><td>Time per call +51%.</td></tr>
+          <tr><td>ECBS weight ω = 1.1 or 1.2</td><td>Decisions identical to ω = 1.5.</td></tr>
+          <tr><td>Risk weight β = 1</td><td>Sum of costs changed by at most 0.9%.</td></tr>
+          <tr class="hi"><td>Risk weight β = 2</td><td>Sum of costs +27% (WHCA*) and +30% (W-ECBS), on all 10 instances, p = 0.002.</td></tr>
+          <tr class="hi"><td>Risk weight β = 5</td><td>1 of 10 WHCA* runs and 3 of 10 W-ECBS runs hit the step cap. The finished runs cost 173% and 206% more than the default.</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <figure>
+      <ul id="betabars" aria-label="Increase in sum of costs over the default risk weight"></ul>
+      <figcaption>Change in the sum of costs from the default β = 0.3. For β = 1 the paper gives only an upper limit for both planners. For β = 5 only finished runs count. Bars start at zero.</figcaption>
+    </figure>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <h2>Why large risk weights stall windows: the window does not see risk beyond its end</h2>
+  <div class="two">
+    <div>
+      <p>A rolling planner scores each window with J<sub>w</sub>. Inside the window, each step costs 1 + βρ(v), plus η<sub>W</sub> for a wait. After the window, only the distance to the goal, d<sub>G</sub>, counts. That distance has no risk.</p>
+      <p>So a robot can keep a risky crossing just beyond its horizon. At every replan, it makes the same choice again.</p>
+      <div class="eq">c(u, v) = 1 + β·ρ(v) + η_W·[u = v]
+          (a wait at the goal costs 0)
+J_w     = sum of c over steps 1..w
+          + d_G(x_w, goal)
+δ       = 1 − β·(ρmax − ρmin)</div>
+      <p><b>Proposition 1.</b> Take one robot with a fixed risk map. If δ &gt; 0, rolling execution of optimal windows reaches the goal within about V(x<sub>0</sub>)/δ steps, and then stays there. Here V(x) is the best window cost from cell x.</p>
+      <p>The reason: each commit interval lowers V by at least h·δ. V cannot go below 0, so the robot must arrive. The condition is sufficient, not necessary. It covers neither other robots nor risk that changes between calls.</p>
+    </div>
+    <figure>
+      <svg class="draw" viewBox="0 0 640 250" role="img" aria-label="A robot, its eight-cell window, a band of risky cells just beyond the window end, and the goal further on">
+        <text x="20" y="22" style="font-size:15px;font-weight:600">The window charges risk only on its own cells</text>
+        <path d="M44 62 V54 H340 V62" style="fill:none;stroke:var(--ink);stroke-width:2"/>
+        <text x="192" y="46" text-anchor="middle" style="font-size:14px">window, w = 8: each step costs 1 + βρ</text>
+        <g style="stroke:var(--line);stroke-width:1.5">
+          <rect x="44" y="72" width="37" height="40" rx="4" style="fill:var(--panel)"/><rect x="81" y="72" width="37" height="40" rx="4" style="fill:var(--panel)"/><rect x="118" y="72" width="37" height="40" rx="4" style="fill:var(--panel)"/><rect x="155" y="72" width="37" height="40" rx="4" style="fill:var(--panel)"/><rect x="192" y="72" width="37" height="40" rx="4" style="fill:var(--panel)"/><rect x="229" y="72" width="37" height="40" rx="4" style="fill:var(--panel)"/><rect x="266" y="72" width="37" height="40" rx="4" style="fill:var(--panel)"/><rect x="303" y="72" width="37" height="40" rx="4" style="fill:var(--panel)"/>
+          <rect x="340" y="72" width="37" height="40" rx="4" style="fill:var(--block)"/><rect x="377" y="72" width="37" height="40" rx="4" style="fill:var(--block)"/><rect x="414" y="72" width="37" height="40" rx="4" style="fill:var(--block)"/>
+          <rect x="451" y="72" width="37" height="40" rx="4" style="fill:var(--panel)"/><rect x="488" y="72" width="37" height="40" rx="4" style="fill:var(--panel)"/><rect x="525" y="72" width="37" height="40" rx="4" style="fill:var(--panel)"/><rect x="562" y="72" width="37" height="40" rx="4" style="fill:var(--panel)"/>
+        </g>
+        <circle cx="62.5" cy="92" r="13" style="fill:var(--m3)"/>
+        <text x="62.5" y="97" text-anchor="middle" style="font-size:13px;font-weight:600;fill:#fff">R</text>
+        <path d="M572 104 V80 L590 86 L572 92" style="fill:var(--tape);stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round"/>
+        <text x="580.5" y="130" text-anchor="middle" style="font-size:13px">goal</text>
+        <text x="395.5" y="130" text-anchor="middle" style="font-size:13px">risky cells, high ρ</text>
+        <path d="M321 120 C330 170 470 170 560 128" style="fill:none;stroke:var(--ink2);stroke-width:2;stroke-dasharray:6 5"/>
+        <path d="M553 124 L562 127 L556 135" style="fill:none;stroke:var(--ink2);stroke-width:2"/>
+        <text x="440" y="182" text-anchor="middle" style="font-size:14px">after the window: d_G counts distance only</text>
+        <text x="20" y="218" style="font-size:14px">With a large β, the cheapest window stops before the red cells.</text>
+        <text x="20" y="238" style="font-size:14px">At every replan, the new window makes the same choice again.</text>
+      </svg>
+      <figcaption>A sketch of the mechanism, not a real instance.</figcaption>
+    </figure>
+  </div>
+  <h3>The static replay confirms the prediction</h3>
+  <p>On the fixed risk snapshots of the ten historical two-robot instances, ρ<sub>max</sub> − ρ<sub>min</sub> ≈ 0.96. So the condition holds for β ≤ 1 and fails for β = 2 and β = 5.</p>
+  <ul class="figs">
+    <li><span class="n">80 of 80</span><span class="l">Window runs inside the condition that finished.</span></li>
+    <li><span class="n">76 of 80</span><span class="l">Window runs outside the condition that entered proven cycles of the deterministic controller.</span></li>
+    <li><span class="n">126</span><span class="l">Stuck robots. Each also cycles when replayed alone with the same risk, and reaches its goal alone without risk.</span></li>
+    <li><span class="n">40 of 40</span><span class="l">Full-trip ECBS runs that finished; at β = 5 the sum of costs was 3% higher.</span></li>
+  </ul>
+  <ul>
+    <li>The risk costs alone cause the cycles. A wait penalty changes only their form. With η<sub>W</sub> = 0, most cycles hold robots still. With η<sub>W</sub> = 1.3, all of them move robots back and forth.</li>
+    <li>Windowed ECBS fails exactly like WHCA*. So the failure belongs to the window objective, not to either search.</li>
+    <li>Full-trip ECBS must pay for every risky cell on its route. So a later crossing does not lower its cost.</li>
+    <li>The default β = 0.3 satisfies the condition for any risk in [0, 1]. But live risk changes between calls. So the proposition explains the failure; it does not guarantee completion in the live system.</li>
+  </ul>
+</div></section>
+
+<section class="sec alt"><div class="wrap">
+  <h2>E8: finished paths were near optimal; completion separated the planners</h2>
+  <div class="two">
+    <div>
+      <p>E8 compares each planner with CBS, which finds the optimal sum of costs. It uses 100 small instances per fleet size, on dense 12 × 24 crops, with no risk (β = η<sub>W</sub> = 0).</p>
+      <ul>
+        <li>When they finish, all planners are near optimal. Mean ratios to the CBS optimum stay at or below 1.068.</li>
+        <li>One reason: few instances need interaction. With six robots, only 32 of the 91 CBS-solved instances do.</li>
+        <li>The rolling planners entered proven controller cycles even without risk. With six robots, WHCA* failed on 18 and W-ECBS on 23 of the 100 instances.</li>
+        <li>Five WHCA* cycles have only two robots. They meet head-on in a one-cell corridor while their first priority changes every tick. CBS solved those instances.</li>
+        <li>Full-trip ECBS with ω = 1.5 solved all 500 instances, including the 15 that CBS could not solve within its node cap. It never exceeded its bound.</li>
+        <li>CA* failures (up to 7 with six robots) are prioritized plans that found no path.</li>
+      </ul>
+    </div>
+    <figure>
+      <div class="fig e8f" id="e8f"></div>
+      <figcaption>Instances finished out of 100 for each fleet size. CBS: instances solved within 5,000 nodes. Hover a point for the mean cost ratio.</figcaption>
+      <div class="scroll"><table id="t5" aria-label="Paper Table 5"></table></div>
+      <p class="cap">Paper Table 5. In brackets: mean sum of costs over the CBS optimum, where both finished. Int.: CBS-solved instances whose optimum exceeds the free-flow bound.</p>
+    </figure>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <h2>Verdict on hypothesis H3</h2>
+  <div class="verdict">
+    <span class="x" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M6 6l12 12M18 6L6 18" style="fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round"/></svg></span>
+    <p><b>H3:</b> CA* is fastest but fails most as the fleet grows; windowed ECBS gives the fewest delays at the highest planning cost.</p>
+    <p><b>Outcome: not supported.</b> Windowed ECBS is fastest per call, with equal delays. CA* finished every E6 episode. On dense instances, completion, not cost, separates the planners (E6, E8).</p>
+    <p><b>Lesson for M3:</b> an objective can cause failures that a correct search reproduces exactly. Analysis of the window objective, not of the search code, explained the high-β failure.</p>
+  </div>
+</div></section>
+
+<section class="sec alt quiz"><div class="wrap">
+  <h2>What to say if asked</h2>
+  <details><summary>Why does a large risk weight make robots stop?</summary><p>The window objective charges risk only inside the window. Its terminal distance has no risk. So the cheapest window can stop just before the risky cells, and every replan repeats this choice. Proposition 1 shows that this cannot happen when β(ρmax − ρmin) &lt; 1, for one robot with fixed risk.</p></details>
+  <details><summary>Does E6 prove that windowed ECBS is the fastest planner in general?</summary><p>No. The timing ranking reflects these Python implementations. For example, WHCA* computes a new distance map for each robot and call. An optimized implementation could rank differently.</p></details>
+  <details><summary>Why did the oracle not help routing more than the HMM estimate?</summary><p>At β = 0.3, risk changes only local choices, and robots sense only nearby segments. More distant information has little to act on. Both oracle-minus-HMM intervals include 0: [−5.9, 20.2] and [−19.9, 13.9] steps.</p></details>
+  <details><summary>How can a planner fail with no risk at all?</summary><p>In E8, dense corridors produced proven controller cycles. In five WHCA* cases, two robots meet head-on in a one-cell corridor while their first priority changes every tick. Average cost ratios hide such failures, so the study reports completion beside cost.</p></details>
+</div></section>
+
+<section class="sec"><div class="wrap"><nav id="pager" class="pager" aria-label="Previous and next step"></nav></div></section>
+</main>
+<footer class="foot"><p>Sources: <code>paper/main.tex</code> (Table 1, Table 4, Table 5, Figure 4, Proposition 1, Table 7 and the E6–E8 text) and <code>results/paper/m3/heldout-v1/report/e7_static.csv</code>, read through <code>assets/data.js</code>. The mechanism drawing is a sketch, not data.</p></footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/explainer.js"></script>
+<script>
+{
+  const D = window.EXPLAINER_DATA;
+  const NS = "http://www.w3.org/2000/svg";
+  const $ = (id) => document.getElementById(id);
+  const esc = EX.esc;
+  const PC = { "CA*": "--s1", "WHCA*": "--s2", "W-ECBS": "--s3", "FT-ECBS": "--s4" };
+  const RISK = { none: ["hollow", "No risk"], HMM: ["dot", "HMM risk"], oracle: ["square", "Oracle risk"] };
+  /* paper Table 4: robots, planner, risk, done of 20, SOC/LB, ms per call, blocked */
+  const T4 = [
+    [4, "CA*", "none", 20, 1.474, 22.0, 126.4], [4, "WHCA*", "none", 20, 1.470, 19.2, 125.6], [4, "WHCA*", "HMM", 20, 1.346, 19.9, 88.3],
+    [4, "WHCA*", "oracle", 20, 1.364, 19.5, 88.6], [4, "W-ECBS", "none", 20, 1.465, 12.5, 126.0], [4, "W-ECBS", "HMM", 20, 1.341, 12.5, 88.2],
+    [4, "W-ECBS", "oracle", 19, 1.353, 12.7, 88.2], [8, "CA*", "none", 20, 1.492, 60.7, 236.0], [8, "WHCA*", "none", 20, 1.495, 38.1, 238.1],
+    [8, "WHCA*", "HMM", 20, 1.402, 39.0, 180.1], [8, "WHCA*", "oracle", 20, 1.398, 38.3, 162.8], [8, "W-ECBS", "none", 20, 1.463, 17.4, 235.0],
+    [8, "W-ECBS", "HMM", 19, 1.374, 18.7, 183.8], [8, "W-ECBS", "oracle", 19, 1.357, 18.5, 165.1]
+  ];
+
+  /* dot plot with one row per planner and shapes per risk condition */
+  function shapeDots(el, spec) {
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", spec.label);
+    el.appendChild(svg);
+    const tip = document.createElement("div");
+    tip.className = "tip";
+    el.appendChild(tip);
+    EX.fig(el, (W, H) => {
+      const narrow = W < (spec.narrowAt || 360);
+      const m = { l: narrow ? 8 : (spec.ml || 130), r: 20, t: narrow ? 22 : 8, b: spec.axis ? 48 : 30 };
+      const rowH = (H - m.t - m.b) / spec.rows.length;
+      const X = (v) => m.l + (v - spec.lo) / (spec.hi - spec.lo) * (W - m.l - m.r);
+      let s = "";
+      for (const v of spec.ticks) s += '<line x1="' + X(v) + '" x2="' + X(v) + '" y1="' + m.t + '" y2="' + (H - m.b) + '" style="stroke:var(--grid)"/><text x="' + X(v) + '" y="' + (H - m.b + 18) + '" text-anchor="middle">' + esc(spec.fmt(v)) + "</text>";
+      if (spec.axis) s += '<text x="' + (m.l + (W - m.l - m.r) / 2) + '" y="' + (H - 8) + '" text-anchor="middle">' + esc(spec.axis) + "</text>";
+      const hits = [];
+      spec.rows.forEach((row, i) => {
+        const y = m.t + rowH * (i + 0.5) + (narrow ? 5 : 0);
+        s += narrow
+          ? '<text x="' + m.l + '" y="' + (y - 11) + '" class="k">' + esc(row.label) + "</text>"
+          : '<text x="' + (m.l - 12) + '" y="' + (y + 4) + '" text-anchor="end" class="k">' + esc(row.label) + "</text>";
+        if (row.pts.length > 1) {
+          const vs = row.pts.map((p) => p.v);
+          s += '<line x1="' + X(Math.min(...vs)) + '" x2="' + X(Math.max(...vs)) + '" y1="' + y + '" y2="' + y + '" style="stroke:var(--axis);stroke-width:2"/>';
+        }
+        for (const p of row.pts) {
+          const x = X(p.v), c = "var(" + p.c + ")";
+          if (p.shape === "square") s += '<rect x="' + (x - 5.5) + '" y="' + (y - 5.5) + '" width="11" height="11" style="fill:' + c + ';stroke:var(--panel);stroke-width:1.5"/>';
+          else if (p.shape === "hollow") s += '<circle cx="' + x + '" cy="' + y + '" r="5.5" style="fill:var(--panel);stroke:' + c + ';stroke-width:2.5"/>';
+          else s += '<circle cx="' + x + '" cy="' + y + '" r="6" style="fill:' + c + ';stroke:var(--panel);stroke-width:1.5"/>';
+          hits.push({ x, y, p, row });
+        }
+      });
+      svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+      svg.innerHTML = s;
+      svg.onpointermove = (ev) => {
+        const b = svg.getBoundingClientRect(), px = ev.clientX - b.left, py = ev.clientY - b.top;
+        let best = null, bd = 1e9;
+        for (const h of hits) { const d = Math.hypot(h.x - px, h.y - py); if (d < bd) { bd = d; best = h; } }
+        if (!best || bd > 30) { tip.style.display = "none"; return; }
+        tip.innerHTML = "<b>" + esc(spec.fmt(best.p.v, true)) + "</b> " + esc(best.p.name) + "<div>" + esc(best.row.label) + "</div>";
+        tip.style.display = "block";
+        tip.style.left = Math.max(0, Math.min(W - tip.offsetWidth, best.x + 12)) + "px";
+        tip.style.top = Math.max(0, best.y - tip.offsetHeight - 8) + "px";
+      };
+      svg.onpointerleave = () => { tip.style.display = "none"; };
+    });
+  }
+  const rowsOf = (col, pick) => {
+    const out = [];
+    for (const k of [4, 8]) for (const pl of ["CA*", "WHCA*", "W-ECBS"]) {
+      if (pick && !pick(pl)) continue;
+      const rs = T4.filter((r) => r[0] === k && r[1] === pl);
+      out.push({ label: pl + ", " + k + " robots", pts: rs.map((r) => ({ v: r[col], c: PC[pl], shape: RISK[r[2]][0], name: RISK[r[2]][1] + (r[3] < 20 ? " (" + r[3] + " of 20 finished)" : "") })) });
+    }
+    return out;
+  };
+
+  /* main picture, pane A: SOC/LB */
+  shapeDots($("socf"), {
+    label: "E6 SOC over lower bound for three planners, with no risk, HMM risk and oracle risk, for 4 and 8 robots",
+    rows: rowsOf(4), lo: 1.32, hi: 1.51, ticks: [1.35, 1.4, 1.45, 1.5], ml: 134,
+    fmt: (v, full) => v.toFixed(full ? 3 : 2)
+  });
+  let ts = '<thead><tr><th>Planner</th><th class="r">Robots</th><th class="r">No risk</th><th class="r">HMM risk</th><th class="r">Oracle risk</th></tr></thead><tbody>';
+  for (const k of [4, 8]) for (const pl of ["CA*", "WHCA*", "W-ECBS"]) {
+    const g = (rk) => { const r = T4.find((q) => q[0] === k && q[1] === pl && q[2] === rk); return r ? r[4].toFixed(3) : "not run"; };
+    ts += "<tr><td>" + esc(pl) + '</td><td class="r">' + k + '</td><td class="r">' + g("none") + '</td><td class="r">' + g("HMM") + '</td><td class="r">' + g("oracle") + "</td></tr>";
+  }
+  $("soctab").innerHTML = ts + "</tbody>";
+
+  /* main picture, pane B: E7 static heat grid */
+  const BETAS = [0, 1, 2, 5];
+  const HR = [["whca_star", 0, "WHCA*, ηW = 0"], ["whca_star", 1.3, "WHCA*, ηW = 1.3"], ["ecbs", 0, "W-ECBS, ηW = 0"], ["ecbs", 1.3, "W-ECBS, ηW = 1.3"], ["ecbs_full_trip", 0, "Full-trip ECBS, ηW = 0"]];
+  const cell = (pl, eta, b) => D.e7.find((r) => r.planner === pl && r.eta === eta && r.beta === b);
+  let th = '<thead><tr><th scope="col">Planner, wait penalty</th>' + BETAS.map((b) => '<th scope="col"' + (b === 2 ? ' class="cut"' : "") + ">β = " + b + "</th>").join("") + "</tr>";
+  th += '<tr class="rng"><th scope="row">β(ρmax − ρmin)</th>' + BETAS.map((b) => "<th" + (b === 2 ? ' class="cut"' : "") + ">" + cell("whca_star", 0, b).range.toFixed(2) + "</th>").join("") + "</tr></thead><tbody>";
+  for (const [pl, eta, name] of HR) {
+    th += '<tr><th scope="row">' + esc(name) + "</th>" + BETAS.map((b) => {
+      const r = cell(pl, eta, b);
+      const share = r.complete / r.instances;
+      return '<td class="c' + (b === 2 ? " cut" : "") + '" style="background:color-mix(in srgb,var(--free) ' + Math.round(8 + 72 * share) + '%,var(--panel))" title="' + esc(name + ", β = " + b + ": " + r.complete + " of " + r.instances + " finished") + '">' + r.complete + "/" + r.instances + "</td>";
+    }).join("") + "</tr>";
+  }
+  $("heat").innerHTML = th + "</tbody>";
+
+  /* E6 planning time per call, no risk */
+  const msRows = (k) => ["CA*", "WHCA*", "W-ECBS"].map((pl) => ({ label: pl, v: T4.find((r) => r[0] === k && r[1] === pl && r[2] === "none")[5], c: PC[pl] }));
+  EX.bars($("ms4"), msRows(4), { max: 65, fmt: (v) => v.toFixed(1) + " ms" });
+  EX.bars($("ms8"), msRows(8), { max: 65, fmt: (v) => v.toFixed(1) + " ms" });
+  let t4 = '<thead><tr><th class="r">Robots</th><th>Planner</th><th>Risk</th><th class="r">Done</th><th class="r">SOC/LB</th><th class="r">ms/call</th><th class="r">Blocked</th></tr></thead><tbody>';
+  for (const r of T4) t4 += '<tr><td class="r">' + r[0] + "</td><td>" + esc(r[1]) + "</td><td>" + esc(r[2]) + '</td><td class="r">' + r[3] + '</td><td class="r">' + r[4].toFixed(3) + '</td><td class="r">' + r[5].toFixed(1) + '</td><td class="r">' + r[6].toFixed(1) + "</td></tr>";
+  $("t4").innerHTML = t4 + "</tbody>";
+
+  /* blocked entries */
+  shapeDots($("blkf"), {
+    label: "E6 blocked entry attempts for WHCA* and W-ECBS with no risk, HMM risk and oracle risk",
+    rows: rowsOf(6, (pl) => pl !== "CA*"), lo: 70, hi: 250, ticks: [100, 150, 200, 250], ml: 134,
+    fmt: (v) => v.toFixed(1)
+  });
+
+  /* oracle minus HMM, WHCA* sum of costs */
+  EX.ci($("cif"), {
+    label: "Oracle minus HMM risk, WHCA* sum of costs in steps, with 95% bootstrap intervals",
+    unit: "steps", ml: 90,
+    fmt: (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1).replace(/\.0$/, ""),
+    rows: [
+      { label: "4 robots", items: [{ name: "Oracle minus HMM risk", c: "--ink", d: 6.5, lo: -5.9, hi: 20.2 }] },
+      { label: "8 robots", items: [{ name: "Oracle minus HMM risk", c: "--ink", d: -2.8, lo: -19.9, hi: 13.9 }] }
+    ]
+  });
+
+  /* E6 episodes finished */
+  $("done").innerHTML = T4.map((r, i) => '<li class="' + (i === 7 ? "k8" : "") + '"><span>' + esc(r[1] + ", " + r[2] + ", " + r[0] + " robots") + '</span><span class="cells" role="img" aria-label="' + r[3] + ' of 20 finished">' +
+    Array.from({ length: 20 }, (_, j) => '<i class="' + (j < r[3] ? "" : "no") + '"></i>').join("") + "</span></li>").join("");
+
+  /* E7 sweeps on beta */
+  EX.bars($("betabars"), [
+    { label: "β = 1, either planner (upper limit)", v: 0.9, c: "--ink2" },
+    { label: "β = 2, WHCA*", v: 27, c: "--s2" },
+    { label: "β = 2, W-ECBS", v: 30, c: "--s3" },
+    { label: "β = 5, WHCA*, 9 finished runs", v: 173, c: "--s2" },
+    { label: "β = 5, W-ECBS, 7 finished runs", v: 206, c: "--s3" }
+  ], { max: 210, fmt: (v) => (v < 1 ? "≤ " + v : "+" + v) + "%" });
+
+  /* E8 completion against fleet size, paper Table 5 */
+  const E8 = {
+    k: [2, 3, 4, 5, 6], cbs: [100, 100, 98, 96, 91], inter: [4, 16, 20, 26, 32],
+    rows: [
+      ["CA*", "--s1", [100, 100, 99, 95, 93], [1.012, 1.021, 1.023, 1.031, 1.040]],
+      ["WHCA*", "--s2", [95, 98, 93, 92, 82], [1.001, 1.050, 1.046, 1.068, 1.068]],
+      ["W-ECBS", "--s3", [100, 96, 92, 88, 77], [1.002, 1.001, 1.003, 1.005, 1.008]],
+      ["FT-ECBS", "--s4", [100, 100, 100, 100, 100], [1.000, 1.002, 1.005, 1.004, 1.008]]
+    ]
+  };
+  EX.line($("e8f"), {
+    label: "E8 instances finished out of 100 against the number of robots, for four planners and the CBS reference",
+    ml: 46,
+    x: { min: 1.8, max: 6.2, ticks: [2, 3, 4, 5, 6], label: "Robots per instance" },
+    y: { min: 70, max: 102, ticks: [70, 80, 90, 100] },
+    series: E8.rows.map(([name, c, f, q]) => ({ name, c, ratio: q, pts: E8.k.map((k, i) => [k, f[i]]) }))
+      .concat([{ name: "CBS (within 5,000 nodes)", c: "--ink2", pts: E8.k.map((k, i) => [k, E8.cbs[i]]) }]),
+    tip: (x, rows) => "<div>" + x + " robots</div>" + rows.map((r) => {
+      const i = E8.k.indexOf(x);
+      return '<div><span class="sw line" style="background:var(' + r.s.c + ');display:inline-block;vertical-align:4px"></span> <b>' + r.y + "</b> " + esc(r.s.name) + (r.s.ratio ? " (ratio " + r.s.ratio[i].toFixed(3) + ")" : "") + "</div>";
+    }).join("")
+  });
+  let t5 = '<thead><tr><th class="r">Robots</th><th class="r">CBS</th><th class="r">Int.</th>' + E8.rows.map(([n]) => '<th class="r">' + esc(n) + "</th>").join("") + "</tr></thead><tbody>";
+  E8.k.forEach((k, i) => {
+    t5 += '<tr><td class="r">' + k + '</td><td class="r">' + E8.cbs[i] + '</td><td class="r">' + E8.inter[i] + "</td>" + E8.rows.map(([, , f, q]) => '<td class="r">' + f[i] + " (" + q[i].toFixed(3) + ")</td>").join("") + "</tr>";
+  });
+  $("t5").innerHTML = t5 + "</tbody>";
+}
+</script>
+</body>
+</html>

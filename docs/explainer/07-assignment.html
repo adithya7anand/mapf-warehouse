@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M2 task assignment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="assets/explainer.css">
+<style>
+.decide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(18px,3vw,36px);align-items:start}
+.decide .gridbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
+.decide svg{display:block;width:100%;height:auto}
+.decide svg text{font-family:Barlow,system-ui,sans-serif}
+.score td,.score th{padding:8px 8px}
+.score td:first-child{white-space:nowrap}
+@media(max-width:560px){.score .calc{display:none}.score td,.score th{padding:8px 5px}}
+.score tr.win td{background:color-mix(in srgb,var(--tape) 26%,transparent);font-weight:600}
+.score .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.alpha{margin-top:14px}
+.alpha .row{justify-content:space-between}
+.alpha output{font:700 26px/1 "Barlow Condensed",system-ui,sans-serif}
+.verdict{margin-top:10px;font-size:17px}
+.verdict b{white-space:nowrap}
+#arrivals{min-height:190px}
+#backlog{min-height:260px}
+.queue svg{display:block;width:100%;height:auto;max-width:520px;margin:0 auto}
+@media(max-width:760px){.decide{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body data-step="7">
+<header class="top">
+  <a class="home" href="index.html" aria-label="Overview of all steps"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="22" height="20" rx="5" style="fill:var(--rack)"/><rect x="9" y="10" width="14" height="7" rx="2" style="fill:var(--tape)"/><circle cx="11" cy="21.5" r="1.8" style="fill:#fff"/><circle cx="21" cy="21.5" r="1.8" style="fill:#fff"/></svg><span>Warehouse robots, step by step</span></a>
+  <nav class="strip" aria-label="All steps"></nav>
+</header>
+<main>
+<section class="hero band"><div class="wrap">
+  <div class="station" aria-hidden="true">7</div>
+  <div>
+    <h1>M2 gives the oldest task to one robot, or waits</h1>
+    <p class="lede">Tasks arrive at random and join one queue. Module 2 looks only at the oldest task. It offers that task to one of the nearest idle robots, or it waits. A greedy rule makes this choice by distance, or by distance plus risk.</p>
+    <ul class="facts">
+      <li><b>Owner</b>Soham Bagayatkar (M2)</li>
+      <li><b>Code</b>assignment/environment.py</li>
+      <li><b>Choices</b>up to 3 idle robots, or Wait</li>
+      <li><b>Risk weight</b>α = 5</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="pic" aria-label="One real assignment decision">
+<figure>
+  <div class="decide">
+    <div class="gridbox"><svg id="grid" viewBox="0 0 372 372" role="img" aria-label="Six by six warehouse at tick 2 of the demo run, with three idle robots, their pickup paths, and the risk of each cell"></svg></div>
+    <div>
+      <h2 style="margin-bottom:6px">Which robot should fetch task 1?</h2>
+      <p>The task waits at pickup <b>P</b>, and its delivery cell is <b>D</b>. Robot 0 is busy. The other three robots are idle, so all three are candidates.</p>
+      <div class="scroll"><table class="score" aria-label="Candidate scores">
+        <thead><tr><th>Robot</th><th class="r">Distance d</th><th class="r">Risk sum R</th><th class="r">Score d + α·R</th></tr></thead>
+        <tbody id="scoreBody"></tbody>
+      </table></div>
+      <div class="alpha">
+        <div class="row"><label for="alpha">Risk weight α (drag it)</label><output id="alphaOut" for="alpha">5.0</output></div>
+        <input id="alpha" type="range" min="0" max="10" step="0.1" value="5">
+        <p class="verdict" id="verdict"></p>
+      </div>
+    </div>
+  </div>
+  <figcaption>From the saved demo run (<code>examples/run_presentation_demo.py</code>, seed 9000, 6 × 6 map, 4 robots): the decision at tick 2. Red shading is M1’s risk for each cell at decision time; the small number is that risk. Coloured lines are the A* pickup paths that M2 scores. In the run, risk-aware greedy with α = 5 chose robot 1. This is a teaching example, not study evidence.</figcaption>
+</figure>
+</section>
+
+<section class="sec"><div class="wrap two">
+  <div>
+    <h2>Tasks arrive at random times</h2>
+    <p>A task has three parts: its arrival tick, a pickup cell and a delivery cell. A robot must drive to the pickup cell, then to the delivery cell.</p>
+    <p>At each tick, the number of new tasks is random. It follows a Poisson distribution with mean λ, the arrival rate. A Poisson count is the usual model for events that happen independently, at a steady average rate.</p>
+    <div class="eq">N_t ~ Poisson(λ)
+e.g. λ = 0.05: one task every 20 ticks on average</div>
+    <p>The generator picks two different cells for each task. Both cells are in one connected part of the map, so a route always exists. The tasks are synthetic. They are not real warehouse orders.</p>
+    <div class="scroll"><table aria-label="Arrival rates in the studies">
+      <thead><tr><th>Map</th><th class="r">Lower load</th><th class="r">Higher load</th></tr></thead>
+      <tbody>
+        <tr><td>Small 6 × 6 training map</td><td class="r">0.08</td><td class="r">0.22</td></tr>
+        <tr><td>Proposal maps (Map 1, Map 2)</td><td class="r">0.005</td><td class="r">0.05</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">Tasks per tick. In E9, about 30.1 tasks arrived in each 600-tick measurement window at the higher load.</p>
+  </div>
+  <figure>
+    <div class="fig" id="arrivals"></div>
+    <figcaption>Arrivals in the saved demo run (λ = 0.15). Each dot is one task; two dots on one tick mean two tasks. Chance sets the count: the mean for 60 ticks is 9, and this seed gave 16.</figcaption>
+  </figure>
+</div></section>
+
+<section class="sec alt"><div class="wrap two">
+  <div>
+    <h2>One queue, and only the oldest task is offered</h2>
+    <p>New tasks join the back of one first-in, first-out (FIFO) queue. M2 does not choose a task. The oldest task is fixed, and M2 chooses only who serves it.</p>
+    <ol class="steps">
+      <li>Take the oldest unassigned task.</li>
+      <li>Find the idle robots. A busy robot already carries a task, and each robot carries at most one task.</li>
+      <li>Compute each idle robot’s pickup distance with A* on the map. A* respects shelves, so this is the true walking distance.</li>
+      <li>Keep the nearest c = 3 idle robots as candidates.</li>
+      <li>Offer the actions: “assign candidate 1, 2 or 3”, or “Wait”.</li>
+    </ol>
+    <p>The list of legal actions is the <b>action mask</b>. If no task waits, or no robot is idle, Wait is the only legal action. Every policy, greedy or learned, receives the same mask.</p>
+  </div>
+  <figure class="queue">
+    <svg class="draw" viewBox="0 0 460 330" role="img" aria-label="FIFO queue: the oldest task goes to one of three idle robots or waits; the busy robot is excluded">
+      <defs><marker id="qa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--ink2)"/></marker></defs>
+      <text x="10" y="24" style="font-size:15px;font-weight:600">Queue, oldest first</text>
+      <rect x="10" y="40" width="134" height="60" rx="8" style="fill:var(--tape);stroke:var(--tape-ink);stroke-width:1.5"/>
+      <text x="22" y="64" style="font-size:15px;font-weight:600;fill:var(--tape-ink)">Task A</text>
+      <text x="22" y="86" style="font-size:14px;fill:var(--tape-ink)">offered now</text>
+      <rect x="10" y="112" width="134" height="48" rx="8" style="fill:var(--panel);stroke:var(--line);stroke-width:1.5"/>
+      <text x="22" y="134" style="font-size:15px;font-weight:600">Task B</text>
+      <text x="22" y="152" style="font-size:13px;fill:var(--ink2)">waits</text>
+      <rect x="10" y="170" width="134" height="48" rx="8" style="fill:var(--panel);stroke:var(--line);stroke-width:1.5"/>
+      <text x="22" y="192" style="font-size:15px;font-weight:600">Task C</text>
+      <text x="22" y="210" style="font-size:13px;fill:var(--ink2)">waits</text>
+      <g style="fill:none;stroke:var(--ink2);stroke-width:1.6">
+        <path d="M146 60 C200 40 220 42 256 42" marker-end="url(#qa)"/>
+        <path d="M146 68 C200 84 220 104 256 106" marker-end="url(#qa)"/>
+        <path d="M146 76 C200 130 220 166 256 170" marker-end="url(#qa)"/>
+        <path d="M146 84 C196 200 220 236 256 242" marker-end="url(#qa)" style="stroke-dasharray:5 4"/>
+      </g>
+      <text x="262" y="24" style="font-size:15px;font-weight:600">Legal actions</text>
+      <circle cx="274" cy="42" r="15" style="fill:var(--s2)"/><text x="274" y="47" text-anchor="middle" style="fill:#fff;font-size:13px;font-weight:600">R2</text>
+      <text x="296" y="47" style="font-size:14px">candidate 1, d = 3</text>
+      <circle cx="274" cy="106" r="15" style="fill:var(--s1)"/><text x="274" y="111" text-anchor="middle" style="fill:#fff;font-size:13px;font-weight:600">R1</text>
+      <text x="296" y="111" style="font-size:14px">candidate 2, d = 4</text>
+      <circle cx="274" cy="170" r="15" style="fill:var(--s3)"/><text x="274" y="175" text-anchor="middle" style="fill:#fff;font-size:13px;font-weight:600">R3</text>
+      <text x="296" y="175" style="font-size:14px">candidate 3, d = 7</text>
+      <rect x="258" y="226" width="74" height="32" rx="8" style="fill:var(--panel);stroke:var(--ink2);stroke-width:1.5"/>
+      <text x="295" y="247" text-anchor="middle" style="font-size:14px;font-weight:600">Wait</text>
+      <text x="342" y="247" style="font-size:13px;fill:var(--ink2)">always legal</text>
+      <circle cx="274" cy="300" r="15" style="fill:var(--ink2);opacity:.55"/><text x="274" y="305" text-anchor="middle" style="fill:#fff;font-size:13px;font-weight:600">R0</text>
+      <text x="296" y="305" style="font-size:14px;fill:var(--ink2)">busy: not a candidate</text>
+    </svg>
+    <figcaption>An illustration of the rule. The task labels are invented. The robots and distances repeat the decision in the picture above: candidates are sorted by distance.</figcaption>
+  </figure>
+</div></section>
+
+<section class="sec"><div class="wrap two even">
+  <div>
+    <h2>Two greedy rules: nearest, or nearest plus risk</h2>
+    <p>A greedy rule picks the best action for this moment only. It does not plan ahead and it does not learn.</p>
+    <div class="eq">Nearest greedy:     smallest d
+Risk-aware greedy:  smallest d + α·R</div>
+    <ul>
+      <li><b>d</b> is the pickup distance in cells.</li>
+      <li><b>R</b> is M1’s risk added up along that pickup path. It is an estimate, never the hidden truth.</li>
+      <li><b>α</b> is the risk weight. The integrated study uses α = 5.</li>
+    </ul>
+    <p>Neither greedy rule ever waits when a candidate exists. Ties go to the shorter distance, then to the lower robot ID.</p>
+    <p class="note"><b>Remember.</b> With zero risk everywhere, the risk-aware rule ranks robots by distance alone. It then makes the same choices as nearest greedy. The paper confirms this in the focused E9 runs: with risk only in routing, the outputs matched nearest greedy exactly.</p>
+  </div>
+  <div>
+    <h3 style="margin-top:0">Where the two rules disagree in the demo run</h3>
+    <p class="cap" style="margin-top:0">Computed on this page from the 16 assignments of the saved run. With the same inputs, nearest greedy would pick a different robot in these cases.</p>
+    <div class="scroll"><table aria-label="Decisions where the rules disagree">
+      <thead><tr><th class="r">Tick</th><th>Nearest picks</th><th>Risk-aware picks (α = 5)</th></tr></thead>
+      <tbody id="disagree"></tbody>
+    </table></div>
+    <p class="cap" id="disagreeNote"></p>
+  </div>
+</div></section>
+
+<section class="sec alt"><div class="wrap two wide">
+  <div>
+    <h2>The reward charges every unfinished task, every tick</h2>
+    <p>The learners in step 8 need a number to improve. M2 gives one reward per tick:</p>
+    <div class="eq">r_t = − U_t
+U_t = tasks queued or in service</div>
+    <p>M2 counts U<sub>t</sub> after the assignment and before the robots move. A task that is done on this tick still pays for this tick. A new task starts to pay on the next tick.</p>
+    <p>Add up U<sub>t</sub> over all ticks and you get the <b>backlog area</b>, in task-ticks. A low backlog area means that the work did not pile up. The return of an episode is minus the backlog area.</p>
+    <p class="note warn"><b>Do not use service time alone.</b> Mean service time counts only the tasks that finish. A policy that leaves more tasks unfinished can still show a shorter mean. The studies report backlog beside it.</p>
+  </div>
+  <figure>
+    <div class="fig" id="backlog"></div>
+    <figcaption id="backlogCap">Tasks charged on each tick of the saved demo run. The reward of a tick is minus its count. The shaded area is the backlog area.</figcaption>
+  </figure>
+</div></section>
+
+<section class="sec"><div class="wrap two even">
+  <div>
+    <h2>What happens next</h2>
+    <p>The chosen robot gets the task’s pickup cell as its goal. Module 3 then plans its moves (steps 9 and 10). After the pickup, the goal changes to the delivery cell.</p>
+    <p>Step 8 shows three learners that try to beat these two greedy rules. Step 14 shows that they did not.</p>
+    <p>In the full system (E9), M2 uses risk-aware greedy with α = 5. The demo run uses the same rule.</p>
+  </div>
+  <div>
+    <h3 style="margin-top:0">Where this lives in the code</h3>
+    <ul class="code">
+      <li><code>src/mapf_warehouse/simulation/task_generator.py</code><span><code>PoissonTaskGenerator</code>: seeded Poisson arrivals with connected endpoints.</span></li>
+      <li><code>src/mapf_warehouse/assignment/environment.py</code><span><code>TaskAssignmentEnvironment</code>: FIFO queue, <code>decision_context()</code>, <code>valid_actions()</code>, <code>step(action)</code> and the reward.</span></li>
+      <li><code>src/mapf_warehouse/assignment/state.py</code><span><code>AssignAction</code>, <code>WaitAction</code> and <code>CandidateFeatures</code> (d, R, idle time).</span></li>
+      <li><code>src/mapf_warehouse/assignment/baselines.py</code><span><code>NearestRobotGreedy</code> and <code>RiskAwareGreedy</code> (default α = 5).</span></li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="sec alt quiz"><div class="wrap">
+  <h2>Check yourself</h2>
+  <details><summary>Does M2 choose which task to serve next?</summary><p>No. The oldest task is fixed. M2 chooses only the robot, or it waits. This keeps the action list short: at most three robots plus Wait.</p></details>
+  <details><summary>Can a busy robot get a second task?</summary><p>No. Each robot carries at most one task. The environment removes busy robots from the candidates.</p></details>
+  <details><summary>Why did risk-aware greedy pick robot 1, which is farther away?</summary><p>Robot 2’s path crosses two cells with high estimated risk (0.98 and 0.92). Robot 1’s path is one step longer, but its cells have lower risk. With α = 5, the extra risk costs more than the extra step. Below α ≈ 0.88 the choice flips back to robot 2.</p></details>
+  <details><summary>The reward is negative on almost every tick. Is that a problem?</summary><p>No. Only differences matter. A policy that keeps fewer tasks waiting collects a less negative total. The best possible total is zero: no task ever waits.</p></details>
+</div></section>
+
+<section class="sec"><div class="wrap"><nav id="pager" class="pager" aria-label="Previous and next step"></nav></div></section>
+</main>
+<footer class="foot"><p>Sources: <code>paper/main.tex</code> (Problem and M2 sections, Table 1), <code>docs/module_interfaces.md</code>, <code>src/mapf_warehouse/assignment/</code>. The decision, arrivals and backlog come from <code>tmp/presentation-demo/trace.json</code> through <code>assets/demo-trace.js</code>: one 60-tick demo run, not a study result.</p></footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/demo-trace.js"></script>
+<script src="assets/explainer.js"></script>
+<script>
+{
+  const T = window.DEMO_TRACE;
+  const $ = (id) => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const COL = { "robot-0": "--ink2", "robot-1": "--s1", "robot-2": "--s2", "robot-3": "--s3" };
+  const short = (id) => "R" + id.slice(-1);
+
+  /* the decision at tick 2: frame index 2 holds it; frame 1 holds the risk M2 saw */
+  const frame = T.frames.find((f) => f.dec.tick === 2 && f.dec.task);
+  const riskFrame = T.frames[T.frames.indexOf(frame) - 1];
+  const dec = frame.dec;
+  const pickup = dec.task[1], delivery = dec.task[2];
+  /* A* pickup paths returned by algorithms/astar.py for this decision */
+  const PATHS = {
+    "robot-2": [[0, 5], [0, 4], [1, 4], [2, 4]],
+    "robot-1": [[5, 5], [4, 5], [3, 5], [2, 5], [2, 4]],
+    "robot-3": [[5, 0], [4, 0], [4, 1], [4, 2], [4, 3], [4, 4], [3, 4], [2, 4]]
+  };
+  const OFF = { "robot-1": 6, "robot-2": -6, "robot-3": 0 };
+  const S = 60, P = 6;
+  const cx = (c) => P + c * S + S / 2, cy = (r) => P + r * S + S / 2;
+  const obstacles = new Set(T.warehouse.obstacles.map((o) => o[0] + "," + o[1]));
+  let g = '<rect x="0" y="0" width="372" height="372" rx="10" style="fill:var(--panel)"/>', nums = "";
+  for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) {
+    const x = P + c * S, y = P + r * S;
+    if (obstacles.has(r + "," + c)) {
+      g += '<rect x="' + (x + 1) + '" y="' + (y + 1) + '" width="' + (S - 2) + '" height="' + (S - 2) + '" style="fill:var(--rack)"/>' +
+        '<line x1="' + (x + 6) + '" x2="' + (x + S - 6) + '" y1="' + (y + S / 2) + '" y2="' + (y + S / 2) + '" style="stroke:var(--beam);stroke-width:4"/>';
+      continue;
+    }
+    const risk = riskFrame.risk[r][c];
+    g += '<rect x="' + (x + 1) + '" y="' + (y + 1) + '" width="' + (S - 2) + '" height="' + (S - 2) + '" rx="4" style="fill:var(--block);opacity:' + (0.08 + 0.62 * risk).toFixed(3) + '"/>' +
+      '<rect x="' + (x + 1) + '" y="' + (y + 1) + '" width="' + (S - 2) + '" height="' + (S - 2) + '" rx="4" style="fill:none;stroke:var(--line)"/>';
+    nums += '<text x="' + (x + 4) + '" y="' + (y + 12) + '" style="font-size:11px;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3px">' + risk.toFixed(2) + "</text>";
+  }
+  g += '<text x="' + (P + 2 * S + S) + '" y="' + (P + 3 * S + 5) + '" text-anchor="middle" style="font-size:13px;fill:#fff;font-weight:600">shelves</text>';
+  const mark = (p, label) => '<rect x="' + (P + p[1] * S + 12) + '" y="' + (P + p[0] * S + 12) + '" width="' + (S - 24) + '" height="' + (S - 24) + '" rx="6" style="fill:none;stroke:var(--tape);stroke-width:4"/>' +
+    '<text x="' + (cx(p[1]) + 18) + '" y="' + (cy(p[0]) + 24) + '" text-anchor="middle" style="font-size:15px;font-weight:700;fill:var(--ink)">' + label + "</text>";
+  g += mark(pickup, "P") + mark(delivery, "D");
+  for (const id of Object.keys(PATHS)) {
+    const pts = PATHS[id].map((q) => (cx(q[1]) + OFF[id]) + "," + (cy(q[0]) + OFF[id])).join(" ");
+    g += '<polyline points="' + pts + '" style="fill:none;stroke:var(--panel);stroke-width:9;stroke-linejoin:round;stroke-linecap:round"/>' +
+      '<polyline points="' + pts + '" style="fill:none;stroke:var(' + COL[id] + ');stroke-width:4.5;stroke-linejoin:round;stroke-linecap:round"/>';
+  }
+  g += nums;
+  for (const [id, pos] of Object.entries(frame.before)) {
+    const busy = !dec.cands.some((c) => c[0] === id);
+    g += '<circle cx="' + cx(pos[1]) + '" cy="' + cy(pos[0]) + '" r="15" style="fill:var(' + COL[id] + ");stroke:var(--panel);stroke-width:3" + (busy ? ";opacity:.6" : "") + '"/>' +
+      '<text x="' + cx(pos[1]) + '" y="' + (cy(pos[0]) + 5) + '" text-anchor="middle" style="font-size:14px;font-weight:700;fill:#fff">' + short(id) + "</text>";
+    if (busy) g += '<text x="' + cx(pos[1]) + '" y="' + (cy(pos[0]) + 29) + '" text-anchor="middle" style="font-size:12px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px">busy</text>';
+  }
+  $("grid").innerHTML = g;
+
+  /* score table with the alpha slider */
+  const cands = dec.cands.map((c) => ({ id: c[0], d: c[1], R: c[2] }));
+  const byD = cands.slice().sort((a, b) => a.d - b.d || (a.id < b.id ? -1 : 1))[0];
+  const pick = (alpha) => cands.slice().sort((a, b) => (a.d + alpha * a.R) - (b.d + alpha * b.R) || a.d - b.d || (a.id < b.id ? -1 : 1))[0];
+  /* alpha where the nearest robot stops winning */
+  let flip = null;
+  for (const c of cands) if (c !== byD && c.R < byD.R) {
+    const a = (c.d - byD.d) / (byD.R - c.R);
+    if (flip === null || a < flip.a) flip = { a, c };
+  }
+  function renderScores() {
+    const alpha = Number($("alpha").value);
+    $("alphaOut").textContent = alpha.toFixed(1);
+    const win = pick(alpha);
+    $("scoreBody").innerHTML = cands.map((c) => '<tr class="' + (c === win ? "win" : "") + '"><td><span class="dot" style="background:var(' + COL[c.id] + ')"></span>Robot ' + c.id.slice(-1) +
+      '</td><td class="r">' + c.d.toFixed(0) + '</td><td class="r">' + c.R.toFixed(3) + '</td><td class="r"><span class="calc">' + c.d.toFixed(0) + " + " + alpha.toFixed(1) + " × " + c.R.toFixed(3) + " = </span>" + (c.d + alpha * c.R).toFixed(2) + "</td></tr>").join("");
+    $("verdict").innerHTML = "Nearest greedy picks <b>robot " + byD.id.slice(-1) + "</b> (d = " + byD.d + "). With α = " + alpha.toFixed(1) + ", risk-aware greedy picks <b>robot " + win.id.slice(-1) + "</b>." +
+      (flip ? " The choice changes at α ≈ " + flip.a.toFixed(2) + "." : "");
+  }
+  $("alpha").addEventListener("input", renderScores);
+  renderScores();
+
+  /* disagreements across all saved decisions */
+  const rows = [];
+  for (const f of T.frames) {
+    const cs = f.dec.cands.map((c) => ({ id: c[0], d: c[1], R: c[2] }));
+    if (cs.length < 2) continue;
+    const n = cs.slice().sort((a, b) => a.d - b.d || (a.id < b.id ? -1 : 1))[0];
+    const r = cs.slice().sort((a, b) => (a.d + 5 * a.R) - (b.d + 5 * b.R) || a.d - b.d || (a.id < b.id ? -1 : 1))[0];
+    if (n.id !== r.id) rows.push([f.dec.tick, n, r]);
+  }
+  const assigned = T.frames.filter((f) => f.dec.action !== "wait").length;
+  $("disagree").innerHTML = rows.map((x) => '<tr><td class="r">' + x[0] + "</td><td>Robot " + x[1].id.slice(-1) + " (d " + x[1].d + ", R " + x[1].R.toFixed(2) + ")</td><td>Robot " + x[2].id.slice(-1) + " (d " + x[2].d + ", R " + x[2].R.toFixed(2) + ")</td></tr>").join("");
+  $("disagreeNote").textContent = "The rules disagree on " + rows.length + " of " + assigned + " assignments. In every case the risk-aware rule takes a longer pickup path with less summed risk.";
+
+  /* arrivals timeline */
+  const arr = T.frames.map((f) => [f.t, f.info.arrived_task_ids.length]).filter((a) => a[1] > 0);
+  const arrBox = $("arrivals");
+  const arrSvg = document.createElementNS(NS, "svg");
+  arrSvg.setAttribute("role", "img");
+  arrSvg.setAttribute("aria-label", "Task arrivals per tick in the demo run");
+  arrBox.appendChild(arrSvg);
+  EX.fig(arrBox, (W, H) => {
+    const m = { l: 16, r: 16, t: 20, b: 40 };
+    const X = (t) => m.l + (t / 60) * (W - m.l - m.r);
+    const base = H - m.b;
+    let s = '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + base + '" y2="' + base + '" style="stroke:var(--axis)"/>';
+    for (let t = 0; t <= 60; t += (W < 520 ? 20 : 10)) s += '<line x1="' + X(t) + '" x2="' + X(t) + '" y1="' + base + '" y2="' + (base + 5) + '" style="stroke:var(--axis)"/><text x="' + X(t) + '" y="' + (base + 20) + '" text-anchor="middle">' + t + "</text>";
+    s += '<text x="' + (W / 2) + '" y="' + (H - 4) + '" text-anchor="middle">Tick</text>';
+    for (const [t, n] of arr) for (let k = 0; k < n; k++) s += '<circle cx="' + X(t) + '" cy="' + (base - 14 - k * 18) + '" r="7" style="fill:var(--m2);stroke:var(--panel);stroke-width:2"><title>Tick ' + t + ": " + n + (n > 1 ? " tasks" : " task") + "</title></circle>";
+    s += '<text x="' + (W - m.r) + '" y="' + m.t + '" text-anchor="end" class="k">' + arr.reduce((a, b) => a + b[1], 0) + " tasks in 60 ticks</text>";
+    arrSvg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    arrSvg.innerHTML = s;
+  });
+
+  /* backlog area: tick t charges the tasks still open at the end of tick t - 1 */
+  const C = [0].concat(T.frames.slice(0, -1).map((f) => f.info.unfinished_count));
+  const area = C.reduce((a, b) => a + b, 0);
+  $("backlogCap").textContent = "Tasks charged on each tick of the saved demo run: the tasks queued or in service after assignment and before movement. The reward of a tick is minus its count. The shaded area is the backlog area of the 60 ticks: " + area + " task-ticks.";
+  const bBox = $("backlog");
+  const bSvg = document.createElementNS(NS, "svg");
+  bSvg.setAttribute("role", "img");
+  bSvg.setAttribute("aria-label", "Tasks charged per tick in the demo run, drawn as an area of " + area + " task-ticks");
+  bBox.appendChild(bSvg);
+  const tip = document.createElement("div"); tip.className = "tip"; bBox.appendChild(tip);
+  EX.fig(bBox, (W, H) => {
+    const m = { l: 40, r: 16, t: 14, b: 40 }, ymax = 8;
+    const X = (t) => m.l + (t / 60) * (W - m.l - m.r), Y = (v) => m.t + (1 - v / ymax) * (H - m.t - m.b);
+    let s = "";
+    for (let v = 0; v <= ymax; v += 2) s += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" style="stroke:var(--grid)"/><text x="' + (m.l - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + v + "</text>";
+    let d = "M" + X(0) + "," + Y(0), top = "";
+    C.forEach((v, t) => { d += "L" + X(t) + "," + Y(v) + "L" + X(t + 1) + "," + Y(v); top += (top ? "L" : "M") + X(t) + "," + Y(v) + "L" + X(t + 1) + "," + Y(v); });
+    d += "L" + X(60) + "," + Y(0) + "Z";
+    s += '<path d="' + d + '" style="fill:var(--m2);opacity:.18"/><path d="' + top + '" style="fill:none;stroke:var(--m2);stroke-width:2"/>';
+    s += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(0) + '" y2="' + Y(0) + '" style="stroke:var(--axis)"/>';
+    for (let t = 0; t <= 60; t += (W < 520 ? 20 : 10)) s += '<text x="' + X(t) + '" y="' + (Y(0) + 18) + '" text-anchor="middle">' + t + "</text>";
+    s += '<text x="' + ((m.l + W - m.r) / 2) + '" y="' + (H - 4) + '" text-anchor="middle">Tick</text>';
+    s += '<text x="' + (m.l + 6) + '" y="' + (m.t + 12) + '" class="k halo">Tasks charged (U)</text>';
+    bSvg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    bSvg.innerHTML = s;
+    bSvg.onpointermove = (ev) => {
+      const b = bSvg.getBoundingClientRect();
+      const t = Math.min(59, Math.max(0, Math.floor(((ev.clientX - b.left) - m.l) / (W - m.l - m.r) * 60)));
+      const v = C[t];
+      tip.innerHTML = "Tick " + t + ": <b>" + v + "</b> charged<div>reward " + (v ? "−" + v : "0") + "</div>";
+      tip.style.display = "block";
+      tip.style.left = Math.max(0, Math.min(W - tip.offsetWidth, X(t + 0.5) + 10)) + "px";
+      tip.style.top = Math.max(0, Y(v) - tip.offsetHeight - 10) + "px";
+    };
+    bSvg.onpointerleave = () => { tip.style.display = "none"; };
+  });
+}
+</script>
+</body>
+</html>

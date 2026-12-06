@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estimation results</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="assets/explainer.css">
+<style>
+.pic h2{font-size:clamp(23px,2.6vw,30px);max-width:44ch;margin-bottom:4px}
+.mult{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:6px}
+.mult .key{display:none}
+.pane{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 10px 4px}
+.pane h3{margin:0;font-size:19px}
+.pane .cap{margin:0 0 2px;font-size:14px;min-height:1.4em}
+.e1f{min-height:210px}
+.gapf{min-height:270px}
+.poolf{min-height:250px}
+.waffles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:10px 0 6px}
+.waffles figure{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
+.waffles .n{font:700 28px/1 "Barlow Condensed",system-ui,sans-serif;display:block;margin:6px 0 2px}
+.waffles figcaption{margin-top:2px;font-size:14px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.dotf{min-height:390px}
+details.nums{margin-top:14px}
+details.nums summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.verdict{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;max-width:none}
+.verdict .x{width:52px;height:52px;border-radius:50%;background:var(--block);color:#fff;display:grid;place-items:center;font:700 26px/1 "Barlow Condensed",system-ui,sans-serif;grid-row:span 3}
+.verdict p{margin:0 0 6px}
+@media(max-width:760px){.waffles{grid-template-columns:minmax(0,1fr)}.duo{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body data-step="13">
+<header class="top">
+  <a class="home" href="index.html" aria-label="Overview of all steps"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="22" height="20" rx="5" style="fill:var(--rack)"/><rect x="9" y="10" width="14" height="7" rx="2" style="fill:var(--tape)"/><circle cx="11" cy="21.5" r="1.8" style="fill:#fff"/><circle cx="21" cy="21.5" r="1.8" style="fill:#fff"/></svg><span>Warehouse robots, step by step</span></a>
+  <nav class="strip" aria-label="All steps"></nav>
+</header>
+<main>
+<section class="hero band"><div class="wrap">
+  <div class="station" aria-hidden="true">13</div>
+  <div>
+    <h1>Filtering helps; learning the model from noisy reports does not</h1>
+    <p class="lede">Three studies test Module 1 on held-out seeds. E1 compares four estimators on the same report logs. E2 checks if Baum–Welch learns the true parameters. E3 measures how much of the proposal maps the robots can observe. Hypothesis H1 is not supported.</p>
+    <ul class="facts">
+      <li><b>Owner</b>Adithya Anand (M1)</li>
+      <li><b>Held-out seeds</b>5 per setting</li>
+      <li><b>Studies</b>E1, E2, E3</li>
+      <li><b>Runner time</b>21.9 min</li>
+      <li><b>H1</b>not supported</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="pic" aria-label="E1 accuracy for five noise levels">
+<figure>
+  <h2>With clean reports, both filters lead. With noisy reports, the learned filter falls below the prior.</h2>
+  <ul class="key" aria-label="Estimators">
+    <li><span class="sw line" style="background:var(--s1)"></span>Known-parameter HMM</li>
+    <li><span class="sw line" style="background:var(--s2)"></span>Learned HMM</li>
+    <li><span class="sw line" style="background:var(--s3)"></span>Last observation</li>
+    <li><span class="sw line" style="background:var(--s4)"></span>Stationary prior</li>
+  </ul>
+  <div class="mult" id="e1mult"></div>
+  <figcaption>Study E1. Accuracy is the share of segment-ticks where the estimator’s most likely state is the true hidden state. Each panel is one emission-noise level. The horizontal axis is the chance that a report is missing (0 to 75%). Each line is the mean of five held-out seeds. At noise 1, the reports carry no information about the state. At noise 0.5 and above, the last-observation line lies on the prior line.</figcaption>
+  <details class="nums"><summary>Show all 80 accuracy values</summary><div class="scroll"><table id="e1tab"></table></div></details>
+</figure>
+</section>
+
+<section class="sec"><div class="wrap">
+  <h2>With exact reports and 75% missing, the filters win, mostly on calibration</h2>
+  <div class="two">
+    <div>
+      <p>E1 runs four estimators on the same held-out report logs. Hidden labels are used only to score them.</p>
+      <ul>
+        <li><b>Known-parameter HMM:</b> the filter of step 4 with the true A, B and π.</li>
+        <li><b>Learned HMM:</b> the same filter with parameters from Baum–Welch. For each noise level, M1 keeps the restart with the best validation likelihood.</li>
+        <li><b>Last observation:</b> hold the belief from the last report until the next report.</li>
+        <li><b>Stationary prior:</b> always give the long-run mix of states. This ignores the reports.</li>
+      </ul>
+      <p>Both filters are the most accurate: 58.4% and 58.2%. The last report gives 55.3%, and the prior gives 46.2%.</p>
+      <p>The larger difference is <b>calibration</b>: do the stated probabilities match how often the estimator is right? Holding the last report gives an ECE of 0.199. The filter lets an old report fade toward the prior, and its ECE is 0.029.</p>
+      <p>The prior has the lowest ECE, 0.014, because it always states the long-run mix of states. It is calibrated, but it gives no information: its top state never changes.</p>
+    </div>
+    <div>
+      <ul id="accbars" aria-label="Accuracy at noise 0 and 75% missing"></ul>
+      <div class="scroll"><table aria-label="Table 2 of the paper">
+        <thead><tr><th>Estimator</th><th class="r">Accuracy</th><th class="r">Log loss</th><th class="r">Brier</th><th class="r">ECE</th></tr></thead>
+        <tbody>
+          <tr class="hi"><td>Known-parameter HMM</td><td class="r">58.41%</td><td class="r">0.877</td><td class="r">0.524</td><td class="r">0.029</td></tr>
+          <tr><td>Learned HMM</td><td class="r">58.19%</td><td class="r">0.886</td><td class="r">0.528</td><td class="r">0.033</td></tr>
+          <tr><td>Last observation</td><td class="r">55.33%</td><td class="r">1.161</td><td class="r">0.643</td><td class="r">0.199</td></tr>
+          <tr><td>Stationary prior</td><td class="r">46.21%</td><td class="r">1.042</td><td class="r">0.631</td><td class="r">0.014</td></tr>
+        </tbody>
+      </table></div>
+      <p class="cap">Paper Table 2: no added noise, 75% of reports missing, mean of five seeds. For log loss, Brier and ECE, lower is better.</p>
+    </div>
+  </div>
+  <ul class="figs">
+    <li><span class="n">+12.0 pts</span><span class="l">Learned HMM minus prior, accuracy. 95% interval [11.2, 13.2].</span></li>
+    <li><span class="n">5 of 5</span><span class="l">Seeds where the learned filter beat the prior. Sign test p = 0.0625.</span></li>
+    <li><span class="n">0.199</span><span class="l">ECE of the last report. The known-parameter filter has 0.029.</span></li>
+    <li><span class="n">0.877</span><span class="l">Log loss of the known-parameter filter. The last report has 1.161.</span></li>
+  </ul>
+  <div class="two even">
+    <div class="note"><b>The four scores.</b> <i>Accuracy</i>: share of segment-ticks where the top state is correct. <i>Log loss</i>: the mean of −log(probability given to the true state); it punishes confident mistakes. <i>Brier score</i>: squared distance between the probability vector and the true state. <i>ECE</i> (expected calibration error): the gap between stated confidence and the real hit rate.</div>
+    <div class="note"><b>The interval and the test.</b> Each comparison is <i>paired</i>: both estimators run on the same seed. The <i>bootstrap interval</i> resamples the five seed differences 10,000 times and keeps the middle 95%. The <i>sign test</i> counts the seeds that favour each side. With five seeds, the smallest possible p is 0.0625.</div>
+  </div>
+</div></section>
+
+<section class="sec alt"><div class="wrap two">
+  <div>
+    <h2>The gain does not grow steadily as reports get sparser and noisier</h2>
+    <p>H1 predicted a larger gain from filtering when reports are sparse and noisy. The data show no steady trend.</p>
+    <ul>
+      <li>With every exact report, the learned filter ties the last report: 78.25% against 78.33%. Its log loss is still lower: 0.549 against 0.678.</li>
+      <li>At noise 0, the gap over the last report grows as more reports go missing.</li>
+      <li>At noise 0.25, the same gap shrinks as more reports go missing.</li>
+      <li>The known-parameter filter never falls below the prior.</li>
+      <li>The learned filter falls below the prior from noise 0.5 upward. With uninformative reports and 75% missing, it gets 22.2% against 46.2%.</li>
+    </ul>
+    <p class="note warn"><b>The weak link</b> is learning the parameters from unlabeled reports, not the filter. The next section shows why.</p>
+  </div>
+  <figure>
+    <div class="fig gapf" id="gapf"></div>
+    <figcaption>Learned HMM minus last observation, in accuracy points. Computed on this page from the E1 means. At noise 0 the lead grows with missing reports; at noise 0.25 it shrinks.</figcaption>
+  </figure>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <h2>E2: Baum–Welch can converge and still learn the wrong model</h2>
+  <div class="two">
+    <div>
+      <p>Baum–Welch is an expectation–maximization (EM) method. It fits A, B and π to unlabeled reports. Step 6 explains the loop.</p>
+      <p>E2 ran 55 fits in total: 11 settings, each with 5 random restarts.</p>
+      <ul>
+        <li>Within 300 iterations, 36 of 55 fits converged.</li>
+        <li>54 of 55 fits allowed the state ordering from the report pattern. This step gives each learned state its name: Free, Congested or Blocked.</li>
+        <li>With exact reports, the selected model is close to the truth. Its root mean squared errors (RMSE) are 0.019 for A, 0.023 for B and 0.087 for π.</li>
+        <li>At noise 0.5, the selected model converged after 106 iterations. Its errors are 0.260, 0.163 and 0.328. Even the best relabeling of its states leaves a mean error of 0.197.</li>
+      </ul>
+      <p><b>Convergence is not recovery.</b> EM stops when the likelihood stops rising. That point can be far from the true parameters.</p>
+    </div>
+    <div>
+      <ul id="rmsebars" aria-label="Parameter errors of two selected models"></ul>
+      <p class="cap">RMSE between learned and true entries; lower is better. Each pair: the noise-0 model, then the noise-0.5 model.</p>
+    </div>
+  </div>
+  <div class="two" style="margin-top:22px">
+    <div>
+      <h3 style="margin-top:0">More segments help only when each log is long</h3>
+      <p>E2 also pooled reports from 2, 8 or 24 segments for each training seed.</p>
+      <p>With 200-tick logs, the mean transition error fell from 0.185 to 0.027 and 0.018. With 50-tick logs, more segments did not help uniformly: 0.144, 0.220 and 0.122.</p>
+    </div>
+    <figure>
+      <div class="fig poolf" id="poolf"></div>
+      <figcaption>Mean RMSE of the learned transition matrix A against the number of pooled segments.</figcaption>
+    </figure>
+  </div>
+</div></section>
+
+<section class="sec alt"><div class="wrap">
+  <h2>E3: robots see too little of the big maps to move far from the prior</h2>
+  <div class="two">
+    <div>
+      <p>E3 sends patrols of 4, 8 or 16 robots over both proposal maps. A robot reports on segments within radius 0, 1 or 2 of its cell.</p>
+      <ul>
+        <li>A segment can get a report in only 0.28–6.4% of segment-ticks.</li>
+        <li>About 90% of those reports arrive, as the 10% dropout prescribes.</li>
+        <li>Learned-HMM accuracy over all segments rises with coverage: from 45.7–45.8% at the sparsest setting to 47.9% on Map 1 and 47.1% on Map 2. The prior scores 45.6–45.7%.</li>
+      </ul>
+      <p>The filter cannot create information that sensing does not collect.</p>
+      <p class="note">E3 uses independent patrols. It isolates coverage. It does not show how task routes change where robots look. In the full system (E9), robots observed only 0.62–0.83% of segment-ticks.</p>
+    </div>
+    <div>
+      <div class="waffles" id="waffles"></div>
+      <p class="cap">Each grid is 1,000 segment-ticks. In the two E3 grids, a filled cell is a segment-tick that can get a report. In the E9 grid, a filled cell is a segment-tick that got a report.</p>
+    </div>
+  </div>
+  <h3>Accuracy rises with fleet size and radius, but only by about two points</h3>
+  <div class="duo">
+    <figure><div class="fig dotf" id="dot1"></div><figcaption>Map 1 (warehouse-10-20-10-2-1).</figcaption></figure>
+    <figure><div class="fig dotf" id="dot2"></div><figcaption>Map 2 (warehouse-10-20-10-2-2).</figcaption></figure>
+  </div>
+  <ul class="key" aria-label="Estimators in the E3 chart">
+    <li><span class="sw" style="background:var(--s2);border-radius:50%"></span>Learned HMM</li>
+    <li><span class="sw" style="background:var(--s4);border-radius:50%"></span>Stationary prior</li>
+  </ul>
+  <details class="nums"><summary>Show the E3 accuracy values</summary><div class="scroll"><table id="e3tab"></table></div></details>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <h2>Verdict on hypothesis H1</h2>
+  <div class="verdict">
+    <span class="x" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M6 6l12 12M18 6L6 18" style="fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round"/></svg></span>
+    <p><b>H1:</b> filtering beats the last observation and the stationary prior, by more as reports get sparser and noisier.</p>
+    <p><b>Outcome: not supported.</b> The known-parameter filter is robust: it never falls below the prior, and it has the best log loss and Brier score. But its gain does not grow steadily, and the learned filter falls below the prior at noise 0.5 and above (E1, E2).</p>
+    <p><b>Lesson for M1:</b> a converged EM fit is not a recovered model. Validation likelihood, state-ordering checks and the known-parameter baseline separate the filter from the learning.</p>
+  </div>
+</div></section>
+
+<section class="sec alt quiz"><div class="wrap">
+  <h2>What to say if asked</h2>
+  <details><summary>Why is the learned filter worse than the prior at high noise?</summary><p>Baum–Welch fits A, B and π from unlabeled reports. With noisy reports, it can converge to wrong parameters. A filter with wrong parameters trusts the reports in the wrong way. Then it does worse than a rule that ignores the reports. The known-parameter filter shows that the filter itself is sound.</p></details>
+  <details><summary>The filters are only about 3 points more accurate than the last report. Why use them?</summary><p>Accuracy is close, but calibration is not: ECE 0.029 against 0.199. M2 and M3 turn the probabilities into risk. So the quality of the probabilities matters, not only the top guess.</p></details>
+  <details><summary>Why is p = 0.0625 the best result with five seeds?</summary><p>The exact two-sided sign test gives p = 2 × (1/2)<sup>5</sup> = 0.0625 when all five seeds agree. No result with five units can be stronger. The paper calls these tests exploratory and does not adjust them for many comparisons.</p></details>
+  <details><summary>Does E3 show that the risk map is useless on the big maps?</summary><p>No. E3 measures map-wide accuracy under independent patrols. In the full system, reports arrive where robots are about to move. There, the local risk cut blocked entries by 14–28% (step 16).</p></details>
+</div></section>
+
+<section class="sec"><div class="wrap"><nav id="pager" class="pager" aria-label="Previous and next step"></nav></div></section>
+</main>
+<footer class="foot"><p>Sources: <code>paper/main.tex</code> (Table 1, Table 2, Figure 2, Table 7 and the E1–E3 text) and <code>results/paper/m1/drop04-heldout/means.csv</code>, read through <code>assets/data.js</code>. The gap chart and the waffle counts are computed on this page from those numbers.</p></footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/explainer.js"></script>
+<script>
+{
+  const D = window.EXPLAINER_DATA;
+  const NS = "http://www.w3.org/2000/svg";
+  const $ = (id) => document.getElementById(id);
+  const esc = EX.esc;
+  const EST = [["known_hmm", "Known-parameter HMM", "--s1"], ["learned_hmm", "Learned HMM", "--s2"],
+    ["last_observation", "Last observation", "--s3"], ["stationary", "Stationary prior", "--s4"]];
+  const NOISE = [["0.0", "Noise 0", "Reports are exact"], ["0.25", "Noise 0.25", ""], ["0.5", "Noise 0.5", ""],
+    ["0.75", "Noise 0.75", ""], ["1.0", "Noise 1", "Reports carry no information"]];
+  const pct = (v, d) => (100 * v).toFixed(d == null ? 1 : d) + "%";
+  const sw = (c, dash) => '<span class="sw line" style="background:' + (dash ? "repeating-linear-gradient(90deg,var(" + c + ") 0 5px,transparent 5px 8px)" : "var(" + c + ")") + ';display:inline-block;vertical-align:4px"></span> ';
+
+  /* E1 small multiples */
+  const mult = $("e1mult");
+  for (const [k, title, sub] of NOISE) {
+    const pane = document.createElement("div");
+    pane.className = "pane";
+    pane.innerHTML = "<h3>" + esc(title) + '</h3><p class="cap">' + (sub ? esc(sub) : "&nbsp;") + '</p><div class="fig e1f"></div>';
+    mult.appendChild(pane);
+    EX.line(pane.querySelector(".fig"), {
+      label: "E1 accuracy against the chance of a missing report, " + title,
+      ml: 44, mr: 12,
+      x: { min: 0, max: 0.75, ticks: [0, 0.25, 0.5, 0.75], fmt: (v) => Math.round(v * 100) + "%" },
+      y: { min: 0.2, max: 0.8, ticks: [0.2, 0.4, 0.6, 0.8], fmt: (v) => Math.round(v * 100) + "%" },
+      series: EST.map(([key, name, c]) => ({ name, c, pts: D.e1.byNoise[k][key].map((r) => [r[0], r[1]]) })),
+      tip: (x, rows) => "<div>" + esc(title) + ", " + Math.round(x * 100) + "% missing</div>" +
+        rows.map((r) => "<div>" + sw(r.s.c, r.s.dash) + "<b>" + pct(r.y) + "</b> " + esc(r.s.name) + "</div>").join("")
+    });
+  }
+  let t = "<thead><tr><th>Noise</th><th>Estimator</th><th class=\"r\">0% missing</th><th class=\"r\">25%</th><th class=\"r\">50%</th><th class=\"r\">75%</th></tr></thead><tbody>";
+  for (const [k, title] of NOISE) for (const [key, name] of EST) {
+    t += "<tr><td>" + esc(title.replace("Noise ", "")) + "</td><td>" + esc(name) + "</td>" + D.e1.byNoise[k][key].map((r) => '<td class="r">' + pct(r[1], 2) + "</td>").join("") + "</tr>";
+  }
+  $("e1tab").innerHTML = t + "</tbody>";
+
+  /* accuracy bars, Table 2 */
+  EX.bars($("accbars"), [
+    { label: "Known-parameter HMM", v: 58.41, c: "--s1" }, { label: "Learned HMM", v: 58.19, c: "--s2" },
+    { label: "Last observation", v: 55.33, c: "--s3" }, { label: "Stationary prior", v: 46.21, c: "--s4" }
+  ], { max: 100, fmt: (v) => v.toFixed(2) + "%" });
+
+  /* gap over last observation */
+  const gap = (k) => D.e1.byNoise[k].learned_hmm.map((r, i) => [r[0], 100 * (r[1] - D.e1.byNoise[k].last_observation[i][1])]);
+  EX.line($("gapf"), {
+    label: "Learned HMM minus last observation in accuracy points, at noise 0 and noise 0.25",
+    x: { min: 0, max: 0.75, ticks: [0, 0.25, 0.5, 0.75], fmt: (v) => Math.round(v * 100) + "%", label: "Chance that a report is missing" },
+    y: { min: -1, max: 8, ticks: [0, 2, 4, 6, 8], fmt: (v) => (v > 0 ? "+" : "") + v },
+    series: [{ name: "Noise 0", c: "--ink", pts: gap("0.0") }, { name: "Noise 0.25", c: "--ink2", dash: true, pts: gap("0.25") }],
+    tip: (x, rows) => "<div>" + Math.round(x * 100) + "% missing</div>" +
+      rows.map((r) => "<div>" + sw(r.s.c, r.s.dash) + "<b>" + (r.y > 0 ? "+" : "") + r.y.toFixed(2) + " pts</b> " + esc(r.s.name) + "</div>").join("")
+  });
+
+  /* E2 parameter errors */
+  EX.bars($("rmsebars"), [
+    { label: "A, noise 0", v: 0.019, c: "--s2" }, { label: "A, noise 0.5", v: 0.260, c: "--s2" },
+    { label: "B, noise 0", v: 0.023, c: "--s2" }, { label: "B, noise 0.5", v: 0.163, c: "--s2" },
+    { label: "π, noise 0", v: 0.087, c: "--s2" }, { label: "π, noise 0.5", v: 0.328, c: "--s2" }
+  ], { max: 0.35, fmt: (v) => v.toFixed(3) });
+
+  /* E2 pooling */
+  /* x is log2 of the segment count, so 2, 8 and 24 keep their true ratios */
+  const L2 = (n) => Math.log2(n);
+  const segOf = (x) => Math.round(Math.pow(2, x));
+  EX.line($("poolf"), {
+    label: "Mean transition error against pooled segments for 200-step and 50-tick logs",
+    x: { min: L2(2) - 0.3, max: L2(24) + 0.3, ticks: [L2(2), L2(8), L2(24)], fmt: (v) => String(segOf(v)), label: "Segments pooled per training seed (log scale)" },
+    y: { min: 0, max: 0.25, ticks: [0, 0.05, 0.1, 0.15, 0.2, 0.25], fmt: (v) => v.toFixed(2) },
+    series: [
+      { name: "200-tick logs", c: "--ink", pts: [[L2(2), 0.185], [L2(8), 0.027], [L2(24), 0.018]] },
+      { name: "50-tick logs", c: "--ink2", dash: true, pts: [[L2(2), 0.144], [L2(8), 0.220], [L2(24), 0.122]] }
+    ],
+    tip: (x, rows) => "<div>" + segOf(x) + " segments</div>" + rows.map((r) => "<div>" + sw(r.s.c, r.s.dash) + "<b>" + r.y.toFixed(3) + "</b> " + esc(r.s.name) + "</div>").join("")
+  });
+
+  /* E3 coverage waffles: 1,000 segment-ticks each */
+  const waffle = (lit, seed) => {
+    let s = seed;
+    const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+    const on = new Set();
+    while (on.size < lit) on.add(Math.floor(rnd() * 1000));
+    let h = '<svg class="draw" viewBox="0 0 400 250" role="img" aria-label="' + lit + ' of 1,000 cells filled">';
+    for (let i = 0; i < 1000; i++) {
+      const x = (i % 40) * 10, y = Math.floor(i / 40) * 10;
+      h += '<rect x="' + (x + 1) + '" y="' + (y + 1) + '" width="8" height="8" rx="1.5" style="fill:var(' + (on.has(i) ? "--s2" : "--grid") + ')"/>';
+    }
+    return h + "</svg>";
+  };
+  $("waffles").innerHTML = [
+    ["0.28%", "E3, sparsest patrol: about 3 in 1,000", 3, 7],
+    ["6.4%", "E3, densest patrol: about 64 in 1,000", 64, 11],
+    ["0.62–0.83%", "E9, full system: about 6 to 8 in 1,000", 8, 13]
+  ].map(([n, cap, lit, seed]) => "<figure>" + waffle(lit, seed) + '<span class="n">' + n + "</span><figcaption>" + esc(cap) + "</figcaption></figure>").join("");
+
+  /* E3 dot plots */
+  const SET = [];
+  for (const f of [4, 8, 16]) for (const r of [0, 1, 2]) SET.push([f, r]);
+  function dotplot(el, mapName, title) {
+    const rows = SET.map(([f, r]) => {
+      const get = (est) => D.e3.find((q) => q.map === mapName && q.fleet === f && q.radius === r && q.estimator === est).accuracy;
+      return { label: f + " robots, radius " + r, pts: [{ v: get("stationary"), c: "--s4", name: "Stationary prior" }, { v: get("learned_hmm"), c: "--s2", name: "Learned HMM" }] };
+    });
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", title + ": learned HMM accuracy against the stationary prior for nine sensing settings");
+    el.appendChild(svg);
+    const tip = document.createElement("div");
+    tip.className = "tip";
+    el.appendChild(tip);
+    const lo = 0.452, hi = 0.482, ticks = [0.455, 0.465, 0.475];
+    EX.fig(el, (W, H) => {
+      const narrow = W < 420;
+      const m = { l: narrow ? 8 : 128, r: 16, t: narrow ? 20 : 8, b: 30 };
+      const rowH = (H - m.t - m.b) / rows.length;
+      const X = (v) => m.l + (v - lo) / (hi - lo) * (W - m.l - m.r);
+      let s = "";
+      for (const v of ticks) s += '<line x1="' + X(v) + '" x2="' + X(v) + '" y1="' + m.t + '" y2="' + (H - m.b) + '" style="stroke:var(--grid)"/><text x="' + X(v) + '" y="' + (H - m.b + 18) + '" text-anchor="middle">' + pct(v) + "</text>";
+      const hits = [];
+      rows.forEach((row, i) => {
+        const y = m.t + rowH * (i + 0.5) + (narrow ? 6 : 0);
+        s += narrow
+          ? '<text x="' + m.l + '" y="' + (y - 10) + '" class="k">' + esc(row.label) + "</text>"
+          : '<text x="' + (m.l - 10) + '" y="' + (y + 4) + '" text-anchor="end" class="k">' + esc(row.label) + "</text>";
+        s += '<line x1="' + X(row.pts[0].v) + '" x2="' + X(row.pts[1].v) + '" y1="' + y + '" y2="' + y + '" style="stroke:var(--axis);stroke-width:2"/>';
+        for (const p of row.pts) {
+          s += '<circle cx="' + X(p.v) + '" cy="' + y + '" r="5.5" style="fill:var(' + p.c + ');stroke:var(--panel);stroke-width:2"/>';
+          hits.push({ x: X(p.v), y, p, row });
+        }
+      });
+      svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+      svg.innerHTML = s;
+      svg.onpointermove = (ev) => {
+        const b = svg.getBoundingClientRect(), px = ev.clientX - b.left, py = ev.clientY - b.top;
+        let best = null, bd = 1e9;
+        for (const h of hits) { const d = Math.hypot(h.x - px, h.y - py); if (d < bd) { bd = d; best = h; } }
+        if (!best || bd > 30) { tip.style.display = "none"; return; }
+        tip.innerHTML = "<b>" + pct(best.p.v, 2) + "</b> " + esc(best.p.name) + "<div>" + esc(best.row.label) + "</div>";
+        tip.style.display = "block";
+        tip.style.left = Math.max(0, Math.min(W - tip.offsetWidth, best.x + 12)) + "px";
+        tip.style.top = Math.max(0, best.y - tip.offsetHeight - 8) + "px";
+      };
+      svg.onpointerleave = () => { tip.style.display = "none"; };
+    });
+  }
+  dotplot($("dot1"), "warehouse-10-20-10-2-1", "Map 1");
+  dotplot($("dot2"), "warehouse-10-20-10-2-2", "Map 2");
+  let t3 = '<thead><tr><th>Fleet</th><th class="r">Radius</th><th class="r">Map 1 learned</th><th class="r">Map 1 prior</th><th class="r">Map 2 learned</th><th class="r">Map 2 prior</th></tr></thead><tbody>';
+  for (const [f, r] of SET) {
+    const g = (m, e) => pct(D.e3.find((q) => q.map === m && q.fleet === f && q.radius === r && q.estimator === e).accuracy, 2);
+    t3 += "<tr><td>" + f + ' robots</td><td class="r">' + r + '</td><td class="r">' + g("warehouse-10-20-10-2-1", "learned_hmm") + '</td><td class="r">' + g("warehouse-10-20-10-2-1", "stationary") + '</td><td class="r">' + g("warehouse-10-20-10-2-2", "learned_hmm") + '</td><td class="r">' + g("warehouse-10-20-10-2-2", "stationary") + "</td></tr>";
+  }
+  $("e3tab").innerHTML = t3 + "</tbody>";
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Full system results</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="assets/explainer.css">
+<style>
+.pic h2{font-size:clamp(23px,2.6vw,30px);max-width:46ch;margin-bottom:4px}
+.quad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:6px}
+.pane{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 12px 4px}
+.pane h3{margin:0;font-size:19px}
+.pane .cap{margin:0 0 2px;font-size:14px}
+.e9f{min-height:210px}
+.lowf{min-height:170px}
+.servf{min-height:190px}
+.key svg{flex:none}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px}
+.bars4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px}
+.bars4 h3{margin:6px 0 0;font-size:18px}
+details.nums{margin-top:14px}
+details.nums summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.verdict{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.verdict .x{width:52px;height:52px;border-radius:50%;background:var(--block);display:grid;place-items:center;grid-row:span 3}
+.verdict p{margin:0 0 6px}
+@media(max-width:760px){.quad,.bars4{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body data-step="16">
+<header class="top">
+  <a class="home" href="index.html" aria-label="Overview of all steps"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="22" height="20" rx="5" style="fill:var(--rack)"/><rect x="9" y="10" width="14" height="7" rx="2" style="fill:var(--tape)"/><circle cx="11" cy="21.5" r="1.8" style="fill:#fff"/><circle cx="21" cy="21.5" r="1.8" style="fill:#fff"/></svg><span>Warehouse robots, step by step</span></a>
+  <nav class="strip" aria-label="All steps"></nav>
+</header>
+<main>
+<section class="hero band"><div class="wrap">
+  <div class="station" aria-hidden="true">16</div>
+  <div>
+    <h1>Risk information changed how robots lost time, not how much work they finished</h1>
+    <p class="lede">E9 runs all three modules together on both proposal maps. Three conditions use the same seeds and change only the risk input: no risk, the M1 estimate, and the true current state. Hypothesis H4 is not supported.</p>
+    <ul class="facts">
+      <li><b>Study</b>E9, all modules</li>
+      <li><b>Episodes</b>120, plus 36 focused cases</li>
+      <li><b>Held-out seeds</b>10 per map</li>
+      <li><b>Runner time</b>64.6 min</li>
+      <li><b>H4</b>not supported</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="pic" aria-label="E9 paired differences at the higher load">
+<figure>
+  <h2>At the higher load, HMM risk cut blocked entries and delays on every seed; throughput did not change detectably</h2>
+  <ul class="key" aria-label="Comparisons">
+    <li><span class="dot" style="background:var(--s1)"></span>HMM risk minus no risk</li>
+    <li><span class="dot" style="background:var(--s2)"></span>Oracle risk minus HMM risk</li>
+  </ul>
+  <div class="quad">
+    <div class="pane"><h3>Throughput</h3><p class="cap">Tasks completed per 100 measured ticks; higher is better.</p><div class="fig e9f" id="ci_thr"></div></div>
+    <div class="pane"><h3>Backlog area</h3><p class="cap">Task-ticks; lower is better.</p><div class="fig e9f" id="ci_back"></div></div>
+    <div class="pane"><h3>Blocked entry attempts</h3><p class="cap">Moves into blocked cells per episode; lower is better.</p><div class="fig e9f" id="ci_blk"></div></div>
+    <div class="pane"><h3>Movement delays</h3><p class="cap">Congestion delays per episode; lower is better.</p><div class="fig e9f" id="ci_del"></div></div>
+  </div>
+  <figcaption>Study E9 at the higher load, 0.05 tasks per tick. <b>Backlog area</b> adds up the unfinished tasks over all measured ticks. Each dot is the mean paired difference over ten held-out seeds. Each bar is the 95% <b>bootstrap interval</b>: the middle 95% of 10,000 resamples of the ten seed differences. The vertical line at 0 means no difference. Each panel has its own scale. Hover a dot for the <b>sign test</b>, which counts the seeds on each side.</figcaption>
+  <details class="nums"><summary>Show all 16 paired comparisons</summary><div class="scroll"><table id="e9tab"></table></div></details>
+</figure>
+</section>
+
+<section class="sec"><div class="wrap">
+  <h2>One loop, three risk inputs, the same world</h2>
+  <div class="two">
+    <figure>
+      <svg class="draw" viewBox="0 0 640 300" role="img" aria-label="One held-out seed feeds three runs. They differ only in the risk input: no risk, the HMM estimate or the oracle. Each run uses the same assignment rule and the same planner.">
+        <rect x="10" y="40" width="150" height="220" rx="12" style="fill:var(--floor);stroke:var(--line)"/>
+        <text x="85" y="128" text-anchor="middle" style="font-size:15px;font-weight:600">One held-out seed</text>
+        <text x="85" y="150" text-anchor="middle" style="font-size:13px">same task arrivals</text>
+        <text x="85" y="168" text-anchor="middle" style="font-size:13px">same hidden congestion</text>
+        <g style="fill:none;stroke:var(--ink2);stroke-width:2">
+          <path d="M160 150 C185 150 185 70 205 70"/><path d="M160 150 H205"/><path d="M160 150 C185 150 185 230 205 230"/>
+        </g>
+        <rect x="205" y="50" width="140" height="40" rx="20" style="fill:var(--panel);stroke:var(--ink2);stroke-width:2"/>
+        <text x="275" y="75" text-anchor="middle" style="font-size:14px;font-weight:600">No risk</text>
+        <rect x="205" y="130" width="140" height="40" rx="20" style="fill:var(--s1)"/>
+        <text x="275" y="155" text-anchor="middle" style="font-size:14px;font-weight:600;fill:#fff">HMM estimate</text>
+        <rect x="205" y="210" width="140" height="40" rx="20" style="fill:var(--s2)"/>
+        <text x="275" y="235" text-anchor="middle" style="font-size:14px;font-weight:600;fill:#fff">Oracle: true state</text>
+        <g style="fill:none;stroke:var(--ink2);stroke-width:2"><path d="M345 70 H380"/><path d="M345 150 H380"/><path d="M345 230 H380"/></g>
+        <rect x="380" y="30" width="250" height="240" rx="12" style="fill:var(--panel);stroke:var(--line)"/>
+        <text x="505" y="62" text-anchor="middle" style="font-size:14px;font-weight:600">The same loop for all three</text>
+        <rect x="398" y="80" width="214" height="52" rx="8" style="fill:color-mix(in srgb,var(--m2) 14%,var(--panel));stroke:var(--m2)"/>
+        <text x="505" y="102" text-anchor="middle" style="font-size:13px;font-weight:600">M2: risk-aware greedy</text>
+        <text x="505" y="121" text-anchor="middle" style="font-size:13px">α = 5</text>
+        <rect x="398" y="144" width="214" height="52" rx="8" style="fill:color-mix(in srgb,var(--m3) 14%,var(--panel));stroke:var(--m3)"/>
+        <text x="505" y="166" text-anchor="middle" style="font-size:13px;font-weight:600">M3: rolling WHCA*</text>
+        <text x="505" y="185" text-anchor="middle" style="font-size:13px">w = 8, h = 1, β = 0.3</text>
+        <text x="505" y="224" text-anchor="middle" style="font-size:13px">4 robots, 100 warm-up ticks</text>
+        <text x="505" y="243" text-anchor="middle" style="font-size:13px">then 600 measured ticks</text>
+      </svg>
+      <figcaption>Only the risk input changes. M1 risk goes to both assignment and routing. The oracle gives the true current state, not a forecast.</figcaption>
+    </figure>
+    <div>
+      <p>Ten held-out task and congestion seeds run on each map, at two loads. Each seed runs in all three conditions, so the comparisons are paired.</p>
+      <ul>
+        <li>Each episode has 100 warm-up ticks and 600 measured ticks. Tasks keep arriving, and there is no drain at the end.</li>
+        <li>Trace hashes confirmed identical task arrivals and hidden congestion in all 40 matched groups.</li>
+        <li>All 120 episodes finished their windows. 37 served every task. 83 ended with unfinished tasks, which count as backlog.</li>
+      </ul>
+      <ul class="figs">
+        <li><span class="n">0</span><span class="l">Committed collisions in any measured tick.</span></li>
+        <li><span class="n">0</span><span class="l">Planning failures.</span></li>
+        <li><span class="n">21</span><span class="l">Conflicting moves that the execution rules blocked.</span></li>
+        <li><span class="n">2</span><span class="l">Stall-indicator alarms in 120 episodes.</span></li>
+      </ul>
+      <div class="note"><b>Terms.</b> <i>Throughput</i>: completed tasks per 100 measured ticks. <i>Backlog area</i>: the unfinished tasks added up over all measured ticks, in task-ticks. <i>Service time</i>: mean ticks to serve the tasks completed in the window. <i>Blocked entry attempt</i>: a move into a blocked cell, which fails. <i>Movement delay</i>: a move into a congested cell that the simulator holds back. <i>95% interval</i>: bootstrap over the ten paired seed differences, 10,000 resamples. <i>Sign test</i>: count the seeds that favour each side; with ten seeds, all ten on one side gives p = 0.002.</div>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec alt"><div class="wrap">
+  <h2>The higher load is far beyond what four robots can serve</h2>
+  <div class="two">
+    <div>
+      <p>In every condition, 30.1 tasks arrived per measurement window. Only 9.2–10.2 were completed, so the backlog grew by about 20 tasks. At the lower load, 2.3–2.6 of 2.8 arrivals were completed.</p>
+      <p>On Map 2, HMM risk removed about 188 lost robot-ticks per episode: blocked attempts plus delays. That is 7.8% of the 2,400 measured robot-ticks.</p>
+      <p>If all of them had gone into useful travel, they would buy about 0.7 more completions per window. This is near the upper end of the observed interval.</p>
+      <p class="note">Risk-aware routes may also be longer. E9 does not measure this offset.</p>
+    </div>
+    <div>
+      <ul id="capbars" aria-label="Tasks that arrived and tasks completed per window"></ul>
+      <p class="cap">Higher load, per 600-tick window. Completed = throughput × 6, computed on this page from the E9 means. Bars start at zero.</p>
+      <figure style="margin-top:16px">
+        <div id="robotticks"></div>
+        <figcaption>2,400 robot-ticks per episode: 4 robots × 600 measured ticks. The 188 blue cells are the lost robot-ticks that HMM risk removed on Map 2.</figcaption>
+      </figure>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <h2>Where the time went: fewer blocked entries and delays, with little change in output</h2>
+  <div class="two">
+    <div>
+      <ul>
+        <li>At the higher load, HMM risk cut blocked entry attempts by 14% on Map 1 and 28% on Map 2. It cut movement delays by 7% and 11%. Each was lower on all ten seeds (p = 0.002).</li>
+        <li>On Map 2, it also reduced the backlog area by 3.0% (10 of 10 seeds, p = 0.002). It reduced the completed-task service time by 24.6 ticks ([−38.6, −8.4]; 9 of 10 seeds, p = 0.02).</li>
+        <li>On Map 1, the backlog and service-time changes were not distinguishable from zero.</li>
+        <li>Throughput changed by +0.10 tasks per 100 ticks on Map 1 (95% interval [−0.07, 0.27]) and by +0.03 on Map 2 ([−0.08, 0.13]).</li>
+        <li>Risk-aware planning cost 0.8–1.5 ms more per tick at the higher load, about 6%.</li>
+      </ul>
+    </div>
+    <figure>
+      <div class="bars4">
+        <div><h3>Blocked attempts, Map 1</h3><ul id="b_blk1" aria-label="Blocked entry attempts on Map 1"></ul></div>
+        <div><h3>Blocked attempts, Map 2</h3><ul id="b_blk2" aria-label="Blocked entry attempts on Map 2"></ul></div>
+        <div><h3>Delays, Map 1</h3><ul id="b_del1" aria-label="Movement delays on Map 1"></ul></div>
+        <div><h3>Delays, Map 2</h3><ul id="b_del2" aria-label="Movement delays on Map 2"></ul></div>
+      </div>
+      <figcaption>Means per episode at the higher load. Each metric uses one scale for both maps. Bars start at zero.</figcaption>
+    </figure>
+  </div>
+  <div class="scroll" style="margin-top:14px"><table aria-label="Paper Table 6">
+    <thead><tr><th>Map</th><th>Risk</th><th class="r">Throughput</th><th class="r">Backlog area</th><th class="r">Service</th><th class="r">Blocked</th><th class="r">Delays</th><th class="r">ms per tick</th></tr></thead>
+    <tbody id="t6"></tbody>
+  </table></div>
+  <p class="cap">Paper Table 6: higher load, means over ten held-out seeds, 30.1 measured arrivals per episode.</p>
+  <h3>At the lower load, only Map 2 changed</h3>
+  <p>At 0.005 tasks per tick, HMM risk cut blocked attempts on Map 2 by 30% (p = 0.04) and delays by 18% (p = 0.008). Map 1 showed no clear change, and throughput showed no detectable change on either map.</p>
+  <div class="two even">
+    <figure><div class="fig lowf" id="low_blk"></div><figcaption>HMM risk minus no risk, blocked entry attempts, lower load.</figcaption></figure>
+    <figure><div class="fig lowf" id="low_del"></div><figcaption>HMM risk minus no risk, movement delays, lower load.</figcaption></figure>
+  </div>
+  <details class="nums"><summary>Show the lower-load values</summary><div class="scroll"><table id="lowtab"></table></div></details>
+</div></section>
+
+<section class="sec alt"><div class="wrap two">
+  <div>
+    <h2>Robots saw under 1% of the map, yet the estimate prevented most blocked entries</h2>
+    <ul>
+      <li>Task-driven sensing observed only 0.62–0.83% of segment-ticks in every condition. This is similar to the E3 patrols of four robots with radius 1.</li>
+      <li>Risk information changed this share by at most 0.03 percentage points.</li>
+      <li>So map-wide beliefs stayed near the prior. Yet the estimate still prevented most blocked entries.</li>
+    </ul>
+    <p>A plausible reading: reports arrive exactly where robots are about to move. So for routing, local accuracy matters more than map-wide accuracy.</p>
+  </div>
+  <figure>
+    <svg class="draw" viewBox="0 0 560 250" role="img" aria-label="A robot reports on the segment it is in and the next segment on its path. Distant segments get no reports.">
+      <text x="10" y="22" style="font-size:15px;font-weight:600">A robot reports on the aisles next to it</text>
+      <g style="stroke:var(--line);stroke-width:1.5">
+        <rect x="20" y="70" width="100" height="34" rx="6" style="fill:color-mix(in srgb,var(--s1) 30%,var(--panel))"/>
+        <rect x="124" y="70" width="100" height="34" rx="6" style="fill:color-mix(in srgb,var(--s1) 30%,var(--panel))"/>
+        <rect x="228" y="70" width="100" height="34" rx="6" style="fill:var(--grid)"/>
+        <rect x="332" y="70" width="100" height="34" rx="6" style="fill:var(--grid)"/>
+        <rect x="436" y="70" width="100" height="34" rx="6" style="fill:var(--grid)"/>
+        <rect x="20" y="160" width="100" height="34" rx="6" style="fill:var(--grid)"/>
+        <rect x="124" y="160" width="100" height="34" rx="6" style="fill:var(--grid)"/>
+        <rect x="228" y="160" width="100" height="34" rx="6" style="fill:var(--grid)"/>
+        <rect x="332" y="160" width="100" height="34" rx="6" style="fill:var(--grid)"/>
+        <rect x="436" y="160" width="100" height="34" rx="6" style="fill:var(--grid)"/>
+      </g>
+      <circle cx="104" cy="87" r="12" style="fill:var(--m3)"/>
+      <text x="104" y="92" text-anchor="middle" style="font-size:12px;font-weight:600;fill:#fff">R</text>
+      <path d="M118 87 H300" style="fill:none;stroke:var(--ink);stroke-width:2.5;stroke-dasharray:7 5"/>
+      <path d="M292 80 L302 87 L292 94" style="fill:none;stroke:var(--ink);stroke-width:2.5"/>
+      <text x="122" y="56" text-anchor="middle" style="font-size:13px">reported: here and next on the path</text>
+      <text x="432" y="56" text-anchor="middle" style="font-size:13px">no reports: belief near the prior</text>
+      <text x="278" y="226" text-anchor="middle" style="font-size:13px">Other aisles: no robot nearby, so no reports</text>
+    </svg>
+    <figcaption>A sketch, not a real map. A robot can report on a segment when it is in the segment or one cell away from it.</figcaption>
+  </figure>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <h2>The oracle was not an upper bound</h2>
+  <div class="two">
+    <div>
+      <ul>
+        <li>Relative to HMM risk, the oracle cut delays further: by 7% on Map 1 and 20% on Map 2 (p = 0.11 and 0.002). It cut blocked attempts by 8% on Map 2.</li>
+        <li>Its throughput and backlog differences from HMM risk were not distinguishable from zero.</li>
+        <li>HMM risk achieved 83–93% of the oracle’s reduction in blocked attempts, but only 38–53% of its reduction in delays.</li>
+        <li>On Map 1, the oracle’s completed-task service time was 16.4 ticks longer than with HMM risk ([3.0, 30.7]; 8 of 10 seeds).</li>
+      </ul>
+      <p>A plausible reason: a current-state snapshot is not a forecast. Congestion changes while a robot travels. The sharper risk of the oracle can steer assignment and routes toward choices that age badly.</p>
+      <p class="note">So the study reads oracle differences as sensitivity to information. They are not the cost of uncertainty that H4 proposed to measure.</p>
+    </div>
+    <div>
+      <ul id="sharebars" aria-label="Share of the oracle's reduction that HMM risk achieved"></ul>
+      <p class="cap">Share of the oracle’s reduction from no risk that HMM risk achieved, per map. Computed on this page from Table 6; the paper gives the ranges 83–93% and 38–53%. Bars start at zero.</p>
+      <figure style="margin-top:16px">
+        <h3 style="margin-top:0">Service time moved in both directions</h3>
+        <div class="fig servf" id="servf"></div>
+        <figcaption>Completed-task service time in ticks, mean paired difference with the 95% interval. Below 0 means faster service.</figcaption>
+        <div class="scroll"><table aria-label="Service time differences">
+          <thead><tr><th>Comparison</th><th class="r">Difference</th><th class="r">95% interval</th><th class="r">Seeds</th></tr></thead>
+          <tbody><tr><td>HMM risk minus no risk, Map 2</td><td class="r">−24.6</td><td class="r">[−38.6, −8.4]</td><td class="r">9 of 10 lower</td></tr><tr><td>Oracle minus HMM risk, Map 1</td><td class="r">+16.4</td><td class="r">[3.0, 30.7]</td><td class="r">8 of 10 higher</td></tr></tbody>
+        </table></div>
+      </figure>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec alt"><div class="wrap">
+  <h2>Focused cases: risk in routing, not in assignment, removed blocked entries</h2>
+  <p>Thirty-six more episodes ran at the higher load, two seeds per map. Each changes one factor from the HMM configuration. With two seeds, these comparisons are descriptive only.</p>
+  <div class="scroll"><table aria-label="Focused heavy-load cases">
+    <thead><tr><th>Change from the HMM configuration</th><th>What happened</th></tr></thead>
+    <tbody>
+      <tr><td>Windowed ECBS instead of WHCA*</td><td>Matched the mean throughput of WHCA* and its backlog area within 0.3%. Planning was 42–45% faster per tick.</td></tr>
+      <tr><td>DQN instead of risk-aware greedy (mean of three checkpoints)</td><td>28–29% fewer completed tasks than risk-aware greedy on both maps. This agrees with E5.</td></tr>
+      <tr class="hi"><td>HMM risk only in assignment</td><td>Blocked entry attempts 28–42% higher than with risk in both modules.</td></tr>
+      <tr class="hi"><td>HMM risk only in routing</td><td>Blocked entry attempts within 2–6% of risk in both modules.</td></tr>
+      <tr><td>Oracle risk only in the planner</td><td>No consistent gain.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="cap">Routing-only risk equals nearest greedy by construction. Risk-aware greedy with zero assignment risk ranks robots by distance alone, and the outputs of the two variants matched exactly.</p>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <h2>Verdict on hypothesis H4</h2>
+  <div class="verdict">
+    <span class="x" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M6 6l12 12M18 6L6 18" style="fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round"/></svg></span>
+    <p><b>H4:</b> the risk map raises throughput over no risk; the oracle gap measures the cost of uncertainty.</p>
+    <p><b>Outcome: not supported.</b> HMM risk cut blocked entries by 14–28% and delays by 7–11% at the higher load. But throughput did not change detectably, and the oracle did not dominate the estimate (E9).</p>
+    <p><b>What it means:</b> risk information helped where it acted locally. Under an overload that four robots could not serve, the saved robot-ticks could not add even one completion per window.</p>
+  </div>
+</div></section>
+
+<section class="sec alt quiz"><div class="wrap">
+  <h2>What to say if asked</h2>
+  <details><summary>Risk cut blocked entries by up to 28%. Why did throughput not rise?</summary><p>The higher load is far beyond capacity: 30.1 tasks arrived per window, and only 9.2–10.2 were completed. On Map 2, HMM risk saved about 188 robot-ticks per episode. Even if all of them became useful travel, they would buy only about 0.7 more completions. Risk-aware routes may also be longer.</p></details>
+  <details><summary>Why did the oracle not do best?</summary><p>The oracle shows the current state, not a forecast. Congestion changes while a robot travels. So sharper current risk can steer robots toward choices that age badly. The study therefore reads oracle differences as sensitivity to information, not as an upper bound.</p></details>
+  <details><summary>How do you know that the three conditions faced the same world?</summary><p>Each held-out seed ran in all three conditions. Trace hashes confirmed identical task arrivals and hidden congestion in all 40 matched groups. Only the risk input changed.</p></details>
+  <details><summary>Was the system safe?</summary><p>No measured tick had a committed collision or a planning failure. The execution rules blocked 21 conflicting moves. The stall indicator fired twice in 120 episodes; it is an alarm, not a deadlock proof.</p></details>
+</div></section>
+
+<section class="sec"><div class="wrap"><nav id="pager" class="pager" aria-label="Previous and next step"></nav></div></section>
+</main>
+<footer class="foot"><p>Sources: <code>paper/main.tex</code> (Table 1, Table 6, Figure 5, Table 7 and the E9 text) and <code>results/paper/e9/primary-v1/report/paired.csv</code>, read through <code>assets/data.js</code>. The completed-task counts, the robot-tick grid and the oracle shares are computed on this page from those numbers. The two drawings are sketches, not data.</p></footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/explainer.js"></script>
+<script>
+{
+  const D = window.EXPLAINER_DATA;
+  const $ = (id) => document.getElementById(id);
+  const esc = EX.esc;
+  const MAPS = [["warehouse-10-20-10-2-1", "Map 1"], ["warehouse-10-20-10-2-2", "Map 2"]];
+  const CMP = [["no_risk", "hmm_risk", "HMM risk minus no risk", "--s1"], ["hmm_risk", "oracle_system", "Oracle risk minus HMM risk", "--s2"]];
+  const MET = {
+    throughput_per_tick: { name: "Throughput", unit: "tasks per 100 ticks", d: 2 },
+    measurement_backlog_area: { name: "Backlog area", unit: "task-ticks", d: 1 },
+    measurement_blocked_move_attempts: { name: "Blocked entry attempts", unit: "per episode", d: 1 },
+    measurement_movement_delays: { name: "Movement delays", unit: "per episode", d: 1 }
+  };
+  const get = (map, rate, metric, ref, trt) => D.e9.find((r) => r.map === map && r.rate === rate && r.metric === metric && r.reference === ref && r.treatment === trt);
+  const signed = (v, d) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const pfmt = (p) => String(Number(p.toPrecision(2)));
+  const seeds = (r) => r.neg + " lower, " + r.pos + " higher, " + r.ties + " tied";
+
+  /* main picture: four interval panels at the higher load */
+  const panel = (id, metric, rate, cmps, ml) => {
+    const M = MET[metric];
+    EX.ci($(id), {
+      label: M.name + ": paired differences over ten held-out seeds, with 95% bootstrap intervals",
+      unit: M.unit, ml: ml || 70,
+      fmt: (v) => signed(v, Number.isInteger(v) ? 0 : M.d),
+      rows: MAPS.map(([map, mname]) => ({
+        label: mname,
+        items: cmps.map(([ref, trt, cname, c]) => {
+          const r = get(map, rate, metric, ref, trt);
+          return { name: cname, c, d: r.diff, lo: r.ci[0], hi: r.ci[1], note: "Seeds: " + seeds(r) + "; sign test p = " + pfmt(r.p) };
+        })
+      }))
+    });
+  };
+  panel("ci_thr", "throughput_per_tick", 0.05, CMP);
+  panel("ci_back", "measurement_backlog_area", 0.05, CMP);
+  panel("ci_blk", "measurement_blocked_move_attempts", 0.05, CMP);
+  panel("ci_del", "measurement_movement_delays", 0.05, CMP);
+
+  const rowsFor = (rate, cmps) => {
+    let h = "";
+    for (const metric of Object.keys(MET)) for (const [map, mname] of MAPS) for (const [ref, trt, cname] of cmps) {
+      const r = get(map, rate, metric, ref, trt), dd = MET[metric].d;
+      h += "<tr><td>" + esc(MET[metric].name) + "</td><td>" + mname + "</td><td>" + esc(cname) + '</td><td class="r">' + signed(r.diff, dd) +
+        '</td><td class="r">[' + signed(r.ci[0], dd) + ", " + signed(r.ci[1], dd) + ']</td><td class="r">' + esc(seeds(r)) + '</td><td class="r">' + pfmt(r.p) + "</td></tr>";
+    }
+    return h;
+  };
+  const head = '<thead><tr><th>Metric</th><th>Map</th><th>Comparison</th><th class="r">Mean difference</th><th class="r">95% interval</th><th class="r">Seeds</th><th class="r">p</th></tr></thead><tbody>';
+  $("e9tab").innerHTML = head + rowsFor(0.05, CMP) + "</tbody>";
+
+  /* capacity */
+  const thr = (map, cond) => {
+    const r = get(map, 0.05, "throughput_per_tick", cond === "oracle_system" ? "hmm_risk" : "no_risk", cond === "no_risk" ? "hmm_risk" : cond);
+    return cond === "no_risk" ? r.refMean : r.treatMean;
+  };
+  const COND = [["no_risk", "no risk", "--ink2"], ["hmm_risk", "HMM risk", "--s1"], ["oracle_system", "oracle", "--s2"]];
+  const cap = [{ label: "Arrived, every condition", v: 30.1, c: "--ink" }];
+  for (const [map, mname] of MAPS) for (const [k, cname, c] of COND) cap.push({ label: "Completed, " + mname + ", " + cname, v: 6 * thr(map, k), c });
+  EX.bars($("capbars"), cap, { max: 32, fmt: (v) => v.toFixed(1) });
+
+  /* 2,400 robot-ticks, 188 removed */
+  {
+    const cols = 60, rows = 40, p = 7;
+    let s = '<svg class="draw" viewBox="0 0 ' + cols * p + " " + rows * p + '" role="img" aria-label="2,400 cells, of which 188 are highlighted">';
+    for (let i = 0; i < cols * rows; i++) {
+      s += '<rect x="' + ((i % cols) * p + 0.5) + '" y="' + (Math.floor(i / cols) * p + 0.5) + '" width="6" height="6" rx="1" style="fill:var(' + (i < 188 ? "--s1" : "--grid") + ')"/>';
+    }
+    $("robotticks").innerHTML = s + "</svg>";
+  }
+
+  /* absolute levels, Table 6 */
+  const T6 = {
+    "Map 1": [["none", 1.60, 8834.1, 282.1, 535.0, 164.5, 14.3], ["HMM", 1.70, 8677.9, 277.8, 462.1, 153.0, 15.1], ["oracle", 1.67, 8865.2, 294.2, 456.6, 142.7, 14.5]],
+    "Map 2": [["none", 1.53, 9409.9, 322.7, 597.1, 163.2, 24.5], ["HMM", 1.57, 9125.6, 298.2, 427.0, 145.3, 25.9], ["oracle", 1.65, 9102.2, 305.1, 392.4, 115.8, 25.0]]
+  };
+  const CC = { none: ["No risk", "--ink2"], HMM: ["HMM risk", "--s1"], oracle: ["Oracle risk", "--s2"] };
+  const lvl = (map, col) => T6[map].map((r) => ({ label: CC[r[0]][0], v: r[col], c: CC[r[0]][1] }));
+  EX.bars($("b_blk1"), lvl("Map 1", 4), { max: 620, fmt: (v) => v.toFixed(1) });
+  EX.bars($("b_blk2"), lvl("Map 2", 4), { max: 620, fmt: (v) => v.toFixed(1) });
+  EX.bars($("b_del1"), lvl("Map 1", 5), { max: 180, fmt: (v) => v.toFixed(1) });
+  EX.bars($("b_del2"), lvl("Map 2", 5), { max: 180, fmt: (v) => v.toFixed(1) });
+  const n1 = (v) => v.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  $("t6").innerHTML = Object.keys(T6).map((map) => T6[map].map((r) => "<tr><td>" + map + "</td><td>" + r[0] + '</td><td class="r">' + r[1].toFixed(2) + '</td><td class="r">' + n1(r[2]) + '</td><td class="r">' + n1(r[3]) + '</td><td class="r">' + n1(r[4]) + '</td><td class="r">' + n1(r[5]) + '</td><td class="r">' + n1(r[6]) + "</td></tr>").join("")).join("");
+
+  /* lower load */
+  const low = [["no_risk", "hmm_risk", "HMM risk minus no risk", "--s1"]];
+  panel("low_blk", "measurement_blocked_move_attempts", 0.005, low, 60);
+  panel("low_del", "measurement_movement_delays", 0.005, low, 60);
+  $("lowtab").innerHTML = head + rowsFor(0.005, low) + "</tbody>";
+
+  /* share of the oracle's reduction achieved by HMM risk */
+  const share = (map, col) => { const [n, h, o] = T6[map]; return 100 * (n[col] - h[col]) / (n[col] - o[col]); };
+  EX.bars($("sharebars"), [
+    { label: "Blocked attempts, Map 1", v: share("Map 1", 4), c: "--s1" },
+    { label: "Blocked attempts, Map 2", v: share("Map 2", 4), c: "--s1" },
+    { label: "Delays, Map 1", v: share("Map 1", 5), c: "--s1" },
+    { label: "Delays, Map 2", v: share("Map 2", 5), c: "--s1" }
+  ], { max: 100, fmt: (v) => Math.round(v) + "%" });
+
+  /* service time */
+  EX.ci($("servf"), {
+    label: "Completed-task service time differences in ticks, with 95% intervals",
+    unit: "ticks", ml: 150,
+    fmt: (v) => signed(v, v % 1 === 0 ? 0 : 1),
+    rows: [
+      { label: "HMM − none, Map 2", items: [{ name: "HMM risk minus no risk", c: "--s1", d: -24.6, lo: -38.6, hi: -8.4, note: "Lower on 9 of 10 seeds; p = 0.02" }] },
+      { label: "Oracle − HMM, Map 1", items: [{ name: "Oracle risk minus HMM risk", c: "--s2", d: 16.4, lo: 3.0, hi: 30.7, note: "Higher on 8 of 10 seeds" }] }
+    ]
+  });
+}
+</script>
+</body>
+</html>
