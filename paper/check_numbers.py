@@ -11,7 +11,7 @@ The LaTeX source is read with comments removed and whitespace collapsed. Then:
    appear verbatim. A few qualitative statements are checked as facts.
 3. Constants. Design values (seeds, loads, horizons, hyperparameters) are read
    from the committed study configurations, manifests or learner defaults.
-4. Coverage. Every number between the abstract and the bibliography must lie in
+4. Coverage. Every number from the abstract through the appendix must lie in
    a checked table, claim or constant. Display mathematics, algorithms and the
    TikZ drawing are definitions, not quoted results, and are skipped.
 
@@ -131,7 +131,7 @@ class Paper:
         if not condition:
             self.failures.append(f"fact {label}: does not hold in the data")
 
-    def table(self, label: str, expected: list[list[str]]) -> None:
+    def table(self, label: str, expected: list[list[str]], *, kind: str = "table") -> None:
         anchor = self.text.find(f"\\label{{{label}}}")
         start = self.text.rfind("\\begin{tabular}", 0, anchor)
         end = self.text.find("\\end{tabular}", start)
@@ -158,11 +158,11 @@ class Paper:
                 self.failures.append(f"table {label}: {len(found)} rows, data has {len(expected)}")
             return
         self.covered.append((start, end))
-        self.counts["table"] += 1
+        self.counts[kind] += 1
 
     def coverage(self) -> list[str]:
         begin = self.text.find("\\begin{abstract}")
-        finish = self.text.find("\\bibliography")
+        finish = self.text.find("\\end{document}")
         skipped = [(m.start(), m.end()) for m in re.finditer(
             r"\\begin\{(tikzpicture|equation|align|algorithmic)\}.*?\\end\{\1\}", self.text)]
         # Cross-reference labels such as "Map~1" or "Proposition~1" are names, not data.
@@ -966,10 +966,83 @@ def check_methods(paper: Paper) -> None:
     paper.constant("window positions", "let $x_{i,0:w}$ be robot")
 
 
+
+def check_demo(paper: Paper) -> None:
+    """Illustration only: reconstruct values from the committed rounded trace.
+
+    Frames are keyed by their stored clock, not by Python list position. This
+    trace is a validation demonstration, never an independent held-out study.
+    """
+    source = ROOT / "docs/explainer/assets/demo-trace.js"
+    raw = source.read_text().split("=", 1)[1].strip().removesuffix(";")
+    trace = json.loads(raw)
+    frames = {frame["t"]: frame for frame in trace["frames"]}
+    config, warehouse = trace["config"], trace["warehouse"]
+    paper.fact("demo clock", all(f["t"] == f["dec"]["tick"] + 1 for f in frames.values()))
+    paper.constant("demo clock convention", "frame $t$ stores the transition whose decision tick is $t-1$")
+    paper.fact("demo design", (warehouse["rows"], warehouse["cols"], config["fleet_size"],
+                              config["seed"], config["arrival_rate"], config["policy"],
+                              config["planner"]) == (6, 6, 4, 9000, 0.15, "risk_aware", "whca_star"))
+    paper.constant("demo setup", f"small ${warehouse['rows']}\\times{warehouse['cols']}$ map "
+                   f"with four robots, seed {config['seed']}, arrival rate "
+                   f"$\\lambda={config['arrival_rate']}$")
+    expected = []
+    for frame_number in (2, 3, 4, 5, 6):
+        frame = frames[frame_number]
+        probe = frame["probe"]
+        free = probe["post"][0]
+        row, col = probe["pos"]
+        risk = frame["risk"][row][col]
+        paper.fact(f"demo risk projection {frame_number}", abs(risk - (1 - free)) < 0.00011)
+        report = (probe["report"] or "missing").lower()
+        expected.append([str(frame_number), report, r(free, 4), r(risk, 4)])
+    paper.table("tab:demo-filter", expected, kind="illustration")
+    probe_cell = frames[2]["probe"]["pos"]
+    paper.constant("demo probe", f"Filter illustration at cell $({probe_cell[0]},{probe_cell[1]})$")
+    frame_number = 3
+    decision = frames[frame_number]["dec"]
+    candidates = decision["cands"]
+    alpha = config["policy_risk_weight"]
+    expected = [[robot, r(distance, 0), r(risk, 4),
+                 r(Decimal(str(distance)) + Decimal(str(alpha)) * Decimal(str(risk)), 4)]
+                for robot, distance, risk, _idle in candidates]
+    paper.table("tab:demo-assignment", expected, kind="illustration")
+    paper.constant("demo cost header", f"$d_i+{r(alpha, 0)}R_i$")
+    pickup = decision["task"][1]
+    paper.claim("demo pickup", f"Assignment stored in frame {frame_number}, for pickup "
+                f"$({pickup[0]},{pickup[1]})$")
+    nearest = min(candidates, key=lambda c: (c[1], c[0]))[0]
+    risk_aware = min(candidates, key=lambda c: (c[1] + alpha * c[2], c[1], c[0]))[0]
+    paper.fact("demo selected action", decision["action"] == f"assign {risk_aware}")
+    paper.claim("demo choice", f"In frame {frame_number}, nearest greedy would select {nearest}, "
+                f"whereas risk-aware greedy selects {risk_aware}")
+    completed_frame = one((f for f in frames.values()
+                           if decision["task"][0] in f["info"]["completed_task_ids"]),
+                          "demo completion")["t"]
+    paper.claim("demo completion", f"The selected task completes in frame {completed_frame}")
+    # The four-decimal grid can differ slightly from the separately rounded
+    # risk-sum feature. Verify the timing against the actual pickup-path helper.
+    from mapf_warehouse.algorithms.astar import astar
+    from mapf_warehouse.models import Warehouse
+    graph = Warehouse(warehouse["rows"], warehouse["cols"],
+                      obstacles={tuple(cell) for cell in warehouse["obstacles"]})
+    previous = frames[frame_number - 1]
+    for robot, distance, risk_sum, _idle in candidates:
+        path = astar(graph, tuple(frames[frame_number]["before"][robot]), tuple(pickup))
+        if path is None:
+            paper.fact(f"demo reachable path {robot}", False)
+            continue
+        summed = sum(previous["risk"][row][col] for row, col in path[1:])
+        paper.fact(f"demo path distance {robot}", len(path) - 1 == distance)
+        paper.fact(f"demo previous snapshot {robot}", abs(summed - risk_sum) < 0.0003)
+        paper.fact(f"demo separate probe {robot}", tuple(probe_cell) not in path)
+    paper.claim("demo timing", f"Its risk sums use frame {frame_number - 1}'s grid")
+
+
 def run_checks(path: Path = PAPER / "main.tex") -> tuple[list[str], Counter]:
     paper = Paper(path)
     for check in (check_setup, check_m1, check_m2, check_m3, check_e9, check_summary_text,
-                  check_methods):
+                  check_methods, check_demo):
         try:
             check(paper)
         except (LookupError, KeyError, ValueError) as error:  # missing source rows

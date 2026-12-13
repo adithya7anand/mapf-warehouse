@@ -2,7 +2,7 @@
 
 The AAAI-27-format course report: `main.tex` with `references.bib`, the
 unchanged official style files in `vendor/` (download source and hashes in
-`vendor/provenance.json`), paper-sized figures in `figures/`, and two scripts.
+`vendor/provenance.json`), paper-sized figures in `figures/`, and build, figure and number-check scripts.
 The Drop 1 [outline](outline.md) records the original content plan.
 
 - [Completion plan](../docs/completion_plan.md): Drop 8 supplied the template,
@@ -12,6 +12,29 @@ The Drop 1 [outline](outline.md) records the original content plan.
   the sources for the report's scope and deliverables.
 - [Public code repository](https://github.com/adithya7anand/mapf-warehouse):
   the paper links to it; Drop 10 adds the final release identifier.
+
+## Drop-16 methods revision
+
+The current draft separates **One Loop, Three Modules**, **Background**,
+**Related Work**, and **The Shared Risk Map**, then explains each module with
+method cards and pseudocode. Interface, notation, comparison and illustrative
+demo tables support the narrative. The original Baum–Welch and ECBS algorithm
+boxes now appear in the appendix, after the references.
+
+The frozen E1–E9 result tables and author contribution statements are preserved.
+Red `\pending{}` markers identify the revised learner design, its missing
+validation/results, and the unresolved cause of the tabular-Q difference.
+This remains a review draft, not a submission-ready claim about revised RL.
+See [the drop-16 handoff](../docs/handoff/drop-16_codex.md) for verification,
+source pointers and the work reserved for drops 17–18.
+
+Use Python 3.11 or newer in the project environment. To run the number check
+from an isolated worktree with an existing environment, set `PYTHONPATH=src`
+so source inspection uses that worktree's code. For example:
+
+```bash
+PYTHONPATH=src /path/to/project/.venv/bin/python paper/check_numbers.py
+```
 
 ## Build
 
@@ -46,8 +69,14 @@ the ignored `tmp/` directory; any TeX Live 2026 PDFLaTeX should work.
 Tables are typed from the same report CSVs. `check_numbers.py` rebuilds each
 results table cell by cell, recomputes every number quoted in the text from its
 source file (rounding half up), checks design values against the committed
-configurations, and fails if any number in the paper is not covered by one of
-these checks. The test suite runs it, so a paper edit that breaks a number
+configurations, and fails if any number from the abstract through the appendix is not covered
+by one of these checks (mathematical definitions and algorithm internals retain
+the existing exclusions). The five frozen results tables and the two demo
+illustrations are counted separately. The demo tables read
+`docs/explainer/assets/demo-trace.js`; their checker verifies the frame clock,
+rounded risk projection, candidate costs, completion frame and the prior
+risk snapshot along the actual static pickup paths. They are illustrations
+from one validation run, not additional study evidence. The test suite runs it, so a paper edit that breaks a number
 fails the tests. `../scripts/fresh_clone_check.sh` repeats all of this, plus the
 report rebuilds and the build, on a fresh clone.
 

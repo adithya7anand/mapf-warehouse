@@ -11,25 +11,30 @@
 \usepackage{algorithm}
 \usepackage{algorithmic}
 \usepackage{booktabs}
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage{xcolor}
+\newcommand{\pending}[1]{\textcolor{red}{[#1]}}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta}
 % paper/figures.py redraws frozen study CSVs at text width; build.py hashes each figure.
 \frenchspacing
 \pdfinfo{/TemplateVersion (2027.1)}
-\setcounter{secnumdepth}{0}
+\setcounter{secnumdepth}{1}
 \title{Intelligent Warehouse Robots Under Uncertainty}
 \author{Adithya Anand \qquad Soham Bagayatkar \qquad Minseong Kim}
 \affiliations{CS 5100: Foundations of Artificial Intelligence, Fall 2026\\
-Full draft, November 25, 2026}
+Methods revision, December 12, 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
 Warehouse robots must assign arriving tasks and share narrow aisles while
 congestion changes out of sight. We built a modular simulator that combines
 hidden Markov model (HMM) filtering and Baum--Welch learning for aisle
-congestion, tabular Q-learning, DQN and Double DQN for task assignment, and
-risk-aware cooperative pathfinding with CA*, WHCA*, windowed ECBS and CBS
-references. All studies use held-out seeds on two MovingAI warehouse maps and
+congestion, tabular Q-learning, deep Q-networks (DQN) and Double DQN for task assignment,
+and cooperative A* (CA*), windowed hierarchical cooperative A* (WHCA*) and
+a bounded-suboptimal conflict-based search variant (ECBS) for routing, with
+conflict-based search (CBS) references. All studies use held-out seeds on two MovingAI warehouse maps and
 retain failures and unfinished work. Known-parameter filtering was robust and
 best calibrated, but Baum--Welch learning from noisy unlabeled reports failed,
 and sparse sensing kept map-wide estimates near the prior. DQN and Double DQN
@@ -75,57 +80,226 @@ checkpoints, configurations and saved aggregate evidence.\footnote{Code:
 Most findings do not support the proposal's hypotheses as stated. Filtering
 helps when reports carry
 information, but its learned parameters fail under noise, and sparse sensing
-limits what any estimator can know. Learned assignment stops waiting but does
-not beat greedy rules. Planner choice changes computation, not path cost, and
+limits what any estimator can know. Neural assignment reduces its early tendency to wait but retains voluntary
+waiting and does not beat greedy rules in the frozen study. Planner choice changes computation, not path cost, and
 the failure of risk-aware rolling windows at large risk weights follows from
 the window objective itself (Proposition~1). In the integrated system,
 estimated risk changes how robots lose time but not how much work they
 finish, and a current-state oracle is not an upper bound.
 
-\section{Background and Related Work}
-\paragraph{Probabilistic estimation.}
-A hidden Markov model (HMM) separates latent state transitions from noisy
-emissions. Forward filtering maintains a state posterior from an observation
-sequence; expectation--maximization estimates parameters when the states are
-unobserved \citep{rabiner1989,baum1970}. We use a small discrete HMM for each
-spatial segment and share parameters across segments. This allows online
-prediction through missing reports. It assumes independent segment dynamics
-and does not model congestion propagated between aisles. Coupled HMMs and
-learned physical traffic dynamics are outside the implemented scope.
 
-\paragraph{Assignment by reinforcement learning.}
-Q-learning estimates discounted action values from sampled transitions
-\citep{watkins1992}. DQN uses neural approximation, replay and a delayed target
-network \citep{mnih2015}; Double DQN separates next-action selection from its
-target evaluation \citep{hasselt2016}. We adopt these mechanisms with small
-feature-based networks rather than an image encoder. Warehouse task selection
-has previously been studied with DQN \citep{li2019}; attention-based allocation
-with proximal policy optimization provides another approach \citep{agrawal2022}.
-Our action chooses a robot for a fixed FIFO task, and the reward charges
-unfinished work. We do not reproduce those papers' task-selection spaces,
-architectures or objectives. A compact candidate scorer is appropriate to the
-bounded study, while greedy rules provide essential controls for whether
-learning actually helps.
+The modules are linked by a shared risk map and by robot goals. M1 supplies
+beliefs; a separate projection turns them into cell risk $\rho$ for M2 and
+M3. M2 changes the goals that M3 routes toward. Executed motion changes which
+segments can be sensed next. We test each module with its own controls to
+attribute effects, then test this complete feedback loop in E9.
 
-\paragraph{Multi-agent routing.}
-Multi-agent pathfinding (MAPF) requires compatible paths on a shared graph;
-conflict conventions and endpoint behavior affect what constitutes a valid
-solution \citep{stern2019}. Cooperative A* (CA*) searches in space and time
-against reservations. Windowed hierarchical cooperative A* (WHCA*) limits
-coordination to a finite horizon \citep{silver2005}. Conflict-based search
-(CBS) instead branches on conflicts at a high level and replans constrained
-individual paths at a low level \citep{sharon2015}. Bounded-suboptimal variants
-use focal selection to trade cost for search effort \citep{barer2014}.
+Our contributions are:
+\begin{itemize}
+\item A shared simulator with explicit information interfaces, tick timing,
+and separate accounting for planning failures, prevented conflicts and backlog.
+\item Matched studies of estimation, assignment and routing, followed by an
+integrated comparison against a current-state oracle reference.
+\item A sufficient progress condition for a single robot with fixed risk,
+and experiments that expose the limits of finite-window objectives.
+\end{itemize}
 
-Rolling-Horizon Collision Resolution decomposes lifelong warehouse motion
-into windowed MAPF problems \citep{li2021}. Our rolling execution follows that
-idea but uses a single current goal per robot and a specified terminal-distance
-objective. It is not an exact implementation of the published multi-goal
-system. We add synthetic hidden congestion and stochastic execution delays,
-without claiming large-fleet scaling or realistic robot kinematics. Classical
-MAPF remains useful for isolating routing behavior, but its deterministic
-path guarantees do not by themselves ensure completion in our lifelong,
-partially observed execution process.
+\section{One Loop, Three Modules}
+\label{sec:loop}
+The system is a closed loop, not a collection of independent demonstrations.
+Figure~\ref{fig:system} separates estimation from risk projection and shows
+both uses of that risk. Table~\ref{tab:interfaces} states exactly what crosses
+each interface. The simulator owns hidden congestion; ordinary policies and
+planners receive only the declared visible inputs.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+ box/.style={draw,rounded corners=2pt,align=center,inner sep=4pt,
+ text width=2.25cm,minimum height=1.05cm,font=\small},
+ flow/.style={-{Stealth[length=5pt]},semithick},
+ lab/.style={font=\scriptsize,fill=white,inner sep=2pt}]
+\node[box] (hidden) at (0,0) {Hidden segment\\congestion $Z$};
+\node[box] (reports) at (3.35,0) {Nearby noisy\\reports $Y$};
+\node[box] (m1) at (6.7,0) {M1: filter\\beliefs $b$};
+\node[box] (risk) at (10.05,0) {Shared risk map\\$\rho=1-b(F)$};
+\node[box] (m2) at (13.4,0) {M2: assign task\\retained risk};
+\node[box] (exec) at (3.35,-2.3) {Execution\\positions $x$};
+\node[box] (m3) at (10.05,-2.3) {M3: route\\committed moves};
+\node[box] (tasks) at (13.4,1.8) {Arrivals, queue\\idle robots};
+\draw[flow] (hidden) -- (reports);
+\draw[flow] (reports) -- (m1);
+\draw[flow] (m1) -- (risk);
+\draw[flow] (risk) -- (m2);
+\draw[flow] (risk) -- node[lab,left]{updated snapshot} (m3);
+\draw[flow] (m2.south) |- node[lab,pos=.7,above]{goals} (m3.east);
+\draw[flow] (m3) -- node[lab,above]{planned prefix} (exec);
+\draw[flow] (exec) -- node[lab,right]{positions determine eligibility} (reports);
+\draw[flow] (hidden.south) |- node[lab,pos=.65,above]{blocks and delays} (exec.west);
+\draw[flow] (tasks) -- (m2);
+\draw[flow] (exec.south) -- ++(0,-.7) -| node[lab,pos=.3,below]{observed positions} (m3.south);
+\draw[flow,dashed] (hidden.north) -- ++(0,1) -| node[lab,pos=.5,above]{evaluation-only oracle bypass} (risk.north);
+\end{tikzpicture}
+\caption{Shared-loop schematic: estimated risk and the dashed current-state
+oracle alternative use the same assignment and routing interfaces. The
+simulator, task workload and execution rules stay fixed. This is a design
+diagram; sample count and better direction do not apply. Assignment reads
+the pre-transition snapshot; routing reads the post-sensing snapshot.}
+\label{fig:system}
+\end{figure*}
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}L{.12\textwidth}L{.25\textwidth}L{.18\textwidth}L{.15\textwidth}L{.23\textwidth}@{}}
+\toprule
+Module & Input & Output & Used by & When in the tick\\
+\midrule
+M1 estimator & Previous belief, reports or missing values; $\pi,A,B$ & Segment beliefs $b$ & Risk projection & After hidden-state advance and sensing\\
+Risk projection & Beliefs and segment map $s(v)$ & Cell risk $\rho(v)$ & M2 and M3 & Refreshed after M1; retained until next update\\
+M2 assignment & Oldest task, idle candidates, visible robot state, retained risk & Assignment or Wait; current goals & M3 and executor & Before this transition's sensing\\
+M3 routing & Positions, goals, graph, refreshed risk & Collision-free planned prefix or failure & Executor & After sensing, when replanning is required\\
+Executor & Planned moves and hidden congestion & Executed positions and task milestones & Next decision and report eligibility & After planning; arrivals follow movement\\
+\bottomrule
+\end{tabular}
+\caption{Interfaces compared by role with the shared tick order fixed.
+Outputs specify information access, not performance; sample count and better
+direction do not apply. The oracle changes risk inputs only.}
+\label{tab:interfaces}
+\end{table*}
+
+\begin{algorithm}[t]
+\caption{One shared-system transition}
+\label{alg:system}
+\begin{algorithmic}[1]
+\STATE Form the policy context from queue, robots and current risk.
+\STATE Select a valid assignment to the oldest task, or Wait.
+\STATE Apply assignment; set $r_t=-U_t$, with $U_t$ unfinished tasks.
+\STATE Advance the clock and all hidden segment chains once.
+\STATE Generate eligible noisy reports and update M1 beliefs.
+\STATE Replan from observed positions and current goals if required.
+\STATE Propose the next committed move, or stay if planning fails.
+\STATE Apply hidden-state delays/blockage; resolve movement conflicts.
+\STATE Update positions, pickup/delivery milestones and idle status.
+\STATE Sample this tick's arrivals if within the arrival horizon.
+\STATE Record reward, tasks, sensing, planning and execution metrics.
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Timing and information.}
+Algorithm~\ref{alg:system} fixes the integration order, and
+Figure~\ref{fig:system} shows the information flow. Assignment uses the
+belief available at decision time; routing uses the new belief after that
+transition's sensing update. Reward counts queued and in-service tasks after
+assignment but before movement. A task completed on that transition incurs
+its final tick of cost; new arrivals begin accruing cost on the next
+transition. The learner does not observe hidden-state objects. The simulator
+uses them only to generate observations and movement effects; the evaluator
+can additionally construct explicitly labeled oracle inputs.
+
+
+Read Algorithm~\ref{alg:system} in three stages: decide using available
+information, advance and sense, then plan and execute. Arrivals at the end
+become candidates on the next decision. This order prevents assignment from
+using a report that has not yet arrived.
+
+Separate tests answer separate attribution questions: identical logs isolate
+M1 inference, a fixed simulator and router isolate M2 policy choice, and
+matched starts and goals isolate M3 search. E9 reconnects the modules because
+changing assignments and routes also changes sensing coverage and execution.
+A module-level improvement need not become a throughput improvement.
+
+\section{Background}
+\paragraph{Markov decision processes and Q-learning.}
+A Markov decision process (MDP) describes states, legal actions, transition
+probabilities and rewards. A policy chooses actions to maximize expected
+discounted return. Its action value is
+\begin{equation}
+Q^\mu(s,a)=\mathbb E_\mu\!\left[\sum_{j=0}^{\infty}\gamma^j r_{t+j}
+\mid s_t=s,a_t=a\right].
+\end{equation}
+Q-learning uses sampled rewards and the best next action value to approach
+the Bellman optimality equation \citep{watkins1989,watkins1992}. In a partially
+observable MDP (POMDP), observations replace direct state access; a belief
+can summarize the relevant history \citep{kaelbling1998}. Our assignment
+features compress that history and need not be Markov.
+
+\paragraph{Hidden Markov models and filtering.}
+An HMM specifies a latent Markov chain and a distribution of reports given
+the current state. Filtering computes the posterior given reports so far;
+smoothing also uses later reports. Baum--Welch alternates posterior inference
+and parameter updates to fit unlabeled sequences \citep{rabiner1989,baum1970}.
+We use filtering online and smoothing only inside offline training. Learning
+parameters and using known parameters are distinct experimental conditions.
+
+\paragraph{Graph search and A*.}
+A* orders search nodes by
+\begin{equation}
+f(n)=g(n)+h(n),
+\end{equation}
+where $g$ is accumulated path cost and $h$ estimates the remaining cost
+\citep{hart1968}. An admissible heuristic never overestimates that remaining
+cost. A consistent heuristic also respects each edge cost, supporting optimal
+graph search with appropriate duplicate handling. Breadth-first search (BFS)
+finds exact distances on an unweighted graph by expanding distance layers.
+Static distances ignore robot reservations and risk, so they lower-bound our
+routing costs when penalties are nonnegative.
+
+\paragraph{Multi-agent pathfinding.}
+MAPF assigns each robot a path on a common graph \citep{stern2019}. A vertex
+conflict puts robots in the same cell at the same time; a swap conflict has
+robots traverse an edge in opposite directions during the same step. We
+forbid both. For a fixed-goal unit-cost instance, sum of costs is the sum of
+arrival times, including waits before arrival; robots remain at their goals
+afterward. Lifelong task service instead changes goals and counts unfinished
+work. A bound for a planned fixed-goal path does not bound that service cost.
+
+\section{Related Work}
+\paragraph{Estimation alternatives.}
+Particle filters approximate beliefs with samples and support nonlinear,
+non-Gaussian models; Kalman filtering is natural for linear Gaussian dynamics
+\citep{gordon1993}. Our categorical state space is small enough for exact
+summation, so sampling adds approximation without a computational need and
+a Gaussian state model does not match the simulator. A joint POMDP controller
+could value information-gathering actions \citep{kaelbling1998}; our modular
+controller estimates congestion but does not plan sensing actions. Coupled
+HMMs or learned traffic dynamics could model dependence between aisles. They
+are outside this study's independent synthetic chains and available data.
+
+\paragraph{Assignment alternatives.}
+The Hungarian method solves a static batch assignment from a cost matrix
+\citep{kuhn1955}. We instead fix the FIFO task and choose an idle robot or
+Wait, so joint matching would change the decision problem. A batch optimizer
+would be a useful future comparison under an explicitly changed interface.
+DQN warehouse task selection \citep{li2019} and attention-based allocation
+using proximal policy optimization \citep{agrawal2022} motivate learning
+allocation policies. We do not reproduce their task spaces, architectures or
+objectives. We chose value learning for a small masked action set, shared
+candidate features and direct comparison with greedy costs. Actor-critic or
+multi-agent controllers would require a separate training and coordination
+study; they are not baselines tested here.
+
+\paragraph{Routing alternatives.}
+CA* and WHCA* coordinate through reservations \citep{silver2005}; CBS
+branches on individual conflicts \citep{sharon2015}, and ECBS uses focal
+selection to trade solution cost for search effort \citep{barer2014}.
+Priority Inheritance with Backtracking (PIBT) resolves local moves through
+priority inheritance and backtracking \citep{okumura2019}. Its progress
+conditions depend on graph structure, so they cannot simply be transferred
+to our narrow corridors and stochastic execution. LaCAM uses lazy successor
+generation to search joint configurations \citep{okumura2023}. These are
+valuable scaling alternatives, but we chose a compact reservation-versus-
+conflict-search comparison with exact small-instance references. We have
+not measured a performance advantage over either alternative.
+
+Rolling-Horizon Collision Resolution (RHCR) decomposes lifelong warehouse
+motion into windowed MAPF problems \citep{li2021}. Our rolling execution
+follows that idea but uses a single current goal per robot and a specified
+terminal-distance objective. It is not an exact implementation of the
+published multi-goal system. We add synthetic hidden congestion and stochastic
+execution delays, without claiming large-fleet scaling or realistic robot
+kinematics. Deterministic MAPF guarantees do not by themselves ensure
+completion in this partially observed execution process.
 
 \section{Problem and Shared Simulator}
 \paragraph{Inputs, state and outputs.}
@@ -166,78 +340,120 @@ consistent. Pickups and deliveries are recognized only at the executed
 positions. Attempted conflicts and committed vertex/swap collisions have
 separate counters. Safe conflict resolution does not guarantee progress.
 
-\begin{figure}[t]
-\centering
-\footnotesize
-\begin{tikzpicture}[
-  box/.style={draw, rounded corners=2pt, align=center, inner sep=2pt,
-    minimum height=2.4em, text width=7.4em},
-  flow/.style={-{Stealth[length=3.5pt]}, semithick},
-  lab/.style={font=\scriptsize, inner sep=1pt}]
-\node[box] (hidden) at (0,0) {Hidden segment\\ congestion $Z_t$};
-\node[box] (exec) at (5.75,0) {Execution:\\ blocks and delays};
-\node[box] (reports) at (0,-1.5) {Reports $Y_t$\\ near robots};
-\node[box] (m1) at (2.875,-1.5) {M1: HMM filter,\\ risk $\rho_t$};
-\node[box] (m3) at (5.75,-1.5) {M3: rolling\\ WHCA*/ECBS};
-\node[box] (tasks) at (0,-3.0) {Task arrivals,\\ FIFO queue};
-\node[box] (m2) at (2.875,-3.0) {M2: assign\\ oldest task};
-\draw[flow] (hidden) -- node[lab, right] {emission} (reports);
-\draw[flow] (hidden) -- node[lab, above] {blocking and delays} (exec);
-\draw[flow] (reports) -- (m1);
-\draw[flow] (m1) -- node[lab, above] {$\rho_t$} (m3);
-\draw[flow] (m1) -- node[lab, left] {$\rho_t$} (m2);
-\draw[flow] (tasks) -- (m2);
-\draw[flow] (m2) -- node[lab, below right] {goals} (m3);
-\draw[{Stealth[length=3.5pt]}-{Stealth[length=3.5pt]}, semithick] (m3) --
-  node[lab, left] {moves, positions} (exec);
-\draw[flow, dashed, gray] (hidden.south east) -- node[lab, above right] {oracle}
-  (m1.north west);
-\end{tikzpicture}
-\caption{Information flow in the shared simulator. Hidden congestion
-produces reports only near robots, so robot positions decide which segments
-are observed. M1 turns reports into risk for assignment (M2) and routing
-(M3); execution then applies the hidden blocking and delays. The dashed
-oracle path replaces estimated risk with the current hidden state, for
-evaluation only.}
-\label{fig:system}
-\end{figure}
-
-\begin{algorithm}[t]
-\caption{One shared-system transition}
-\label{alg:system}
-\begin{algorithmic}[1]
-\STATE Form the policy context from queue, robots and current risk.
-\STATE Select a valid assignment to the oldest task, or Wait.
-\STATE Apply assignment; set $r_t=-U_t$, with $U_t$ unfinished tasks.
-\STATE Advance the clock and all hidden segment chains once.
-\STATE Generate eligible noisy reports and update M1 beliefs.
-\STATE Replan from observed positions and current goals if required.
-\STATE Propose the next committed move, or stay if planning fails.
-\STATE Apply hidden-state delays/blockage; resolve movement conflicts.
-\STATE Update positions, pickup/delivery milestones and idle status.
-\STATE Sample this tick's arrivals if within the arrival horizon.
-\STATE Record reward, tasks, sensing, planning and execution metrics.
-\end{algorithmic}
-\end{algorithm}
-
-\paragraph{Timing and information.}
-Algorithm~\ref{alg:system} fixes the integration order, and
-Figure~\ref{fig:system} shows the information flow. Assignment uses the
-belief available at decision time; routing uses the new belief after that
-transition's sensing update. Reward counts queued and in-service tasks after
-assignment but before movement. A task completed on that transition incurs
-its final tick of cost; new arrivals begin accruing cost on the next
-transition. The learner does not observe hidden-state objects. The simulator
-uses them only to generate observations and movement effects; the evaluator
-can additionally construct explicitly labeled oracle inputs.
-
 Task generation, hidden transitions, emissions, dropout and movement delays
 use separately derived streams. A policy has its own seed. Matching seeds
 therefore does not allow different policy RNG consumption to alter task or
 hidden-state sequences. Realized arrival and hidden-state trace hashes check
 these comparisons; sensor reports can differ because robot locations differ.
 
-\section{M1: Congestion Estimation}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}L{.28\columnwidth}L{.66\columnwidth}@{}}
+\toprule
+Symbol & Meaning\\
+\midrule
+$G=(V,E),d_G$ & Traversable graph and static shortest distance\\
+$s(v),\mathcal S$ & Cell-to-segment map and set of segments\\
+$k,x_i,g_i$ & Fleet size, robot position and current goal\\
+$Z,Y;\pi,A,B$ & Hidden state, report; initial, transition and emission distributions\\
+$b,\bar b,\rho$ & Posterior, predicted belief and non-free cell risk\\
+$d_i,R_i,\alpha$ & Pickup distance, path risk sum and assignment risk weight\\
+$\lambda,m,q,U_t$ & Arrival rate, report dropout, entry-delay probability and unfinished tasks\\
+$o,\mathcal A(o)$ & Encoded context and legal actions\\
+$\gamma,\eta_Q,\theta$ & Discount, tabular step size and neural parameters\\
+$w,h,\omega$ & Planning window, commit length and focal-search weight\\
+$\beta,\eta_W,J_w$ & Routing risk weight, non-goal wait penalty and finite-window objective\\
+$\tau,\kappa,g(o,a)$ & Revised decision duration, prior scale and greedy prior score\\
+\bottomrule
+\end{tabular}
+\caption{Notation used across the methods. This is a definition table;
+sample count, comparison controls and better direction do not apply.
+Context distinguishes task delivery $d_j$ from candidate distance $d_i$,
+and goal $g_i$ from the proposed prior score $g(o,a)$.}
+\label{tab:notation}
+\end{table}
+
+\section{M1 Congestion Estimation}
+M1 turns noisy segment reports into beliefs. The following cards distinguish
+inference quality from parameter-learning quality. Let $m_Z$ be the number
+of latent states and $T$ the pooled sequence length. These symbols describe
+computational cost, not study counts.
+
+\subsection{Stationary Prior}
+\textbf{Source and purpose.} A Markov-chain baseline within the HMM framework
+\citep{rabiner1989}; it measures how well one can do without reports.
+\textbf{Rule and interface.} From the generating transition matrix, solve
+\begin{equation}\pi_* A=\pi_*,\qquad \sum_z\pi_*(z)=1,\qquad b_{s,t}=\pi_* .\end{equation}
+\textbf{Procedure and variant.} Iterate the damped transition to convergence,
+then repeat the same belief at every segment and time. This is the stationary
+distribution, not the initial distribution $\pi$ unless they coincide.
+\textbf{Guarantee and cost.} The stationary marginal is time-invariant;
+computing it costs $O(m_Z^{2})$ per iteration and reporting it costs
+$O(m_Z)$ per segment. It is no posterior for a particular report history.
+\textbf{Choice, limits and finding.} This no-sensing control exposes when
+learning hurts; it outperformed poorly learned filters under noisy emissions.
+
+\subsection{Last Observation}
+\textbf{Source and purpose.} A project control built from Bayes' rule in the
+HMM model \citep{rabiner1989}; it tests whether temporal filtering adds value.
+\textbf{Rule and interface.} Given the latest report $y$, return
+\begin{equation}
+b(z)=\frac{\pi_z B_{zy}}{\sum_{z'}\pi_{z'}B_{z'y}}.
+\end{equation}
+\textbf{Procedure and variant.} Replace the belief on each available report;
+carry it forward on missing reports; use $\pi$ before any report. E1 uses the
+generating model for this control. It does not repeatedly multiply the same
+report likelihood or predict through $A$ between reports.
+\textbf{Guarantee and cost.} This is a posterior for one report under $\pi$,
+not for the full history; update cost is $O(m_Z)$.
+\textbf{Choice, limits and finding.} It isolates report persistence cheaply,
+but stale certainty produced worse calibration than filtering.
+
+\subsection{Known-Parameter HMM Filter}
+\textbf{Source and purpose.} Forward inference \citep{rabiner1989} estimates
+the current hidden state from reports to date.
+\textbf{Rule, interface and procedure.} Start from $\pi$, predict with $A$,
+condition with $B$ if a report exists, and output $b$; the exact equations
+are in Section~\ref{sec:risk}. Missing reports trigger prediction only.
+\textbf{Guarantee and variant.} Inference is exact for the specified
+independent HMM. The known-parameter control receives the generating
+parameters, not the realized hidden states; it is distinct from the
+current-state oracle used by the controller.
+\textbf{Cost.} $O(m_Z^{2})$ per segment and tick, with $O(m_Z)$ online memory.
+\textbf{Choice, limits and finding.} It separates inference from learning.
+It was robust and well calibrated, but even correct parameters cannot reveal
+unobserved distant congestion.
+
+\subsection{Baum--Welch and the Learned Filter}
+\textbf{Source and purpose.} Baum--Welch is expectation--maximization (EM)
+for unlabeled HMM sequences \citep{baum1970,rabiner1989}.
+\textbf{Rule and interface.} Training reports produce fitted $\pi,A,B$ via
+posterior transition and emission counts; Appendix~\ref{app:hmm} gives the
+updates and Algorithm~\ref{alg:hmm} gives fitting and validation selection.
+The fitted model then uses the same online filter as the known-parameter control.
+\textbf{Guarantee and variant.} Classical exact EM increases or preserves
+training likelihood, not parameter accuracy or control return. Our bounded
+fits use positive pseudocounts, scaled recursions, restarts and observation-only
+validation. Missing reports remain in transition inference but supply no
+emission count. Pseudocounts and stopping limits qualify the pure EM claim.
+\textbf{Cost.} Each fitting iteration costs $O(Tm_Z^{2})$; the implementation
+retains per-time transition posteriors, so smoothing storage is
+$O(Tm_Z^{2})$ in the worst case.
+\textbf{Choice, limits and finding.} It learns from unlabeled reports with
+interpretable parameters, but noisy emissions admitted poor fits even after
+convergence. The integrated studies retain the earlier dense-trained model;
+they do not deploy a newly learned sparse-report model.
+
+\section{The Shared Risk Map}
+\label{sec:risk}
+The risk map is a deterministic calculation between M1 and the controllers.
+It is not a fourth learned policy. Each segment has states free ($F$),
+congested ($C$) and blocked ($B$), initial probabilities $\pi$, transition
+matrix $A$ and report-emission matrix $B$. The matrix and the blocked-state
+symbol are distinguished by context. The mapping $s(v)$ assigns a traversable
+cell to its segment.
+
 \paragraph{Online filtering.}
 For segment $s$, let $b_{s,t}(z)$ denote its belief after observations through
 $t$. With row-stochastic transition matrix $A$, the next prediction is
@@ -259,54 +475,109 @@ blocked states have different execution consequences but identical weight in
 this projection. The planner holds this risk snapshot fixed within a call;
 it does not predict future risk along the path.
 
-\paragraph{Parameter learning.}
-We pool independent report sequences and fit $\pi,A,B$ using scaled
-forward--backward recursions. Let $\gamma^{(n)}_t(i)$ and
-$\xi^{(n)}_t(i,j)$ denote state and consecutive-state posteriors for sequence
-$n$. With positive pseudocount $\epsilon$, transition and emission updates are
-row normalizations of
-\begin{align}
-\widehat A_{ij}&\propto\epsilon+\sum_n\sum_{t<T_n}\xi^{(n)}_t(i,j),\\
-\widehat B_{iy}&\propto\epsilon+\sum_n\sum_{t:Y^{(n)}_t=y}\gamma^{(n)}_t(i).
-\end{align}
-Similarly, $\widehat\pi_i\propto\epsilon+\sum_n\gamma^{(n)}_1(i)$.
-Missing reports have unit emission likelihood and contribute no emission
-count, but their time positions remain in transition inference. The offline
-sequence likelihood starts with $\pi_i B_{iY_1}$; the online simulator first
-advances its hidden chain and then filters, so its first prediction uses
-$\pi A$. These conventions must not be interchanged when scoring data.
 
-\begin{algorithm}[t]
-\caption{Pooled HMM fitting and validation selection}
-\label{alg:hmm}
-\begin{algorithmic}[1]
-\REQUIRE Training reports, separate validation reports, restart seeds
-\FOR{each random initialization}
-  \REPEAT
-    \STATE Run scaled forward--backward on each training sequence.
-    \STATE Pool posterior counts; update and normalize $\pi,A,B$.
-    \STATE Record observation likelihood and convergence diagnostics.
-  \UNTIL{tolerance, iteration cap or wall limit is reached}
-  \STATE Attempt emission-based state ordering; retain its status.
-  \STATE Score an orderable finite fit on validation reports.
-\ENDFOR
-\STATE Select the highest validation likelihood among eligible fits.
-\STATE If none is eligible, report model unavailable.
-\end{algorithmic}
-\end{algorithm}
+\paragraph{Assignment and routing use the same projection differently.}
+For each candidate robot, let $P_i$ be one shortest pickup path found without
+risk by the environment's static A* tie-breaking. Then
+\begin{equation}
+\begin{split}
+d_i=|P_i|-1,\qquad R_i=\sum_{v\in P_i\setminus\{x_i\}}\rho(v),\\
+C_i=d_i+\alpha R_i.
+\end{split}
+\end{equation}
+The start cell is excluded. This is not the safest among equally short
+paths, and it is not the path that M3 must later execute. M2 minimizes $C_i$;
+M3 instead charges destination risk at each planned move:
+\begin{equation}\label{eq:step-cost}
+c_i(u,v)=\begin{cases}
+0,&u=v=g_i,\\
+1+\beta\rho(v)+\eta_W\mathbf{1}[u=v],&\text{otherwise}.
+\end{cases}
+\end{equation}
+WHCA* implements the goal case by accepting a safely parked goal and padding
+its returned path with goal waits. Windowed ECBS includes it in the cost
+function and can leave a goal within the window. Assignment reads the older
+snapshot and routing the refreshed one, as Section~\ref{sec:loop} specifies.
 
-State names are aligned using clear/free and stuck/blocked emission
-preferences, rather than matching to true hidden labels. A valid ordering
-is not proof of identifiability. Module experiments retain all five restarts,
-including nonconverged fits, and select on observation-only validation
-likelihood. True parameters are used only afterward for parameter-error
-diagnostics. Baselines include filtering with the generating parameters,
-a stationary prior, and a last-observation posterior proportional to
-$\pi_i B_{iy}$ held until the next report. The integrated assignment/routing
-studies retain the earlier dense-trained M1 model, whose provenance is saved;
-they do not claim to deploy a newly learned sparse-report model.
+\paragraph{Information conditions and oracle reference.}
+The principal comparison holds the algorithms fixed and replaces their risk:
+\begin{equation}
+\rho(v)=\begin{cases}
+0 & \text{no risk},\\
+1-b_{s(v)}(F) & \text{HMM risk},\\
+\mathbf{1}[Z_{s(v)}\ne F] & \text{current-state oracle}.
+\end{cases}
+\end{equation}
+At initialization the oracle uses the prior; subsequently it reads the
+current hidden state at each consumer's call. Assignment-only HMM risk sets
+routing risk to zero; routing-only HMM risk sets assignment risk to zero.
+The planner-only oracle likewise changes only routing risk. The system
+oracle supplies both modules. All retain the same execution rules and
+non-goal wait penalty.
 
-\section{M2: Task-to-Robot Assignment}
+The oracle is the main information reference: it removes current-state
+estimation error, but supplies neither future congestion nor an optimal
+assignment or route. It is therefore not a performance upper bound. Segment
+projection also removes within-segment variation, and the binary oracle
+merges congested and blocked states despite their different delays. Neither
+risk source adds a forecast to the routing terminal cost.
+
+\subsection{Worked Example from the Shared Loop}
+\textit{Illustrative demo run, validation seed; not study evidence.}
+The committed explainer trace records a small $6\times6$ map with four robots,
+seed 9000, arrival rate $\lambda=0.15$, risk-aware greedy and rolling WHCA*.
+We use the trace's \emph{frame} counter throughout: frame $t$ stores the
+transition whose decision tick is $t-1$. Table~\ref{tab:demo-filter} follows
+a probe cell. A busy report raises its risk; a clear report lowers it;
+missing reports then let the belief drift toward its model's prior behavior.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}rlrr@{}}
+\toprule
+Frame & Report & $b(F)$ & $\rho$\\
+\midrule
+2 & busy & 0.5102 & 0.4898\\
+3 & clear & 0.8745 & 0.1255\\
+4 & missing & 0.7331 & 0.2669\\
+5 & missing & 0.6386 & 0.3614\\
+6 & missing & 0.5752 & 0.4248\\
+\bottomrule
+\end{tabular}
+\caption{Filter illustration at cell $(0,1)$ in one validation demo run.
+Reports vary while model and cell stay fixed. Risk is the estimated chance
+of a non-free state; smaller means less predicted congestion, not necessarily
+better estimation. These successive frames are not independent samples.}
+\label{tab:demo-filter}
+\end{table}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Candidate & $d_i$ & $R_i$ & $d_i+5R_i$\\
+\midrule
+robot-2 & 3 & 2.2770 & 14.3850\\
+robot-1 & 4 & 1.1467 & 9.7335\\
+robot-3 & 7 & 1.4372 & 14.1860\\
+\bottomrule
+\end{tabular}
+\caption{Assignment stored in frame 3, for pickup $(2,4)$ in the same single
+demo run. Candidate set, task and decision-time risk are fixed. Nearest greedy
+minimizes distance; risk-aware greedy minimizes the final column. Costs are
+computed from the trace's rounded candidate features, not a second experiment.}
+\label{tab:demo-assignment}
+\end{table}
+
+In frame 3, nearest greedy would select robot-2, whereas risk-aware greedy
+selects robot-1 (Table~\ref{tab:demo-assignment}). Its risk sums use frame 2's
+grid, before the new sensing update. M3 then routes with the refreshed
+snapshot. The selected task completes in frame 12. The probe cell is not on
+these pickup paths: the tables are linked illustrations from the same run,
+not a claim that this report caused the robot choice. The trace has no hidden
+congestion grid, so it cannot show whether the estimated risks were correct.
+
+\section{M2 Task Assignment}
 \paragraph{Actions and representation.}
 The oldest unassigned task is fixed. The legal assignment actions select one
 of up to $c=3$ nearest idle robots by obstacle-aware pickup distance, plus
@@ -343,7 +614,7 @@ The per-transition reward is $r_t=-U_t$. Its undiscounted sum is negative
 backlog area under the reward timing above; it is not an extra service-time
 charge. Let $o$ be the encoded context and $\mathcal A(o)$ its valid actions.
 The tabular update is
-\begin{equation}
+\begin{equation}\label{eq:tabular}
 \begin{split}
 Q(o,a)\leftarrow Q(o,a)+\eta_Q\bigl[ r-Q(o,a)\qquad\\
 {}+\gamma\max_{a'\in\mathcal A(o')}Q(o',a')\bigr].
@@ -351,13 +622,13 @@ Q(o,a)\leftarrow Q(o,a)+\eta_Q\bigl[ r-Q(o,a)\qquad\\
 \end{equation}
 A terminal transition has no bootstrap term. In neural learning, the DQN
 target uses a delayed parameter set $\theta^-$:
-\begin{equation}
+\begin{equation}\label{eq:dqn}
 y_{\mathrm{DQN}}=r+\gamma\max_{a'\in\mathcal A(o')}Q_{\theta^-}(o',a').
 \end{equation}
 Double DQN uses
 \begin{align}
 a^*&=\arg\max_{a'\in\mathcal A(o')}Q_\theta(o',a'),\\
-y_{\mathrm{DDQN}}&=r+\gamma Q_{\theta^-}(o',a^*).
+y_{\mathrm{DDQN}}&=r+\gamma Q_{\theta^-}(o',a^*).\label{eq:ddqn}
 \end{align}
 We minimize squared TD error on uniformly sampled replay minibatches with
 Adam. These are the implemented targets; optional stabilization settings
@@ -403,7 +674,158 @@ fine-tuning or training on those maps. Neither a validation-selected
 checkpoint nor a favorable completed-task mean establishes superiority over
 greedy control on held-out workloads.
 
-\section{M3: Risk-Aware Routing}
+
+\subsection{Assignment Algorithm Cards}
+All cards take the same valid candidate context and output one assignment
+or Wait. Candidate construction searches static pickup paths first. With
+$N$ idle robots this costs up to $N$ static searches plus sorting; the
+scoring costs below exclude this shared work. Let $P$ be the neural parameter
+count and $B_r$ the replay minibatch size.
+
+\paragraph{Nearest greedy.}
+\textbf{Source and idea.} A project distance baseline, not a novel learning
+algorithm. \textbf{Formula and procedure.} Minimize $d_i$ over the candidates,
+break ties by robot ID, and assign; Wait only if no candidate is available.
+\textbf{Guarantee, variant and cost.} This is the nearest reachable idle robot
+for the FIFO task, not a globally optimal dispatch; scoring is $O(c)$.
+It uses neither risk nor future arrivals.
+\textbf{Choice, limit and finding.} It tests the value of short pickup travel.
+It ignores congestion but remained a strong held-out comparator.
+
+\paragraph{Risk-aware greedy.}
+\textbf{Source and idea.} Our distance baseline augmented with the shared
+risk projection. \textbf{Formula and procedure.} Minimize $C_i=d_i+\alpha R_i$,
+then $d_i$, then robot ID; otherwise use the same assignment/Wait rule.
+\textbf{Guarantee, variant and cost.} It minimizes this surrogate within the
+shortlist only. Risk accumulation costs $O(\sum_i |P_i|)$ and scoring costs
+$O(c)$. It does not optimize path risk or completed-task latency directly.
+\textbf{Choice, limit and finding.} It is the strongest simple risk-informed
+control in the frozen assignment study; it beat the neural learners under
+heavy load, without establishing global dispatch optimality.
+
+\paragraph{Tabular Q-learning.}
+\textbf{Source and idea.} \citet{watkins1989,watkins1992} learn action values
+by temporal-difference (TD) updates. \textbf{Rule and procedure.} Bin the
+visible context, choose a masked $\varepsilon$-greedy action, step the shared
+simulator and apply Equation~\ref{eq:tabular}; at evaluation use the largest
+stored value without updating.
+\textbf{Guarantee and variant.} Classical finite-MDP convergence needs
+sufficient exploration and suitable step sizes. It does not apply to our
+compressed, partially observed state and fixed training budget. The original
+action key includes robot ID and binned distance, risk and idle time.
+Unseen entries are zero, with candidate-order ties; there is no greedy prior.
+\textbf{Cost.} Selection and next-action maximization cost $O(c)$ expected
+hash lookups; memory grows with visited keys.
+\textbf{Choice, limit and finding.} This isolates representation learning
+from neural approximation. The small-map backlog difference is descriptive;
+coverage alone cannot show that learned values caused it.
+
+\paragraph{Deep Q-network.}
+\textbf{Source and idea.} DQN combines neural action values, replay and a
+lagged target network \citep{mnih2015}.
+\textbf{Rule and procedure.} Use Equation~\ref{eq:dqn} and
+Algorithm~\ref{alg:learning}. Visible features enter a shared candidate scorer
+and a separate Wait scorer. \textbf{Variant.} We use small fully connected
+networks, uniform replay and squared TD loss, not an image encoder or an
+imitation warm start. Invalid actions are excluded from both choice and target.
+\textbf{Guarantee and cost.} There is no general convergence or policy-quality
+guarantee here. Inference costs $O(cP)$ and a minibatch update $O(B_r cP)$,
+with replay storage in addition to network weights.
+\textbf{Choice, limit and finding.} Feature sharing enables map transfer,
+but the frozen checkpoints did not beat greedy assignment under heavy load.
+
+\paragraph{Double DQN.}
+\textbf{Source and idea.} Separate next-action selection from evaluation to
+reduce maximization bias \citep{hasselt2016}.
+\textbf{Rule and procedure.} The online network selects the next legal action;
+the target network evaluates it (Equation~\ref{eq:ddqn}); otherwise use
+Algorithm~\ref{alg:learning} unchanged.
+\textbf{Guarantee, variant and cost.} This changes the target, not the reward,
+features or information access. It is not two independently acting agents
+and gives no superiority guarantee; asymptotic cost matches DQN.
+\textbf{Choice, limit and finding.} It tests whether target bias explains
+DQN's weakness. It still waited voluntarily and did not beat greedy in the
+frozen heavy-load study.
+
+\subsection{Revised Learners (v2)}
+\pending{Design only: reconcile this subsection and Algorithm~\ref{alg:v2}
+with the committed revised implementation before reporting new results.}
+The planned revision preserves FIFO tasks, legal actions and the backlog
+reward. It learns a correction to a greedy score:
+\begin{equation}
+\begin{split}
+Q(o,a)=\kappa g(o,a)+\Delta Q_\theta(o,a),\\
+g(o,i)=-(d_i+\alpha R_i).
+\end{split}
+\end{equation}
+Wait's prior score lies below the best assignment when one exists. With the
+residual disabled, the prior-only control must reproduce risk-aware greedy,
+including ties. This connects to informed initialization \citep{wiewiora2003}
+and residual control \citep{johannink2019}, but is an action-dependent value
+prior, not the state-potential shaping equivalence theorem and not a direct
+replication of a residual motor controller.
+\pending{Prior scale, Wait margin, tie handling and initialization require
+implementation and prior-only equivalence checks.}
+
+To avoid updating on long stretches with only forced Wait, proposed
+semi-Markov decision process (semi-MDP) transitions span $\tau$ simulator ticks
+between actionable contexts \citep{sutton1999}:
+\begin{equation}
+y_t=\sum_{j=0}^{\tau-1}\gamma^j r_{t+j}
+ +\gamma^\tau\max_{a'\in\mathcal A(o_{t+\tau})}Q(o_{t+\tau},a').
+\end{equation}
+DQN uses its target network for the last term; Double DQN separates selection
+and evaluation as above. True termination removes the bootstrap. A time-limit
+truncation retains it only with a valid final visible context and the actual
+duration. \pending{Confirm decision eligibility, forced-Wait accumulation,
+terminal and truncation behavior against the revised tests.}
+
+A common scorer for robots and Wait will use a dueling decomposition
+\citep{wang2016}:
+\begin{equation}
+\Delta Q_\theta(o,a)=V_\theta(o)+A_\theta(o,a)
+ -\frac{\sum_{a'\in\mathcal A(o)}A_\theta(o,a')}{|\mathcal A(o)|}.
+\end{equation}
+Here $A_\theta$ denotes advantage, not the HMM transition matrix. Centering
+over valid actions adapts the architecture to a changing shortlist.
+Proposed visible features include relative pickup distance, candidate rank,
+distance divided by map diameter, path-risk sum and maximum, idle time,
+task age, pickup-to-delivery distance, busy-robot time-until-free estimates
+and pickup distances, and the greedy cost. The tabular key will use rank,
+distance, risk and estimated-time-to-availability bins without robot ID;
+unseen entries start from the prior.
+\pending{Finalize network, feature scales, availability estimator, tabular
+bins and learned-action coverage metric; verify no hidden-state access.}
+
+\begin{algorithm}[t]
+\caption{Proposed revised training (v2; implementation pending)}
+\label{alg:v2}
+\begin{algorithmic}[1]
+\STATE \pending{Confirm the following design against revised code.}
+\STATE Initialize greedy prior and residual; verify prior-only equivalence.
+\FOR{each training episode}
+ \STATE Reset simulator; advance forced-only states to a decision or end.
+ \WHILE{the episode permits another decision}
+  \STATE Encode visible features and legal actions, including Wait.
+  \STATE Choose a masked exploratory action from prior plus residual.
+  \STATE Execute it; accumulate discounted rewards through forced waits.
+  \STATE Save context, action, return, duration, next context and end flags.
+  \STATE Update from the semi-MDP target; mask invalid next actions.
+  \STATE Synchronize target weights on the configured update schedule.
+ \ENDWHILE
+ \STATE Select checkpoints on validation seeds only; retain each repeat.
+\ENDFOR
+\end{algorithmic}
+\end{algorithm}
+
+\pending{Revised validation, training budget, fresh evaluation seeds and
+post-hoc E5b results remain to be supplied. No revised performance claim is made.}
+Future alternatives, not reported experiments, include masking voluntary
+Wait, demonstration pretraining inspired by Deep Q-learning from Demonstrations
+(DQfD; \citealp{hester2018}), prioritized replay, warehouse or mixed-map
+training, and density or conflict features.
+
+\section{M3 Routing}
 \paragraph{Cooperative planning.}
 CA* plans robots sequentially against time-indexed vertex and edge
 reservations. All relevant planners use obstacle-aware BFS distances on the
@@ -424,13 +846,7 @@ its current goal. The explicit project objective is
 J_w=\sum_i\left[\sum_{\tau=1}^w
 c_i(x_{i,\tau-1},x_{i,\tau})+d_G(x_{i,w},g_i)\right],
 \end{equation}
-with
-\begin{equation}
-c_i(u,v)=\begin{cases}
-0,&u=v=g_i,\\
-1+\beta\rho(v)+\eta_W\mathbf{1}[u=v],&\text{otherwise}.
-\end{cases}
-\end{equation}
+with the step cost in Equation~\ref{eq:step-cost}.
 Risk is a fixed snapshot and the terminal distance contains no risk forecast.
 The integrated settings use $\beta=0.3,\eta_W=1.3$. Zero-risk controls retain
 the same non-goal wait penalty; setting risk to zero does not remove every
@@ -439,25 +855,8 @@ oppositely traversed edges over $0{:}w-1$. A robot may leave a goal within
 the window. The rolling adapter requires distinct goals and uses yield
 waypoints when task endpoints coincide.
 
-\begin{algorithm}[t]
-\caption{Windowed ECBS variant used in this project}
-\label{alg:routing}
-\begin{algorithmic}[1]
-\STATE Build a root with exact constrained single-agent window paths.
-\STATE Insert root into OPEN, keyed by summed finite objective.
-\WHILE{OPEN is nonempty and search limits permit}
-  \STATE Let $L$ be the minimum OPEN cost.
-  \STATE Select a low-conflict node with cost at most $\omega L$.
-  \IF{its paths have no vertex or swap conflict within the window}
-    \RETURN paths of exactly $w+1$ positions per robot
-  \ENDIF
-  \STATE Choose a conflict and branch on prohibiting either participant.
-  \STATE Replan the constrained robot exactly in each child.
-  \STATE Insert feasible children into OPEN.
-\ENDWHILE
-\RETURN failure, with its limit/status recorded
-\end{algorithmic}
-\end{algorithm}
+Algorithm~\ref{alg:routing} in Appendix~\ref{app:ecbs} gives the full
+conflict-search procedure.
 
 Unlike the published ECBS construction, our low level uses exact A* rather
 than focal search. High-level focal selection permits cost at most $\omega$
@@ -480,7 +879,163 @@ alongside conditional path costs. A finite
 no-progress streak is a stall indicator, distinct from an infeasibility proof
 or a repeated-state cycle in a deterministic controller.
 
-\section{Experiments}
+
+\subsection{Routing Algorithm Cards}
+Let $H$ be the time horizon of a low-level search and $N_H$ its reached
+space-time states. Search cost includes heap operations and reservation or
+constraint checks; CBS-style high-level branching can grow exponentially.
+These are algorithmic costs, not runtime claims from the experiments.
+
+\paragraph{Breadth-first search: the exact static heuristic.}
+\textbf{Source and idea.} Classical wavefront shortest-path search, as in
+maze routing \citep{lee1961}.
+\textbf{Formula and procedure.} Start the goal at distance zero; pop cells
+from a FIFO queue and give each unseen neighbor the current distance plus
+one. Input is the static graph and goal; output is $d_G(v,g_i)$ for every
+reachable cell.
+\textbf{Guarantee, variant and cost.} These are exact unweighted distances,
+computed in $O(|V|+|E|)$ time and $O(|V|)$ memory. Robots and risk are ignored,
+so this is a heuristic, not a multi-robot plan. Caches belong to a solve;
+there is no persistent cache across mutable maps.
+\textbf{Choice, limit and finding.} It is stronger than Manhattan distance
+around shelves and is shared by the cooperative planners. We did not run a
+separate heuristic ablation.
+
+\paragraph{A*: the single-agent search primitive.}
+\textbf{Source and idea.} \citet{hart1968} order paths by accumulated cost
+plus a remaining-cost lower bound.
+\textbf{Formula and procedure.} Push the start with $f=g+h$; repeatedly pop
+the best node, relax legal neighbors, keep improved costs and stop at the
+accepted goal. Inputs are starts, goals, costs and constraints; output is a
+path or search-limit failure.
+\textbf{Guarantee and variant.} Optimality requires an admissible heuristic
+and appropriate duplicate handling within the searched domain. Routing adds
+time to the state and uses $d_G$; the static pickup-path helper instead uses
+Manhattan distance and ignores risk. Neither alone resolves fleet conflicts.
+\textbf{Cost and choice.} Heap work is roughly $O(N_H\log N_H)$ on a grid,
+plus feasibility checks; memory is $O(N_H)$.
+\textbf{Finding.} Exact low-level searches support the reference comparisons;
+there is no independent A* performance study.
+
+\paragraph{Cooperative A*.}
+\textbf{Source and idea.} CA* reserves each robot's path before planning the
+next \citep{silver2005}.
+\textbf{Formula and procedure.} For each robot in priority order, run
+space-time A* against earlier vertex and reverse-edge reservations; reserve
+the returned path including final occupancy. Output the joint plan or failure.
+\textbf{Guarantee and variant.} Returned plans avoid the declared conflicts,
+but a fixed order can fail on a feasible instance and is not globally
+optimal. Our full-path prioritized backend enforces future goal occupancy
+and has a finite search horizon. The live study evaluates CA* only
+without risk; this backend does not use conflict-tree branching.
+\textbf{Cost and choice.} Up to $k$ low-level searches, each also checking
+earlier reservations. It is the direct prioritized-planning baseline.
+\textbf{Finding.} CA* finished the live scaling cases but was expensive per
+call; some dense static instances failed.
+
+\paragraph{Rolling WHCA*.}
+\textbf{Source and idea.} WHCA* limits reservation planning to a window
+\citep{silver2005}. \textbf{Rule and procedure.} Algorithm~\ref{alg:whca}
+uses the shared step costs, safely parked goal acceptance, and otherwise
+cost plus terminal $d_G$. It returns a full window and a short committed
+prefix. \textbf{Variant.} We use exact static BFS rather than a separate
+hierarchical search, rotate priorities, retry cyclic orders, and replan early
+when execution or goals change. No CBS fallback is invoked by this adapter.
+\textbf{Guarantee, cost and limits.} A returned window is conflict-free;
+rolling completion is not guaranteed. Each attempted order needs up to $k$
+window searches, and up to $k$ cyclic orders can be tried. Smaller windows
+bound low-level work but can repeat the same bad decisions.
+\textbf{Choice and finding.} This is the integrated low-latency controller;
+it exhibited both high-risk postponement and dense-corridor cycles.
+
+\begin{algorithm}[t]
+\caption{Rolling WHCA* adapter}
+\label{alg:whca}
+\begin{algorithmic}[1]
+\REQUIRE Observed positions, distinct current goals, risk snapshot, $w,h$
+\IF{no valid retained prefix remains or execution/goals changed}
+ \FOR{each cyclic priority order from the rotating start}
+  \STATE Clear reservations; search each robot against earlier paths.
+  \STATE Accept a goal only if it can stay through the window.
+  \STATE Otherwise minimize cost plus $d_G$ at the window boundary.
+  \IF{all paths exist and their joint conflict check passes}
+   \STATE Retain the first $h$ moves; stop trying orders.
+  \ENDIF
+ \ENDFOR
+ \STATE If no order succeeds, report failure and propose stationary moves.
+\ENDIF
+\STATE Execute through shared safety rules; observe positions and replan as needed.
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Conflict-based search: the exact reference.}
+\textbf{Source and idea.} CBS resolves conflicts by branching on which
+robot must avoid the disputed occupancy \citep{sharon2015}.
+\textbf{Formula and procedure.} Algorithm~\ref{alg:cbs} orders constraint-tree
+nodes by summed optimal individual path lengths.
+\textbf{Guarantee and variant.} With exact low-level searches and adequate
+search resources, the first conflict-free node minimizes sum of costs for
+the fixed-goal problem. Our reference uses zero risk and no wait surcharge;
+node and low-level horizon limits can return failure, not an infeasibility
+certificate. We do not use disjoint splitting or advanced conflict heuristics.
+\textbf{Cost and choice.} Conflict-tree size can be exponential, with
+constrained path searches per branch. We therefore use it on small crops to
+check solution costs rather than as the lifelong dispatcher.
+\textbf{Finding.} It supplies optima only for solved instances; unsolved
+references remain explicit in the completion table.
+
+\begin{algorithm}[t]
+\caption{CBS reference for fixed goals and unit costs}
+\label{alg:cbs}
+\begin{algorithmic}[1]
+\STATE Find independent shortest paths; insert their constraint-free root.
+\WHILE{OPEN is nonempty and search limits permit}
+ \STATE Pop the node with smallest summed path length.
+ \IF{paths have no vertex or swap conflict, including goal occupancy}
+  \RETURN paths and their sum of costs
+ \ENDIF
+ \STATE Select a conflict between robots $i$ and $j$.
+ \FOR{each of the two participants}
+  \STATE Copy constraints; forbid that participant's conflicting vertex or edge.
+  \STATE Replan only that robot by constrained unit-cost A*.
+  \STATE Insert the child if a valid path exists.
+ \ENDFOR
+\ENDWHILE
+\RETURN failure with cap/status; do not label a capped search infeasible
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Windowed ECBS.}
+\textbf{Source and idea.} ECBS adds bounded focal selection to CBS
+\citep{barer2014}. \textbf{Rule and procedure.} Within the minimum-OPEN-cost
+focal threshold, prefer fewer conflicts and use Algorithm~\ref{alg:routing}.
+Input is a window problem; output is a conflict-free window or failure.
+\textbf{Guarantee and variant.} Exact low-level A* plus high-level focal
+selection bounds the returned $J_w$, rather than using the published
+low-level focal construction. The bound does not cover committed mission cost.
+\textbf{Cost, choice and limits.} Search can still grow exponentially, but
+focal selection can reduce practical work. We use it to isolate whether
+joint conflict resolution avoids prioritized-window failures.
+\textbf{Finding.} It was cheap per call but shared high-risk postponement
+with WHCA*; a better search does not repair the window objective.
+
+\paragraph{Full-trip ECBS.}
+\textbf{Source and idea.} The same CBS/focal lineage \citep{barer2014}, with
+complete paths to goals rather than a terminal-distance window.
+\textbf{Rule and procedure.} Use the conflict-tree loop of
+Algorithm~\ref{alg:routing}, replacing window paths by exact constrained
+goal-reaching paths and summed full-path costs. Paths park at their final
+goals. \textbf{Guarantee and variant.} With adequate low-level horizons, the focal bound applies to that
+fixed-goal snapshot objective. Finite search limits can stop it; the
+implementation does not support a
+non-goal wait surcharge. Truncating a full-trip solution for execution does
+not turn it into an optimal window solution or a lifelong guarantee.
+\textbf{Cost and choice.} Potentially exponential high-level branching and
+longer low-level horizons make this a reference for horizon effects.
+\textbf{Finding.} It finished the static high-risk and small-crop reference
+cases, showing that paying for the full crossing can avoid window deferral.
+
+\section{Experimental Method}
 We ran one bounded study for each module and one integrated study
 (Table~\ref{tab:setup}). Each study tests a proposal hypothesis against
 simple baselines. The proposal maps are the MovingAI warehouses
@@ -523,6 +1078,27 @@ M1 21.9~min, M2 172.5~min, M3 93.7~min, E9 64.6~min.}
 \label{tab:setup}
 \end{table*}
 
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}L{.06\textwidth}L{.22\textwidth}L{.13\textwidth}L{.19\textwidth}L{.17\textwidth}L{.10\textwidth}L{.07\textwidth}@{}}
+\toprule
+Module & Methods compared & Baselines & Reference & Main metric & Better & Study\\
+\midrule
+M1 & Known and learned HMM filters & Stationary prior, last observation & True labels for scoring; known parameters isolate inference & Accuracy; log loss, Brier score, calibration error & Higher accuracy; lower losses & E1--E3\\
+M2 & Tabular Q, DQN, Double DQN & Nearest and risk-aware greedy & Greedy policies; oracle risk in system tests only & Throughput; backlog; conditional service time & Higher throughput; lower backlog & E4--E5\\
+M3 & CA*, rolling WHCA*, windowed and full-trip ECBS & Prioritized planning; no-risk control & CBS optimum where solved; current-state oracle for risk & Completion; sum of costs; runtime & Higher completion; lower cost/time & E6--E8\\
+System & No-risk, HMM-risk and oracle inputs; risk placement & Identical controller without risk & Current-state oracle, not a performance bound & Throughput, backlog, blocked entries and delays & Higher throughput; lower others & E9\\
+\bottomrule
+\end{tabular}
+\caption{What each module compares. Workload and non-varied settings are
+paired within studies; independent sample counts appear in
+Table~\ref{tab:setup}. Metric directions are explicit, and service time must
+be read with backlog because it includes only completed tasks.}
+\label{tab:comparisons}
+\end{table*}
+
 \paragraph{Inference.}
 Comparisons pair conditions on independent units: task and congestion
 seeds in E1, E5 and E9, and instances in E6--E8. Correlated robot-ticks and
@@ -535,6 +1111,7 @@ training repeats within each task seed. Throughput uses the common 600-tick
 measurement window. Service times condition on completed tasks, so we always
 report them with backlog.
 
+\section{Results}
 \subsection{Estimation: Filtering Helps When Reports Carry Information}
 
 \begin{figure*}[t]
@@ -674,8 +1251,10 @@ throughput and larger backlog than both greedy rules on all three maps.
 Relative to risk-aware greedy, DQN's backlog area was larger by 466 (95\%
 CI [231, 701]), 746 ([492, 933]) and 491 ([328, 674]) task-ticks on the
 small map, Map~1 and Map~2. Each difference was positive for all five seeds
-($p=0.0625$). Tabular Q stayed close to nearest greedy and reduced backlog
+($p=0.0625$). Tabular Q stayed close to nearest greedy and had lower measured backlog
 relative to it on the small map, but it did not beat risk-aware greedy.
+\pending{Attribute the tabular difference only after committed decision
+diagnostics; existing table coverage does not establish a learning effect.}
 H2 is unsupported in this bounded study.
 
 Small-map decision replays show how the policies differ. DQN chose a
@@ -936,7 +1515,7 @@ offset that E9 does not measure. Task-driven sensing observed only
 0.62--0.83\% of segment-ticks in every condition, similar to E3's four-robot
 patrols with radius 1, and risk information changed it by at most 0.03
 percentage points. Map-wide beliefs therefore stayed near the prior, yet
-the estimate still prevented most blocked entries. A plausible reading is
+the estimate still reduced blocked entries by the measured amounts above. A plausible reading is
 that reports arrive exactly where robots are about to move, so local
 accuracy matters more for routing than map-wide accuracy.
 
@@ -1003,7 +1582,7 @@ study.}
 \label{tab:hypotheses}
 \end{table}
 
-\section{Discussion: Where the Methods Succeed and Fail}
+\section{Discussion}
 Across the modules, a method helped when it acted on information that was
 present and relevant to the decision, and it failed when its objective or
 its data omitted something important.
@@ -1076,7 +1655,7 @@ a risk-aware terminal cost for rolling windows, assignment learning with a
 richer state and a longer budget, system loads near capacity where saved
 robot-ticks can become completions, and validation on real sensor data.
 
-\section{Contributions and Lessons}
+\section*{Contributions and Lessons}
 \textbf{[Draft: each author must confirm or rewrite their own statement
 before submission.]} Module ownership follows the proposal. Adithya Anand
 owned congestion estimation (M1): the segment HMM, filtering, Baum--Welch
@@ -1095,4 +1674,89 @@ search faithfully reproduces; analyzing the window objective, not the
 search code, explained the high-$\beta$ failure.
 
 \bibliography{references}
+
+\par\bigskip
+\suppressfloats[t]
+\appendix
+\section{HMM Fitting Details}
+\label{app:hmm}
+\paragraph{Parameter learning.}
+We pool independent report sequences and fit $\pi,A,B$ using scaled
+forward--backward recursions. Let $\gamma^{(n)}_t(i)$ and
+$\xi^{(n)}_t(i,j)$ denote state and consecutive-state posteriors for sequence
+$n$. With positive pseudocount $\epsilon$, transition and emission updates are
+row normalizations of
+\begin{align}
+\widehat A_{ij}&\propto\epsilon+\sum_n\sum_{t<T_n}\xi^{(n)}_t(i,j),\\
+\widehat B_{iy}&\propto\epsilon+\sum_n\sum_{t:Y^{(n)}_t=y}\gamma^{(n)}_t(i).
+\end{align}
+Similarly, $\widehat\pi_i\propto\epsilon+\sum_n\gamma^{(n)}_1(i)$.
+Missing reports have unit emission likelihood and contribute no emission
+count, but their time positions remain in transition inference. The offline
+sequence likelihood starts with $\pi_i B_{iY_1}$; the online simulator first
+advances its hidden chain and then filters, so its first prediction uses
+$\pi A$. These conventions must not be interchanged when scoring data.
+
+
+
+State names are aligned using clear/free and stuck/blocked emission
+preferences, rather than matching to true hidden labels. A valid ordering
+is not proof of identifiability. Module experiments retain all five restarts,
+including nonconverged fits, and select on observation-only validation
+likelihood. True parameters are used only afterward for parameter-error
+diagnostics. Baselines include filtering with the generating parameters,
+a stationary prior, and a last-observation posterior proportional to
+$\pi_i B_{iy}$ held until the next report. The integrated assignment/routing
+studies retain the earlier dense-trained M1 model, whose provenance is saved;
+they do not claim to deploy a newly learned sparse-report model.
+
+
+\begin{algorithm}[t]
+\caption{Pooled HMM fitting and validation selection}
+\label{alg:hmm}
+\begin{algorithmic}[1]
+\REQUIRE Training reports, separate validation reports, restart seeds
+\FOR{each random initialization}
+  \REPEAT
+    \STATE Run scaled forward--backward on each training sequence.
+    \STATE Pool posterior counts; update and normalize $\pi,A,B$.
+    \STATE Record observation likelihood and convergence diagnostics.
+  \UNTIL{tolerance, iteration cap or wall limit is reached}
+  \STATE Attempt emission-based state ordering; retain its status.
+  \STATE Score an orderable finite fit on validation reports.
+\ENDFOR
+\STATE Select the highest validation likelihood among eligible fits.
+\STATE If none is eligible, report model unavailable.
+\end{algorithmic}
+\end{algorithm}
+\section{Finite-Window ECBS Details}
+\label{app:ecbs}
+\begin{algorithm}[t]
+\caption{Windowed ECBS variant used in this project}
+\label{alg:routing}
+\begin{algorithmic}[1]
+\STATE Build a root with exact constrained single-agent window paths.
+\STATE Insert root into OPEN, keyed by summed finite objective.
+\WHILE{OPEN is nonempty and search limits permit}
+  \STATE Let $L$ be the minimum OPEN cost.
+  \STATE Select a low-conflict node with cost at most $\omega L$.
+  \IF{its paths have no vertex or swap conflict within the window}
+    \RETURN paths of exactly $w+1$ positions per robot
+  \ENDIF
+  \STATE Choose a conflict and branch on prohibiting either participant.
+  \STATE Replan the constrained robot exactly in each child.
+  \STATE Insert feasible children into OPEN.
+\ENDWHILE
+\RETURN failure, with its limit/status recorded
+\end{algorithmic}
+\end{algorithm}
+The root has individually optimal constrained window paths. Each conflict
+split covers the solutions that avoid that conflict by forbidding one
+participant's occupancy or traversal. Minimum OPEN cost therefore supplies
+a lower bound for an unresolved branch, while exact low-level costs make the
+selected conflict-free node's cost at most the focal weight times the
+window optimum. This statement assumes the specified finite problem; a cap
+can stop the search before a solution is returned. Repeated execution with
+changed goals, risk or delays is a different problem.
+
 \end{document}
