@@ -82,6 +82,7 @@ need a reviewed commit; no commit, merge, tag or push is performed by this audit
 | 9 | Paper: experiments, results and conclusion | all | Dec 10–12 | full draft Nov 25: 12 pages, all study results, 5 figures, 7 tables; clean build; 408 tests; author statements await confirmation |
 | 10 | Reproducibility check, polish and release | Adithya | Dec 13–14 | release checks complete Nov 25: fresh clone, number check, README map, 413 tests; author statements, tag/merge/push and Canvas submission remain |
 | 11 | Poster session deck | all | Nov 25 | 12-slide 4:3 deck in `poster/`; every number traced to the paper; printing and the session remain |
+| 14 | M2 RL fix and measured diagnosis | Claude (M2 owner: Soham) | Dec 12–13 | v2 learners on a residual risk-aware greedy prior: semi-MDP tabular/DQN/Double DQN and an evolution-strategies (ES) residual over the Wait weights; prior-only control equals greedy (tests; 30/30 pilot ties); fresh post-hoc seed splits; greedy capacity pilot (near-capacity 0.2 small map, 0.01 both warehouse maps); diagnostics replay 330/330 frozen E5 cases; headroom and target-noise diagnostic; validation pilot on seeds 41010–41019, ES minus risk-aware greedy: +9.0 at 0.08, +382.0 (95% CI +163.1 to +654.0) at 0.2, +494.9 (CI −100.1 to +1225.9) at 0.22; TD v2 learners not reliably better, tabular v2 far worse; 447 tests; v1 learners and results unchanged |
 
 Dec 15 is kept free as a buffer. Drops 4, 5 and 6 touch separate modules, so the three of you can run them in parallel once Drop 3 lands; that moves Drop 7 earlier.
 

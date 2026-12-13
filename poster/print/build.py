@@ -58,7 +58,7 @@ def run_chrome(chrome: str, profile: str, *args: str) -> str:
 def check_layout(chrome: str, profile: str) -> list[str]:
     """Return problems: content past a page body, or a web font that did not load."""
     dom = run_chrome(chrome, profile, "--dump-dom", SOURCE.as_uri() + "?check=1")
-    match = re.search(r'<pre id="report">(.*?)</pre>', dom, re.S)
+    match = re.search(r'<pre id="report">(.*?)</pre>', dom, re.DOTALL)
     if not match or not match.group(1).strip():
         return ["layout check produced no report"]
     report = html.unescape(match.group(1)).strip().splitlines()

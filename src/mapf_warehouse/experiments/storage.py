@@ -96,7 +96,10 @@ def run_batch(configs: list[EpisodeConfig], output: Path, *, purpose: str = "pil
                 if tracked_input.returncode:
                     raise ValueError("final input files must be committed inside the repository")
         protocol = json.loads((root / "configs/experiments/protocol.json").read_text())
-        if not {c.seed for c in configs} <= set(protocol["seed_splits"]["evaluation"]):
+        # Drop-14 adds fresh post-hoc evaluation seeds (E5b); either family is held out.
+        held_out = set(protocol["seed_splits"]["evaluation"]) | set(
+            protocol.get("post_hoc_seed_splits", {}).get("evaluation", []))
+        if not {c.seed for c in configs} <= held_out:
             raise ValueError("final runs must use the reserved held-out evaluation seeds")
         tracked = subprocess.check_output(["git", "ls-files", "configs/experiments"],
                                           cwd=root, text=True).splitlines()

@@ -16,7 +16,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "paper"))
 
-import figures  # noqa: E402  (paper/figures.py)
+import figures  # paper/figures.py, found through the sys.path entry above
 
 OUTPUT = HERE / "figures"
 
