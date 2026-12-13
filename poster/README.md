@@ -1,5 +1,9 @@
 # Poster
 
+> **To print the poster, use the [print pack](print/README.md).** It has the
+> formal model, the pseudocode and the reasons for each design choice, as the
+> course asks. The deck below is the earlier version. It has no pseudocode.
+
 This folder keeps the poster for the CS 5100 poster session. The poster has
 12 slides with a 4:3 page size. You print each slide on one letter page in
 landscape orientation. Then you tape the 12 pages in a grid of 3 rows and 4
