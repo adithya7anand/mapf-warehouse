@@ -1039,10 +1039,576 @@ def check_demo(paper: Paper) -> None:
     paper.claim("demo timing", f"Its risk sums use frame {frame_number - 1}'s grid")
 
 
+def seed_span(seeds) -> str:
+    """'first--last' for a contiguous seed list (checked), as the paper writes it."""
+    seeds = sorted(int(s) for s in seeds)
+    if seeds != list(range(seeds[0], seeds[-1] + 1)):
+        raise ValueError(f"seed list is not contiguous: {seeds}")
+    return f"{seeds[0]}--{seeds[-1]}"
+
+
+def defaults(callable_) -> dict:
+    return {name: p.default for name, p in inspect.signature(callable_).parameters.items()}
+
+
+def check_v2(paper: Paper) -> None:
+    """Revised (v2) assignment design: values come from learner defaults, configs and pilots."""
+    from mapf_warehouse.assignment import q_learning_v2 as tabular_v2
+    from mapf_warehouse.assignment.dqn_v2 import ResidualDQNAgent
+    from mapf_warehouse.assignment.es_v2 import (
+        PARAMETER_NAMES,
+        WAIT_PARAMETERS,
+        ResidualEvolutionStrategy,
+    )
+    from mapf_warehouse.assignment.features import ACTION_FEATURES, STATE_FEATURES
+    from mapf_warehouse.assignment.prior import PriorOnlyPolicy
+    es = defaults(ResidualEvolutionStrategy.__init__)
+    dqn = defaults(ResidualDQNAgent.__init__)
+    tab = defaults(tabular_v2.ResidualTabularQ.__init__)
+    prior = defaults(PriorOnlyPolicy.__init__)
+    learners = (es, dqn, tab)
+    paper.fact("v2 prior settings shared", all(
+        (d["wait_margin"], d["prior_scale"], d["reward_scale"], d["risk_weight"])
+        == (prior["wait_margin"], prior["prior_scale"], 0.01, 5.0) for d in learners))
+    kappa = prior["prior_scale"] * es["reward_scale"]
+    paper.constant("v2 prior", f"We use the Wait margin $m={r(prior['wait_margin'], 0)}$ and the "
+                   f"prior scale $\\kappa={r(kappa, 2)}$")
+    tests = (ROOT / "tests/test_m2_v2.py").read_text()
+    paper.fact("v2 random tie test", "for _ in range(2_000):" in tests)
+    paper.constant("v2 tie tests", "2,000 random tied contexts")
+    paper.fact("v2 ES starts at zero", not ResidualEvolutionStrategy().theta.any())
+    paper.constant("v2 ES start", "ES starts at $\\theta=0$")
+    paper.fact("v2 hold", es["max_hold"] == dqn["max_hold"] == tab["max_hold"] == 5)
+    paper.constant("v2 hold", "at most 5 ticks later")
+    paper.fact("v2 feature counts", (len(STATE_FEATURES), len(ACTION_FEATURES)) == (13, 12))
+    paper.constant("v2 state features", "There are 13 state features")
+    paper.constant("v2 action features", "There are 12 action features")
+    paper.fact("v2 queue bins", [tabular_v2._queue_bin(q) for q in range(8)]
+               == [0, 1, 2, 3, 3, 4, 4, 4])
+    paper.constant("v2 tabular key", "(0, 1, 2, 3--4 or 5+ tasks) and the number of idle robots, "
+                   "capped at 3")
+    paper.fact("v2 distance bin uses (d - dmin)/(dmin + 1)", tabular_v2._distance_bin(3.2, 1.0) == 3
+               and tabular_v2._distance_bin(2.0, 1.0) == 1)
+    paper.constant("v2 distance bin", "$(d_i-d_{\\min})/(d_{\\min}+1)$")
+    paper.fact("v2 risk bin uses R/(d + 1)", tabular_v2._risk_bin(0.29, 1.0) == 0
+               and tabular_v2._risk_bin(0.31, 1.0) == 1)
+    paper.constant("v2 risk bin", "$R_i/(d_i+1)$")
+    paper.constant("v2 tabular rate", f"learning rate {r(tab['learning_rate'], 2)}")
+    paper.constant("v2 coverage", f"at least {tab['min_visits']} updates")
+    paper.constant("v2 hidden", f"one hidden layer of {dqn['hidden_size']} rectified linear units")
+    paper.constant("v2 warm start", f"{dqn['value_warmup_episodes']} episodes act with the prior")
+    paper.fact("v2 tabular warm start", tab["value_warmup_episodes"] == dqn["value_warmup_episodes"])
+    paper.constant("v2 ES weights", f"{len(PARAMETER_NAMES)} weights")
+    paper.constant("v2 ES Wait weights", f"searches only the {len(WAIT_PARAMETERS)} weights that act "
+                   "on Wait")
+    paper.constant("v2 ES population", f"After {es['population']} pairs")
+    paper.constant("v2 ES utilities", f"\\mathrm{{rank}}(|d_i|)/{es['population']}$")
+    paper.constant("v2 ES steps", f"$\\sigma={r(es['sigma'], 2)}$ and learning rate "
+                   f"{r(es['learning_rate'], 2)}")
+
+    # Protocol: fresh seed splits, the capacity pilot and the validation pilot.
+    splits = load(CONFIGS / "protocol.json")["post_hoc_seed_splits"]
+    selection = load(RESULTS / "m2/capacity-pilot-v2/selection.json")
+    paper.constant("v2 capacity seeds", f"capacity pilot on seeds {seed_span(splits['capacity_pilot'])}")
+    small, map1, map2 = selection["small"], selection[MAP1], selection[MAP2]
+    paper.fact("v2 proposal maps agree", map1["saturation_throughput_per_tick"]
+               == map2["saturation_throughput_per_tick"]
+               and map1["near_capacity_arrival_rate"] == map2["near_capacity_arrival_rate"])
+    paper.claim("v2 saturation", f"{r(small['saturation_throughput_per_tick'], 3)} tasks/tick on the "
+                f"small map and {r(map1['saturation_throughput_per_tick'], 3)} on both proposal maps")
+    paper.fact("v2 utilisation target", {s["utilisation_target"] for s in selection.values()} == {0.85})
+    paper.constant("v2 utilisation", "is at most 0.85")
+    paper.fact("v2 near-capacity rule", all(
+        s["near_capacity_arrival_rate"] == max(g for g in s["grid"] if g
+                                               / s["saturation_throughput_per_tick"] <= 0.85)
+        for s in selection.values()))
+    paper.claim("v2 near capacity", f"It is {r(small['near_capacity_arrival_rate'], 1)} on the small "
+                f"map and {r(map1['near_capacity_arrival_rate'], 2)} on both proposal maps")
+    heavy = dict(load(CONFIGS / "m2_study.json")["transfer_loads"])["heavy"]
+    paper.constant("v2 old heavy load", f"proposal-map load of {r(heavy, 2)}")
+    pilots = {name: load(CONFIGS / f"m2_pilot_v2_{name}.json")
+              for name in ("tabular_v2", "dqn_v2", "double_dqn_v2", "es_v2")}
+    td = [pilots[name] for name in ("tabular_v2", "dqn_v2", "double_dqn_v2")]
+    paper.fact("v2 pilot seeds", all(
+        p["training_seeds"] == [10000] and p["validation_seeds"] == splits["validation"]
+        and p["evaluation_seeds"] == splits["validation_check"] for p in pilots.values()))
+    paper.fact("v2 pilot budgets", {p["episodes"] for p in td} == {800}
+               and pilots["es_v2"]["episodes"] == 400
+               and {p["episodes"] // p["validation_every"] for p in pilots.values()} == {16})
+    paper.constant("v2 pilot", f"on seed 10000 for 800 simulations (800 TD episodes, or 400 ES "
+                   f"pairs), selected the best of 16 checkpoints on seeds "
+                   f"{seed_span(splits['validation'])}, and scored it once on seeds "
+                   f"{seed_span(splits['validation_check'])}")
+    paper.constant("v2 evaluation seeds", f"reserved seeds {seed_span(splits['evaluation'])}")
+
+
+# --------------------------------------------------------------------------- figures and design tables
+DIAGNOSTICS = RESULTS / "m2/diagnostics-v1"
+HEADROOM = RESULTS / "m2/headroom-v1"
+PILOT_V2 = RESULTS / "m2/pilot-v2"
+MAP_LABELS = (("small", "Small"), (MAP1, "Map 1"), (MAP2, "Map 2"))
+PILOT_POLICIES = (("es_v2", "ES v2"), ("dqn_v2", "DQN v2"), ("double_dqn_v2", "Double DQN v2"),
+                  ("tabular_v2", "Tabular v2"), ("prior_only", "Prior-only"),
+                  ("nearest", "Nearest greedy"))
+V2_NAMES = ("tabular_v2", "dqn_v2", "double_dqn_v2", "es_v2")
+# Order of the transition labels in the HMM diagram: three self-loops, then the neighbor pairs.
+HMM_ORDER = ((0, 0), (1, 1), (2, 2), (0, 1), (1, 0), (1, 2), (2, 1), (0, 2), (2, 0))
+
+
+def figure_constant(name: str):
+    """A literal module-level constant of paper/figures.py, read without importing matplotlib."""
+    import ast
+    for node in ast.parse((PAPER / "figures.py").read_text()).body:
+        if isinstance(node, ast.Assign) and any(getattr(t, "id", None) == name for t in node.targets):
+            return ast.literal_eval(node.value)
+    raise LookupError(f"{name} is not a literal constant of paper/figures.py")
+
+
+def grouped(value, places: int = 1, *, sign: bool = False) -> str:
+    """Rounded half up with thousands separators, for LaTeX math mode."""
+    text = comma(value, places).replace(",", "{,}")
+    return "+" + text if sign and float(value) != 0 and not text.startswith("-") else text
+
+
+@cache
+def demo_trace() -> dict:
+    raw = (ROOT / "docs/explainer/assets/demo-trace.js").read_text()
+    return json.loads(raw.split("=", 1)[1].strip().removesuffix(";"))
+
+
+@cache
+def demo_replay() -> tuple[int, int, float]:
+    """Rerun the demo episode: frames replayed, frames stored, largest risk difference."""
+    from mapf_warehouse.experiments.config import EpisodeConfig
+    from mapf_warehouse.experiments.runner import build_environment, build_policy
+    trace = demo_trace()
+    config = EpisodeConfig(**trace["config"], max_steps=trace["config"]["measurement_steps"])
+    environment, simulation, _ = build_environment(config)
+    policy = build_policy(config)
+    stored = {frame["t"]: frame for frame in trace["frames"]}
+    replayed, worst = 0, 0.0
+    for _ in range(config.measurement_steps):
+        transition = environment.step(policy.select_action(environment.decision_context(),
+                                                           explore=False))
+        frame = stored.get(transition.observation.tick)
+        if frame is None:
+            break
+        worst = max([worst] + [abs(simulation.risk_map.risk((row, col)) - value)
+                               for row, values in enumerate(frame["risk"])
+                               for col, value in enumerate(values) if value is not None])
+        replayed += 1
+        if transition.done:
+            break
+    return replayed, len(stored), worst
+
+
+@cache
+def map_shapes() -> dict:
+    """Rows, columns, free cells and cell-to-segment map of each study map, as the code loads them."""
+    from mapf_warehouse.experiments.m2_config import M2Config
+    from mapf_warehouse.experiments.m3_routing import proposal_map, segment_mapping
+    from mapf_warehouse.experiments.runner import build_environment
+
+    def free(warehouse):
+        return {(a, b) for a in range(warehouse.rows) for b in range(warehouse.cols)
+                if warehouse.is_valid((a, b))}
+    environment, simulation, _ = build_environment(M2Config().episode_config("small", 0.08, 9000))
+    small = environment.warehouse
+    shapes = {"small": (small.rows, small.cols, free(small), dict(simulation.cell_to_segment))}
+    for name in (MAP1, MAP2):
+        warehouse = proposal_map(str(ROOT), name)
+        shapes[name] = (warehouse.rows, warehouse.cols, free(warehouse),
+                        dict(segment_mapping(str(ROOT), name)))
+    return shapes
+
+
+def e5_loads() -> list[tuple[str, str, float]]:
+    """(map, label, load) for every E5 map and load, in table order."""
+    study = load(CONFIGS / "m2_study.json")
+    return ([("small", "Small", rate) for _, rate in study["loads"]]
+            + [(name, label, rate) for name, label in MAP_LABELS[1:]
+               for _, rate in study["transfer_loads"]])
+
+
+def maps_rows() -> list[list[str]]:
+    selection = load(RESULTS / "m2/capacity-pilot-v2/selection.json")
+    expected = []
+    for name, label in MAP_LABELS:
+        n_rows, n_cols, free, segments = map_shapes()[name]
+        loads = "/".join(f"{rate:g}" for map_name, _, rate in e5_loads() if map_name == name)
+        expected.append([label, f"${n_rows}\\times{n_cols}$", comma(len(free), 0),
+                         comma(len(set(segments.values())), 0), loads,
+                         f"{selection[name]['near_capacity_arrival_rate']:g}"])
+    return expected
+
+
+def diagnostic(map_name: str, rate: float, policy: str) -> dict:
+    return one((row for row in rows(DIAGNOSTICS / "summary.csv")
+                if row["map_name"] == map_name and float(row["arrival_rate"]) == rate
+                and row["policy"] == policy), f"diagnostics {map_name} {rate} {policy}")
+
+
+def diagnostics_rows() -> list[list[str]]:
+    expected = []
+    for map_name, label, rate in e5_loads():
+        greedy = diagnostic(map_name, rate, "risk_aware")
+        dqn, double = diagnostic(map_name, rate, "dqn"), diagnostic(map_name, rate, "double_dqn")
+        tabular = diagnostic(map_name, rate, "tabular")
+        expected.append([f"{label}, {rate:g}", pct(greedy["mean_ticks_no_idle_fraction"]),
+                         r(greedy["mean_assignable_decisions_per_episode"]),
+                         r(greedy["mean_real_choices_per_episode"]),
+                         r(dqn["mean_voluntary_waits_per_episode"]),
+                         r(double["mean_voluntary_waits_per_episode"]),
+                         pct(dqn["mean_q_gap_rel_median"], 2),
+                         pct(tabular["tabular_learned_comparison_rate"])])
+    return expected
+
+
+def pilot_loads() -> list[float]:
+    return sorted({float(row["arrival_rate"])
+                   for row in rows(PILOT_V2 / "evaluation/pilot_summary.csv")})
+
+
+def pilot_row(policy: str, rate: float) -> dict:
+    return one((row for row in rows(PILOT_V2 / "evaluation/pilot_summary.csv")
+                if row["policy"].split("[")[0] == policy and float(row["arrival_rate"]) == rate),
+               f"pilot {policy} {rate}")
+
+
+def pilot_rows() -> list[list[str]]:
+    expected = []
+    for policy, label in PILOT_POLICIES:
+        cells = [label]
+        for rate in pilot_loads():
+            row = pilot_row(policy, rate)
+            cells.append(f"${grouped(row['mean_difference'], sign=True)}$ "
+                         f"$[{grouped(row['ci95_low'])}, {grouped(row['ci95_high'])}]$ "
+                         f"{row['wins']}/{row['ties']}/{row['losses']}")
+        expected.append(cells)
+    return expected
+
+
+def v2_settings() -> dict:
+    from mapf_warehouse.assignment import q_learning_v2 as tabular_v2
+    from mapf_warehouse.assignment.dqn_v2 import ResidualDQNAgent
+    from mapf_warehouse.assignment.es_v2 import ResidualEvolutionStrategy
+    from mapf_warehouse.assignment.prior import PriorOnlyPolicy
+    return {"es": defaults(ResidualEvolutionStrategy.__init__),
+            "dqn": defaults(ResidualDQNAgent.__init__),
+            "tabular": defaults(tabular_v2.ResidualTabularQ.__init__),
+            "prior": defaults(PriorOnlyPolicy.__init__),
+            "pilots": {name: load(CONFIGS / f"m2_pilot_v2_{name}.json") for name in V2_NAMES}}
+
+
+def hyper_rows() -> list[list[str]]:
+    from mapf_warehouse.assignment.es_v2 import PARAMETER_NAMES, WAIT_PARAMETERS
+    s = v2_settings()
+    es, dqn, tab, prior, pilots = s["es"], s["dqn"], s["tabular"], s["prior"], s["pilots"]
+    (start, end), = {(p["learners"][0]["hyperparameters"]["epsilon_start"],
+                      p["learners"][0]["hyperparameters"]["epsilon_end"])
+                     for name, p in pilots.items() if name != "es_v2"}
+    decay = max(1, pilots["dqn_v2"]["episodes"] // 2)
+    schedule = (f"$\\epsilon$ from {r(start, 1)} to {r(end, 2)} over {decay} episodes (defaults "
+                f"{r(tab['epsilon_start'], 1)} to {r(tab['epsilon_end'], 2)})")
+    kappa = prior["prior_scale"] * es["reward_scale"]
+    shared = (f"Wait margin $m={r(prior['wait_margin'], 0)}$; prior scale $\\kappa={r(kappa, 2)}$; "
+              f"greedy risk weight $\\alpha={r(prior['risk_weight'], 0)}$; rewards scaled by "
+              f"{r(es['reward_scale'], 2)}; a Wait is held for at most {es['max_hold']} ticks")
+    tabular = (f"Learning rate {r(tab['learning_rate'], 2)}; discount {r(tab['discount'], 2)}; "
+               f"{tab['value_warmup_episodes']} prior episodes first; a context counts as fully "
+               f"covered once every valid action has {tab['min_visits']} updates; {schedule}")
+    neural = (f"{dqn['hidden_size']} hidden units per stream; Adam with learning rate "
+              f"{dqn['learning_rate']:g}; discount {r(dqn['discount'], 2)}; replay "
+              f"{comma(dqn['replay_capacity'], 0)}; batch {dqn['batch_size']}; updates start at "
+              f"{max(dqn['batch_size'], dqn['learning_starts'])} stored transitions; target copy "
+              f"every {dqn['target_update_frequency']} updates; Huber "
+              f"$\\delta={r(dqn['huber_delta'], 0)}$; gradient clip {r(dqn['gradient_clip_norm'], 0)};"
+              f" advantage penalty {r(dqn['advantage_l2'], 0)}; {dqn['value_warmup_episodes']} prior "
+              f"episodes, then {comma(dqn['value_warmup_steps'], 0)} value-fitting steps; {schedule}")
+    search = (f"{len(PARAMETER_NAMES)} linear weights, of which the {len(WAIT_PARAMETERS)} Wait "
+              f"weights are searched; $\\theta$ starts at 0; {es['population']} antithetic pairs "
+              f"per step; $\\sigma={r(es['sigma'], 2)}$; learning rate {r(es['learning_rate'], 2)}")
+    return [["All v2", shared], ["Tabular v2", tabular], ["DQN v2, Double DQN v2", neural],
+            ["ES v2", search]]
+
+
+def seed_rows() -> list[list[str]]:
+    protocol = load(CONFIGS / "protocol.json")
+    v1, v2 = protocol["seed_splits"], protocol["post_hoc_seed_splits"]
+    study = load(CONFIGS / "m2_study.json")
+    return [
+        ["Training", seed_span(v1["training"]), "E4 and v2 training; episode seeds derived"],
+        ["Validation (v1)", seed_span(v1["validation"]), "E4 checkpoint selection; demo run"],
+        ["Evaluation (v1)", seed_span(v1["evaluation"]),
+         f"E9; E5 used {seed_span(study['evaluation_seeds'])}"],
+        ["Validation (v2)", seed_span(v2["validation"]), "Headroom pilot; v2 checkpoint selection"],
+        ["Pilot check", seed_span(v2["validation_check"]), "Validation pilot; never for selection"],
+        ["Capacity pilot", seed_span(v2["capacity_pilot"]), "Greedy-only choice of load"],
+        ["Evaluation (v2)", seed_span(v2["evaluation"]), "E5b, held out"],
+        ["E9 extension", seed_span(v2["evaluation_e9_extension"]), "Optional E9 rerun, held out"],
+    ]
+
+
+def hmm_values() -> list[str]:
+    """Diagram numbers: the transition labels in HMM_ORDER, then per state its start and reports."""
+    models = {json.dumps([case["transition"], case["emission"], case["initial"]])
+              for case in load(CONFIGS / "e9_system.json")}
+    if len(models) != 1:
+        raise ValueError(f"E9 cases use {len(models)} congestion models")
+    transition, emission, initial = json.loads(models.pop())
+    values = [transition[a][b] for a, b in HMM_ORDER]
+    for state in range(3):
+        values += [initial[state], *emission[state]]
+    return [f"{value:g}" for value in values]
+
+
+def check_figures(paper: Paper) -> None:
+    """Figures and design tables: maps, demo replay, diagnostics, pilots, settings and seeds."""
+    protocol = load(CONFIGS / "protocol.json")
+    splits = protocol["post_hoc_seed_splits"]
+
+    # Maps and loads.
+    shapes = map_shapes()
+    paper.fact("segment maps cover exactly the free cells",
+               all(set(segments) == free for _, _, free, segments in shapes.values()))
+    trace = demo_trace()
+    small_rows, small_cols, small_free, _ = shapes["small"]
+    paper.fact("the demo runs on the study's small map",
+               (trace["warehouse"]["rows"], trace["warehouse"]["cols"]) == (small_rows, small_cols)
+               and {tuple(cell) for cell in trace["warehouse"]["obstacles"]}
+               == {(a, b) for a in range(small_rows) for b in range(small_cols)} - small_free)
+    for name in (MAP1, MAP2):
+        members = defaultdict(list)
+        for cell, segment in shapes[name][3].items():
+            members[segment].append(cell)
+        sizes = sorted(len(cells) for cells in members.values())
+        aisles = [cells for cells in members.values()
+                  if len(cells) >= 100 and len({cell[0] for cell in cells}) == 1]
+        paper.fact(f"{name}: long aisles are single segments; other segments are small",
+                   len(aisles) >= 10 and sizes[len(sizes) // 2] <= 4)
+    e5_cases = load(CONFIGS / "m2_e5_evaluation.json")
+    paper.fact("E5 maps and loads", {(case["map_name"], case["arrival_rate"]) for case in e5_cases}
+               == {(name, rate) for name, _, rate in e5_loads()})
+    paper.table("tab:maps", maps_rows(), kind="design")
+
+    # Demo replay and the worked-example figures.
+    replayed, stored, worst = demo_replay()
+    paper.fact("the demo replay reproduces every stored risk within its rounding",
+               replayed == stored and worst <= 0.5e-4 + 1e-12)
+    paper.fact("stored demo risks have four decimals", all(
+        round(value, 4) == value for frame in trace["frames"] for row in frame["risk"]
+        for value in row if value is not None))
+    config = trace["config"]
+    paper.fact("the demo seed is a validation seed",
+               config["seed"] in protocol["seed_splits"]["validation"])
+    paper.constant("demo seed", f"validation seed {config['seed']}")
+    frame = figure_constant("SNAPSHOT_FRAME")
+    paper.fact("loop and decision figures show the assignment table's frame",
+               frame == figure_constant("DECISION_FRAME") == 3)
+    paper.constant("loop frame", f"show frame {frame}")
+    probe = {f["t"]: f for f in trace["frames"]}[1]["probe"]["pos"]
+    paper.constant("probe filter", f"at cell $({probe[0]},{probe[1]})$ over frames "
+                   f"1--{figure_constant('PROBE_FRAMES')}")
+    paper.constant("decision risk term", f"risk term ${r(config['policy_risk_weight'], 0)}R_i$")
+
+    # E5 differences and decision diagnostics.
+    plotted = [row for row in rows(E5 / "report/comparisons.csv")
+               if row["metric"] == "measurement_backlog_area" and row["reference"] == "risk_aware"
+               and row["treatment"] in ("tabular", "dqn", "double_dqn")]
+    paper.fact("E5 forest plot: five seeds per point, 95% intervals", len(plotted) == 18 and all(
+        row["n_pairs"] == "5" and row["confidence"] == "0.95" for row in plotted))
+    paper.fact("E5 learners have three training repeats",
+               len(load(CONFIGS / "m2_study.json")["training_seeds"]) == 3)
+    from mapf_warehouse.experiments.m2_pilot import paired_bootstrap
+    source = inspect.getsource(paired_bootstrap)
+    paper.fact("pilot intervals are 95% percentile intervals",
+               "np.percentile(means, 2.5)" in source and "np.percentile(means, 97.5)" in source)
+    paper.constant("bootstrap bars", "95\\% paired bootstrap intervals")
+    manifest = load(DIAGNOSTICS / "manifest.json")
+    paper.fact("diagnostics replay every E5 episode exactly",
+               manifest["replay_matches"] == manifest["cases"] == len(e5_cases))
+    paper.claim("diagnostic replays", f"Exact replays of all {manifest['cases']} E5 episodes")
+    (ticks,) = {case["max_steps"] for case in e5_cases}
+    paper.constant("episode length", f"episode of {ticks} ticks")
+    paper.fact("diagnostic sample sizes", all(
+        row["seeds"] == "5" and row["training_seeds"]
+        == ("0" if row["policy"] in ("nearest", "risk_aware") else "3")
+        for row in rows(DIAGNOSTICS / "summary.csv")))
+    heavy = {name: max(rate for map_name, _, rate in e5_loads() if map_name == name)
+             for name, _ in MAP_LABELS}
+    greedy = {name: diagnostic(name, heavy[name], "risk_aware") for name, _ in MAP_LABELS}
+    dqn = {name: diagnostic(name, heavy[name], "dqn") for name, _ in MAP_LABELS}
+    paper.claim("real choices", f"held {r(greedy['small']['mean_real_choices_per_episode'])} real "
+                f"choices on the small map at heavy load, and only "
+                f"{r(greedy[MAP1]['mean_real_choices_per_episode'])} and "
+                f"{r(greedy[MAP2]['mean_real_choices_per_episode'])} on Map~1 and Map~2, where no "
+                f"robot was idle on {pct(greedy[MAP1]['mean_ticks_no_idle_fraction'])}\\% and "
+                f"{pct(greedy[MAP2]['mean_ticks_no_idle_fraction'])}\\% of ticks")
+    paper.claim("DQN value gap", f"differed by only "
+                f"{pct(dqn['small']['mean_q_gap_rel_median'], 2)}\\% of the best value")
+    paper.claim("DQN waits", f"DQN waited voluntarily "
+                f"{r(dqn[MAP1]['mean_voluntary_waits_per_episode'])} and "
+                f"{r(dqn[MAP2]['mean_voluntary_waits_per_episode'])} times per episode")
+    paper.fact("waiting multiplies DQN's real choices", all(
+        float(dqn[name]["mean_real_choices_per_episode"])
+        > 10 * float(greedy[name]["mean_real_choices_per_episode"]) for name in (MAP1, MAP2)))
+    paper.table("tab:rl-diagnostics", diagnostics_rows(), kind="diagnostic")
+
+    # Routing figure.
+    m3c = load(CONFIGS / "m3_study.json")
+    bars = [row for row in rows(M3 / "report/e6_summary.csv")
+            if row["scope"] == "both" and row["condition"] == "no_risk"
+            and row["planner"] in ("ca_star", "whca_star", "ecbs") and row["fleet"] in ("4", "8")]
+    (runs,) = {row["planned"] for row in bars}
+    paper.fact("E6 timing bars are complete", len(bars) == 6
+               and all(row["planned"] == row["complete"] for row in bars))
+    paper.constant("E6 bar size", f"{runs} runs per bar")
+    sweep = [row for row in rows(M3 / "report/e7_sweeps.csv") if row["scope"] == "both"
+             and row["factor"] == "risk_weight" and row["metric"] == "sum_of_costs"]
+    (instances,) = {row["planned"] for row in sweep}
+    fleets = {row["fleet"] for row in rows(M3 / "live.csv")
+              if row["study"] == "E7" and row["factor"] == "risk_weight"}
+    paper.fact("E7 risk sweep fleet", fleets == {str(m3c["sweep_fleet"])})
+    paper.constant("E7 sweep size", f"with {m3c['sweep_fleet']} robots on {instances} paired "
+                   "instances")
+    capped = {float(row["level"]) for row in sweep if row["planned"] != row["complete"]}
+    paper.fact("only the largest risk weight capped runs",
+               capped == {max(float(row["level"]) for row in sweep)})
+    paper.constant("E7 capped weight", f"At $\\beta={r(max(capped), 0)}$ only finished runs enter")
+    paper.constant("E7 default weight", f"relative to the default $\\beta={m3c['risk_weight']:g}$")
+
+    # E9 placement figure.
+    placement = ("hmm_risk", "hmm_assignment", "hmm_planner", "oracle_planner")
+    focused = [row for row in rows(E9S / "report/summary.csv") if row["variant"] in placement]
+    paper.fact("E9 placement: two seeds per map at the higher load", focused and all(
+        row["planned_seeds"] == row["usable_seeds"] == "2"
+        and json.loads(row["group"])["arrival_rate"] == protocol["system_loads"]["higher"]
+        for row in focused))
+    paper.fact("E9 placement variants share the controller", all(
+        episode["policy"] == "risk_aware" and episode["planner"] == "whca_star"
+        for episode in rows(E9S / "episodes.csv") if episode["condition"] in placement[1:]))
+
+    def blocked(variant: str, map_name: str) -> float:
+        return float(one((row for row in focused if row["variant"] == variant
+                          and row["metric"] == "measurement_blocked_move_attempts"
+                          and json.loads(row["group"])["map_name"] == map_name),
+                         f"E9 placement {variant} {map_name}")["mean"])
+    paper.fact("routing risk, not assignment-only risk, lowers blocked entries", all(
+        blocked("hmm_assignment", name) > max(blocked(v, name) for v in placement if
+                                              v != "hmm_assignment") for name in (MAP1, MAP2)))
+
+    # Appendix: headroom and target noise.
+    headroom = load(HEADROOM / "manifest.json")
+    paper.fact("headroom seeds are the v2 validation seeds", headroom["seeds"] == splits["validation"])
+    paper.constant("headroom seeds", f"On validation seeds {seed_span(headroom['seeds'])}")
+    summary = rows(HEADROOM / "summary.csv")
+
+    def rule(policy: str, rate: float) -> dict:
+        return one((row for row in summary if row["policy"] == policy
+                    and float(row["arrival_rate"]) == rate), f"headroom {policy} {rate}")
+    near, high = rule("busy_robot_wait", 0.2), rule("busy_robot_wait", 0.22)
+    paper.claim("headroom rule", f"beat risk-aware greedy by {r(near['mean_difference'])} (95\\% CI "
+                f"[{r(near['ci95_low'])}, {r(near['ci95_high'])}]) at load "
+                f"{float(near['arrival_rate']):g} and by {r(high['mean_difference'])} "
+                f"([{r(high['ci95_low'])}, {r(high['ci95_high'])}]) at load "
+                f"{float(high['arrival_rate']):g}")
+    weight = float(headroom["reference"].removeprefix("risk_aware_"))
+    paper.constant("headroom reference", f"risk-aware greedy with $\\alpha={r(weight, 0)}$")
+    others = [row for row in summary if row["policy"].startswith("risk_aware_")
+              and row["policy"] != headroom["reference"]]
+    paper.fact("no other risk weight has an interval above zero",
+               bool(others) and all(float(row["ci95_low"]) <= 0 for row in others))
+    paper.fact("ten episodes per headroom and pilot point",
+               {row["episodes"] for row in summary} == {"10"}
+               and {row["paired_episodes"] for row in rows(PILOT_V2 / "evaluation/pilot_summary.csv")}
+               == {"10"})
+    paper.constant("points per estimate", "$n=10$")
+    noise = headroom["noise"]
+    target = one((row for row in rows(HEADROOM / "target_noise_summary.csv")
+                  if float(row["arrival_rate"]) == max(noise["loads"]) and row["action"] == "wait"
+                  and row["busy_robot_sooner"] == "True"), "target noise")
+    paper.constant("noise load", f"For single decisions at load {max(noise['loads']):g}")
+    paper.constant("noise horizon", f"discounted {noise['horizon']}-tick return")
+    paper.fact("six resampled futures", noise["futures"] == 6)
+    paper.claim("target noise", f"gained {r(target['mean_signal'], 2)} on average, while its return "
+                f"varied with a standard deviation of {r(target['mean_noise_sd'])} across futures")
+
+    # Appendix: validation pilot.
+    pilots = v2_settings()["pilots"]
+    (training,) = {tuple(rate for _, rate in p["loads"]) for p in pilots.values()}
+    paper.constant("pilot training", f"trained on seed {pilots['es_v2']['training_seeds'][0]}, "
+                   f"alternating loads {training[0]:g} and {training[1]:g}, and was selected on "
+                   f"seeds {seed_span(splits['validation'])}")
+    loads = pilot_loads()
+    paper.constant("pilot scoring", f"score the selected checkpoints once on seeds "
+                   f"{seed_span(splits['validation_check'])}, at loads {loads[0]:g}, {loads[1]:g} "
+                   f"and {loads[2]:g}")
+    prior = [pilot_row("prior_only", rate) for rate in loads]
+    tabular = [pilot_row("tabular_v2", rate) for rate in loads]
+    paper.fact("prior-only ties every pilot episode", all(row["ties"] == row["paired_episodes"]
+                                                         for row in prior))
+    paper.claim("prior-only ties", "tied risk-aware greedy in all "
+                f"{sum(int(row['paired_episodes']) for row in prior)} episodes")
+    paper.fact("tabular v2 loses every pilot episode", all(row["losses"] == row["paired_episodes"]
+                                                          for row in tabular))
+    paper.claim("tabular v2 losses", "Tabular v2 lost all "
+                f"{sum(int(row['paired_episodes']) for row in tabular)}")
+    above = [(row["policy"].split("[")[0], float(row["arrival_rate"]))
+             for row in rows(PILOT_V2 / "evaluation/pilot_summary.csv") if float(row["ci95_low"]) > 0]
+    paper.fact("only ES v2 at one load has an interval above zero", len(above) == 1
+               and above[0][0] == "es_v2")
+    paper.constant("pilot ES", f"Only ES v2, at load {above[0][1]:g}, had an interval above zero")
+    episodes = {name: p["episodes"] for name, p in pilots.items()}
+    paper.fact("an ES pair costs two simulations", episodes["es_v2"] * 2 == episodes["dqn_v2"])
+    paper.constant("pilot budgets", f"its {episodes['es_v2']} pairs use as many simulations as "
+                   f"{episodes['dqn_v2']} episodes")
+    paper.constant("pilot table seeds", f"Seeds {seed_span(splits['validation_check'])} were never "
+                   "used for selection")
+    paper.constant("pilot table header", "Policy & " + " & ".join(
+        f"$\\lambda={rate:g}$" for rate in loads))
+    paper.table("tab:pilot", pilot_rows(), kind="pilot")
+
+    # Appendix: settings, seeds and the congestion model.
+    s = v2_settings()
+    from mapf_warehouse.assignment import dqn_v2
+    from mapf_warehouse.assignment.es_v2 import WAIT_PARAMETERS
+    searched = s["pilots"]["es_v2"]["learners"][0]["hyperparameters"]
+    paper.fact("the pilot ES searched the Wait weights with default steps",
+               list(searched["search_parameters"]) == list(WAIT_PARAMETERS)
+               and (searched["sigma"], searched["learning_rate"], searched["population"])
+               == (s["es"]["sigma"], s["es"]["learning_rate"], s["es"]["population"]))
+    paper.fact("DQN v2 uses Adam", "Adam step" in inspect.getsource(dqn_v2))
+    paper.fact("epsilon decays over half the episodes",
+               "max(1, config.episodes // 2)" in (ROOT / "src/mapf_warehouse/experiments/"
+                                                   "m2_train.py").read_text())
+    paper.table("tab:hyper", hyper_rows(), kind="setting")
+    v1 = protocol["seed_splits"]
+    every = [set(v) for v in splits.values()] + [set(v) for v in v1.values()]
+    paper.fact("seed splits are disjoint", sum(map(len, every)) == len(set().union(*every)))
+    paper.fact("E9 uses the v1 evaluation seeds", {case["seed"] for case in
+                                                   load(CONFIGS / "e9_system.json")}
+               == set(v1["evaluation"]))
+    paper.fact("capacity pilot seeds", {int(row["seed"]) for row in
+                                        rows(RESULTS / "m2/capacity-pilot-v2/episodes.csv")}
+               == set(splits["capacity_pilot"]))
+    paper.table("tab:seeds", seed_rows(), kind="seed split")
+    anchor = paper.text.find("\\label{fig:hmm-model}")
+    start = paper.text.rfind("\\begin{tikzpicture}", 0, anchor)
+    picture = paper.text[start:paper.text.find("\\end{tikzpicture}", start)]
+    drawn = [number for label in re.findall(r"node\[(?:lab|em)[^\]]*\](?:\s*at\s*\([^)]*\))?\s*\{([^{}]*)\}", picture)
+             for number in re.findall(r"\d+(?:\.\d+)?", label)]
+    paper.fact("HMM diagram numbers match the E9 congestion model",
+               anchor > 0 and drawn == hmm_values())
+    paper.fact("M3 and E9 share the congestion model", [m3c["transition"], m3c["emission"],
+                                                        m3c["initial"]]
+               == [load(CONFIGS / "e9_system.json")[0][key]
+                   for key in ("transition", "emission", "initial")])
+
+
 def run_checks(path: Path = PAPER / "main.tex") -> tuple[list[str], Counter]:
     paper = Paper(path)
     for check in (check_setup, check_m1, check_m2, check_m3, check_e9, check_summary_text,
-                  check_methods, check_demo):
+                  check_methods, check_demo, check_v2, check_figures):
         try:
             check(paper)
         except (LookupError, KeyError, ValueError) as error:  # missing source rows
