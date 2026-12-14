@@ -422,3 +422,178 @@ def test_e5b_report_tables_on_a_tiny_batch(tmp_path: Path):
     assert {r["policy"] for r in full} == {"nearest", "risk_aware", "busy_robot_wait",
                                            "risk_aware@no_risk"}
     assert all(r["recorder_matches_episode"] == r["episodes"] == 3 for r in full)
+
+
+def test_report_keeps_numeric_looking_case_ids_as_text(tmp_path: Path):
+    """A 16-hex case id can look like a number; the report must still match it."""
+    import csv
+
+    from mapf_warehouse.experiments.m2_e5b import decision_rows, failure_table
+    from mapf_warehouse.experiments.storage import run_batch
+
+    configs = [_case(p, seed=CHECK_SEEDS[0]) for p in ("nearest", "risk_aware", "busy_robot_wait")]
+    output = tmp_path / "ids"
+    manifest = run_batch(configs, output, decisions=True)
+    # Leading zero, and two ids that float() reads as inf: before drop-15's fix these became
+    # three false failures and one decision row paired with the wrong episode.
+    new_ids = dict(zip([c["id"] for c in manifest["cases"]],
+                       ["0123456789012345", "1234e56789012345", "98e7654321098765"], strict=True))
+    for case in manifest["cases"]:
+        case["id"] = new_ids[case["id"]]
+    (output / "manifest.json").write_text(json.dumps(manifest))
+    for name in ("episodes.csv", "decisions.csv"):
+        with (output / name).open(newline="") as stream:
+            rows = list(csv.DictReader(stream))
+        for row in rows:
+            row["case_id"] = new_ids[row["case_id"]]
+        with (output / name).open("w", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+            writer.writeheader()
+            writer.writerows(rows)
+    failures, counts = failure_table(output, [])
+    assert failures == [] and not counts
+    rows = decision_rows(output, [])
+    assert sorted(r["case_id"] for r in rows) == sorted(new_ids.values())
+    assert all(r["replay_matches"] for r in rows)
+
+
+# ---------------------------------------------------------------- learners, workers and guards
+
+
+@pytest.fixture(scope="module")
+def v2_checkpoints(tmp_path_factory) -> dict[str, str]:
+    """Tiny trained checkpoints of the four v2 learners (no evaluation seed is simulated)."""
+    from mapf_warehouse.experiments.m2_train import run_training
+
+    small_dqn = {"hidden_size": 8, "batch_size": 4, "replay_capacity": 64,
+                 "learning_starts": 8, "value_warmup_episodes": 1}
+    hyper = {"es_v2": {"population": 2}, "tabular_v2": {}, "dqn_v2": small_dqn,
+             "double_dqn_v2": small_dqn}
+    config = M2Config(
+        training_seeds=(10000,), validation_seeds=(41000,), evaluation_seeds=(41010,),
+        loads=(("light", 0.08), ("heavy", 0.22)), warmup_steps=5, measurement_steps=40,
+        episodes=2, validation_every=2,
+        learners=tuple({"name": name, "algorithm": name, "hyperparameters": h}
+                       for name, h in hyper.items()),
+        run_timeout_seconds=120, budget_seconds=2000, episode_timeout_seconds=30)
+    manifest = run_training(config, tmp_path_factory.mktemp("v2") / "train")
+    assert all(run["status"] == "complete" for run in manifest["runs"])
+    return {run["algorithm"]: run["selected_checkpoint"] for run in manifest["runs"]}
+
+
+def _v1_checkpoint(algorithm: str) -> dict:
+    manifest = json.loads((ROOT / "results/paper/m2/train-v1/manifest.json").read_text())
+    run = next(r for r in manifest["runs"] if r["algorithm"] == algorithm)
+    extra = {} if algorithm == "tabular" else {"policy_hidden_size": run["hidden_size"]}
+    return {"policy_checkpoint": run["selected_checkpoint"], **extra}
+
+
+@pytest.mark.parametrize("policy", ["tabular", "dqn", *V2_ALGORITHMS])
+def test_recorded_decisions_change_no_learner_episode(policy, v2_checkpoints):
+    from mapf_warehouse.experiments.m2_diagnostics import diagnose_case
+
+    extra = ({"policy_checkpoint": v2_checkpoints[policy]} if policy in V2_ALGORITHMS
+             else _v1_checkpoint(policy))
+    config = _case(policy, seed=CHECK_SEEDS[1], rate=0.22, **extra)
+    plain = run_episode(config)
+    recorded = run_episode(config, decisions=True)
+    assert _same_metrics(plain["metrics"], recorded["metrics"])
+    assert [t["unfinished_count"] for t in plain["ticks"]] == \
+        [t["unfinished_count"] for t in recorded["ticks"]]
+    counts = recorded["decisions"]
+    assert counts["total_reward"] == recorded["metrics"]["total_reward"]
+    replay = diagnose_case(config)
+    for key, value in counts.items():
+        assert replay[key] == value, key
+
+
+class _DyingPool:
+    """Stands in for ProcessPoolExecutor: the first worker dies and breaks the pool."""
+
+    def __init__(self, max_workers):
+        self.broken = False
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def submit(self, fn, *args):
+        from concurrent.futures import Future
+        from concurrent.futures.process import BrokenProcessPool
+
+        if self.broken:
+            raise BrokenProcessPool("A process in the process pool was terminated abruptly")
+        self.broken = True
+        future = Future()
+        future.set_exception(BrokenProcessPool("A child process terminated abruptly"))
+        return future
+
+
+def test_a_dead_batch_worker_leaves_resumable_cases(tmp_path: Path, monkeypatch):
+    from mapf_warehouse.experiments import storage
+
+    configs = [_case("risk_aware", seed=s) for s in (*CHECK_SEEDS, 41012)]
+    output = tmp_path / "batch"
+    with monkeypatch.context() as patch:
+        patch.setattr(storage, "ProcessPoolExecutor", _DyingPool)
+        with pytest.raises(RuntimeError, match="resume the batch"):
+            storage.run_batch(configs, output, workers=2, budget_seconds=3 * 700)
+    manifest = json.loads((output / "manifest.json").read_text())
+    # The dead worker's case and the one refused by the broken pool are interrupted, not
+    # terminal errors; the third case never started.
+    assert [c["status"] for c in manifest["cases"]] == ["interrupted", "interrupted", "pending"]
+    assert all("BrokenProcessPool" in c["attempts"][0]["error"] for c in manifest["cases"][:2])
+    resumed = storage.run_batch(configs, output, workers=2, budget_seconds=3 * 700, resume=True)
+    assert [c["status"] for c in resumed["cases"]] == ["horizon_reached"] * 3
+    assert [len(c["attempts"]) for c in resumed["cases"]] == [2, 2, 1]
+
+
+def test_a_dead_training_worker_leaves_resumable_runs(tmp_path: Path, monkeypatch):
+    from mapf_warehouse.experiments import m2_train
+
+    config = M2Config(
+        training_seeds=(10000, 10001), validation_seeds=(41000,), evaluation_seeds=(41010,),
+        loads=(("light", 0.08), ("heavy", 0.22)), warmup_steps=5, measurement_steps=40,
+        episodes=2, validation_every=2,
+        learners=({"name": "es_v2", "algorithm": "es_v2", "hyperparameters": {"population": 2}},),
+        run_timeout_seconds=120, budget_seconds=2000, episode_timeout_seconds=30)
+    output = tmp_path / "train"
+    with monkeypatch.context() as patch:
+        patch.setattr(m2_train, "ProcessPoolExecutor", _DyingPool)
+        with pytest.raises(RuntimeError, match="resume to retry"):
+            m2_train.run_training(config, output, workers=2)
+    manifest = json.loads((output / "manifest.json").read_text())
+    assert [r["status"] for r in manifest["runs"]] == ["interrupted", "interrupted"]
+    assert all(r["attempts"][-1]["status"] == "interrupted" for r in manifest["runs"])
+    resumed = m2_train.run_training(config, output, workers=2, resume=True)
+    assert [r["status"] for r in resumed["runs"]] == ["complete", "complete"]
+    assert [len(r["attempts"]) for r in resumed["runs"]] == [2, 2]
+
+
+def test_final_e5b_refuses_seeds_outside_the_post_hoc_evaluation_split(tmp_path: Path):
+    from mapf_warehouse.experiments.m2_e5b import run_e5b
+
+    cases = tmp_path / "cases.json"
+    cases.write_text(json.dumps([_case("risk_aware", seed=20000).to_dict()]))
+    with pytest.raises(ValueError, match="post-hoc evaluation seeds"):
+        run_e5b(cases, tmp_path / "out", purpose="final")
+    assert not (tmp_path / "out").exists()
+
+
+def test_report_inputs_must_match_the_evaluated_case_list():
+    from mapf_warehouse.experiments.m2_e5b import check_report_inputs
+
+    loads = {"small": (("heavy", 0.25),), MAPS[0]: (("light", 0.005),)}
+    cases = [{"config": {"map_name": "small", "arrival_rate": 0.25, "policy": "es_v2",
+                         "policy_checkpoint": "a.npz"}},
+             {"config": {"map_name": MAPS[0], "arrival_rate": 0.005, "policy": "es_v2",
+                         "policy_checkpoint": "a.npz"}},
+             {"config": {"map_name": MAPS[0], "arrival_rate": 0.005, "policy": "risk_aware",
+                         "policy_checkpoint": None}}]
+    check_report_inputs({"cases": cases}, "es_v2", loads)
+    with pytest.raises(ValueError, match="names dqn_v2"):
+        check_report_inputs({"cases": cases}, "dqn_v2", loads)
+    with pytest.raises(ValueError, match="load selection"):
+        check_report_inputs({"cases": cases}, "es_v2", {**loads, "small": (("heavy", 0.2),)})
