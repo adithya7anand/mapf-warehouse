@@ -1,0 +1,68 @@
+{
+  "training_seeds": [
+    10000
+  ],
+  "validation_seeds": [
+    41000,
+    41001,
+    41002,
+    41003,
+    41004,
+    41005,
+    41006,
+    41007,
+    41008,
+    41009
+  ],
+  "evaluation_seeds": [
+    41010,
+    41011,
+    41012,
+    41013,
+    41014,
+    41015,
+    41016,
+    41017,
+    41018,
+    41019
+  ],
+  "loads": [
+    [
+      "light",
+      0.08
+    ],
+    [
+      "heavy",
+      0.22
+    ]
+  ],
+  "transfer_maps": [
+    "warehouse-10-20-10-2-1",
+    "warehouse-10-20-10-2-2"
+  ],
+  "transfer_loads": [
+    [
+      "light",
+      0.005
+    ],
+    [
+      "heavy",
+      0.05
+    ]
+  ],
+  "run_timeout_seconds": 7200,
+  "budget_seconds": 9000,
+  "episode_timeout_seconds": 120,
+  "episodes": 800,
+  "validation_every": 50,
+  "learners": [
+    {
+      "name": "tabular_v2",
+      "algorithm": "tabular_v2",
+      "hyperparameters": {
+        "epsilon_start": 0.1,
+        "epsilon_end": 0.01
+      }
+    }
+  ]
+}

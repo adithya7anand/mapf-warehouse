@@ -136,11 +136,12 @@ bullets record each completed stage.
   window backend, and execution records operational stalls and checks committed
   collisions. All 110 historical CA* cases return valid solutions. The
   [Drop 2 acceptance record](docs/drop02_acceptance.md) defines the objective,
-  limits and verification. Broader performance evaluations remain pending.
+  limits and verification. The final bounded performance study is complete
+  in Drop 6 below.
 - **Drop 3 harness:** shared metrics, timeouts, resumable manifests, paired
   statistics and plotting are verified. See the [harness guide](docs/experiment_harness.md)
   and [acceptance record](docs/drop03_acceptance.md). The 24-case timing pilot
-  is saved; the 120-case held-out system grid is prepared but has not run.
+  is saved; the final 120-case held-out system study is complete in Drop 7 below.
 - **Drop 4 M1:** matched estimator, learning and coverage studies now share
   saved observations and seed-level analysis. See the [methods](docs/m1_experiments.md)
   and [acceptance record](docs/drop04_acceptance.md). The five-seed held-out
@@ -179,6 +180,19 @@ bullets record each completed stage.
 - **Drop 11 poster:** a 12-slide deck for the class poster session, printed as
   a grid of 3 rows and 4 columns. Every number on it comes from the paper. See
   [`poster/`](poster/README.md).
+
+## Viva preparation
+
+The [expanded viva guide](docs/viva/README.md) covers all three modules and the
+integrated system, with 127 practice questions, worked examples, paper-figure
+explanations and a team mock viva. Open `docs/viva/index.html` in a browser from
+a full checkout to use its search, interactive examples and print controls.
+
+The [presentation plan](docs/presentation_plan.md) gives a 15-minute rehearsal
+version, a 10-minute class version and Q&A preparation. The
+[integrated demo runbook](docs/presentation_demo.md) runs the actual M1/M2/M3
+stack and saves an offline replay. The current remaining-work checklist is
+at the top of the [completion plan](docs/completion_plan.md).
 
 ## Setup
 

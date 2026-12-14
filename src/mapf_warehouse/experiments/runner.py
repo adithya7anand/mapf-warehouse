@@ -13,13 +13,17 @@ from mapf_warehouse.assignment import (
     DoubleDQNAgent,
     DQNAgent,
     NearestRobotGreedy,
+    PriorOnlyPolicy,
+    ResidualDQNAgent,
+    ResidualEvolutionStrategy,
+    ResidualTabularQ,
     RiskAwareGreedy,
     TabularQLearning,
     TaskAssignmentEnvironment,
 )
 from mapf_warehouse.benchmarks.aisle_segments import validate_aisle_segments
 from mapf_warehouse.benchmarks.movingai import load_map, load_scenarios
-from mapf_warehouse.experiments.config import ROOT, EpisodeConfig
+from mapf_warehouse.experiments.config import ROOT, V2_LEARNERS, EpisodeConfig
 from mapf_warehouse.models import Warehouse
 from mapf_warehouse.probabilistic.io import load_hmm_model
 from mapf_warehouse.probabilistic.metrics import multiclass_log_loss
@@ -90,6 +94,7 @@ def build_environment(config: EpisodeConfig, root: Path = ROOT):
         planning_risk_wait_penalty=config.risk_wait_penalty,
         congestion_delay_probability=config.delay_probability,
         stall_threshold=config.stall_threshold, simulation=simulation,
+        rich_context=config.policy in V2_LEARNERS,
     )
     representatives = {}
     for row in range(warehouse.rows):
@@ -105,6 +110,23 @@ def build_policy(config: EpisodeConfig, root: Path = ROOT):
         return NearestRobotGreedy()
     if config.policy == "risk_aware":
         return RiskAwareGreedy(config.policy_risk_weight)
+    if config.policy == "prior_only":
+        return PriorOnlyPolicy(config.policy_risk_weight)
+    if config.policy in V2_LEARNERS:
+        if config.policy == "tabular_v2":
+            payload = json.loads((root / config.policy_checkpoint).read_text())
+            policy = ResidualTabularQ.from_checkpoint_payload(payload, seed=config.policy_seed)
+        elif config.policy == "es_v2":
+            policy = ResidualEvolutionStrategy.from_checkpoint(root / config.policy_checkpoint,
+                                                               seed=config.policy_seed)
+        else:
+            policy = ResidualDQNAgent.from_checkpoint(root / config.policy_checkpoint,
+                                                      seed=config.policy_seed)
+            if policy.double_dqn != (config.policy == "double_dqn_v2"):
+                raise ValueError("checkpoint DQN variant does not match the configured policy")
+        if policy.risk_weight != config.policy_risk_weight:
+            raise ValueError("checkpoint prior risk weight differs from policy_risk_weight")
+        return policy
     if config.policy == "tabular":
         policy = TabularQLearning(seed=config.policy_seed)
         payload = json.loads((root / config.policy_checkpoint).read_text())

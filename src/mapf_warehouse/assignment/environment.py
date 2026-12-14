@@ -14,13 +14,16 @@ from math import fsum, isfinite
 from time import perf_counter
 
 from mapf_warehouse.algorithms.astar import astar
+from mapf_warehouse.algorithms.distances import distance_map
 from mapf_warehouse.algorithms.whca_star import plan_whca_window
 from mapf_warehouse.assignment.state import (
     AssignAction,
     AssignmentAction,
     AssignmentDecisionContext,
     AssignmentObservation,
+    BusyRobotFeatures,
     CandidateFeatures,
+    DecisionExtras,
     RobotSnapshot,
     WaitAction,
 )
@@ -98,6 +101,7 @@ class TaskAssignmentEnvironment:
         congestion_delay_probability: float = 0.0,
         simulation: SimulationEnvironment | None = None,
         stall_threshold: int = 20,
+        rich_context: bool = False,
     ) -> None:
         if arrival_horizon <= 0:
             raise ValueError("arrival_horizon must be positive")
@@ -164,6 +168,11 @@ class TaskAssignmentEnvironment:
             raise ValueError("pass either simulation or explicit sensing/state callbacks")
         self.seed = seed
         self.simulation = simulation
+        # v2 learners read DecisionExtras; building them costs static BFS
+        # distances only and never touches hidden congestion or any RNG.
+        self.rich_context = bool(rich_context)
+        self._distance_cache: dict[Position, dict[Position, int]] = {}
+        self._map_diameter: float | None = None
         self._uses_simulation_risk_summary = simulation is not None and (
             risk_at is None
             or getattr(risk_at, "__self__", None) is simulation.risk_map
@@ -281,7 +290,80 @@ class TaskAssignmentEnvironment:
             observation=self.observation(),
             candidates=self._features_for_paths(task, paths),
             valid_actions=self._actions_for_paths(paths),
+            extras=self.decision_extras() if self.rich_context else None,
         )
+
+    def decision_extras(self) -> DecisionExtras:
+        """Policy-visible extras for the v2 learners (see :class:`DecisionExtras`).
+
+        Uses only the queue, robot positions, assigned tasks and static map
+        distances. Busy-robot times ignore congestion delays, which the
+        dispatcher cannot see.
+        """
+        task = self._queue[0] if self._queue else None
+        busy = []
+        for robot in self._robots.values():
+            if robot.task is None:
+                continue
+            if robot.at_pickup:
+                remaining = self.static_distance(robot.position, robot.task.delivery)
+            else:
+                remaining = (
+                    self.static_distance(robot.position, robot.task.pickup)
+                    + self.static_distance(robot.task.pickup, robot.task.delivery)
+                )
+            free_to_pickup = (
+                self.static_distance(robot.task.delivery, task.pickup)
+                if task is not None else 0.0
+            )
+            busy.append(BusyRobotFeatures(robot.robot_id, remaining, free_to_pickup))
+        return DecisionExtras(
+            map_diameter=self.map_diameter(),
+            task_age=float(self.tick - task.arrival_tick) if task is not None else 0.0,
+            task_trip_distance=(
+                self.static_distance(task.pickup, task.delivery) if task is not None else 0.0
+            ),
+            busy_robots=tuple(busy),
+        )
+
+    def static_distance(self, start: Position, goal: Position) -> float:
+        """Shortest 4-connected path length, cached per goal cell (static map)."""
+        distances = self._distance_cache.get(goal)
+        if distances is None:
+            if len(self._distance_cache) >= 256:
+                self._distance_cache.clear()
+            distances = distance_map(self.warehouse, goal)
+            self._distance_cache[goal] = distances
+        if start not in distances:
+            raise RuntimeError(f"no static path from {start} to {goal}")
+        return float(distances[start])
+
+    def map_diameter(self) -> float:
+        """Longest shortest path between free cells (a map-size normaliser).
+
+        Exact for maps up to 600 free cells; larger maps use repeated BFS
+        sweeps from the farthest cell found, a tight lower bound on grids.
+        """
+        if self._map_diameter is None:
+            cells = [
+                (row, col)
+                for row in range(self.warehouse.rows)
+                for col in range(self.warehouse.cols)
+                if self.warehouse.is_valid((row, col))
+            ]
+            if len(cells) <= 600:
+                sources = cells
+            else:
+                sources, frontier = [], cells[0]
+                for _ in range(4):
+                    sources.append(frontier)
+                    distances = distance_map(self.warehouse, frontier)
+                    frontier = max(distances, key=lambda cell: (distances[cell], cell))
+            diameter = 0
+            for source in sources:
+                diameter = max(diameter, max(distance_map(self.warehouse, source).values()))
+            self._map_diameter = float(max(1, diameter))
+        return self._map_diameter
 
     def candidate_features(self) -> tuple[CandidateFeatures, ...]:
         """Return feature rows for the current oldest-task robot candidates."""
@@ -307,6 +389,7 @@ class TaskAssignmentEnvironment:
                     pickup_path_distance=float(len(path) - 1),
                     pickup_path_risk_sum=fsum(path_risks),
                     robot_idle_time=float(self.tick - robot.idle_since),
+                    pickup_path_risk_max=max(path_risks, default=0.0),
                 )
             )
         return tuple(features)

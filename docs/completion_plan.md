@@ -15,6 +15,60 @@ sweeps are targets, not an obligation to exceed the bounded compute budget.
 
 ## Progress
 
+### Current checklist — December 1, 2026
+
+The bounded programming and research scope is complete. All three modules,
+the shared simulator and E1–E9 are implemented and evaluated. Negative results,
+sparse sensing, high-risk-weight cycling and capped searches are reported
+limitations, not unfinished features. Coupled HMMs, real robots/sensors and
+larger experiments remain future work.
+
+Fresh checks on this checkout passed: 413 tests, repository-wide Ruff, all
+eight CLI smoke runs, the paper number check and the 12-page PDF build.
+The installed `mapf-warehouse` command now delegates to the real experiment
+CLI instead of printing the scaffold greeting. A new
+`examples/run_presentation_demo.py` runs the shared simulator and exports its
+trace, PNG and self-contained HTML replay. Its default 60-tick scenario gives
+16 generated / 12 completed / 4 unfinished tasks and zero committed collisions.
+Repeated state/event traces match, and its execution counters agree with the
+official episode runner. The snapshot was visually checked. Browser automation
+could not open local HTML under its URL policy; actual browser playback and
+projector rehearsal remain the team's final demo checks.
+
+Remaining work, in presentation order:
+
+1. **Demo rehearsal:** run the [integrated demo](presentation_demo.md) on the
+   presenting laptop, practice the explanation and keep its offline replay and
+   trace available. A short teaching run demonstrates the mechanism; E1–E9
+   remain the performance evidence.
+2. **Understanding:** each person studies their module and the shared loop,
+   then uses the [viva guide](viva/README.md) for a team mock Q&A.
+3. **Oral presentation:** adapt the poster material into a shareable oral deck,
+   export it locally, assign speakers and rehearse. The professor's stated
+   slot is 10 minutes plus 10 minutes of Q&A; the requested detailed rehearsal
+   version is 15 minutes (about five each). The [speaking plan](presentation_plan.md)
+   includes both cuts. Observe the other teams on Thursday, December 3, and
+   present on Monday, December 7 (dates supplied by the user).
+4. **Paper sign-off:** each author confirms their actual contribution; then
+   remove the draft marker, finalize the date/release reference and build
+   status, and proofread the final PDF.
+5. **Release and submission:** include the local preparation changes, reconcile
+   branches, create the final tag, publish the reviewed revision and verify
+   it from a fresh clone; submit the PDF and code link on Canvas by December
+   15, midnight. The exact release still awaits the author statements and
+   the approval recorded below.
+
+Git state checked locally on November 30: `main` and `submission-drops` both
+point to `7d4a94e`; cached `origin/main` has the later README acknowledgement
+commit `c03d12a`. The local README preserves that acknowledgement alongside
+the viva/preparation additions. No fresh remote query was made and no
+`v1.0-submission` tag exists. Consequently the older statements below that
+nothing was merged or pushed describe those earlier milestones, not current
+repository state. The existing viva guide and these final adjustments still
+need a reviewed commit; no commit, merge, tag or push is performed by this audit.
+
+### Milestone history
+
 | Drop | Theme | Owner | Target | Status |
 |---|---|---|---|---|
 | 1 | Repository hygiene and scope/evidence freeze | Adithya | Nov 21–22 | hygiene done (`drop-01`); planning supplement committed (`9d17b56`) |
@@ -28,6 +82,7 @@ sweeps are targets, not an obligation to exceed the bounded compute budget.
 | 9 | Paper: experiments, results and conclusion | all | Dec 10–12 | full draft Nov 25: 12 pages, all study results, 5 figures, 7 tables; clean build; 408 tests; author statements await confirmation |
 | 10 | Reproducibility check, polish and release | Adithya | Dec 13–14 | release checks complete Nov 25: fresh clone, number check, README map, 413 tests; author statements, tag/merge/push and Canvas submission remain |
 | 11 | Poster session deck | all | Nov 25 | 12-slide 4:3 deck in `poster/`; every number traced to the paper; printing and the session remain |
+| 14 | M2 RL fix and measured diagnosis | Claude (M2 owner: Soham) | Dec 12–13 | v2 learners on a residual risk-aware greedy prior: semi-MDP tabular/DQN/Double DQN and an evolution-strategies (ES) residual over the Wait weights; prior-only control equals greedy (tests; 30/30 pilot ties); fresh post-hoc seed splits; greedy capacity pilot (near-capacity 0.2 small map, 0.01 both warehouse maps); diagnostics replay 330/330 frozen E5 cases; headroom and target-noise diagnostic; validation pilot on seeds 41010–41019, ES minus risk-aware greedy: +9.0 at 0.08, +382.0 (95% CI +163.1 to +654.0) at 0.2, +494.9 (CI −100.1 to +1225.9) at 0.22; TD v2 learners not reliably better, tabular v2 far worse; 447 tests; v1 learners and results unchanged |
 
 Dec 15 is kept free as a buffer. Drops 4, 5 and 6 touch separate modules, so the three of you can run them in parallel once Drop 3 lands; that moves Drop 7 earlier.
 

@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intelligent Warehouse Robots Under Uncertainty · poster print pack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow+Semi+Condensed:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=block">
+<style id="pagesize">@page { size: 297mm 210mm; margin: 0; }</style>
+<script>
+/* ?size=a4 (default) | a3 | letter, and ?only=panels. build.py prints each variant. */
+(function () {
+  var q = new URLSearchParams(location.search);
+  var size = (q.get('size') || 'a4').toLowerCase();
+  var root = document.documentElement;
+  root.setAttribute('data-size', size);
+  if (q.get('only')) root.setAttribute('data-only', q.get('only'));
+  if (q.get('check')) root.setAttribute('data-check', '1');
+  var css = {
+    a4: '@page{size:297mm 210mm;margin:0}',
+    a3: '@page{size:420mm 297mm;margin:0} @media print{body>.page{zoom:1.414}}',
+    letter: '@page{size:279.4mm 215.9mm;margin:0} @media print{body>.page{zoom:0.9407;margin-top:9.7mm}}'
+  }[size] || '';
+  document.getElementById('pagesize').textContent = css;
+})();
+</script>
+<style>
+/* VOICE    a class poster read at arm's length: formal, exact, every number from the paper
+   IDEA     a warehouse floor: each panel is a bay with a yellow floor-tape number, module colours mark zones
+   COLOUR   white paper; row 1 racking blue, M1 purple, M2 orange, M3 blue, system slate; F/C/B = green/amber/red
+   TYPE     Barlow Condensed (titles), Barlow Semi Condensed (text), STIX Two Text (mathematics)
+   LAYOUT   12 A4 landscape panels in a 4 x 3 grid; page 1 is the assembly guide, page 14 the talking points */
+:root{
+  --fs:11.2pt;
+  --ink:#14171b; --ink2:#3d444e; --muted:#6a717c; --line:#d6d2c8; --soft:#f4f2ed;
+  --band:#1b4b97; --bandl:#e3eaf6; --tape:#ffc61a; --tapel:#fff6d6;
+  --m1:#8e2fa8; --m1l:#f5eaf8; --m2:#d4561a; --m2l:#fdeee4; --m3:#1f6fd1; --m3l:#e6f0fc; --sim:#39414b; --siml:#eceef1;
+  --free:#00a383; --cong:#e59a00; --block:#e0393e;
+  --good:#1d7a4c; --bad:#c23a2b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Barlow Semi Condensed","Avenir Next Condensed","Arial Narrow",sans-serif;color:var(--ink);background:#7d8187;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+p,h1,h2,h3,h4,ul,ol,table,figure{margin:0}
+ul,ol{padding:0}
+b,strong{font-weight:600}
+.page{width:297mm;height:210mm;margin:8mm auto;background:#fff;position:relative;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.35);break-after:page;page-break-after:always}
+.page:last-child{break-after:auto;page-break-after:auto}
+@media print{body{background:#fff}.page{margin:0;box-shadow:none}}
+html[data-only="panels"] .page:not(.panel){display:none}
+
+/* ---------- mathematics ---------- */
+var,.m{font-family:"STIX Two Text",STIXGeneral,"Times New Roman",serif}
+var{font-style:italic}
+.m{font-size:1.06em;white-space:nowrap}
+.mr{font-family:"STIX Two Text",STIXGeneral,serif;font-style:normal}
+sub,sup{font-size:.7em;line-height:0}
+sub{vertical-align:-.28em}
+.ov{text-decoration:overline;text-decoration-thickness:.055em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em}
+.frac>span{padding:0 .18em;line-height:1.18}
+.frac>span+span{border-top:.06em solid currentColor}
+.big{font-size:1.35em;line-height:0;vertical-align:-.12em}
+.ss{display:inline-flex;flex-direction:column;vertical-align:.62em;font-size:.72em;line-height:1.08;margin-left:.04em}
+.ss>sup,.ss>sub{font-size:1em;vertical-align:baseline;line-height:inherit}
+.hat{position:relative;display:inline-block}
+.hat::after{content:"\02C6";position:absolute;left:50%;top:-.13em;transform:translateX(-28%);font-style:normal}
+.cases{display:inline-grid;grid-template-columns:auto auto;column-gap:1.1em;row-gap:.05em;vertical-align:middle;border-left:.08em solid currentColor;border-radius:.4em;padding:.08em 0 .08em .45em;margin-left:.2em;line-height:1.25}
+.cases .cw{font-family:"Barlow Semi Condensed",sans-serif;font-size:.86em}
+.cases .cw var{font-family:"STIX Two Text",STIXGeneral,serif;font-size:1.16em}
+.eq{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2mm;font-family:"STIX Two Text",STIXGeneral,serif;font-size:calc(var(--fs)*1.125);line-height:1.25;padding:.6mm 0}
+.eq .t{font-family:"Barlow Semi Condensed",sans-serif;font-size:calc(var(--fs)*0.8);color:var(--muted)}
+.eq .lbl{font-family:"Barlow Semi Condensed",sans-serif;font-size:calc(var(--fs)*0.893);font-weight:600;color:var(--c);margin-right:1.5mm}
+
+/* ---------- panel frame ---------- */
+.panel{--c:var(--band);--cl:var(--bandl);--fs:11.2pt}
+.band{position:absolute;left:8mm;right:8mm;top:8mm;height:22mm;background:var(--c);border-radius:2.6mm;color:#fff;display:flex;align-items:center;gap:4.5mm;padding:0 5mm 0 3.2mm}
+.band.split{background:linear-gradient(90deg,var(--m1) 0%,var(--m1) 28%,var(--m2) 72%,var(--m2) 100%)}
+.num{flex:none;width:15mm;height:15mm;border-radius:50%;background:var(--tape);color:var(--ink);display:grid;place-items:center;font:700 23pt/1 "Barlow Condensed",sans-serif;box-shadow:0 0 0 .9mm rgba(255,255,255,.45)}
+.bt{min-width:0}
+.eyebrow{font:600 9.6pt/1.1 "Barlow Semi Condensed",sans-serif;letter-spacing:.09em;text-transform:uppercase;opacity:.86;margin-bottom:1.1mm}
+.band h2{font:700 21pt/1.02 "Barlow Condensed",sans-serif;letter-spacing:-.003em}
+.body{position:absolute;left:8mm;right:8mm;top:34mm;bottom:14mm;font-size:var(--fs);line-height:1.27;color:var(--ink)}
+.foot{position:absolute;left:9mm;right:9mm;bottom:7.2mm;display:flex;justify-content:space-between;font-size:8.6pt;color:var(--muted)}
+.foot b{color:var(--ink2);font-weight:600}
+
+/* ---------- layout helpers ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:7mm;height:100%}
+.cols.c37{grid-template-columns:3fr 4fr}
+.cols.c73{grid-template-columns:4fr 3fr}
+.cols.c55{grid-template-columns:1.1fr .9fr}
+.col{display:flex;flex-direction:column;gap:2.6mm;min-height:0}
+.col.spread{justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:2.6mm;height:100%}
+h3{font:700 calc(var(--fs)*1.196)/1.1 "Barlow Condensed",sans-serif;color:var(--c);display:flex;align-items:center;gap:1.8mm}
+h3::before{content:"";width:2.4mm;height:2.4mm;background:var(--c);border-radius:.5mm;flex:none}
+h3 .sub{font:500 calc(var(--fs)*0.857)/1 "Barlow Semi Condensed",sans-serif;color:var(--muted);margin-left:auto}
+h4{font:700 calc(var(--fs)*1.018)/1.15 "Barlow Condensed",sans-serif;color:var(--ink)}
+.lead{font-size:calc(var(--fs)*1.071);line-height:1.3}
+.small{font-size:calc(var(--fs)*0.857);line-height:1.25;color:var(--ink2)}
+.cap{font-size:calc(var(--fs)*0.804);line-height:1.22;color:var(--muted)}
+.muted{color:var(--muted)}
+.dl{display:grid;grid-template-columns:auto 1fr;gap:1.15mm 3mm;align-items:baseline}
+.dl dt{font-weight:600;color:var(--c);white-space:nowrap}
+.dl dd{margin:0}
+.bul{list-style:none;display:flex;flex-direction:column;gap:1.1mm}
+.bul li{position:relative;padding-left:4mm}
+.bul li::before{content:"";position:absolute;left:.6mm;top:.52em;width:1.6mm;height:1.6mm;border-radius:50%;background:var(--c)}
+.box{background:var(--cl);border-left:1.3mm solid var(--c);border-radius:1.4mm;padding:2.2mm 3.4mm}
+.box.plain{background:var(--soft);border-left-color:var(--line)}
+.why{background:var(--tapel);border:.35mm solid #f1d27a;border-radius:1.6mm;padding:2.2mm 3.4mm 2.4mm}
+.why h4{display:flex;align-items:center;gap:1.6mm;margin-bottom:1mm}
+.why h4::before{content:"?";width:4.4mm;height:4.4mm;border-radius:50%;background:var(--tape);color:var(--ink);display:grid;place-items:center;font:700 9pt/1 "Barlow Condensed",sans-serif}
+.why .bul li::before{background:#c79500}
+.take{border-left:1.6mm solid var(--tape);padding:.6mm 0 .6mm 3.4mm;font:700 calc(var(--fs)*1.25)/1.15 "Barlow Condensed",sans-serif;color:var(--ink)}
+.tag{display:inline-block;border-radius:.8mm;padding:.15mm 1.2mm;color:#fff;font:600 calc(var(--fs)*0.75)/1.35 "Barlow Semi Condensed",sans-serif;vertical-align:.08em;white-space:nowrap}
+.tag.m1{background:var(--m1)}.tag.m2{background:var(--m2)}.tag.m3{background:var(--m3)}.tag.sim{background:var(--sim)}.tag.bl{background:var(--band)}
+.tag.no{background:var(--bad)}
+.fig{display:block;width:100%}
+.fig img{display:block;width:100%;height:auto}
+
+/* ---------- algorithm boxes ---------- */
+.algo{border-top:.55mm solid var(--c);border-bottom:.55mm solid var(--c);padding:1.1mm 0 1.3mm;font-size:calc(var(--fs)*0.955);line-height:1.3;counter-reset:ln}
+.algo .ah{border-bottom:.25mm solid var(--c);padding-bottom:.9mm;margin-bottom:.9mm;font-weight:400}
+.algo .ah b{font-weight:700}
+.algo .ah .nm{font-variant:small-caps;font-weight:700;letter-spacing:.02em}
+.algo ol{list-style:none}
+.algo li{counter-increment:ln;position:relative;padding-left:7mm}
+.algo li::before{content:counter(ln);position:absolute;left:0;width:4.6mm;text-align:right;color:var(--muted);font-size:calc(var(--fs)*0.77);top:.12em}
+.algo li.nn{counter-increment:none}
+.algo li.nn::before{content:""}
+.algo .i1{padding-left:11.5mm}.algo .i2{padding-left:16mm}.algo .i3{padding-left:20.5mm}
+.algo .k{font-weight:700}
+.algo .cm{color:var(--muted);font-style:italic;font-size:.94em}
+.algo .cm::before{content:"\25B7\00a0";font-style:normal}
+.algo .mod{float:right}
+
+/* ---------- tables ---------- */
+table.t{border-collapse:collapse;width:100%;font-size:calc(var(--fs)*0.946);line-height:1.22}
+table.t th{text-align:left;font-weight:700;border-bottom:.45mm solid var(--ink);padding:.8mm 1.6mm .7mm;vertical-align:bottom}
+table.t td{padding:.75mm 1.6mm;border-bottom:.2mm solid var(--line);vertical-align:top}
+table.t tr:last-child td{border-bottom:.45mm solid var(--ink)}
+table.t .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.t .c{text-align:center}
+table.t tr.hl td{background:var(--cl)}
+table.t tr.grp td{font-weight:700;color:var(--c);border-bottom:.2mm solid var(--line);padding-top:1.1mm}
+table.t td.best{font-weight:700}
+table.t td.worse{color:var(--bad);font-weight:600}
+
+/* ---------- stat tiles: values in ink, a coloured mark plus words carry the verdict ---------- */
+.stats{display:grid;gap:3mm}
+.stats.s3{grid-template-columns:repeat(3,1fr)}
+.stats.s2{grid-template-columns:repeat(2,1fr)}
+.stat{border-top:1.1mm solid var(--c);padding-top:1.4mm}
+.stat.good{border-top-color:var(--good)}
+.stat.bad{border-top-color:var(--bad)}
+.stat.flat{border-top-color:#8a929c}
+.stat .v{font:700 calc(var(--fs)*2.14)/1 "Barlow Condensed",sans-serif;color:var(--ink);display:flex;align-items:baseline;gap:1.5mm}
+.stat .v .ic{font-size:calc(var(--fs)*1.16);line-height:1}
+.stat.good .ic{color:var(--good)}.stat.bad .ic{color:var(--bad)}.stat.flat .ic{color:#6f7780}
+.stat .l{font-size:calc(var(--fs)*0.875);line-height:1.22;color:var(--ink2);margin-top:.9mm}
+
+/* ---------- svg text ---------- */
+svg text{font-family:"Barlow Semi Condensed","Arial Narrow",sans-serif}
+svg .mt{font-family:"STIX Two Text",STIXGeneral,serif;font-style:italic}
+
+/* ---------- title panel ---------- */
+.p1 .band{height:50mm;align-items:flex-start;padding:5mm 7mm 0 5mm;gap:5mm}
+.p1 .num{margin-top:1mm}
+.p1 h1{font:700 37pt/.98 "Barlow Condensed",sans-serif;letter-spacing:-.006em;margin:1.6mm 0 3mm}
+.p1 .authors{font:600 14.5pt/1.1 "Barlow Semi Condensed",sans-serif;color:#fff}
+.p1 .aff{font-size:10.5pt;color:#d7e1f3;margin-top:1.2mm}
+.p1 .body{top:62mm}
+.q{font:600 calc(var(--fs)*1.384)/1.2 "Barlow Semi Condensed",sans-serif;color:var(--ink)}
+.q::before{content:"Research question";display:block;font:600 calc(var(--fs)*0.84)/1 "Barlow Semi Condensed",sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--band);margin-bottom:1.4mm}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}
+.chip{border:.35mm solid var(--c);border-top:2.4mm solid var(--c);border-radius:1.6mm;padding:1.8mm 2.6mm 2mm}
+.chip .ck{font:700 calc(var(--fs)*1.116)/1.05 "Barlow Condensed",sans-serif;color:var(--c)}
+.chip .cm2{font-size:calc(var(--fs)*0.875);line-height:1.22;color:var(--ink2);margin-top:.6mm}
+.chip .who{font-size:calc(var(--fs)*0.875);font-weight:600;margin-top:1mm}
+.ans{counter-reset:a;list-style:none;display:flex;flex-direction:column;gap:1.25mm}
+.ans li{position:relative;padding-left:7.2mm;font-size:calc(var(--fs)*0.973);line-height:1.25}
+.ans li .tag{position:absolute;left:0;top:.05em;width:6.2mm;text-align:center;padding:.15mm 0}
+.verdict{background:var(--ink);color:#fff;border-radius:1.6mm;padding:2mm 3.4mm;font:700 calc(var(--fs)*1.16)/1.18 "Barlow Condensed",sans-serif}
+.verdict span{color:var(--tape)}
+.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:.9mm;width:34mm;flex:none}
+.mini i{display:block;height:4.6mm;border-radius:.5mm;background:#c9d3e6;font:700 7pt/4.6mm "Barlow Condensed",sans-serif;font-style:normal;text-align:center;color:var(--ink)}
+.mini i.r1{background:#cddaf0}.mini i.r2{background:#f6dcc8}.mini i.r3{background:#d9e8d4}
+.howread{display:flex;gap:3.4mm;align-items:center}
+.howread ol{list-style:none;display:flex;flex-direction:column;gap:.5mm;font-size:calc(var(--fs)*0.875);line-height:1.2}
+.howread li b{font-weight:700}
+
+/* ---------- guide and notes sheets ---------- */
+.sheet{padding:8mm}
+.sheet .shead{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:.6mm solid var(--ink);padding-bottom:1.6mm}
+.sheet .shead h1{font:700 19pt/1 "Barlow Condensed",sans-serif}
+.sheet .shead .not{font:700 10pt/1 "Barlow Semi Condensed",sans-serif;background:var(--bad);color:#fff;border-radius:1mm;padding:1mm 2mm;letter-spacing:.06em;text-transform:uppercase}
+.map{display:grid;grid-template-columns:24mm 1fr;gap:3mm;margin-top:3mm}
+.rowlab{display:flex;flex-direction:column;gap:2.5mm}
+.rowlab div{height:43.05mm;display:flex;flex-direction:column;justify-content:center;font:700 11pt/1.1 "Barlow Condensed",sans-serif;border-right:1mm solid var(--line);padding-right:2mm;text-align:right}
+.rowlab div span{display:block;font:500 9pt/1.2 "Barlow Semi Condensed",sans-serif;color:var(--muted)}
+.thumbs{display:grid;grid-template-columns:repeat(4,60.885mm);grid-auto-rows:43.05mm;gap:2.5mm}
+.thumb{contain:strict;position:relative;width:60.885mm;height:43.05mm;overflow:hidden;outline:.3mm solid #b8b4aa;background:#fff}
+.thumb>.page{position:absolute;left:0;top:0;margin:0;box-shadow:none;transform:scale(.205);transform-origin:0 0;break-after:auto;page-break-after:auto}
+.thumb .tn{position:absolute;right:1.4mm;bottom:1.2mm;width:8.5mm;height:8.5mm;border-radius:50%;background:var(--tape);display:grid;place-items:center;font:700 14pt/1 "Barlow Condensed",sans-serif;box-shadow:0 0 0 .6mm #fff}
+.ginfo{display:grid;grid-template-columns:repeat(4,1fr);gap:4.5mm;margin-top:3.4mm;font-size:9.4pt;line-height:1.25}
+.ginfo h4{font-size:11pt;margin-bottom:.8mm;color:var(--band)}
+.ginfo ol,.ginfo ul{padding-left:4mm;display:flex;flex-direction:column;gap:.5mm}
+.ginfo code{font-family:Menlo,monospace;font-size:8pt;background:var(--soft);padding:0 .6mm;border-radius:.5mm}
+
+.notes{padding:0;font-size:8.8pt;line-height:1.2}
+.notes .half{position:absolute;top:0;bottom:0;width:148.5mm;padding:7mm 7mm 6mm}
+.notes .half.l{left:0}.notes .half.r{left:148.5mm}
+.notes .fold{position:absolute;left:148.5mm;top:0;bottom:0;border-left:.3mm dashed #9aa0a8}
+.notes .fold span{position:absolute;top:2mm;left:-9mm;width:18mm;text-align:center;background:#fff;font-size:6.6pt;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.nh{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:.5mm solid var(--ink);padding-bottom:1mm;margin-bottom:1.6mm}
+.nh h1{font:700 13.5pt/1 "Barlow Condensed",sans-serif}
+.nh p{font-size:8.2pt;color:var(--muted);text-align:right}
+.ncols{display:grid;grid-template-columns:1fr 1fr;gap:4.2mm}
+.notes h5{font:700 10.2pt/1.1 "Barlow Condensed",sans-serif;margin:1.6mm 0 .6mm;display:flex;gap:1.4mm;align-items:center}
+.notes h5:first-child{margin-top:0}
+.notes h5 .who{font:600 7.8pt/1.3 "Barlow Semi Condensed",sans-serif;color:#fff;border-radius:.6mm;padding:0 1mm}
+.who.a{background:var(--m1)}.who.s{background:var(--m2)}.who.k{background:var(--m3)}.who.all{background:var(--band)}
+.notes .say{font-style:italic;color:var(--ink2)}
+.notes ul{list-style:none;display:flex;flex-direction:column;gap:.35mm}
+.notes ul li{position:relative;padding-left:2.6mm}
+.notes ul li::before{content:"\2013";position:absolute;left:0;color:var(--muted)}
+.notes .pn{display:inline-grid;place-items:center;width:3.7mm;height:3.7mm;border-radius:50%;background:var(--tape);font:700 7pt/1 "Barlow Condensed",sans-serif;vertical-align:.02em}
+.notes table{border-collapse:collapse;width:100%;font-size:8.4pt;line-height:1.16}
+.notes table td{padding:.35mm .8mm;border-bottom:.15mm solid var(--line);vertical-align:top}
+.notes table td:first-child{font-weight:600;white-space:nowrap;color:var(--ink2)}
+.qa{display:flex;flex-direction:column;gap:.75mm}
+.qa p b{font-weight:700}
+.qa p b::after{content:" "}
+.fm{background:var(--soft);border-radius:1mm;padding:1.2mm 1.8mm;display:flex;flex-direction:column;gap:.45mm;font-size:8.6pt}
+.fm .m{font-size:1.04em}
+.remind{margin-top:1.6mm;background:var(--tapel);border:.25mm solid #f1d27a;border-radius:1mm;padding:1.1mm 1.8mm}
+
+/* ---------- overflow check report (only with ?check=1) ---------- */
+#report{display:none}
+</style>
+</head>
+<body>
+
+<!-- =====================================================================
+     PAGE 1 · PRINT AND ASSEMBLY GUIDE (not part of the poster)
+     ===================================================================== -->
+<section class="page sheet guide" id="guide">
+  <div class="shead">
+    <h1>Poster print pack · Intelligent Warehouse Robots Under Uncertainty</h1>
+    <span class="not">Page 1 · not part of the poster</span>
+  </div>
+  <div class="map">
+    <div class="rowlab">
+      <div>Row 1<span>Problem and setup</span></div>
+      <div>Row 2<span>Algorithms with pseudocode</span></div>
+      <div>Row 3<span>Results, analysis and plan</span></div>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+  </div>
+  <div class="ginfo">
+    <div>
+      <h4>What this file holds (14 pages)</h4>
+      <ul>
+        <li><b>Page 1:</b> this guide. Do not hang it.</li>
+        <li><b>Pages 2–13:</b> poster panels 1–12 (number in the yellow circle).</li>
+        <li><b>Page 14:</b> talking points. Fold it in half along the dashed line. Print one for each teammate.</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Print settings</h4>
+      <ul>
+        <li>A4, landscape, colour, one side only.</li>
+        <li>Scale 100% (“Actual size”). The pages already fit A4.</li>
+        <li>Bigger poster: print <code>poster_panels_A3.pdf</code> on A3 (same 12 panels, 1.41× larger).</li>
+        <li>US Letter paper only: print <code>print_pack_Letter.pdf</code>.</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Build the poster</h4>
+      <ul>
+        <li>Lay the panels face up in 3 rows of 4, as in the map. Read left to right, then top to bottom.</li>
+        <li>Keep the white margins. Tape on the back (the professor brings tape).</li>
+        <li>Size: about 119 × 63 cm on A4, 168 × 89 cm on A3.</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Bring on Monday</h4>
+      <ul>
+        <li>Talking points (page 14), one each. Pitch 3–4 minutes, then questions.</li>
+        <li>Optional laptop replay: <code>.venv/bin/python examples/run_presentation_demo.py</code>, then open <code>tmp/presentation-demo/replay.html</code>. Keep a saved copy.</li>
+        <li>Spare tape.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     PANEL 1 · TITLE
+     ===================================================================== -->
+<section class="page panel p1" data-n="1" style="--fs:14.5pt;--c:var(--band);--cl:var(--bandl)">
+  <header class="band">
+    <div class="num">1</div>
+    <div class="bt">
+      <p class="eyebrow">CS 5100 · Foundations of Artificial Intelligence · Fall 2026 · Poster session</p>
+      <h1>Intelligent Warehouse Robots Under Uncertainty</h1>
+      <p class="authors">Adithya Anand · Soham Bagayatkar · Minseong Kim</p>
+      <p class="aff">Code, data and paper: github.com/adithya7anand/mapf-warehouse</p>
+    </div>
+  </header>
+  <div class="body">
+    <div class="cols c55">
+      <div class="col">
+        <p class="q">Can robots that estimate hidden aisle congestion assign tasks and plan routes better than simple rules?</p>
+        <div class="chips">
+          <div class="chip" style="--c:var(--m1)"><p class="ck">M1 · Estimate congestion</p><p class="cm2">HMM forward filter; Baum–Welch learning</p><p class="who">Adithya Anand</p></div>
+          <div class="chip" style="--c:var(--m2)"><p class="ck">M2 · Assign tasks</p><p class="cm2">Tabular Q-learning; DQN; Double DQN</p><p class="who">Soham Bagayatkar</p></div>
+          <div class="chip" style="--c:var(--m3)"><p class="ck">M3 · Plan routes</p><p class="cm2">Risk-aware rolling WHCA*; windowed ECBS</p><p class="who">Minseong Kim</p></div>
+        </div>
+        <p class="small">Joint work: the shared simulator, the integration loop, the experiment harness and the full-system study E9.</p>
+        <div class="box plain">
+          <p class="small"><b>Setting.</b> Warehouse geometry from two MovingAI benchmark maps. Congestion, sensor reports and task arrivals are synthetic. Nine studies (E1–E9) on held-out seeds; every failure and unfinished task is kept.</p>
+        </div>
+        <div class="howread">
+          <div class="mini">
+            <i class="r1">1</i><i class="r1">2</i><i class="r1">3</i><i class="r1">4</i>
+            <i class="r2">5</i><i class="r2">6</i><i class="r2">7</i><i class="r2">8</i>
+            <i class="r3">9</i><i class="r3">10</i><i class="r3">11</i><i class="r3">12</i>
+          </div>
+          <ol>
+            <li><b>Row 1</b> · problem, system loop, baselines (1–4)</li>
+            <li><b>Row 2</b> · algorithms: formulas and pseudocode (5–8)</li>
+            <li><b>Row 3</b> · results, analysis, plan to finish (9–12)</li>
+          </ol>
+        </div>
+      </div>
+      <div class="col">
+        <h3>What we found</h3>
+        <ol class="ans">
+          <li><span class="tag m1">M1</span>Filtering with known parameters is robust and best calibrated. Learning the parameters from noisy, unlabeled reports fails, and robots observe under 1% of segment-ticks.</li>
+          <li><span class="tag m2">M2</span>DQN and Double DQN did not beat greedy assignment on held-out heavy-load seeds.</li>
+          <li><span class="tag m3">M3</span>A small risk weight cut executed path cost by 6–8%. Large weights make finite windows postpone risky crossings forever; Proposition 1 explains why.</li>
+          <li><span class="tag sim">E9</span>In the full system, estimated risk cut blocked entry attempts by 14–28% and delays by 7–11% under heavy load, with no detectable throughput gain.</li>
+        </ol>
+        <p class="verdict">None of the four proposal hypotheses held as stated. <span>Each negative result comes with the evidence that explains it.</span></p>
+        <div class="take">Methods helped when they acted on information that was present and relevant to the decision.</div>
+      </div>
+    </div>
+  </div>
+  <footer class="foot"><span><b>Start here</b> · read left to right, then top to bottom</span><span>Panel 1 of 12 · row 1, column 1</span></footer>
+</section>
+
+<!-- =====================================================================
+     PANEL 2 · FORMAL PROBLEM
+     ===================================================================== -->
+<section class="page panel" data-n="2" style="--fs:13.2pt;--c:var(--band);--cl:var(--bandl)">
+  <header class="band">
+    <div class="num">2</div>
+    <div class="bt">
+      <p class="eyebrow">Row 1 · Problem and setup</p>
+      <h2>Problem: lifelong pickup and delivery while congestion changes out of sight</h2>
+    </div>
+  </header>
+  <div class="body">
+    <div class="cols c55">
+      <div class="col">
+        <h3>Formal model</h3>
+        <dl class="dl">
+          <dt>Map</dt><dd><span class="m"><var>G</var> = (<var>V</var>, <var>E</var>)</span>: four-neighbour graph of free cells (shelves removed). Segments <span class="m"><var>s</var> : <var>V</var> → 𝒮</span>; all cells of a segment share one state.</dd>
+          <dt>Robots</dt><dd><span class="m"><var>i</var> = 1…<var>k</var></span> at distinct cells <span class="m"><var>x<sub>i</sub></var>(<var>t</var>) ∈ <var>V</var></span>. Each robot carries at most one task.</dd>
+          <dt>Tasks</dt><dd><span class="m"><var>j</var> = (<var>a<sub>j</sub></var>, <var>p<sub>j</sub></var>, <var>d<sub>j</sub></var>)</span>: arrival tick, pickup cell, delivery cell. Arrivals per tick <span class="m"><var>N<sub>t</sub></var> ~ Poisson(<var>λ</var>)</span>; a first-in, first-out queue.</dd>
+          <dt>Hidden state</dt><dd><span class="m"><var>Z<sub>s,t</sub></var> ∈ {F, C, B}</span> (free, congested, blocked). Each tick every segment steps once with transition matrix <span class="m"><var>A</var></span>, independent of the robots.</dd>
+          <dt>Reports</dt><dd><span class="m"><var>Y<sub>s,t</sub></var> ∈ {clear, busy, stuck} ~ <var>B</var>[<var>Z<sub>s,t</sub></var>, ·]</span>, only if a robot is in <span class="m"><var>s</var></span> or one cell away. The nearest robot reports; it drops with probability <span class="m"><var>m</var> = 0.1</span>. Otherwise the report is missing (∅).</dd>
+          <dt>Execution</dt><dd>Each robot waits or moves to a neighbour. Entry into B fails; entry into C is delayed with probability <span class="m"><var>q</var> = 0.2</span>. Vertex conflicts are resolved in robot-ID order; swaps are rejected.</dd>
+          <dt>Goal</dt><dd>Serve tasks with collision-free motion. Minimise backlog area <span class="m"><span class="big">∑</span><sub><var>t</var></sub> <var>U<sub>t</sub></var></span>, where <span class="m"><var>U<sub>t</sub></var></span> = unfinished tasks (queued plus in service). Also report throughput, service time, blocked entry attempts and delays.</dd>
+        </dl>
+        <div class="box">
+          <p><b>Three decisions every tick:</b> estimate congestion <span class="tag m1">M1</span>, assign the next task <span class="tag m2">M2</span>, plan collision-free moves <span class="tag m3">M3</span>. The controller never sees <span class="m"><var>Z</var></span>; it sees only reports.</p>
+        </div>
+      </div>
+      <div class="col">
+        <h3>Picture of the setting <span class="sub">illustration, not a study map</span></h3>
+        <svg viewBox="0 0 112 76" width="100%" role="img" aria-label="Illustration: a small warehouse grid with shelves, three coloured segments, two robots, a pickup and a delivery">
+          <defs>
+            <pattern id="shelf" width="2" height="2" patternUnits="userSpaceOnUse"><rect width="2" height="2" fill="#5b636e"/><path d="M0 2 L2 0" stroke="#737b86" stroke-width=".5"/></pattern>
+            <marker id="arP" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#14171b"/></marker>
+          </defs>
+          <g transform="translate(7,2)">
+            <!-- floor grid 14 x 8 cells of 7 units -->
+            <rect x="0" y="0" width="98" height="56" fill="#fafaf7" stroke="#b9b5ab" stroke-width=".4"/>
+            <g stroke="#e2dfd7" stroke-width=".25">
+              <path d="M7 0V56M14 0V56M21 0V56M28 0V56M35 0V56M42 0V56M49 0V56M56 0V56M63 0V56M70 0V56M77 0V56M84 0V56M91 0V56"/>
+              <path d="M0 7H98M0 14H98M0 21H98M0 28H98M0 35H98M0 42H98M0 49H98"/>
+            </g>
+            <!-- segments with hidden states -->
+            <rect x="35" y="7" width="7" height="14" fill="#e59a00" opacity=".55"/>
+            <rect x="35" y="21" width="35" height="14" fill="#00a383" opacity=".35"/>
+            <rect x="63" y="35" width="7" height="14" fill="#e0393e" opacity=".6"/>
+            <text x="40.6" y="12.3" font-size="4.6" font-weight="700" text-anchor="middle" fill="#14171b">C</text>
+            <text x="57" y="30.2" font-size="4.6" font-weight="700" text-anchor="middle" fill="#14171b">F</text>
+            <text x="66.5" y="44.2" font-size="4.6" font-weight="700" text-anchor="middle" fill="#fff">B</text>
+            <!-- shelves -->
+            <g fill="url(#shelf)">
+              <rect x="7" y="7" width="28" height="14"/><rect x="42" y="7" width="21" height="14"/><rect x="70" y="7" width="21" height="14"/>
+              <rect x="7" y="35" width="28" height="14"/><rect x="42" y="35" width="21" height="14"/><rect x="70" y="35" width="21" height="14"/>
+            </g>
+            <!-- report region of robot 1: cells within distance one -->
+            <rect x="28" y="14" width="21" height="21" fill="none" stroke="#14171b" stroke-width=".55" stroke-dasharray="1.6 1"/>
+            <!-- planned route of robot 1 to the pickup -->
+            <path d="M38.5 24.5 V3.5 H48" fill="none" stroke="#14171b" stroke-width=".7" stroke-dasharray="2 1.2" marker-end="url(#arP)"/>
+            <!-- pickup and delivery -->
+            <rect x="50" y="0.9" width="5.2" height="5.2" rx=".6" fill="#fff" stroke="#14171b" stroke-width=".6"/>
+            <text x="52.6" y="4.85" font-size="3.6" font-weight="700" text-anchor="middle">P</text>
+            <path d="M88.5 49.6 L91.9 52.5 L88.5 55.4 L85.1 52.5 Z" fill="#fff" stroke="#14171b" stroke-width=".6"/>
+            <text x="88.5" y="53.85" font-size="3.4" font-weight="700" text-anchor="middle">D</text>
+            <!-- robots -->
+            <circle cx="38.5" cy="31.5" r="2.9" fill="#14171b"/><text x="38.5" y="32.85" font-size="3.6" font-weight="700" text-anchor="middle" fill="#fff">1</text>
+            <circle cx="10.5" cy="52.5" r="2.9" fill="#14171b"/><text x="10.5" y="53.85" font-size="3.6" font-weight="700" text-anchor="middle" fill="#fff">2</text>
+          </g>
+          <!-- callouts -->
+          <g font-size="3.15" fill="#14171b">
+            <text x="7" y="64.4"><tspan font-weight="700">Robot 1</tspan> is next to segment C, so it may report “busy”</text>
+            <text x="7" y="68.6">(dashed box = cells within one step). Its route to P crosses C.</text>
+            <text x="7" y="73.6"><tspan font-weight="700">No robot</tspan> is near segment B, so B’s report is missing (∅).</text>
+          </g>
+        </svg>
+        <div class="dl" style="grid-template-columns:auto 1fr auto 1fr;gap:.8mm 2mm;font-size:calc(var(--fs)*0.875)">
+          <span class="tag" style="background:var(--free)">F</span><span>free: moves succeed</span>
+          <span class="tag" style="background:var(--cong)">C</span><span>congested: entry delayed (q = 0.2)</span>
+          <span class="tag" style="background:var(--block)">B</span><span>blocked: entry fails</span>
+          <span class="tag" style="background:#5b636e">▦</span><span>shelf (not in <span class="m"><var>V</var></span>)</span>
+        </div>
+        <div class="box plain">
+          <p class="small"><b>Real versus synthetic.</b> Real: the MovingAI maps <i>warehouse-10-20-10-2-1</i> and <i>-2</i> (Map 1, Map 2). Synthetic: congestion, reports and task arrivals. This is a controlled simulation, not a physical-robot study.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="foot"><span><b>CS 5100</b> · Intelligent Warehouse Robots Under Uncertainty</span><span>Panel 2 of 12 · row 1, column 2</span></footer>
+</section>
+
+<!-- =====================================================================
+     PANEL 3 · SYSTEM LOOP
+     ===================================================================== -->
+<section class="page panel" data-n="3" style="--fs:14pt;--c:var(--band);--cl:var(--bandl)">
+  <header class="band">
+    <div class="num">3</div>
+    <div class="bt">
+      <p class="eyebrow">Row 1 · Problem and setup</p>
+      <h2>One tick of the shared simulator links the three modules</h2>
+    </div>
+  </header>
+  <div class="body">
+    <div class="cols">
+      <div class="col">
+        <h3>Information flow</h3>
+        <svg viewBox="0 0 140 93" width="100%" role="img" aria-label="Information flow: hidden congestion produces reports near robots; the HMM filter turns them into risk for assignment and routing; execution applies hidden blocking and delays">
+          <defs>
+            <marker id="ar" viewBox="0 0 6 6" refX="5.4" refY="3" markerWidth="3.6" markerHeight="3.6" orient="auto-start-reverse"><path d="M0 0 L6 3 L0 6 z" fill="#14171b"/></marker>
+            <marker id="arg" viewBox="0 0 6 6" refX="5.4" refY="3" markerWidth="3.6" markerHeight="3.6" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#7a818b"/></marker>
+          </defs>
+          <g stroke="#14171b" stroke-width=".6" fill="none">
+            <path d="M22 18.5 V38" marker-end="url(#ar)"/>
+            <path d="M42 10.5 H97.4" marker-end="url(#ar)"/>
+            <path d="M42 46 H49.4" marker-end="url(#ar)"/>
+            <path d="M90 46 H97.4" marker-end="url(#ar)"/>
+            <path d="M70 53.5 V73.4" marker-end="url(#ar)"/>
+            <path d="M42 81.5 H49.4" marker-end="url(#ar)"/>
+            <path d="M90 81.5 H118 V54.1" marker-end="url(#ar)"/>
+            <path d="M118 38 V18.5" marker-start="url(#ar)" marker-end="url(#ar)"/>
+            <path d="M41 17 L55 37.4" stroke="#7a818b" stroke-dasharray="1.6 1.1" marker-end="url(#arg)"/>
+          </g>
+          <g font-size="3.05" fill="#b2470f" font-weight="600">
+            <text x="24" y="27.5">noisy reports</text>
+            <text x="24" y="31.4">near robots</text>
+            <text x="70" y="8.3" text-anchor="middle">hidden blocking and delays</text>
+            <text x="93.7" y="44.2" text-anchor="middle" class="mt">ρ<tspan font-size="2.2" dy=".7">t</tspan></text>
+            <text x="72" y="65" class="mt">ρ<tspan font-size="2.2" dy=".7">t</tspan></text>
+            <text x="120" y="70">goals</text>
+            <text x="116.6" y="27.4" text-anchor="end">moves,</text>
+            <text x="116.6" y="31.3" text-anchor="end">positions</text>
+            <text x="51" y="25.2" fill="#6a717c">oracle (evaluation only)</text>
+          </g>
+          <!-- nodes -->
+          <g>
+            <rect x="2" y="3" width="40" height="15.5" rx="2" fill="#fff" stroke="#9aa0a8" stroke-width=".45"/>
+            <text x="22" y="9.6" font-size="3.85" font-weight="700" text-anchor="middle">Hidden congestion</text>
+            <text x="22" y="14.6" font-size="3.3" text-anchor="middle" class="mt">Z<tspan font-size="2.3" dy=".7">t</tspan><tspan dy="-.7"> ∈ {F, C, B}</tspan></text>
+
+            <rect x="98" y="3" width="40" height="15.5" rx="2" fill="#fff" stroke="#9aa0a8" stroke-width=".45"/>
+            <text x="118" y="9.6" font-size="3.85" font-weight="700" text-anchor="middle">Execution</text>
+            <text x="118" y="14.6" font-size="3.1" text-anchor="middle">blocks and delays moves</text>
+
+            <rect x="2" y="38.5" width="40" height="15.5" rx="2" fill="#fff" stroke="#9aa0a8" stroke-width=".45"/>
+            <text x="22" y="45" font-size="3.85" font-weight="700" text-anchor="middle">Reports <tspan class="mt">Y</tspan><tspan font-size="2.3" dy=".7" class="mt">t</tspan></text>
+            <text x="22" y="50.1" font-size="3.1" text-anchor="middle">nearest robot; 10% drop</text>
+
+            <rect x="50" y="38.5" width="40" height="15.5" rx="2" fill="#8e2fa8"/>
+            <text x="70" y="45" font-size="3.85" font-weight="700" text-anchor="middle" fill="#fff">M1 · HMM filter</text>
+            <text x="70" y="50.1" font-size="3.1" text-anchor="middle" fill="#f1def6">risk per cell</text>
+
+            <rect x="98" y="38.5" width="40" height="15.5" rx="2" fill="#1f6fd1"/>
+            <text x="118" y="45" font-size="3.85" font-weight="700" text-anchor="middle" fill="#fff">M3 · route</text>
+            <text x="118" y="50.1" font-size="3.1" text-anchor="middle" fill="#dce9fb">rolling WHCA* / ECBS</text>
+
+            <rect x="2" y="74" width="40" height="15.5" rx="2" fill="#fff" stroke="#9aa0a8" stroke-width=".45"/>
+            <text x="22" y="80.5" font-size="3.85" font-weight="700" text-anchor="middle">Task arrivals</text>
+            <text x="22" y="85.6" font-size="3.1" text-anchor="middle">Poisson(<tspan class="mt">λ</tspan>), FIFO queue</text>
+
+            <rect x="50" y="74" width="40" height="15.5" rx="2" fill="#d4561a"/>
+            <text x="70" y="80.5" font-size="3.85" font-weight="700" text-anchor="middle" fill="#fff">M2 · assign</text>
+            <text x="70" y="85.6" font-size="3.1" text-anchor="middle" fill="#fde4d4">oldest task → robot</text>
+          </g>
+        </svg>
+        <p class="cap">Robot positions decide which segments get reports, so assignment and routing also change what M1 can learn. The dashed oracle path swaps the estimate for the true current state; it is used only to evaluate.</p>
+        <div class="box">
+          <p><b>Risk</b> <span class="m"><var>ρ<sub>t</sub></var>(<var>v</var>)</span> = probability that the segment of cell <span class="m"><var>v</var></span> is <i>not free</i>. One number, shared by assignment (M2) and routing (M3).</p>
+        </div>
+      </div>
+      <div class="col">
+        <div class="algo">
+          <p class="ah"><b>Algorithm 1</b> · One shared-system transition (one tick)</p>
+          <ol>
+            <li>Form the policy context from the queue, the robots and the current risk.</li>
+            <li>Select a valid assignment of the oldest task, or Wait. <span class="tag m2 mod">M2</span></li>
+            <li>Apply the assignment; set <span class="m"><var>r<sub>t</sub></var> = −<var>U<sub>t</sub></var></span> (unfinished tasks).</li>
+            <li>Advance the clock and every hidden segment chain once.</li>
+            <li>Generate eligible noisy reports; update the M1 beliefs. <span class="tag m1 mod">M1</span></li>
+            <li>Replan from observed positions and current goals if required. <span class="tag m3 mod">M3</span></li>
+            <li>Propose the next committed move, or stay if planning fails.</li>
+            <li>Apply hidden delays and blockage; resolve movement conflicts.</li>
+            <li>Update positions, pickup and delivery milestones, idle status.</li>
+            <li>Sample this tick’s arrivals, if inside the arrival horizon.</li>
+            <li>Record reward, tasks, sensing, planning and execution metrics.</li>
+          </ol>
+        </div>
+        <div class="why">
+          <h4>Why this order and these rules</h4>
+          <ul class="bul">
+            <li>Assignment uses the belief available at decision time; routing uses the newer belief after this tick’s reports.</li>
+            <li>The reward counts queued <i>and</i> in-service tasks, so assigning a task does not make it vanish from the cost.</li>
+            <li>Tasks, congestion, reports, delays and each policy use separate random streams. Matched seeds give every compared method identical arrivals and congestion, checked by trace hashes.</li>
+            <li>Execution, not the plan, decides pickups and deliveries. Planned paths can fail when hidden congestion blocks a move.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="foot"><span><b>CS 5100</b> · Intelligent Warehouse Robots Under Uncertainty</span><span>Panel 3 of 12 · row 1, column 3</span></footer>
+</section>
+
+<!-- =====================================================================
+     PANEL 4 · BASELINES AND PROTOCOL
+     ===================================================================== -->
+<section class="page panel" data-n="4" style="--fs:12pt;--c:var(--band);--cl:var(--bandl)">
+  <header class="band">
+    <div class="num">4</div>
+    <div class="bt">
+      <p class="eyebrow">Row 1 · Problem and setup</p>
+      <h2>Every method must beat a simple baseline on held-out seeds</h2>
+    </div>
+  </header>
+  <div class="body">
+    <div class="stack">
+      <table class="t">
+        <tr><th style="width:12%">Module</th><th style="width:28%">Our methods</th><th style="width:36%">Baselines and references</th><th style="width:24%">Judged by</th></tr>
+        <tr><td><span class="tag m1">M1</span> Estimate</td><td>HMM forward filter with Baum–Welch (learned) parameters</td><td>Known-parameter HMM (reference) · last report held · stationary prior</td><td>Accuracy, log loss, Brier score, calibration error (E1–E3)</td></tr>
+        <tr><td><span class="tag m2">M2</span> Assign</td><td>Tabular Q-learning · DQN · Double DQN</td><td>Nearest greedy: <span class="m">argmin<sub><var>i</var></sub> <var>d<sub>i</sub></var></span> · risk-aware greedy: <span class="m">argmin<sub><var>i</var></sub> <var>d<sub>i</sub></var> + <var>αR<sub>i</sub></var></span>, <span class="m"><var>α</var> = 5</span></td><td>Throughput, backlog area (E4–E5)</td></tr>
+        <tr><td><span class="tag m3">M3</span> Route</td><td>Risk-aware rolling WHCA* · windowed ECBS</td><td>CA* · CBS optimum on small instances · full-trip ECBS</td><td>Finished runs, cost ÷ lower bound, ms per call, blocked entries (E6–E8)</td></tr>
+        <tr><td><span class="tag sim">All</span> System</td><td>Full loop with HMM risk</td><td>No risk <span class="m">(<var>ρ</var> = 0)</span> · current-state oracle</td><td>Throughput, backlog, blocked entries, delays (E9)</td></tr>
+      </table>
+      <div class="cols" style="height:auto">
+        <div class="col">
+          <h3>Nine held-out studies</h3>
+          <table class="t" style="font-size:calc(var(--fs)*0.92)">
+            <tr><td><b>E1</b> <span class="tag m1">M1</span></td><td>Estimators under emission noise and missing reports</td></tr>
+            <tr><td><b>E2</b> <span class="tag m1">M1</span></td><td>Baum–Welch parameter recovery (55 fits × 5 restarts)</td></tr>
+            <tr><td><b>E3</b> <span class="tag m1">M1</span></td><td>Report coverage on the two proposal maps</td></tr>
+            <tr><td><b>E4</b> <span class="tag m2">M2</span></td><td>Learning curves: 3 learners × 3 training seeds</td></tr>
+            <tr><td><b>E5</b> <span class="tag m2">M2</span></td><td>Learned versus greedy assignment (330 episodes)</td></tr>
+            <tr><td><b>E6</b> <span class="tag m3">M3</span></td><td>Planner scaling under live congestion, <span class="m"><var>k</var> ∈ {4, 8}</span></td></tr>
+            <tr><td><b>E7</b> <span class="tag m3">M3</span></td><td>Parameter sensitivity; the high-<span class="m"><var>β</var></span> failure</td></tr>
+            <tr><td><b>E8</b> <span class="tag m3">M3</span></td><td>Cost against the CBS optimum (500 instances)</td></tr>
+            <tr><td><b>E9</b> <span class="tag sim">All</span></td><td>Value of risk information in the full system (120 episodes)</td></tr>
+          </table>
+          <div class="box plain">
+            <p class="small" style="margin:0 0 .6mm"><b>How results are scored.</b> Belief <span class="m"><var>b<sub>t</sub></var></span>, true state <span class="m"><var>Z<sub>t</sub></var></span>, <span class="m"><var>N</var></span> segment-ticks.</p>
+            <dl class="dl small" style="gap:.35mm 2.6mm;margin:0">
+              <dt>Accuracy</dt><dd>share of segment-ticks with <span class="m">argmax<sub><var>z</var></sub> <var>b<sub>t</sub></var>(<var>z</var>) = <var>Z<sub>t</sub></var></span></dd>
+              <dt>Log loss</dt><dd><span class="m">−(1/<var>N</var>) ∑ log <var>b<sub>t</sub></var>(<var>Z<sub>t</sub></var>)</span>; Brier <span class="m">(1/<var>N</var>) ∑ ∑<sub><var>z</var></sub> (<var>b<sub>t</sub></var>(<var>z</var>) − 𝟙[<var>z</var> = <var>Z<sub>t</sub></var>])²</span></dd>
+              <dt>ECE</dt><dd><span class="m">∑<sub><var>b</var></sub> (<var>n<sub>b</sub></var>/<var>N</var>) |conf<sub><var>b</var></sub> − acc<sub><var>b</var></sub>|</span> over 10 bins of top-label confidence</dd>
+              <dt>Backlog area</dt><dd><span class="m">∑<sub><var>t</var></sub> <var>U<sub>t</sub></var></span> task-ticks; throughput = completed tasks per tick</dd>
+            </dl>
+          </div>
+        </div>
+        <div class="col">
+          <h3>Protocol</h3>
+          <ul class="bul">
+            <li><b>Maps:</b> Map 1, Map 2 (MovingAI) and a 6×6 training map. <span class="m"><var>k</var> = 4</span> robots in E4, E5 and E9; up to 8 in routing.</li>
+            <li><b>No peeking:</b> validation seeds choose every model, checkpoint and setting. Held-out seeds run once from committed code; the runner refuses uncommitted code.</li>
+            <li><b>Statistics:</b> pair conditions on independent seeds or instances. Report the mean paired difference, a 95% percentile bootstrap interval (10,000 resamples) and an exact two-sided sign test. With 5 seeds the smallest possible <span class="m"><var>p</var></span> is 0.0625.</li>
+            <li><b>Honest accounting:</b> keep every failure, step cap and unfinished task. 100 warm-up and 600 measured ticks.</li>
+            <li><b>Defaults:</b> <span class="m"><var>w</var> = 8, <var>h</var> = 1, <var>ω</var> = 1.5, <var>β</var> = 0.3, <var>η<sub>W</sub></var> = 1.3, <var>m</var> = 0.1, <var>q</var> = 0.2</span>. One laptop, Python, a 12 runner-hour budget.</li>
+          </ul>
+          <div class="why">
+            <h4>Why these baselines</h4>
+            <p>Greedy rules and the last report are cheap and strong. A learned or probabilistic method counts only if it beats them on seeds it never saw.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="foot"><span><b>CS 5100</b> · Intelligent Warehouse Robots Under Uncertainty</span><span>Panel 4 of 12 · row 1, column 4</span></footer>
+</section>
+
+<!-- =====================================================================
+     PANEL 5 · M1 ALGORITHMS
+     ===================================================================== -->
+<section class="page panel" data-n="5" style="--fs:13pt;--c:var(--m1);--cl:var(--m1l)">
+  <header class="band">
+    <div class="num">5</div>
+    <div class="bt">
+      <p class="eyebrow">Row 2 · Algorithms · M1 estimation · Adithya</p>
+      <h2>M1 · An HMM filter per segment turns sparse, noisy reports into risk</h2>
+    </div>
+  </header>
+  <div class="body">
+    <div class="cols">
+      <div class="col">
+        <h3>Forward filter <span class="sub">HMM (π, A, B), shared by all segments</span></h3>
+        <div class="eq"><span><span class="lbl">Predict</span><var class="ov">b</var><sub><var>t</var>+1</sub>(<var>z</var>) = <span class="big">∑</span><sub><var>z</var>′</sub> <var>b<sub>t</sub></var>(<var>z</var>′) <var>A</var><sub><var>z</var>′<var>z</var></sub></span><span class="t">(1)</span></div>
+        <div class="eq"><span><span class="lbl">Correct</span><var>b</var><sub><var>t</var>+1</sub>(<var>z</var>) = <span class="frac"><span><var>B<sub>zy</sub></var> <var class="ov">b</var><sub><var>t</var>+1</sub>(<var>z</var>)</span><span><span class="big">∑</span><sub><var>z</var>′</sub> <var>B</var><sub><var>z</var>′<var>y</var></sub> <var class="ov">b</var><sub><var>t</var>+1</sub>(<var>z</var>′)</span></span></span><span class="t">(2)</span></div>
+        <div class="eq"><span><span class="lbl">Missing</span><var>b</var><sub><var>t</var>+1</sub> = <var class="ov">b</var><sub><var>t</var>+1</sub> <span class="t" style="font-size:calc(var(--fs)*0.857)">&nbsp;(predict only)</span></span><span class="t">(3)</span></div>
+        <div class="eq"><span><span class="lbl">Risk</span><var>ρ<sub>t</sub></var>(<var>v</var>) = <var>b</var><sub><var>s</var>(<var>v</var>),<var>t</var></sub>(C) + <var>b</var><sub><var>s</var>(<var>v</var>),<var>t</var></sub>(B) = 1 − <var>b</var><sub><var>s</var>(<var>v</var>),<var>t</var></sub>(F)</span><span class="t">(4)</span></div>
+        <div class="algo">
+          <p class="ah"><b>Algorithm 2</b> · <span class="nm">FilterStep</span>(<var>b</var>, <var>y</var>)</p>
+          <ol>
+            <li><span class="k">for</span> each state <var>z</var>: <span class="m"><var class="ov">b</var>(<var>z</var>) ← ∑<sub><var>z</var>′</sub> <var>b</var>(<var>z</var>′)·<var>A</var>[<var>z</var>′, <var>z</var>]</span> <span class="cm">predict</span></li>
+            <li><span class="k">if</span> <var>y</var> = ∅ <span class="k">then return</span> <var class="ov">b</var> <span class="cm">missing ≠ free</span></li>
+            <li><span class="k">for</span> each state <var>z</var>: <span class="m"><var>b</var>(<var>z</var>) ← <var>B</var>[<var>z</var>, <var>y</var>]·<var class="ov">b</var>(<var>z</var>)</span> <span class="cm">weight by likelihood</span></li>
+            <li><span class="k">return</span> <span class="m"><var>b</var> / ∑<sub><var>z</var></sub> <var>b</var>(<var>z</var>)</span> <span class="cm">normalise</span></li>
+          </ol>
+        </div>
+        <div class="box">
+          <p class="small"><b>Worked example</b> (the code’s illustrative default parameters, not study data). Start <span class="m"><var>b</var> = (0.60, 0.30, 0.10)</span>, risk 0.40. Predict: <span class="m">(0.55, 0.32, 0.13)</span>, risk 0.45. Report “busy”: <span class="m">(0.21, 0.73, 0.06)</span>, risk 0.79. Report missing: stay at the prediction, risk 0.45.</p>
+        </div>
+        <div class="why">
+          <h4>Why the filter works this way</h4>
+          <ul class="bul">
+            <li><b>Missing ≠ free.</b> Predict-only lets old evidence fade toward the prior. Holding the last report would stay over-confident.</li>
+            <li><b>Risk = P(not free).</b> One number that M2 and M3 can both use. It is not expected delay: C delays a move, B blocks it.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col">
+        <div class="algo">
+          <p class="ah"><b>Algorithm 3</b> · Pooled Baum–Welch (EM) with validation selection</p>
+          <ol>
+            <li class="nn"><span class="k">Require:</span> training report sequences; separate validation sequences; 5 restart seeds</li>
+            <li><span class="k">for</span> each random initialisation of (<var>π</var>, <var>A</var>, <var>B</var>) <span class="k">do</span></li>
+            <li class="i1"><span class="k">repeat</span></li>
+            <li class="i2"><b>E-step:</b> scaled forward–backward on every sequence → <var>γ<sub>t</sub></var>(<var>i</var>), <var>ξ<sub>t</sub></var>(<var>i</var>, <var>j</var>)</li>
+            <li class="i2"><b>M-step:</b> pool counts, add pseudocount <var>ε</var>, normalise rows (below)</li>
+            <li class="i1"><span class="k">until</span> tolerance, iteration cap or wall-time limit</li>
+            <li class="i1">order states by emissions (clear ↔ F, stuck ↔ B)</li>
+            <li class="i1">score the fit on the validation reports</li>
+            <li><span class="k">return</span> the eligible fit with the highest validation likelihood, else “model unavailable”</li>
+          </ol>
+        </div>
+        <div class="eq" style="font-size:calc(var(--fs)*1.036)"><span><var>Â<sub>ij</sub></var> ∝ <var>ε</var> + <span class="big">∑</span><sub><var>n</var></sub><span class="big">∑</span><sub><var>t</var>&lt;<var>T<sub>n</sub></var></sub> <var>ξ</var><span class="ss"><sup>(<var>n</var>)</sup><sub><var>t</var></sub></span>(<var>i</var>, <var>j</var>)&emsp; <var>B̂<sub>iy</sub></var> ∝ <var>ε</var> + <span class="big">∑</span><sub><var>n</var></sub><span class="big">∑</span><sub><var>t</var>: <var>Y<sub>t</sub></var> = <var>y</var></sub> <var>γ</var><span class="ss"><sup>(<var>n</var>)</sup><sub><var>t</var></sub></span>(<var>i</var>)</span><span class="t">(5)</span></div>
+        <p class="small">Also <span class="m"><var><span class="hat">π</span><sub>i</sub></var> ∝ <var>ε</var> + ∑<sub><var>n</var></sub> <var>γ</var><span class="ss"><sup>(<var>n</var>)</sup><sub>1</sub></span>(<var>i</var>)</span>. A missing report has emission likelihood 1: it adds no emission count but keeps its time step in the transition counts.</p>
+        <div class="why">
+          <h4>Why we learn the parameters this way</h4>
+          <ul class="bul">
+            <li><b>Shared parameters.</b> Each segment is rarely observed; pooling all segments gives enough data to fit one model.</li>
+            <li><b>Restarts + validation likelihood.</b> EM finds local optima. We choose without hidden labels; true parameters are used only afterwards, to measure error.</li>
+            <li><b>Known-parameter filter as reference.</b> It separates “Is filtering good?” from “Is learning good?”.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="foot"><span><b>CS 5100</b> · Intelligent Warehouse Robots Under Uncertainty</span><span>Panel 5 of 12 · row 2, column 1</span></footer>
+</section>
+
+<!-- =====================================================================
+     PANEL 6 · M2 ALGORITHMS
+     ===================================================================== -->
+<section class="page panel" data-n="6" style="--fs:12.2pt;--c:var(--m2);--cl:var(--m2l)">
+  <header class="band">
+    <div class="num">6</div>
+    <div class="bt">
+      <p class="eyebrow">Row 2 · Algorithms · M2 assignment · Soham</p>
+      <h2>M2 · Assignment as an MDP: give the oldest task to a robot, or wait</h2>
+    </div>
+  </header>
+  <div class="body">
+    <div class="cols">
+      <div class="col">
+        <h3>Formulation</h3>
+        <dl class="dl">
+          <dt>Decision</dt><dd>Each tick, the oldest unassigned task is fixed (first in, first out).</dd>
+          <dt>Actions</dt><dd><span class="m">𝒜(<var>o</var>)</span> = up to <span class="m"><var>c</var> = 3</span> nearest idle robots (obstacle-aware pickup distance) ∪ {Wait}. Busy robots and invalid actions are masked.</dd>
+          <dt>State</dt><dd>7 global features (time, queue, backlog, idle and busy fractions, task age, mean risk) and 3 per candidate <span class="m"><var>i</var></span>: <span class="m">(<var>d<sub>i</sub></var>/(<var>d<sub>i</sub></var>+20), <var>R<sub>i</sub></var>/(<var>d<sub>i</sub></var>+1), <var>τ<sub>i</sub></var>/(<var>τ<sub>i</sub></var>+10))</span>, with pickup distance <span class="m"><var>d<sub>i</sub></var></span>, path risk <span class="m"><var>R<sub>i</sub></var></span>, idle time <span class="m"><var>τ<sub>i</sub></var></span>.</dd>
+          <dt>Reward</dt><dd><span class="m"><var>r<sub>t</sub></var> = −<var>U<sub>t</sub></var></span> (queued + in service); the undiscounted return is minus the backlog area.</dd>
+          <dt>Baselines</dt><dd>Nearest greedy <span class="m">argmin<sub><var>i</var></sub> <var>d<sub>i</sub></var></span>; risk-aware greedy <span class="m">argmin<sub><var>i</var></sub> <var>d<sub>i</sub></var> + <var>α R<sub>i</sub></var></span>, <span class="m"><var>α</var> = 5</span>.</dd>
+        </dl>
+        <h3>Learning targets <span class="sub">max only over valid actions</span></h3>
+        <div class="eq" style="font-size:calc(var(--fs)*1.054)"><span><span class="lbl">Q</span><var>Q</var>(<var>o</var>,<var>a</var>) ← <var>Q</var>(<var>o</var>,<var>a</var>) + <var>η</var>[<var>r</var> + <var>γ</var> max<sub><var>a</var>′∈𝒜(<var>o</var>′)</sub> <var>Q</var>(<var>o</var>′,<var>a</var>′) − <var>Q</var>(<var>o</var>,<var>a</var>)]</span><span class="t">(6)</span></div>
+        <div class="eq" style="font-size:calc(var(--fs)*1.054)"><span><span class="lbl">DQN</span><var>y</var> = <var>r</var> + <var>γ</var> max<sub><var>a</var>′∈𝒜(<var>o</var>′)</sub> <var>Q</var><sub><var>θ</var><sup>−</sup></sub>(<var>o</var>′, <var>a</var>′)</span><span class="t">(7)</span></div>
+        <div class="eq" style="font-size:calc(var(--fs)*1.054)"><span><span class="lbl">Double</span><var>a</var>* = argmax<sub><var>a</var>′∈𝒜(<var>o</var>′)</sub> <var>Q<sub>θ</sub></var>(<var>o</var>′, <var>a</var>′),&ensp; <var>y</var> = <var>r</var> + <var>γ Q</var><sub><var>θ</var><sup>−</sup></sub>(<var>o</var>′, <var>a</var>*)</span><span class="t">(8)</span></div>
+        <p class="small">Loss <span class="m">(<var>y</var> − <var>Q<sub>θ</sub></var>(<var>o</var>, <var>a</var>))²</span> on uniform replay minibatches, Adam. A terminal step has no bootstrap term. <span class="m"><var>γ</var> = 0.99</span> (neural), 0.95 (tabular).</p>
+        <p class="small"><b>Settings.</b> A shared 32-unit ReLU network scores [global ‖ candidate]; a separate 32-unit network scores Wait. Adam, learning rate 0.001; replay 10,000; <span class="m"><var>ε</var></span> from 1 to 0.05 over 350,000 decisions. Three training seeds on the 6×6 map (4 robots, loads 0.08 and 0.22 tasks/tick). The big maps use these checkpoints without retraining (transfer).</p>
+      </div>
+      <div class="col">
+        <div class="algo">
+          <p class="ah"><b>Algorithm 4</b> · Neural assignment training (DQN and Double DQN)</p>
+          <ol>
+            <li>Initialise online and target networks (candidate and Wait scorers); empty replay <var>D</var></li>
+            <li><span class="k">for</span> episode = 1 … 1,000 (per training seed) <span class="k">do</span></li>
+            <li class="i1">reset the shared simulator with the scheduled seed and load</li>
+            <li class="i1"><span class="k">for</span> each tick <var>t</var> ≤ 700 <span class="k">do</span></li>
+            <li class="i2">build <var>o</var>; mask invalid actions; choose <var>a</var> by <var>ε</var>-greedy</li>
+            <li class="i2">run Algorithm 1 → <span class="m"><var>r</var>, <var>o</var>′</span>, terminal flag</li>
+            <li class="i2">store <span class="m">(<var>o</var>, <var>a</var>, <var>r</var>, <var>o</var>′)</span> in <var>D</var></li>
+            <li class="i2">sample 32; compute masked targets (7) or (8); gradient step</li>
+            <li class="i2">every 100 updates: <var>θ</var><sup>−</sup> ← <var>θ</var></li>
+            <li class="i1">at checkpoints: evaluate on validation seeds, no exploration or updates</li>
+            <li><span class="k">return</span> the best validation checkpoint</li>
+          </ol>
+        </div>
+        
+        <div class="why">
+          <h4>Why these choices</h4>
+          <ul class="bul">
+            <li><b>Fixed FIFO task:</b> at most 4 actions, a small and learnable space. We do not learn task priority.</li>
+            <li><b>One scorer for all candidates:</b> the same weights score every robot, so robot order does not matter.</li>
+            <li><b>Masking:</b> exploration and the max never pick a busy or missing robot.</li>
+            <li><b>Reward −<span class="m"><var>U<sub>t</sub></var></span>:</b> charges all unfinished work every tick, which is what backlog measures.</li>
+            <li><b>Double DQN:</b> the online net selects, the target net evaluates. This reduces over-estimation; it does not guarantee a better policy.</li>
+            <li><b>Greedy baselines:</b> they encode short pickups directly, so learning must discover more than that to win.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="foot"><span><b>CS 5100</b> · Intelligent Warehouse Robots Under Uncertainty</span><span>Panel 6 of 12 · row 2, column 2</span></footer>
+</section>
+
+<!-- =====================================================================
+     PANEL 7 · M3 ROLLING WHCA*
+     ===================================================================== -->
+<section class="page panel" data-n="7" style="--fs:12.2pt;--c:var(--m3);--cl:var(--m3l)">
+  <header class="band">
+    <div class="num">7</div>
+    <div class="bt">
+      <p class="eyebrow">Row 2 · Algorithms · M3 routing · Minseong</p>
+      <h2>M3 · Risk-aware rolling WHCA*: plan 8 steps ahead, commit 1, replan</h2>
+    </div>
+  </header>
+  <div class="body">
+    <div class="cols">
+      <div class="col">
+        <h3>Cost model</h3>
+        <dl class="dl">
+          <dt>Search</dt><dd>Space-time states <span class="m">(<var>v</var>, <var>t</var>)</span>, <span class="m"><var>t</var> ≤ <var>w</var></span>. A move is a wait or a step to a neighbour. Heuristic <span class="m"><var>d<sub>G</sub></var>(<var>v</var>, <var>g<sub>i</sub></var>)</span> = BFS distance on the static map.</dd>
+          <dt>Conflicts</dt><dd>Forbidden: two robots on one cell at one time (vertex), or two robots swapping cells (edge).</dd>
+          <dt>Reservations</dt><dd>Table <span class="m"><var>R</var></span> of cells <span class="m">(<var>v</var>, <var>t</var>)</span> and edges already used by higher-priority robots.</dd>
+        </dl>
+        <div class="eq"><span><span class="lbl">Step cost</span><var>c<sub>i</sub></var>(<var>u</var>, <var>v</var>) = <span class="cases"><span>0,</span><span class="cw">if <var>u</var> = <var>v</var> = <var>g<sub>i</sub></var></span><span>1 + <var>β ρ</var>(<var>v</var>) + <var>η<sub>W</sub></var>·𝟙[<var>u</var> = <var>v</var>],</span><span class="cw">otherwise</span></span></span><span class="t">(9)</span></div>
+        <div class="eq"><span><span class="lbl">Window</span><var>J<sub>w</sub></var> = <span class="big">∑</span><sub><var>i</var></sub> [ <span class="big">∑</span><span class="ss"><sup><var>w</var></sup><sub><var>τ</var>=1</sub></span> <var>c<sub>i</sub></var>(<var>x</var><sub><var>i</var>,<var>τ</var>−1</sub>, <var>x</var><sub><var>i</var>,<var>τ</var></sub>) + <var>d<sub>G</sub></var>(<var>x</var><sub><var>i</var>,<var>w</var></sub>, <var>g<sub>i</sub></var>) ]</span><span class="t">(10)</span></div>
+        <p class="small">Defaults <span class="m"><var>w</var> = 8, <var>h</var> = 1, <var>β</var> = 0.3, <var>η<sub>W</sub></var> = 1.3</span>. Risk <span class="m"><var>ρ</var></span> is a fixed snapshot during one call; the terminal distance <span class="m"><var>d<sub>G</sub></var></span> carries no risk.</p>
+        
+        <div class="why">
+          <h4>Why these choices</h4>
+          <ul class="bul">
+            <li><b>Short windows:</b> each search stays small, and every tick can use fresh risk.</li>
+            <li><b>Commit <span class="m"><var>h</var> = 1</span>:</b> hidden delays make plans stale quickly, so we replan every tick.</li>
+            <li><b>Risk as a cost, not a wall:</b> a route always exists, even when no risk-free route does.</li>
+            <li><b>Wait penalty <span class="m"><var>η<sub>W</sub></var></span>:</b> discourages idling; waiting at the goal is free.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col">
+        <div class="algo" style="font-size:calc(var(--fs)*0.946)">
+          <p class="ah"><b>Algorithm 5</b> · <span class="nm">RollingWHCA*</span>(robots, <var>ρ</var>, <var>w</var>, <var>h</var>, start priority <var>p</var>)</p>
+          <ol>
+            <li><span class="k">for</span> attempt = 0 … <var>k</var>−1 <span class="k">do</span> <span class="cm">try cyclic priority orders</span></li>
+            <li class="i1">order ← robots, starting at (<var>p</var> + attempt) mod <var>k</var>; <var>R</var> ← ∅</li>
+            <li class="i1"><span class="k">for</span> robot <var>i</var> in order <span class="k">do</span></li>
+            <li class="i2">A* over (<var>v</var>, <var>t</var>), <var>t</var> ≤ <var>w</var>, cost (9), heuristic <var>d<sub>G</sub></var>(·, <var>g<sub>i</sub></var>); skip moves that conflict with <var>R</var></li>
+            <li class="i2"><span class="k">if</span> <var>g<sub>i</sub></var> is reached and no reserved path enters <var>g<sub>i</sub></var> before <var>t</var> = <var>w</var></li>
+            <li class="i3"><span class="k">then</span> path<sub><var>i</var></sub> ← that path</li>
+            <li class="i3"><span class="k">else</span> path<sub><var>i</var></sub> ← state at <var>t</var> = <var>w</var> with the least cost-so-far + <var>d<sub>G</sub></var></li>
+            <li class="i2"><span class="k">if</span> no path<sub><var>i</var></sub> <span class="k">then</span> try the next order</li>
+            <li class="i2">pad path<sub><var>i</var></sub> to <var>w</var>+1 cells; reserve its cells and edges in <var>R</var></li>
+            <li class="i1"><span class="k">if</span> every robot has a conflict-free path <span class="k">then return</span> the first <var>h</var> moves of each</li>
+            <li><span class="k">return</span> <span class="nm">Fail</span> <span class="cm">robots stay; the failure is recorded</span></li>
+          </ol>
+        </div>
+        <div class="box">
+          <h4 style="margin-bottom:.6mm">The rolling loop</h4>
+          <p>Execute <span class="m"><var>h</var></span> moves → observe the executed positions → update the risk map → call again. Replan early when a goal changes or a move was delayed. The start priority rotates between calls, so no robot always goes first.</p>
+        </div>
+        <svg viewBox="0 0 136 30" width="100%" role="img" aria-label="Timeline: plan a window of 8 steps, execute 1, then replan from the new position">
+          <defs><marker id="ar7" viewBox="0 0 6 6" refX="5.4" refY="3" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#14171b"/></marker></defs>
+          <g font-size="3.2">
+            <text x="1" y="6.4" font-weight="700">tick t</text>
+            <g transform="translate(18,2)">
+              <rect x="0" y="0" width="12" height="6" fill="#1f6fd1"/><rect x="12" y="0" width="84" height="6" fill="#cfe0f7"/>
+              <g stroke="#fff" stroke-width=".4"><path d="M24 0V6M36 0V6M48 0V6M60 0V6M72 0V6M84 0V6"/></g>
+              <text x="6" y="4.4" text-anchor="middle" fill="#fff" font-weight="700">go</text>
+              <text x="54" y="4.4" text-anchor="middle">planned window, w = 8 steps</text>
+            </g>
+            <text x="1" y="18.4" font-weight="700">tick t+1</text>
+            <g transform="translate(30,14)">
+              <rect x="0" y="0" width="12" height="6" fill="#1f6fd1"/><rect x="12" y="0" width="84" height="6" fill="#cfe0f7"/>
+              <g stroke="#fff" stroke-width=".4"><path d="M24 0V6M36 0V6M48 0V6M60 0V6M72 0V6M84 0V6"/></g>
+              <text x="6" y="4.4" text-anchor="middle" fill="#fff" font-weight="700">go</text>
+              <text x="54" y="4.4" text-anchor="middle">new window with fresh risk</text>
+            </g>
+            <path d="M24 8.6 C 24 12, 30 11, 34.5 13.4" fill="none" stroke="#14171b" stroke-width=".5" marker-end="url(#ar7)"/>
+            <text x="1" y="28.6" fill="#6a717c">Only the first move (blue) is executed; the rest is discarded and replanned.</text>
+          </g>
+        </svg>
+        <div class="box">
+          <p><b>Baseline CA*</b> uses the same reservations but plans each robot’s whole trip, one robot after another, with no window. <b>Safety:</b> execution also resolves leftover conflicts; safe motion does not guarantee progress.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="foot"><span><b>CS 5100</b> · Intelligent Warehouse Robots Under Uncertainty</span><span>Panel 7 of 12 · row 2, column 3</span></footer>
+</section>
+
+<!-- =====================================================================
+     PANEL 8 · WINDOWED ECBS AND PROPOSITION 1
+     ===================================================================== -->
+<section class="page panel" data-n="8" style="--fs:12.1pt;--c:var(--m3);--cl:var(--m3l)">
+  <header class="band">
+    <div class="num">8</div>
+    <div class="bt">
+      <p class="eyebrow">Row 2 · Algorithms · M3 routing · Minseong</p>
+      <h2>M3 · Windowed ECBS, and a proof of why large risk weights stall windows</h2>
+    </div>
+  </header>
+  <div class="body">
+    <div class="cols">
+      <div class="col">
+        <div class="algo">
+          <p class="ah"><b>Algorithm 6</b> · <span class="nm">WindowedECBS</span>(robots, <var>ρ</var>, <var>w</var>, <var>ω</var> = 1.5)</p>
+          <ol>
+            <li>root ← exact single-agent window paths (A* on <var>J<sub>w</sub></var>, panel 7)</li>
+            <li>OPEN ← {root}, keyed by the summed window objective</li>
+            <li><span class="k">while</span> OPEN ≠ ∅ and node and time limits allow <span class="k">do</span></li>
+            <li class="i1"><var>L</var> ← minimum cost in OPEN</li>
+            <li class="i1"><var>N</var> ← node with fewest conflicts among costs ≤ <var>ω</var>·<var>L</var> <span class="cm">focal</span></li>
+            <li class="i1"><span class="k">if</span> <var>N</var> has no vertex or swap conflict in 0..<var>w</var></li>
+            <li class="i2"><span class="k">then return</span> <var>N</var>’s paths (<var>w</var>+1 cells each)</li>
+            <li class="i1">pick a conflict between robots <var>i</var> and <var>j</var></li>
+            <li class="i1"><span class="k">for</span> <var>r</var> ∈ {<var>i</var>, <var>j</var>}: child ← <var>N</var> + “<var>r</var> avoids it”; replan <var>r</var> exactly</li>
+            <li class="i1">insert the feasible children into OPEN</li>
+            <li><span class="k">return</span> <span class="nm">Fail</span> <span class="cm">limit and status recorded</span></li>
+          </ol>
+        </div>
+        <ul class="bul">
+          <li><b>Bound:</b> a returned window has <span class="m"><var>J<sub>w</sub></var> ≤ <var>ω</var> × optimum</span>, from the exact low level and focal selection. It does not bound the executed mission cost or completion.</li>
+          <li><b>Our variant:</b> the low level is exact A*, not a focal search as in published ECBS. A node cap can stop the search even when a window exists.</li>
+          <li><b>Full-trip ECBS</b> runs the same search over whole trips. It is a different optimisation, not “solve, then cut to the window”.</li>
+        </ul>
+        <div class="why">
+          <h4>Why ECBS and windows</h4>
+          <ul class="bul">
+            <li>ECBS trades a bounded cost increase (<span class="m"><var>ω</var></span>) for far fewer high-level nodes than optimal CBS.</li>
+            <li>A window resolves only near-term conflicts, cheaply, and is replanned as risk changes.</li>
+            <li>Full-trip ECBS is the control that must pay for every risky cell on its route.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col">
+        <h3>Why can a large <span class="m"><var>β</var></span> stall a window?</h3>
+        <svg viewBox="0 0 136 31" width="100%" role="img" aria-label="Corridor: a robot waits before a band of risky cells; the window objective charges risk inside the window but its terminal distance ignores risk">
+          <defs><marker id="ar8" viewBox="0 0 6 6" refX="5.4" refY="3" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#14171b"/></marker></defs>
+          <g transform="translate(2,9)">
+            <g stroke="#b9b5ab" stroke-width=".35">
+              <rect x="0" y="0" width="11" height="9" fill="#fff"/><rect x="11" y="0" width="11" height="9" fill="#fff"/><rect x="22" y="0" width="11" height="9" fill="#fff"/>
+              <rect x="33" y="0" width="11" height="9" fill="#f6b3b5"/><rect x="44" y="0" width="11" height="9" fill="#f6b3b5"/><rect x="55" y="0" width="11" height="9" fill="#f6b3b5"/>
+              <rect x="66" y="0" width="11" height="9" fill="#fff"/><rect x="77" y="0" width="11" height="9" fill="#fff"/><rect x="88" y="0" width="11" height="9" fill="#fff"/><rect x="99" y="0" width="11" height="9" fill="#fff"/><rect x="110" y="0" width="11" height="9" fill="#fff"/>
+            </g>
+            <circle cx="27.5" cy="4.5" r="3" fill="#14171b"/><text x="27.5" y="5.8" font-size="3.4" font-weight="700" text-anchor="middle" fill="#fff">R</text>
+            <text x="115.5" y="5.9" font-size="4" font-weight="700" text-anchor="middle">G</text>
+            <text x="49.5" y="5.6" font-size="3.1" text-anchor="middle" fill="#8f1d22">high risk ρ<tspan font-size="2.2" dy=".6">max</tspan></text>
+            <path d="M27.5 -1.2 C 22 -6, 15 -6, 15.6 -1.6" fill="none" stroke="#14171b" stroke-width=".5" marker-end="url(#ar8)"/>
+            <path d="M16.5 -1.2 C 18 -5, 25 -5.6, 26.4 -1.8" fill="none" stroke="#14171b" stroke-width=".5" marker-end="url(#ar8)"/>
+            <text x="34" y="-3" font-size="3.05">hover: about 1 + βρ<tspan font-size="2.2" dy=".6">min</tspan><tspan dy="-.6"> per step, no progress</tspan></text>
+            <text x="0" y="15.2" font-size="3.05">step into risk: 1 + βρ<tspan font-size="2.2" dy=".6">max</tspan><tspan dy="-.6">, but the terminal distance d</tspan><tspan font-size="2.2" dy=".6">G</tspan><tspan dy="-.6"> only falls by 1</tspan></text>
+            <text x="0" y="20.4" font-size="3.05" font-weight="700">If β(ρ<tspan font-size="2.2" dy=".6">max</tspan><tspan dy="-.6"> − ρ</tspan><tspan font-size="2.2" dy=".6">min</tspan><tspan dy="-.6">) &gt; 1, hovering always looks cheaper: the crossing is postponed at every replan.</tspan></text>
+          </g>
+        </svg>
+        <div class="box">
+          <p><b>Proposition 1.</b> One robot; fixed risk <span class="m"><var>ρ</var> : <var>V</var> → [<var>ρ</var><sub>min</sub>, <var>ρ</var><sub>max</sub>]</span>; any window <span class="m"><var>w</var></span>, commit <span class="m">1 ≤ <var>h</var> ≤ <var>w</var></span>, wait penalty <span class="m"><var>η<sub>W</sub></var> ≥ 0</span>. Let <span class="m"><var>V</var>(<var>x</var>)</span> be the optimal window cost from cell <span class="m"><var>x</var></span>. If</p>
+          <div class="eq" style="grid-template-columns:1fr"><span style="text-align:center"><var>δ</var> = 1 − <var>β</var>(<var>ρ</var><sub>max</sub> − <var>ρ</var><sub>min</sub>) &gt; 0,</span></div>
+          <p>rolling execution of optimal windows reaches the goal within about <span class="m"><var>V</var>(<var>x</var><sub>0</sub>)/<var>δ</var></span> steps and then stays there.</p>
+        </div>
+        <div>
+          <h4>Proof sketch</h4>
+          <ol class="small" style="padding-left:4.5mm;display:flex;flex-direction:column;gap:.6mm;font-size:calc(var(--fs)*0.91)">
+            <li>Execute the first <span class="m"><var>h</var></span> steps of an optimal window from <span class="m"><var>x</var></span>.</li>
+            <li>The rest of that window plus <span class="m"><var>h</var></span> extra steps is a feasible window from the new cell. Each extra step is a free wait at the goal, or a shortest-path step that costs at most <span class="m">1 + <var>βρ</var><sub>max</sub></span> and cuts <span class="m"><var>d<sub>G</sub></var></span> by 1.</li>
+            <li>Each executed step cost at least <span class="m">1 + <var>βρ</var><sub>min</sub></span>, so <span class="m"><var>V</var></span> falls by at least <span class="m"><var>hδ</var></span> per commit.</li>
+            <li>Since <span class="m"><var>V</var> ≥ 0</span>, the robot reaches its goal, where waiting is free. □</li>
+          </ol>
+        </div>
+        <div class="box plain">
+          <p class="small"><b>Use.</b> Our default <span class="m"><var>β</var> = 0.3</span> gives <span class="m"><var>δ</var> ≥ 0.7</span> for any risk in [0, 1]. In E7 the risk range was about 0.96: the condition holds for <span class="m"><var>β</var> ≤ 1</span> and fails for <span class="m"><var>β</var> ∈ {2, 5}</span> (panel 10). Limits: sufficient, not necessary; one robot; risk fixed between calls.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="foot"><span><b>CS 5100</b> · Intelligent Warehouse Robots Under Uncertainty</span><span>Panel 8 of 12 · row 2, column 4</span></footer>
+</section>
+
+<!-- =====================================================================
+     PANEL 9 · M1 AND M2 RESULTS
+     ===================================================================== -->
+<section class="page panel" data-n="9" style="--fs:12.2pt;--c:var(--m1);--cl:var(--m1l)">
+  <header class="band split">
+    <div class="num">9</div>
+    <div class="bt">
+      <p class="eyebrow">Row 3 · Results · M1 (E1–E3) and M2 (E4–E5)</p>
+      <h2>Filtering helps when reports carry information; learned assignment did not beat greedy</h2>
+    </div>
+  </header>
+  <div class="body">
+    <div class="cols">
+      <div class="col" style="--c:var(--m1);--cl:var(--m1l)">
+        <h3>M1 · estimation</h3>
+        <table class="t">
+          <tr><th>E1 estimator <span class="muted" style="font-weight:400">(no noise, 75% missing)</span></th><th class="r">Accuracy %</th><th class="r">Log loss</th><th class="r">ECE</th></tr>
+          <tr class="hl"><td>Known-parameter HMM</td><td class="r best">58.41</td><td class="r best">0.877</td><td class="r">0.029</td></tr>
+          <tr class="hl"><td>Learned HMM (Baum–Welch)</td><td class="r">58.19</td><td class="r">0.886</td><td class="r">0.033</td></tr>
+          <tr><td>Last observation held</td><td class="r">55.33</td><td class="r">1.161</td><td class="r worse">0.199</td></tr>
+          <tr><td>Stationary prior</td><td class="r">46.21</td><td class="r">1.042</td><td class="r best">0.014</td></tr>
+        </table>
+        <p class="cap">Mean of five held-out seeds. ECE = top-label expected calibration error; lower is better for log loss and ECE.</p>
+        <div class="stats s3">
+          <div class="stat good"><p class="v"><span class="ic">▲</span>+12.0</p><p class="l">points, learned filter over the prior; 95% CI [11.2, 13.2], 5 of 5 seeds</p></div>
+          <div class="stat bad"><p class="v"><span class="ic">▼</span>22.2%</p><p class="l">learned filter with uninformative reports, 75% missing; the prior gets 46.2%</p></div>
+          <div class="stat bad"><p class="v"><span class="ic">■</span>0.260</p><p class="l">E2 transition RMSE of a converged fit at noise 0.5; 0.019 at noise 0</p></div>
+        </div>
+        <ul class="bul">
+          <li><b>H1 not supported:</b> the gain over the last report is not monotone in sparsity and noise. From noise 0.5 upward the learned filter is <i>below</i> the prior; the known-parameter filter never is.</li>
+          <li><b>E2, converged ≠ recovered:</b> 36 of 55 fits converged within 300 iterations; the noise-0.5 fit converged after 106 iterations with wrong parameters.</li>
+          <li><b>E3, coverage:</b> a segment can get a report in only 0.28–6.4% of segment-ticks (4–16 robots, radius 0–2). Accuracy rises from 45.7% to at most 47.9%; the prior gets 45.6–45.7%.</li>
+        </ul>
+        <div class="take">The filter cannot create information that sensing does not collect.</div>
+      </div>
+      <div class="col" style="--c:var(--m2);--cl:var(--m2l)">
+        <h3>M2 · assignment</h3>
+        <table class="t">
+          <tr><th>E5 backlog area, heavy load<br><span class="muted" style="font-weight:400">task-ticks, lower is better</span></th><th class="r">Small map</th><th class="r">Map 1</th><th class="r">Map 2</th></tr>
+          <tr><td>Nearest greedy</td><td class="r">2,826.0</td><td class="r">7,724.6</td><td class="r best">8,087.0</td></tr>
+          <tr class="hl"><td>Risk-aware greedy</td><td class="r best">2,491.6</td><td class="r best">7,620.0</td><td class="r">8,126.2</td></tr>
+          <tr><td>Tabular Q-learning</td><td class="r">2,696.5</td><td class="r">7,766.5</td><td class="r best">8,087.0</td></tr>
+          <tr><td>DQN</td><td class="r worse">2,957.9</td><td class="r worse">8,365.9</td><td class="r worse">8,617.5</td></tr>
+          <tr><td>Double DQN</td><td class="r worse">3,304.5</td><td class="r worse">8,144.8</td><td class="r worse">8,371.5</td></tr>
+        </table>
+        <p class="cap">Mean of five held-out task seeds, each averaging three training repeats. Map 1 and Map 2 transfer the small-map checkpoints without retraining.</p>
+        <div class="stats s3">
+          <div class="stat bad"><p class="v"><span class="ic">▲</span>+466</p><p class="l">task-ticks of backlog, DQN minus risk-aware greedy, small map; CI [231, 701]</p></div>
+          <div class="stat bad"><p class="v"><span class="ic">▲</span>+746</p><p class="l">Map 1; CI [492, 933]</p></div>
+          <div class="stat bad"><p class="v"><span class="ic">▲</span>+491</p><p class="l">Map 2; CI [328, 674]. Worse on 5 of 5 seeds on every map</p></div>
+        </div>
+        <ul class="bul">
+          <li><b>E4, learning:</b> both neural learners first learned to wait (about 91.5% of assignable decisions at episode 50), then stopped (0.43% DQN, 0% Double DQN at episode 1,000) and approached greedy on validation.</li>
+          <li><b>H2 not supported:</b> DQN and Double DQN had lower throughput and more backlog than both greedy rules on all three maps.</li>
+          <li><b>Plausible causes</b> (not isolated): one assignment barely changes a noisy return; a small budget (1,000 episodes on 6×6); the distance feature <span class="m"><var>d</var>/(<var>d</var>+20)</span> saturates on big maps. DQN also lost on its training map, so transfer is not the only cause.</li>
+          <li><b>Pitfall:</b> DQN’s completed-task service time looked better (269.5 vs 281.1 ticks, Map 1) only because it completed fewer tasks.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <footer class="foot"><span><b>CS 5100</b> · Intelligent Warehouse Robots Under Uncertainty</span><span>Panel 9 of 12 · row 3, column 1</span></footer>
+</section>
+
+<!-- =====================================================================
+     PANEL 10 · M3 RESULTS
+     ===================================================================== -->
+<section class="page panel" data-n="10" style="--fs:13.4pt;--c:var(--m3);--cl:var(--m3l)">
+  <header class="band">
+    <div class="num">10</div>
+    <div class="bt">
+      <p class="eyebrow">Row 3 · Results · M3 routing (E6–E8)</p>
+      <h2>Planners cost the same; a small risk weight cuts cost 6–8%; large weights stall</h2>
+    </div>
+  </header>
+  <div class="body">
+    <div class="cols">
+      <div class="col">
+        <h3>E6 · live congestion, 8 robots <span class="sub">20 instances per row, both maps</span></h3>
+        <table class="t">
+          <tr><th>Planner</th><th>Risk</th><th class="r">Done</th><th class="r">Cost/LB</th><th class="r">ms/call</th><th class="r">Blocked</th></tr>
+          <tr><td>CA*</td><td>none</td><td class="r">20</td><td class="r">1.492</td><td class="r">60.7</td><td class="r">236.0</td></tr>
+          <tr><td>WHCA*</td><td>none</td><td class="r">20</td><td class="r">1.495</td><td class="r">38.1</td><td class="r">238.1</td></tr>
+          <tr class="hl"><td>WHCA*</td><td>HMM</td><td class="r">20</td><td class="r best">1.402</td><td class="r">39.0</td><td class="r best">180.1</td></tr>
+          <tr><td>WHCA*</td><td>oracle</td><td class="r">20</td><td class="r">1.398</td><td class="r">38.3</td><td class="r">162.8</td></tr>
+          <tr><td>Windowed ECBS</td><td>none</td><td class="r">20</td><td class="r">1.463</td><td class="r best">17.4</td><td class="r">235.0</td></tr>
+          <tr class="hl"><td>Windowed ECBS</td><td>HMM</td><td class="r">19</td><td class="r best">1.374</td><td class="r">18.7</td><td class="r best">183.8</td></tr>
+          <tr><td>Windowed ECBS</td><td>oracle</td><td class="r">19</td><td class="r">1.357</td><td class="r">18.5</td><td class="r">165.1</td></tr>
+        </table>
+        <p class="cap">Done: episodes finished before the 1,000-tick cap. Cost/LB: executed sum of costs ÷ free-flow lower bound (finished episodes). Blocked: attempted entries into blocked cells.</p>
+        <div class="stats s2">
+          <div class="stat good"><p class="v"><span class="ic">▼</span>−8% / −6%</p><p class="l">executed cost of WHCA* with HMM risk, β = 0.3, 4 / 8 robots (lower on 18 and 17 of 20 instances)</p></div>
+          <div class="stat good"><p class="v"><span class="ic">▼</span>−30% / −24%</p><p class="l">blocked entry attempts, 4 / 8 robots; movement delays fell 19–22%</p></div>
+        </div>
+        <ul class="bul">
+          <li>Without risk, the three planners’ costs were within 1.6%. Windowed ECBS was fastest per call in our Python code.</li>
+          <li><b>H3 not supported:</b> CA* was the slowest per call and finished every E6 run.</li>
+          <li>The oracle gave no detectable further gain at <span class="m"><var>β</var> = 0.3</span>. A plausible reason: robots sense only nearby segments, and a small weight changes only local choices.</li>
+        </ul>
+      </div>
+      <div class="col">
+        <h3>E7 · the failure at high <span class="m"><var>β</var></span> <span class="sub">runs finished of 10</span></h3>
+        <table class="t" style="text-align:center">
+          <tr><th>10 historical 2-robot instances, fixed risk</th><th class="c">β = 0</th><th class="c">β = 1</th><th class="c" style="border-left:.5mm dashed #6a717c">β = 2</th><th class="c">β = 5</th></tr>
+          <tr><td style="text-align:left">WHCA*, <span class="m"><var>η<sub>W</sub></var></span> = 0 and 1.3</td><td class="c">10, 10</td><td class="c">10, 10</td><td class="c worse" style="border-left:.5mm dashed #6a717c">1, 1</td><td class="c worse">0, 0</td></tr>
+          <tr><td style="text-align:left">Windowed ECBS, <span class="m"><var>η<sub>W</sub></var></span> = 0 and 1.3</td><td class="c">10, 10</td><td class="c">10, 10</td><td class="c worse" style="border-left:.5mm dashed #6a717c">1, 1</td><td class="c worse">0, 0</td></tr>
+          <tr class="hl"><td style="text-align:left">Full-trip ECBS, <span class="m"><var>η<sub>W</sub></var></span> = 0</td><td class="c">10</td><td class="c">10</td><td class="c best" style="border-left:.5mm dashed #6a717c">10</td><td class="c best">10</td></tr>
+        </table>
+        <p class="cap">Right of the dashed line, <span class="m"><var>β</var>(<var>ρ</var><sub>max</sub> − <var>ρ</var><sub>min</sub>) ≥ 1</span> with <span class="m"><var>ρ</var><sub>max</sub> − <var>ρ</var><sub>min</sub> ≈ 0.96</span>, so Proposition 1 (panel 8) gives no guarantee.</p>
+        <ul class="bul">
+          <li><b>As predicted:</b> all 80 window runs inside the condition finished; 76 of the 80 outside it entered proven cycles of the deterministic controller.</li>
+          <li><b>Cause isolated:</b> each of the 126 stuck robots also cycles when replayed alone with the same risk, and reaches its goal alone without risk.</li>
+          <li><b>The objective, not the search:</b> WHCA* and windowed ECBS fail the same way. Full-trip ECBS must pay for every risky cell, finished all 40 runs and cost 3% more at <span class="m"><var>β</var> = 5</span>.</li>
+          <li>Other knobs mattered less: commit interval <span class="m"><var>h</var></span> = 2 or 4 cut planning time 23–40% with at most a 3.2% cost change.</li>
+        </ul>
+        <h3>E8 · against the CBS optimum <span class="sub">500 small instances</span></h3>
+        <ul class="bul">
+          <li>When planners finish, they are near optimal: mean cost ratio at most 1.068.</li>
+          <li>Completion separates them. With 6 robots, of 100 instances: CA* 93, WHCA* 82, windowed ECBS 77 finished. Full-trip ECBS (<span class="m"><var>ω</var> = 1.5</span>) solved all 500, even 15 that CBS could not solve within 5,000 nodes.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <footer class="foot"><span><b>CS 5100</b> · Intelligent Warehouse Robots Under Uncertainty</span><span>Panel 10 of 12 · row 3, column 2</span></footer>
+</section>
+
+<!-- =====================================================================
+     PANEL 11 · SYSTEM RESULTS (E9)
+     ===================================================================== -->
+<section class="page panel" data-n="11" style="--fs:11.2pt;--c:var(--sim);--cl:var(--siml)">
+  <header class="band">
+    <div class="num">11</div>
+    <div class="bt">
+      <p class="eyebrow">Row 3 · Results · Full system (E9)</p>
+      <h2>Risk changes how robots lose time, not how much work they finish</h2>
+    </div>
+  </header>
+  <div class="body">
+    <div class="stack">
+      <p class="small"><b>Setup.</b> 4 robots, risk-aware greedy assignment (<span class="m"><var>α</var> = 5</span>), rolling WHCA* (<span class="m"><var>w</var> = 8, <var>h</var> = 1, <var>β</var> = 0.3</span>), both maps, 2 loads, 10 held-out seeds × 3 risk inputs: none, HMM estimate, current-state oracle. Trace hashes confirmed identical arrivals and congestion in all 40 matched groups. 120 episodes; no committed collision or planning failure.</p>
+      <figure class="fig" style="padding:0 13mm">
+        <img src="figures/fig_e9_primary_paper.svg" alt="E9 paired differences over ten held-out seeds with 95% bootstrap intervals: HMM risk minus no risk, and oracle minus HMM risk, for throughput, backlog area, blocked entry attempts and movement delays on two maps at two loads.">
+      </figure>
+      <div class="cols c55" style="height:auto">
+        <div class="col">
+          <div class="stats s3">
+            <div class="stat good"><p class="v"><span class="ic">▼</span>−14% / −28%</p><p class="l">blocked entry attempts, heavy load, Map 1 / Map 2; fewer on 10 of 10 seeds</p></div>
+            <div class="stat good"><p class="v"><span class="ic">▼</span>−7% / −11%</p><p class="l">movement delays, heavy load, Map 1 / Map 2; 10 of 10 seeds</p></div>
+            <div class="stat flat"><p class="v"><span class="ic">●</span>no gain</p><p class="l">throughput: +0.10 [−0.07, 0.27] and +0.03 [−0.08, 0.13] tasks per 100 ticks</p></div>
+          </div>
+          <p class="small"><b>H4 not supported:</b> the risk map did not raise throughput, and the oracle did not dominate the estimate. On Map 2 HMM risk also cut backlog area by 3.0% and service time by 24.6 ticks.</p>
+        </div>
+        <div class="col">
+          <h3>Analysis</h3>
+          <ul class="bul" style="font-size:calc(var(--fs)*0.946)">
+            <li><b>Overload:</b> 30.1 tasks arrive per window but only 9.2–10.2 are served. The ≈188 robot-ticks saved per episode (7.8%, Map 2) buy at most ≈0.7 completions.</li>
+            <li><b>Local beats global:</b> robots observed only 0.62–0.83% of segment-ticks, yet HMM risk got 83–93% of the oracle’s cut in blocked entries. Reports arrive where robots are about to move.</li>
+            <li><b>Oracle ≠ upper bound:</b> a current-state snapshot is not a forecast.</li>
+            <li><b>Placement:</b> routing risk, not assignment risk, removed the blocked entries (focused cases).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="foot"><span><b>CS 5100</b> · Intelligent Warehouse Robots Under Uncertainty</span><span>Panel 11 of 12 · row 3, column 3</span></footer>
+</section>
+
+<!-- =====================================================================
+     PANEL 12 · HYPOTHESES, LESSONS, PLAN
+     ===================================================================== -->
+<section class="page panel" data-n="12" style="--fs:13.7pt;--c:var(--band);--cl:var(--bandl)">
+  <header class="band">
+    <div class="num">12</div>
+    <div class="bt">
+      <p class="eyebrow">Row 3 · Analysis and plan to finish</p>
+      <h2>No proposal hypothesis held as stated, and each failure is explained</h2>
+    </div>
+  </header>
+  <div class="body">
+    <div class="cols c55">
+      <div class="col">
+        <table class="t">
+          <tr><th style="width:44%">Proposal hypothesis</th><th>Outcome and evidence</th></tr>
+          <tr><td><b>H1</b> <span class="tag m1">M1</span> Filtering beats the last report and the prior, by more as reports get sparser and noisier.</td><td><span class="tag no">Not supported</span> Known-parameter filtering is robust and best calibrated, but the gain is not monotone; the learned filter falls below the prior at noise ≥ 0.5 (E1–E2).</td></tr>
+          <tr><td><b>H2</b> <span class="tag m2">M2</span> DQN beats nearest and risk-aware greedy under heavy load.</td><td><span class="tag no">Not supported</span> More backlog than risk-aware greedy on all three maps, for all five seeds on each (E5).</td></tr>
+          <tr><td><b>H3</b> <span class="tag m3">M3</span> CA* is fastest but fails most as <span class="m"><var>k</var></span> grows; windowed ECBS gives the fewest delays at the highest cost.</td><td><span class="tag no">Not supported</span> Windowed ECBS is fastest per call with equal delays; CA* finished every E6 run. Completion separates planners on dense instances (E6, E8).</td></tr>
+          <tr><td><b>H4</b> <span class="tag sim">All</span> The risk map raises throughput; the oracle gap measures the cost of uncertainty.</td><td><span class="tag no">Not supported</span> Blocked entries −14–28% and delays −7–11%, but no detectable throughput change; the oracle did not dominate (E9).</td></tr>
+        </table>
+        <h3>Lessons</h3>
+        <ul class="bul">
+          <li><span class="tag m1">M1</span> A converged EM fit is not a recovered model.</li>
+          <li><span class="tag m2">M2</span> A learned policy must beat the strongest simple rule on held-out seeds; report backlog alongside service time.</li>
+          <li><span class="tag m3">M3</span> An objective can cause failures that a correct search faithfully reproduces.</li>
+        </ul>
+        <div class="take">Methods helped when they acted on information that was present and relevant to the decision.</div>
+      </div>
+      <div class="col">
+        <h3>Plan to finish</h3>
+        <div class="box">
+          <h4 style="margin-bottom:.6mm">Done</h4>
+          <ul class="bul">
+            <li>All nine studies (E1–E9) ran once on held-out seeds, from committed code.</li>
+            <li>12-page AAAI-format paper draft; every number checked by a script against the saved results.</li>
+            <li>413 automated tests pass; a fresh clone rebuilds every report, figure and checked number.</li>
+          </ul>
+        </div>
+        <div class="box" style="--c:var(--tape);--cl:var(--tapel)">
+          <h4 style="margin-bottom:.6mm">To do, by 15 December</h4>
+          <ol style="padding-left:4.6mm;display:flex;flex-direction:column;gap:.6mm">
+            <li>Fold today’s poster feedback into the final paper.</li>
+            <li>Each author confirms their contribution statement.</li>
+            <li>Build the final PDF; tag and publish the reviewed release.</li>
+            <li>Submit the paper and code link on Canvas by 15 December.</li>
+          </ol>
+          <p class="small" style="margin-top:.8mm">No new experiments or algorithms before submission.</p>
+        </div>
+        <div>
+          <h4>Beyond the course</h4>
+          <p class="small">A risk-aware terminal cost for rolling windows · richer RL state and longer training · loads near capacity, where saved robot-ticks can become completions · coupled HMMs and real sensor data.</p>
+        </div>
+        <div class="box plain">
+          <p class="small"><b>AI assistance.</b> Claude (Anthropic) and ChatGPT/Codex (OpenAI) assisted with code and documentation. The team is responsible for the work and explains and verifies every method, design choice and result shown here.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="foot"><span><b>CS 5100</b> · Intelligent Warehouse Robots Under Uncertainty</span><span>Panel 12 of 12 · row 3, column 4</span></footer>
+</section>
+
+<!-- =====================================================================
+     PAGE 14 · TALKING POINTS (fold in half: front = pitch, back = Q&A)
+     ===================================================================== -->
+<section class="page notes" id="notes">
+  <div class="fold"><span>fold here</span></div>
+
+  <div class="half l">
+    <div class="nh"><h1>Talking points · 3–4 minute pitch</h1><p>Poster session, Mon 7 Dec · point at the panel numbers <span class="pn">5</span><br>Then stop and take questions.</p></div>
+    <div class="ncols">
+      <div>
+        <h5><span class="who a">Adithya</span> Open · 20 s <span class="pn">1</span></h5>
+        <p class="say">“Warehouse robots must take arriving pickup-and-delivery tasks and share narrow aisles while congestion changes out of sight. We asked: if robots estimate that hidden congestion, do they assign tasks and plan routes better than simple rules? I did estimation, Soham assignment, Min routing.”</p>
+
+        <h5><span class="who a">Adithya</span> Problem and M1 · 60 s <span class="pn">2</span><span class="pn">3</span><span class="pn">5</span><span class="pn">9</span></h5>
+        <ul>
+          <li>Grid graph <span class="m"><var>G</var> = (<var>V</var>, <var>E</var>)</span>; segments share a hidden state F / C / B that follows a Markov chain <span class="m"><var>A</var></span>.</li>
+          <li>Only a robot next to a segment can report on it (matrix <span class="m"><var>B</var></span>); 10% of reports drop; otherwise missing.</li>
+          <li>Each tick <span class="pn">3</span>: assign → congestion steps → reports → HMM update → replan → move.</li>
+          <li>Filter: predict with <span class="m"><var>A</var></span>, correct with <span class="m"><var>B</var></span>, normalise. Missing report → predict only. Risk = 1 − P(free).</li>
+          <li>Known-parameter filter 58.4% vs prior 46.2%; calibration ECE 0.03 vs 0.20 for holding the last report.</li>
+          <li>But Baum–Welch on noisy reports converges to wrong parameters (RMSE 0.26 vs 0.019), and robots see under 1% of segment-ticks.</li>
+          <li class="say">“The filter cannot create information that sensing does not collect.” → Soham.</li>
+        </ul>
+
+        <h5><span class="who s">Soham</span> M2 · 60 s <span class="pn">6</span><span class="pn">9</span></h5>
+        <ul>
+          <li>Oldest task fixed (FIFO). Action: one of up to 3 nearest idle robots, or Wait; invalid actions masked.</li>
+          <li>Reward <span class="m"><var>r<sub>t</sub></var> = −<var>U<sub>t</sub></var></span> (unfinished tasks) → return = −backlog area.</li>
+          <li>Tabular Q; DQN (replay, target net); Double DQN (online selects, target evaluates).</li>
+          <li>Baselines: nearest greedy; risk-aware greedy <span class="m"><var>d<sub>i</sub></var> + 5<var>R<sub>i</sub></var></span>.</li>
+          <li>Learners first learned to wait (91.5% → about 0%), then neared greedy on validation.</li>
+          <li>Held-out heavy load: DQN +466 / +746 / +491 task-ticks more backlog than risk-aware greedy, 5 of 5 seeds per map.</li>
+          <li>Plausible causes: noisy return, small budget, saturating distance feature. → Min.</li>
+        </ul>
+      </div>
+      <div>
+        <h5><span class="who k">Min</span> M3 and full system · 70 s <span class="pn">7</span><span class="pn">8</span><span class="pn">10</span><span class="pn">11</span></h5>
+        <ul>
+          <li>Rolling WHCA*: space-time A* with reservations; window 8, commit 1, replan every tick.</li>
+          <li>Step cost <span class="m">1 + <var>βρ</var>(<var>v</var>) + <var>η<sub>W</sub></var>·[wait]</span>; terminal term = BFS distance to the goal (no risk).</li>
+          <li>Small <span class="m"><var>β</var> = 0.3</span>: cost −8% / −6%, blocked entries −30% / −24%.</li>
+          <li>Large <span class="m"><var>β</var></span> stalls. Prop. 1: if <span class="m"><var>δ</var> = 1 − <var>β</var>(<var>ρ</var><sub>max</sub> − <var>ρ</var><sub>min</sub>) &gt; 0</span>, one robot arrives in ≈ <span class="m"><var>V</var>(<var>x</var><sub>0</sub>)/<var>δ</var></span> steps. E7: 80 of 80 finished for <span class="m"><var>β</var> ≤ 1</span>; 76 of 80 cycled for <span class="m"><var>β</var></span> = 2, 5.</li>
+          <li>E9: HMM risk cut blocked entries −14% / −28% and delays −7% / −11% at heavy load, all 10 seeds; no detectable throughput change, because 30 tasks arrive and about 10 are served.</li>
+        </ul>
+
+        <h5><span class="who k">Min</span> Close · 15 s <span class="pn">12</span></h5>
+        <p class="say">“None of our four hypotheses held as stated, but each failure is explained. Methods helped when they acted on information that was present and relevant. Next: poster feedback into the final paper; submit 15 December.”</p>
+
+        <h5><span class="who all">All</span> Numbers to know</h5>
+        <table>
+          <tr><td>E1 accuracy</td><td>58.4% filter vs 46.2% prior (no noise, 75% missing)</td></tr>
+          <tr><td>E1 calibration</td><td>ECE 0.03 filter vs 0.20 last report</td></tr>
+          <tr><td>E1 noise 1</td><td>learned filter 22.2% vs prior 46.2%</td></tr>
+          <tr><td>E2 recovery</td><td>RMSE 0.019 (noise 0) vs 0.260 (noise 0.5); 36 of 55 converged</td></tr>
+          <tr><td>E3 coverage</td><td>0.28–6.4% of segment-ticks</td></tr>
+          <tr><td>E5 DQN</td><td>+466 / +746 / +491 task-ticks backlog</td></tr>
+          <tr><td>E6 risk</td><td>cost −8% / −6%; blocked −30% / −24%</td></tr>
+          <tr><td>E6 speed</td><td>ms per call, 8 robots: W-ECBS 17.4, WHCA* 38.1, CA* 60.7</td></tr>
+          <tr><td>E7</td><td>risk range ≈ 0.96; 80 of 80 vs 76 of 80 cycled</td></tr>
+          <tr><td>E8</td><td>cost ≤ 1.068 × CBS; full-trip ECBS 500 of 500</td></tr>
+          <tr><td>E9 effect</td><td>blocked −14 / −28%; delays −7 / −11%; throughput no change</td></tr>
+          <tr><td>E9 load</td><td>30.1 arrive, 9.2–10.2 served per window</td></tr>
+          <tr><td>E9 sensing</td><td>0.62–0.83% of segment-ticks; 83–93% of oracle’s blocked cut</td></tr>
+          <tr><td>Setup</td><td>w 8, h 1, β 0.3, η<sub>W</sub> 1.3, ω 1.5, m 0.1, q 0.2, α 5; 4 robots</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="half r">
+    <div class="nh"><h1>Formulas and likely questions</h1><p>Owner answers first; others add only useful detail.<br>Quote numbers from the paper, not from the demo.</p></div>
+    <div class="ncols">
+      <div>
+        <div class="fm">
+          <span><b>Predict</b> <span class="m"><var class="ov">b</var><sub><var>t</var>+1</sub>(<var>z</var>) = ∑<sub><var>z</var>′</sub> <var>b<sub>t</sub></var>(<var>z</var>′)<var>A</var><sub><var>z</var>′<var>z</var></sub></span></span>
+          <span><b>Correct</b> <span class="m"><var>b</var><sub><var>t</var>+1</sub>(<var>z</var>) ∝ <var>B<sub>zy</sub></var> <var class="ov">b</var><sub><var>t</var>+1</sub>(<var>z</var>)</span>; missing: <span class="m"><var>b</var> = <var class="ov">b</var></span></span>
+          <span><b>Risk</b> <span class="m"><var>ρ</var>(<var>v</var>) = 1 − <var>b</var><sub><var>s</var>(<var>v</var>)</sub>(F)</span></span>
+          <span><b>EM</b> <span class="m"><var>Â<sub>ij</sub></var> ∝ <var>ε</var> + ∑∑ <var>ξ<sub>t</sub></var>(<var>i</var>,<var>j</var>)</span>, <span class="m"><var>B̂<sub>iy</sub></var> ∝ <var>ε</var> + ∑ <var>γ<sub>t</sub></var>(<var>i</var>)[<var>Y<sub>t</sub></var> = <var>y</var>]</span></span>
+          <span><b>Reward</b> <span class="m"><var>r<sub>t</sub></var> = −<var>U<sub>t</sub></var></span>; greedy <span class="m">argmin <var>d<sub>i</sub></var> + <var>αR<sub>i</sub></var></span></span>
+          <span><b>DQN</b> <span class="m"><var>y</var> = <var>r</var> + <var>γ</var> max<sub><var>a</var>′</sub> <var>Q</var><sub><var>θ</var><sup>−</sup></sub>(<var>o</var>′, <var>a</var>′)</span></span>
+          <span><b>DDQN</b> <span class="m"><var>a</var>* = argmax <var>Q<sub>θ</sub></var>(<var>o</var>′, ·)</span>, <span class="m"><var>y</var> = <var>r</var> + <var>γQ</var><sub><var>θ</var><sup>−</sup></sub>(<var>o</var>′, <var>a</var>*)</span></span>
+          <span><b>Step</b> <span class="m"><var>c</var>(<var>u</var>,<var>v</var>) = 1 + <var>βρ</var>(<var>v</var>) + <var>η<sub>W</sub></var>[<var>u</var> = <var>v</var>]</span>; 0 at the goal</span>
+          <span><b>Window</b> <span class="m"><var>J<sub>w</sub></var> = ∑<sub><var>i</var></sub>[∑<sub><var>τ</var>≤<var>w</var></sub> <var>c<sub>i</sub></var> + <var>d<sub>G</sub></var>(<var>x</var><sub><var>i</var>,<var>w</var></sub>, <var>g<sub>i</sub></var>)]</span></span>
+          <span><b>Prop. 1</b> <span class="m"><var>δ</var> = 1 − <var>β</var>(<var>ρ</var><sub>max</sub> − <var>ρ</var><sub>min</sub>) &gt; 0</span> ⇒ arrive in ≈ <span class="m"><var>V</var>(<var>x</var><sub>0</sub>)/<var>δ</var></span></span>
+        </div>
+        <h5>Likely questions</h5>
+        <div class="qa">
+          <p><b>What data is real?</b> Only the two MovingAI warehouse maps. Congestion, reports and tasks are synthetic. No physical robots or real sensors.</p>
+          <p><b>Missing report?</b> Predict with <span class="m"><var>A</var></span>, skip the correction. Missing does not mean free; we never hold an old report as current.</p>
+          <p><b>EM converged, so why wrong?</b> Likelihood convergence is not parameter recovery: noise, little information, local optima. We choose by validation likelihood over 5 restarts and compare with the known-parameter filter.</p>
+          <p><b>Why risk = P(not free)?</b> One number that assignment and routing both use. It is not expected delay: C delays, B blocks.</p>
+          <p><b>What does DQN choose?</b> A robot (up to 3 nearest idle) for the oldest task, or Wait. Invalid actions are masked. Reward = −unfinished tasks.</p>
+          <p><b>DQN vs Double DQN?</b> Double: the online net picks <span class="m"><var>a</var>′</span>, the target net scores it, which reduces over-estimation. No guarantee of a better policy.</p>
+          <p><b>Why did DQN lose?</b> One assignment barely changes a noisy return; small budget (1,000 episodes, 6×6); <span class="m"><var>d</var>/(<var>d</var>+20)</span> saturates on big maps. It also lost on its training map.</p>
+        </div>
+      </div>
+      <div>
+        <div class="qa">
+          <p><b>Why windows, why <span class="m"><var>h</var> = 1</span>?</b> Small searches and fresh risk every tick; hidden delays make long plans stale.</p>
+          <p><b>How are collisions avoided?</b> Reservations (vertex and swap) in planning; execution resolves leftover conflicts by robot ID. E9: zero committed collisions. Safety does not guarantee completion.</p>
+          <p><b>Why does a big <span class="m"><var>β</var></span> cycle?</b> The terminal distance has no risk. Stepping into risk costs <span class="m">1 + <var>βρ</var><sub>max</sub></span> but saves only 1; if <span class="m"><var>β</var>(<var>ρ</var><sub>max</sub> − <var>ρ</var><sub>min</sub>) &gt; 1</span>, hovering is always cheaper. Full-trip ECBS must pay eventually, so it finishes.</p>
+          <p><b>Fewer delays, same throughput?</b> Overload: 30 arrive, about 10 served. The saved ≈188 robot-ticks (7.8%) buy at most ≈0.7 completions.</p>
+          <p><b>Why is the oracle not an upper bound?</b> It sees the current state, not the future; congestion changes while robots travel.</p>
+          <p><b>Statistics?</b> Paired by seed or instance; 95% bootstrap interval (10,000 resamples) and an exact sign test. With 5 seeds the smallest <span class="m"><var>p</var></span> is 0.0625. Exploratory, not adjusted.</p>
+          <p><b>Is windowed ECBS better than WHCA*?</b> In focused E9 cases it matched throughput and backlog within 0.3% and planned 42–45% faster per tick (2 seeds, descriptive).</p>
+          <p><b>Why these baselines?</b> They are cheap and strong. A learned or probabilistic method counts only if it beats them on unseen seeds.</p>
+          <p><b>Which planner and policy run in E9 and the demo?</b> Risk-aware greedy assignment and rolling WHCA*. DQN is evaluated (E5) but does not drive the headline system results.</p>
+          <p><b>Who did what?</b> Adithya: M1 and E1–E3. Soham: M2 and E4–E5. Minseong: M3 and E6–E8. Simulator, integration and E9: joint.</p>
+          <p><b>AI use?</b> Claude and ChatGPT/Codex assisted with code and documentation. We explain and verified every method, choice and result.</p>
+          <p><b>What next?</b> Risk-aware terminal cost for windows; richer RL state and longer training; loads near capacity; real sensor data.</p>
+        </div>
+        <div class="remind"><b>Say it right:</b> risk = probability of <i>not free</i>, not expected delay · the oracle sees the current state, not the future · service time counts only completed tasks, so we always report backlog · the demo is a mechanics replay, not evidence.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<pre id="report"></pre>
+
+<script>
+/* Build the guide's assembly map from live copies of the twelve panels. */
+(function () {
+  var thumbs = document.getElementById('thumbs');
+  if (!thumbs) return;
+  document.querySelectorAll('body > .panel').forEach(function (panel) {
+    var cell = document.createElement('div');
+    cell.className = 'thumb';
+    var copy = panel.cloneNode(true);
+    copy.removeAttribute('data-n');
+    copy.querySelectorAll('[id]').forEach(function (el) { el.removeAttribute('id'); });
+    cell.appendChild(copy);
+    var n = document.createElement('div');
+    n.className = 'tn';
+    n.textContent = panel.getAttribute('data-n');
+    cell.appendChild(n);
+    thumbs.appendChild(cell);
+  });
+})();
+
+/* ?check=1 : list every element that runs past its page body or its column. */
+(function () {
+  if (!document.documentElement.hasAttribute('data-check')) return;
+  function run() {
+    var out = [];
+    document.querySelectorAll('body > .page').forEach(function (page, idx) {
+      var label = 'page ' + (idx + 1) + (page.dataset.n ? ' (panel ' + page.dataset.n + ')' : '');
+      var pr = page.getBoundingClientRect();
+      var limit = page.querySelector(':scope > .body');
+      var lr = limit ? limit.getBoundingClientRect() : pr;
+      var worst = 0;
+      page.querySelectorAll('.col > *, .stack > *, .ncols > div > *, .half > *, .ginfo > div, .map').forEach(function (el) {
+        if (el.closest('.thumb')) return;
+        var r = el.getBoundingClientRect();
+        var over = r.bottom - lr.bottom;
+        if (over > worst) worst = over;
+      });
+      var slack = Infinity;
+      page.querySelectorAll(':scope > .body .col, :scope > .body .stack, .ncols > div').forEach(function (col) {
+        if (col.closest('.thumb')) return;
+        var kids = col.children;
+        if (!kids.length) return;
+        var last = kids[kids.length - 1].getBoundingClientRect();
+        var s = lr.bottom - last.bottom;
+        if (s < slack) slack = s;
+      });
+      var pxPerMm = pr.width / 297;
+      out.push(label + ': overflow ' + (worst / pxPerMm).toFixed(1) + ' mm; tightest column slack ' + (slack === Infinity ? 'n/a' : (slack / pxPerMm).toFixed(1) + ' mm'));
+    });
+    ['600 12px "Barlow Semi Condensed"', '400 12px "Barlow Semi Condensed"', '700 12px "Barlow Condensed"', 'italic 400 12px "STIX Two Text"', '400 12px "STIX Two Text"'].forEach(function (f) {
+      out.push('font ' + f + ': ' + (document.fonts.check(f) ? 'loaded' : 'MISSING'));
+    });
+    document.getElementById('report').textContent = out.join('\n');
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(run, 50); });
+  else window.addEventListener('load', run);
+})();
+</script>
+</body>
+</html>

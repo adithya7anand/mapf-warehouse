@@ -1,5 +1,10 @@
 # Submission readiness inventory
 
+> **Historical inventory (November 21).** The later implementation, experiments
+> and release checks supersede the gaps and file dispositions below. Use the
+> current checklist in [`completion_plan.md`](completion_plan.md) for remaining
+> work; this inventory preserves the earlier audit evidence.
+
 **Audit date:** 2026-11-21  
 **Repository:** `D:\Adi_Boston\proj\mapf-warehouse`  
 **Proposal:** [`docs/proposal.pdf`](proposal.pdf)

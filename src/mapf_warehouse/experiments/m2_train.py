@@ -19,10 +19,13 @@ from time import perf_counter
 from mapf_warehouse.assignment.baselines import NearestRobotGreedy, RiskAwareGreedy
 from mapf_warehouse.assignment.double_dqn import DoubleDQNAgent
 from mapf_warehouse.assignment.dqn import DQNAgent
+from mapf_warehouse.assignment.dqn_v2 import ResidualDQNAgent
+from mapf_warehouse.assignment.es_v2 import ResidualEvolutionStrategy
 from mapf_warehouse.assignment.q_learning import TabularQLearning
+from mapf_warehouse.assignment.q_learning_v2 import ResidualTabularQ
 from mapf_warehouse.assignment.state import AssignAction, WaitAction
 from mapf_warehouse.experiments.config import ROOT
-from mapf_warehouse.experiments.m2_config import M2Config
+from mapf_warehouse.experiments.m2_config import V2_ALGORITHMS, M2Config
 from mapf_warehouse.experiments.runner import build_environment
 from mapf_warehouse.experiments.storage import atomic_json, provenance, write_csv
 from mapf_warehouse.simulation.deadlines import DeadlineExceeded, deadline
@@ -32,8 +35,24 @@ TERMINAL = ("complete", "training_timeout", "episode_timeout", "planning_timeout
 
 
 def make_learner(spec: dict, seed: int, config: M2Config):
-    """Construct a learner; epsilon decays over half the training steps unless set."""
+    """Construct a learner; epsilon decays over half the training steps unless set.
+
+    v2 learners count exploration in episodes (they act only at decision ticks)
+    and use the configured candidate count and greedy risk weight for their prior.
+    """
     hyperparameters = dict(spec["hyperparameters"])
+    if spec["algorithm"] in V2_ALGORITHMS:
+        hyperparameters["risk_weight"] = config.policy_risk_weight
+        if spec["algorithm"] == "es_v2":
+            # Parameter-space exploration only: no epsilon schedule.
+            return ResidualEvolutionStrategy(seed=seed, candidate_count=config.candidate_count,
+                                             **hyperparameters)
+        hyperparameters.setdefault("epsilon_decay_episodes", max(1, config.episodes // 2))
+        if spec["algorithm"] == "tabular_v2":
+            return ResidualTabularQ(seed=seed, **hyperparameters)
+        return ResidualDQNAgent(seed=seed, candidate_count=config.candidate_count,
+                                double_dqn=spec["algorithm"] == "double_dqn_v2",
+                                **hyperparameters)
     decay_steps = max(1, config.episodes * config.horizon // 2)
     if spec["algorithm"] == "tabular":
         if "epsilon_decay" not in hyperparameters:
@@ -56,13 +75,13 @@ def portable_path(path: Path, root: Path) -> str:
 
 
 def checkpoint_suffix(algorithm: str) -> str:
-    return ".json" if algorithm == "tabular" else ".npz"
+    return ".json" if algorithm in ("tabular", "tabular_v2") else ".npz"
 
 
 def save_checkpoint(learner, path: Path) -> None:
     """Atomic write, so an interrupted run never leaves a truncated checkpoint."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    if isinstance(learner, TabularQLearning):
+    if hasattr(learner, "checkpoint_payload"):
         # Compact JSON: Q-tables reach millions of characters when indented.
         temporary = path.with_name(path.name + ".tmp")
         temporary.write_text(json.dumps(learner.checkpoint_payload(), separators=(",", ":"),
@@ -115,15 +134,23 @@ def rollout(policy, environment, seed: int, steps: int, *, reference=None) -> di
 
 
 class Validator:
-    """Greedy rollouts on every validation seed under every configured load."""
+    """Greedy rollouts on every validation seed under every configured load.
+
+    Environments carry the v2 decision extras when any configured learner is a
+    v2 learner; the extras use static distances only and change no decision of
+    the other policies.
+    """
 
     def __init__(self, config: M2Config, root: Path = ROOT):
         self.config = config
+        rich = any(spec["algorithm"] in V2_ALGORITHMS for spec in config.learners)
         self.environments = {
             name: build_environment(config.episode_config("small", rate, config.validation_seeds[0]),
                                     root)[0]
             for name, rate in config.loads
         }
+        for environment in self.environments.values():
+            environment.rich_context = rich
 
     def score(self, policy) -> tuple[float, list[dict]]:
         rows = []
@@ -168,6 +195,8 @@ def train_run(config: M2Config, spec: dict, training_seed: int, directory: Path,
                 name: build_environment(config.episode_config("small", rate, first_seed), root)[0]
                 for name, rate in config.loads
             }
+            for environment in environments.values():
+                environment.rich_context = spec["algorithm"] in V2_ALGORITHMS
             validator = Validator(config, root)
             for episode in range(config.episodes):
                 load, _rate = config.training_load(episode)
@@ -228,7 +257,10 @@ def train_run(config: M2Config, spec: dict, training_seed: int, directory: Path,
         "selected_checkpoint": portable_path(best["path"], root)
         if best["path"] is not None and best["path"].exists() else None,
         "final_checkpoint": portable_path(final_path, root) if final_path.exists() else None,
-        "hidden_size": spec["hyperparameters"].get("hidden_size", 32),
+        # Network width as built (v2 networks default to 64; tabular rows keep 32).
+        "hidden_size": spec["hyperparameters"].get(
+            "hidden_size", 64 if spec["algorithm"] in ("dqn_v2", "double_dqn_v2")
+            else 32),
         "runtime_seconds": perf_counter() - started,
     }
     atomic_json(directory / "result.json", result)
@@ -248,9 +280,12 @@ def _check_final(config: M2Config, source: dict, root: Path) -> None:
             raise ValueError("final M2 inputs must be committed inside the repository")
     protocol = json.loads((root / "configs/experiments/protocol.json").read_text())
     splits = protocol["seed_splits"]
+    post_hoc = protocol.get("post_hoc_seed_splits", {})
     for field, split in (("training_seeds", "training"), ("validation_seeds", "validation"),
                          ("evaluation_seeds", "evaluation")):
-        if not set(getattr(config, field)) <= set(splits[split]):
+        # Drop-14 adds fresh post-hoc splits; a run may draw from either family.
+        allowed = set(splits[split]) | set(post_hoc.get(split, []))
+        if not set(getattr(config, field)) <= allowed:
             raise ValueError(f"M2 {field} must come from the protocol {split} split")
     paths = subprocess.check_output(["git", "ls-files", "configs/experiments"], cwd=root,
                                     text=True).splitlines()

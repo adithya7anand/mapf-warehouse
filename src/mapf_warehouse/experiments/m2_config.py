@@ -14,7 +14,11 @@ from mapf_warehouse.experiments.config import MAPS, ROOT, EpisodeConfig
 from mapf_warehouse.probabilistic.hmm import HMMModel
 from mapf_warehouse.simulation.random_seeds import derive_seed
 
-ALGORITHMS = ("tabular", "dqn", "double_dqn")
+V1_ALGORITHMS = ("tabular", "dqn", "double_dqn")
+# Drop-14 learners on the residual greedy prior (semi-MDP TD targets or
+# evolution-strategies policy search).
+V2_ALGORITHMS = ("tabular_v2", "dqn_v2", "double_dqn_v2", "es_v2")
+ALGORITHMS = V1_ALGORITHMS + V2_ALGORITHMS
 BASELINES = ("nearest", "risk_aware")
 SELECTION_METRIC = "validation_mean_reward"
 
@@ -23,6 +27,23 @@ DQN_KEYS = {
     "hidden_size", "learning_rate", "discount", "replay_capacity", "batch_size",
     "target_update_frequency", "epsilon_start", "epsilon_end", "epsilon_decay_steps",
     "reward_scale", "huber_delta", "gradient_clip_norm",
+}
+_V2_SHARED_KEYS = {
+    "learning_rate", "discount", "epsilon_start", "epsilon_end", "epsilon_decay_episodes",
+    "reward_scale", "prior_scale", "wait_margin", "max_hold",
+}
+TABULAR_V2_KEYS = _V2_SHARED_KEYS | {"min_visits", "value_warmup_episodes"}
+DQN_V2_KEYS = _V2_SHARED_KEYS | {
+    "hidden_size", "replay_capacity", "batch_size", "target_update_frequency",
+    "learning_starts", "huber_delta", "gradient_clip_norm", "advantage_l2",
+    "value_warmup_episodes", "value_warmup_steps",
+}
+ES_V2_KEYS = {"sigma", "learning_rate", "population", "reward_scale", "prior_scale",
+              "wait_margin", "max_hold", "search_parameters"}
+HYPERPARAMETER_KEYS = {
+    "tabular": TABULAR_KEYS, "dqn": DQN_KEYS, "double_dqn": DQN_KEYS,
+    "tabular_v2": TABULAR_V2_KEYS, "dqn_v2": DQN_V2_KEYS, "double_dqn_v2": DQN_V2_KEYS,
+    "es_v2": ES_V2_KEYS,
 }
 
 
@@ -126,7 +147,7 @@ class M2Config:
             raise ValueError("learner specs need exactly name, algorithm and hyperparameters")
         if spec["algorithm"] not in ALGORITHMS:
             raise ValueError(f"unknown learner algorithm {spec['algorithm']!r}")
-        allowed = TABULAR_KEYS if spec["algorithm"] == "tabular" else DQN_KEYS
+        allowed = HYPERPARAMETER_KEYS[spec["algorithm"]]
         unknown = set(spec["hyperparameters"]) - allowed
         if unknown:
             raise ValueError(f"unknown {spec['algorithm']} hyperparameters: {sorted(unknown)}")
