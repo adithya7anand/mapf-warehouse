@@ -1,0 +1,143 @@
+{
+  "training_seeds": [
+    10000,
+    10001,
+    10002
+  ],
+  "validation_seeds": [
+    41000,
+    41001,
+    41002,
+    41003,
+    41004,
+    41005,
+    41006,
+    41007,
+    41008,
+    41009
+  ],
+  "evaluation_seeds": [
+    43000,
+    43001,
+    43002,
+    43003,
+    43004,
+    43005,
+    43006,
+    43007,
+    43008,
+    43009,
+    43010,
+    43011,
+    43012,
+    43013,
+    43014,
+    43015,
+    43016,
+    43017,
+    43018,
+    43019,
+    43020,
+    43021,
+    43022,
+    43023,
+    43024,
+    43025,
+    43026,
+    43027,
+    43028,
+    43029
+  ],
+  "loads": [
+    [
+      "light",
+      0.08
+    ],
+    [
+      "heavy",
+      0.22
+    ]
+  ],
+  "transfer_maps": [
+    "warehouse-10-20-10-2-1",
+    "warehouse-10-20-10-2-2"
+  ],
+  "transfer_loads": [
+    [
+      "light",
+      0.005
+    ],
+    [
+      "heavy",
+      0.05
+    ]
+  ],
+  "fleet_size": 4,
+  "candidate_count": 3,
+  "warmup_steps": 100,
+  "measurement_steps": 600,
+  "planner": "whca_star",
+  "window_size": 8,
+  "condition": "hmm_risk",
+  "risk_model_path": "results/hmm_segment_learning_m1_c3/learned_model.json",
+  "missing_probability": 0.1,
+  "delay_probability": 0.2,
+  "policy_risk_weight": 5.0,
+  "risk_weight": 0.3,
+  "risk_wait_penalty": 1.3,
+  "episodes": 1000,
+  "validation_every": 50,
+  "learners": [
+    {
+      "name": "dqn_v2",
+      "algorithm": "dqn_v2",
+      "hyperparameters": {
+        "epsilon_start": 0.1,
+        "epsilon_end": 0.01
+      }
+    }
+  ],
+  "run_timeout_seconds": 7200,
+  "planning_timeout_seconds": 5,
+  "episode_timeout_seconds": 120,
+  "budget_seconds": 25200,
+  "transition": [
+    [
+      0.8,
+      0.17,
+      0.03
+    ],
+    [
+      0.2,
+      0.65,
+      0.15
+    ],
+    [
+      0.1,
+      0.25,
+      0.65
+    ]
+  ],
+  "emission": [
+    [
+      0.85,
+      0.12,
+      0.03
+    ],
+    [
+      0.15,
+      0.7,
+      0.15
+    ],
+    [
+      0.05,
+      0.15,
+      0.8
+    ]
+  ],
+  "initial": [
+    0.7,
+    0.2,
+    0.1
+  ]
+}
