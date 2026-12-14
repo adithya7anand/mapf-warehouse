@@ -512,7 +512,8 @@ POLICY_STYLE = {
     "double_dqn": ("Double DQN", "#2a9d55", "^"),
     "tabular_v2": ("Tabular v2", "#2364aa", "o"), "dqn_v2": ("DQN v2", "#c0392b", "s"),
     "double_dqn_v2": ("Double DQN v2", "#2a9d55", "^"), "es_v2": ("ES v2", "#6c5b9e", "D"),
-    "prior_only": ("Prior-only", "#e07a1f", "v")}
+    "prior_only": ("Prior-only", "#e07a1f", "v"),
+    "busy_robot_wait": ("Busy-robot Wait rule", "#1b8a8f", "P")}
 GROUP_LABELS = {"small": "Small", MAP1_NAME: "Map 1", MAP2_NAME: "Map 2"}
 
 
@@ -571,12 +572,17 @@ def differences_figure(rows: list[dict], destination: Path, name: str, xlabel: s
                                   textcoords="offset points", fontsize=5.5, color=color,
                                   va="center")
                     continue
+                if xlim is not None and center > xlim[1]:
+                    axis.annotate(f"{label}: {center:+.0f}", (xlim[1], y), xytext=(-2, 0),
+                                  textcoords="offset points", fontsize=5.5, color=color,
+                                  va="center", ha="right")
+                    continue
                 axis.scatter([center], [y], color=color, marker=marker, s=14, zorder=3,
                              label=label if index == 0 or not any(
                                  r["policy"] == policy for r in rows if r["group"] == groups[0][1])
                              else None)
-                axis.hlines(y, max(low, xlim[0]) if xlim else low, high, color=color,
-                            linewidth=1.3)
+                axis.hlines(y, max(low, xlim[0]) if xlim else low,
+                            min(high, xlim[1]) if xlim else high, color=color, linewidth=1.3)
         axis.set_yticks(range(len(groups)), [g for _, g in groups])
         axis.invert_yaxis()
         if xlim is not None:
@@ -593,6 +599,10 @@ def differences_figure(rows: list[dict], destination: Path, name: str, xlabel: s
         return _save(fig, destination, name)
 
 
+# E5b (drop 15): the v2 learners (all four on the small map, the validation winner on the
+# proposal maps), the prior-only control and the busy-robot Wait rule; set after E5b.
+E5B_POLICIES = ("es_v2", "dqn_v2", "double_dqn_v2", "tabular_v2", "prior_only", "busy_robot_wait")
+E5B_XLIM = None
 DIAGNOSTIC_POLICIES = ("nearest", "risk_aware", "tabular", "dqn", "double_dqn")
 
 
@@ -927,9 +937,10 @@ def main() -> None:
     results = ROOT / "results/paper"
     parser.add_argument("--m1", type=Path, default=results / "m1/drop04-heldout")
     parser.add_argument("--m2-training", type=Path, default=results / "m2/train-v1")
-    parser.add_argument("--m2-v2", type=Path, default=results / "m2/pilot-v2",
+    parser.add_argument("--m2-v2", type=Path, default=results / "m2/train-v2",
                         help="directory with one train-<learner> folder per v2 learner")
     parser.add_argument("--e5-report", type=Path, default=results / "m2/e5-v1/report")
+    parser.add_argument("--e5b-report", type=Path, default=results / "m2/e5b-v1/report")
     parser.add_argument("--pilot-summary", type=Path,
                         default=results / "m2/pilot-v2/evaluation/pilot_summary.csv")
     parser.add_argument("--diagnostics", type=Path, default=results / "m2/diagnostics-v1")
@@ -938,7 +949,7 @@ def main() -> None:
     parser.add_argument("--e9-report", type=Path, default=results / "e9/primary-v1/report")
     parser.add_argument("--e9-secondary", type=Path, default=results / "e9/secondary-v1/report")
     parser.add_argument("--output", type=Path, default=PAPER / "figures")
-    names = ("e1", "e4", "e7", "e9", "maps", "m1", "decision", "snapshots", "e5", "pilot",
+    names = ("e1", "e4", "e7", "e9", "maps", "m1", "decision", "snapshots", "e5", "e5b", "pilot",
              "diagnostics", "whca", "planners", "placement", "headroom", "learning")
     parser.add_argument("--only", choices=names, action="append",
                         help="draw only these figures (default: all)")
@@ -956,6 +967,10 @@ def main() -> None:
         "e5": lambda: differences_figure(
             e5_difference_rows(args.e5_report), args.output, "fig_e5_differences",
             "Backlog area, learned − risk-aware greedy (task-ticks)"),
+        "e5b": lambda: differences_figure(
+            e5_difference_rows(args.e5b_report, learners=E5B_POLICIES), args.output,
+            "fig_e5b_differences", "Backlog area, policy − risk-aware greedy (task-ticks)",
+            xlim=E5B_XLIM, width=7.0),
         "pilot": lambda: differences_figure(
             pilot_difference_rows(args.pilot_summary), args.output, "fig_pilot_differences",
             "Total reward, policy − risk-aware greedy", xlim=(-1300, 1300)),

@@ -195,6 +195,19 @@ def selected_fit(noise: float) -> dict:
                f"selected fit {noise}")
 
 
+def e2_rows() -> list[list[str]]:
+    """The model validation selected at each E1 noise level: convergence, iterations, RMSEs."""
+    noises = sorted(float(noise) for noise in load(M1 / "selected_models.json"))
+    expected = []
+    for noise in noises:
+        fit = selected_fit(noise)
+        expected.append([f"{noise:g}", "yes" if fit["converged"] == "True" else "no",
+                         fit["iterations"], r(fit["transition_rmse"], 3),
+                         r(fit["emission_rmse"], 3), r(fit["initial_rmse"], 3),
+                         r(fit["permutation_invariant_mean_rmse"], 3)])
+    return expected
+
+
 def e5(metric: str, map_name: str, rate: str, policy: str) -> float:
     return float(one((row for row in rows(E5 / "report/summary.csv") if row["metric"] == metric
                       and row["map"] == map_name and row["arrival_rate"] == rate
@@ -336,7 +349,7 @@ def check_setup(paper: Paper) -> None:
                 f"{runner_minutes(*m3_seconds)}~min, E9 {runner_minutes(*e9_seconds_all)}~min.")
     resamples = {row["resamples"] for row in rows(E9P / "report/paired.csv")}
     paper.fact("bootstrap resamples", resamples == {"10000"})
-    paper.claim("inference", "a 95\\% percentile bootstrap interval (10,000 resamples)")
+    paper.claim("inference", "a 95\\% percentile bootstrap confidence interval (CI; 10,000 resamples)")
     paper.claim("sign test floor", f"the smallest possible sign-test $p$ is {r(2 / 2 ** 5, 4)}")
     paper.constant("measurement window", "the common 600-tick measurement window")
 
@@ -406,6 +419,9 @@ def check_m1(paper: Paper) -> None:
                 f"{half['iterations']} iterations, but its errors are {r(half['transition_rmse'], 3)}, "
                 f"{r(half['emission_rmse'], 3)} and {r(half['initial_rmse'], 3)}; even the best "
                 f"relabeling leaves a mean error of {r(half['permutation_invariant_mean_rmse'], 3)}")
+    paper.fact("E2 table: unconverged fits stopped at the iteration cap", all(
+        row[2] == str(max_iterations) for row in e2_rows() if row[1] == "no"))
+    paper.table("tab:e2", e2_rows(), kind="fit")
     groups = defaultdict(list)
     for row in fits:
         if row["study"] == "E2" and row["emission_order_valid"] == "True":
@@ -686,7 +702,7 @@ def check_m3(paper: Paper) -> None:
     paper.constant("Proposition 1 decrease", "$\\delta=1-\\beta(\\rho_{\\max}-\\rho_{\\min})>0$")
     paper.constant("proof step", "costs at most $1+\\beta\\rho_{\\max}$ and reduces $d_G$ by one. "
                    "Each executed step cost at least $1+\\beta\\rho_{\\min}$")
-    paper.constant("proof bound", "Because $V\\ge0$")
+    paper.constant("proof bound", "Because $J^*\\ge0$")
     paper.constant("ten historical instances", "the ten historical two-robot instances")
     paper.fact("full-trip ECBS ran only without a wait penalty", {
         float(row["risk_wait_penalty"]) for row in rows(M3 / "report/e7_static.csv")
@@ -825,7 +841,7 @@ def check_e9(paper: Paper) -> None:
     planning = [pair("mean_planning_seconds_per_step", m) for m in maps]
     paper.claim("E9 planning cost", f"Risk-aware planning cost "
                 f"{span([float(row['mean_difference']) * 1000 for row in planning], 1)}~ms more per "
-                "tick at the higher load, about "
+                "tick at the heavy load, about "
                 f"{span([relative(row) for row in planning], 0, percent=True)}\\%")
     saved = -(float(blocked[1]["mean_difference"]) + float(delays[1]["mean_difference"]))
     robot_ticks = first["fleet_size"] * first["measurement_steps"]
@@ -910,7 +926,7 @@ def check_summary_text(paper: Paper) -> None:
                 f"{span(blocked, 0, percent=True)}\\% and delays by {span(delays, 0, percent=True)}\\% "
                 "under heavy load")
     paper.claim("hypothesis H4", f"HMM risk cut blocked entries by {span(blocked, 0, percent=True)}"
-                f"\\% and delays by {span(delays, 0, percent=True)}\\% at the higher load")
+                f"\\% and delays by {span(delays, 0, percent=True)}\\% at the heavy load")
     paper.constant("hypothesis H1", "falls below the prior at noise $\\ge0.5$")
     paper.constant("limitations fleets", "Task-serving fleets have four robots in E4, E5 and E9 and "
                    "at most eight in the routing studies")
@@ -934,11 +950,15 @@ def check_methods(paper: Paper) -> None:
                and m2c["policy_risk_weight"] == 5.0)
     paper.constant("candidates", "one of up to $c=3$ nearest idle robots")
     paper.constant("risk weight alpha", "$\\alpha=5$ in the integrated study")
-    paper.constant("features", "$\\max(1,\\log(11+k))$")
+    from mapf_warehouse.assignment.dqn import encode_global
+    encoder = inspect.getsource(encode_global)
+    paper.fact("feature normalizer", "np.log1p(10.0 + robot_count)" in encoder
+               and "np.log1p(max(0.0, queue))" in encoder)
+    paper.constant("features", "$\\log(1+x)$, divided by $\\max(1,\\log(11+k))$")
     paper.constant("feature vector", "\\left(\\frac{d_i}{d_i+20},\\frac{R_i}{d_i+1}, "
-                   "\\frac{\\tau_i}{\\tau_i+10}\\right)")
+                   "\\frac{t^{\\mathrm{idle}}_i}{t^{\\mathrm{idle}}_i+10}\\right)")
     paper.fact("network width", dqn["hidden_size"] == 32)
-    paper.constant("network", "A shared 32-unit ReLU network")
+    paper.constant("network", "A shared network of 32 rectified linear units (ReLU)")
     paper.constant("wait network", "a separate 32-unit network scores Wait")
     paper.fact("training schedule", m2c["episodes"] == 1000 and len(m2c["training_seeds"]) == 3
                and [rate for _, rate in m2c["loads"]] == [0.08, 0.22])
@@ -1071,7 +1091,7 @@ def check_v2(paper: Paper) -> None:
         (d["wait_margin"], d["prior_scale"], d["reward_scale"], d["risk_weight"])
         == (prior["wait_margin"], prior["prior_scale"], 0.01, 5.0) for d in learners))
     kappa = prior["prior_scale"] * es["reward_scale"]
-    paper.constant("v2 prior", f"We use the Wait margin $m={r(prior['wait_margin'], 0)}$ and the "
+    paper.constant("v2 prior", f"We use the Wait margin $\\mu={r(prior['wait_margin'], 0)}$ and the "
                    f"prior scale $\\kappa={r(kappa, 2)}$")
     tests = (ROOT / "tests/test_m2_v2.py").read_text()
     paper.fact("v2 random tie test", "for _ in range(2_000):" in tests)
@@ -1140,6 +1160,7 @@ def check_v2(paper: Paper) -> None:
                    f"{seed_span(splits['validation'])}, and scored it once on seeds "
                    f"{seed_span(splits['validation_check'])}")
     paper.constant("v2 evaluation seeds", f"reserved seeds {seed_span(splits['evaluation'])}")
+    paper.constant("E5b decision rule", "Holm-adjusted across the nine cells, is below 0.05")
 
 
 # --------------------------------------------------------------------------- figures and design tables
@@ -1308,10 +1329,10 @@ def hyper_rows() -> list[list[str]]:
                       p["learners"][0]["hyperparameters"]["epsilon_end"])
                      for name, p in pilots.items() if name != "es_v2"}
     decay = max(1, pilots["dqn_v2"]["episodes"] // 2)
-    schedule = (f"$\\epsilon$ from {r(start, 1)} to {r(end, 2)} over {decay} episodes (defaults "
+    schedule = (f"$\\varepsilon$ from {r(start, 1)} to {r(end, 2)} over {decay} episodes (defaults "
                 f"{r(tab['epsilon_start'], 1)} to {r(tab['epsilon_end'], 2)})")
     kappa = prior["prior_scale"] * es["reward_scale"]
-    shared = (f"Wait margin $m={r(prior['wait_margin'], 0)}$; prior scale $\\kappa={r(kappa, 2)}$; "
+    shared = (f"Wait margin $\\mu={r(prior['wait_margin'], 0)}$; prior scale $\\kappa={r(kappa, 2)}$; "
               f"greedy risk weight $\\alpha={r(prior['risk_weight'], 0)}$; rewards scaled by "
               f"{r(es['reward_scale'], 2)}; a Wait is held for at most {es['max_hold']} ticks")
     tabular = (f"Learning rate {r(tab['learning_rate'], 2)}; discount {r(tab['discount'], 2)}; "
@@ -1449,6 +1470,17 @@ def check_figures(paper: Paper) -> None:
     paper.claim("DQN waits", f"DQN waited voluntarily "
                 f"{r(dqn[MAP1]['mean_voluntary_waits_per_episode'])} and "
                 f"{r(dqn[MAP2]['mean_voluntary_waits_per_episode'])} times per episode")
+    tabular = diagnostic("small", heavy["small"], "tabular")
+    paper.claim("tabular learned comparisons", f"learned values in only "
+                f"{pct(tabular['tabular_learned_comparison_rate'])}\\% of its real choices")
+    paper.claim("tabular unseen actions", f"In {pct(tabular['tabular_chose_unvisited_rate'])}\\% "
+                f"it chose an action with no table entry")
+    paper.fact("tabular real choices are learned, unseen-winner or all-unseen", abs(sum(
+        float(tabular[key]) for key in ("tabular_learned_comparison_rate",
+                                        "tabular_chose_unvisited_rate",
+                                        "tabular_all_unvisited_rate")) - 1) < 0.01)
+    paper.fact("v1 rewards are never positive", "reward = -float(" in (
+        ROOT / "src/mapf_warehouse/assignment/environment.py").read_text())
     paper.fact("waiting multiplies DQN's real choices", all(
         float(dqn[name]["mean_real_choices_per_episode"])
         > 10 * float(greedy[name]["mean_real_choices_per_episode"]) for name in (MAP1, MAP2)))
@@ -1480,7 +1512,7 @@ def check_figures(paper: Paper) -> None:
     # E9 placement figure.
     placement = ("hmm_risk", "hmm_assignment", "hmm_planner", "oracle_planner")
     focused = [row for row in rows(E9S / "report/summary.csv") if row["variant"] in placement]
-    paper.fact("E9 placement: two seeds per map at the higher load", focused and all(
+    paper.fact("E9 placement: two seeds per map at the heavy load", focused and all(
         row["planned_seeds"] == row["usable_seeds"] == "2"
         and json.loads(row["group"])["arrival_rate"] == protocol["system_loads"]["higher"]
         for row in focused))
@@ -1553,6 +1585,25 @@ def check_figures(paper: Paper) -> None:
                                                           for row in tabular))
     paper.claim("tabular v2 losses", "Tabular v2 lost all "
                 f"{sum(int(row['paired_episodes']) for row in tabular)}")
+    diagnostics = rows(PILOT_V2 / "evaluation/decision_diagnostics.csv")
+
+    def pilot_mean(policy: str, rate: float, column: str) -> float:
+        values = [float(row[column]) for row in diagnostics
+                  if row["policy"].split("[")[0] == policy and float(row["arrival_rate"]) == rate]
+        if len(values) != 10:
+            raise ValueError(f"expected 10 pilot episodes for {policy} at {rate}")
+        return sum(values) / len(values)
+    top = max(loads)
+    paper.fact("tabular v2 key caps the queue at five", "else 3 if queue <= 4 else 4" in (
+        ROOT / "src/mapf_warehouse/assignment/q_learning_v2.py").read_text())
+    paper.fact("the prior-only control never waits", pilot_mean(
+        "prior_only", top, "wait_rate_when_assignable") == 0)
+    paper.claim("tabular v2 waits", f"At load {top:g} it waited in "
+                f"{pct(pilot_mean('tabular_v2', top, 'wait_rate_when_assignable'))}\\% of "
+                "assignable decisions")
+    paper.claim("tabular v2 backlog", "with "
+                f"{r(pilot_mean('tabular_v2', top, 'final_backlog'))} unfinished tasks on average, "
+                f"against {r(pilot_mean('prior_only', top, 'final_backlog'))} for the control")
     above = [(row["policy"].split("[")[0], float(row["arrival_rate"]))
              for row in rows(PILOT_V2 / "evaluation/pilot_summary.csv") if float(row["ci95_low"]) > 0]
     paper.fact("only ES v2 at one load has an interval above zero", len(above) == 1
