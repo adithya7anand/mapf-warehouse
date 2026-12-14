@@ -13,6 +13,7 @@ import logging
 import os
 import subprocess
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
+from concurrent.futures.process import BrokenProcessPool
 from datetime import UTC, datetime
 from pathlib import Path
 from time import perf_counter
@@ -321,6 +322,16 @@ def _finish_attempt(config: M2Config, run: dict, attempt: Path, result: dict, li
     atomic_json(output / "manifest.json", manifest)
 
 
+def _interrupt_attempt(run: dict, exc: BaseException, seconds: float, manifest: dict,
+                       output: Path) -> None:
+    """A training worker died: as for an interrupted sequential run, resume retries the run."""
+    run["status"] = "interrupted"
+    run["attempts"][-1].update({"finished_utc": datetime.now(UTC).isoformat(),
+                                "status": "interrupted", "error": f"{type(exc).__name__}: {exc}"})
+    manifest["spent_seconds"] += seconds
+    atomic_json(output / "manifest.json", manifest)
+
+
 def _train_parallel(config: M2Config, manifest: dict, output: Path, specs: dict, root: Path,
                     workers: int) -> None:
     """Train runnable runs on ``workers`` processes; only this process writes the manifest.
@@ -329,12 +340,17 @@ def _train_parallel(config: M2Config, manifest: dict, output: Path, specs: dict,
     ``run_timeout_seconds`` while that fits in the budget after the reserved
     allowances; it starts with less only when no other run is in flight (as
     the sequential loop would give it), so the budget is never overcommitted.
+
+    ``train_run`` records its own failures. A worker that dies leaves its run
+    ``interrupted``: no further run starts, the running ones finish, and
+    training stops with an error; a resume retries the interrupted runs.
     """
     queue = [run for run in manifest["runs"] if run["status"] not in TERMINAL]
     running: dict = {}
+    failure: BaseException | None = None
     with ProcessPoolExecutor(max_workers=workers) as pool:
-        while queue or running:
-            while queue and len(running) < workers:
+        while running or (queue and failure is None):
+            while failure is None and queue and len(running) < workers:
                 run = queue[0]
                 reserved = sum(limit for _run, _attempt, limit, _started in running.values())
                 remaining = config.budget_seconds - manifest["spent_seconds"] - reserved
@@ -347,8 +363,13 @@ def _train_parallel(config: M2Config, manifest: dict, output: Path, specs: dict,
                     continue
                 limit = min(config.run_timeout_seconds, remaining)
                 attempt = _start_attempt(run, output, manifest)
-                future = pool.submit(train_run, config, specs[run["learner"]],
-                                     run["training_seed"], attempt, limit, root)
+                try:
+                    future = pool.submit(train_run, config, specs[run["learner"]],
+                                         run["training_seed"], attempt, limit, root)
+                except BrokenProcessPool as exc:  # a worker has already died
+                    failure = exc
+                    _interrupt_attempt(run, exc, 0.0, manifest, output)
+                    break
                 running[future] = (run, attempt, limit, perf_counter())
             if not running:
                 break
@@ -357,17 +378,19 @@ def _train_parallel(config: M2Config, manifest: dict, output: Path, specs: dict,
                 run, attempt, limit, started = running.pop(future)
                 try:
                     result = future.result()
-                except Exception as exc:  # the worker process itself failed
+                except Exception as exc:  # the worker process died
                     logging.getLogger(__name__).exception("M2 training worker %s failed",
                                                           run["id"])
-                    result = {"status": "error", "error": f"{type(exc).__name__}: {exc}",
-                              "runtime_seconds": perf_counter() - started,
-                              **dict.fromkeys(RUN_KEYS)}
-                    if attempt.exists():
-                        atomic_json(attempt / "result.json", result)
+                    failure = failure or exc
+                    _interrupt_attempt(run, exc, perf_counter() - started, manifest, output)
+                    print(f"{run['id']}: interrupted", flush=True)
+                    continue
                 _finish_attempt(config, run, attempt, result, limit, manifest, output)
                 print(f"{run['id']}: {run['status']} ({result['runtime_seconds']:.1f}s)",
                       flush=True)
+    if failure is not None:
+        raise RuntimeError("an M2 training worker failed; resume to retry its interrupted "
+                           "runs") from failure
 
 
 def run_training(config: M2Config, output: Path, *, purpose: str = "pilot", resume: bool = False,
