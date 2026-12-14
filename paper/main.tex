@@ -20,7 +20,7 @@
 \title{Intelligent Warehouse Robots Under Uncertainty}
 \author{Adithya Anand \qquad Soham Bagayatkar \qquad Minseong Kim}
 \affiliations{CS 5100: Foundations of Artificial Intelligence, Fall 2026\\
-Full draft, November 25, 2026}
+Final report, December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -94,7 +94,19 @@ and does not model congestion propagated between aisles. Coupled HMMs and
 learned physical traffic dynamics are outside the implemented scope.
 
 \paragraph{Assignment by reinforcement learning.}
-Q-learning estimates discounted action values from sampled transitions
+A Markov decision process (MDP) describes sequential decisions under
+uncertainty. In state $o$ the agent picks an action $a$ from its valid set
+$\mathcal A(o)$, receives reward $r$ and moves to $o'$ with probability
+$P(o'\mid o,a)$. A policy maps states to actions, and the action value
+$Q^\pi(o,a)$ is the expected discounted return, with discount factor
+$\gamma$ below one, of taking $a$ in $o$ and following $\pi$ afterwards.
+Optimal values satisfy the Bellman optimality equation
+\begin{equation}
+Q^*(o,a)=\mathbb E\Bigl[r+\gamma\max_{a'\in\mathcal A(o')}Q^*(o',a')
+\Bigm| o,a\Bigr],
+\end{equation}
+and acting greedily with respect to $Q^*$ is optimal. Q-learning estimates
+these values from sampled transitions without a model of $P$
 \citep{watkins1992}. DQN uses neural approximation, replay and a delayed target
 network \citep{mnih2015}; Double DQN separates next-action selection from its
 target evaluation \citep{hasselt2016}. We adopt these mechanisms with small
@@ -108,6 +120,16 @@ bounded study, while greedy rules provide essential controls for whether
 learning actually helps.
 
 \paragraph{Multi-agent routing.}
+Planning one robot's route is a graph search problem: find a lowest-cost
+path from a start vertex to a goal. A* search \citep{hart1968} expands the
+frontier node $n$ with the smallest $f(n)=g(n)+h(n)$, where $g(n)$ is the
+cost of the best known path to $n$ and $h(n)$ estimates the remaining cost.
+If $h$ never overestimates that cost and is consistent across edges, A*
+returns a lowest-cost path while expanding no node twice. The obstacle-aware
+shortest-path distance that ignores other robots is such a heuristic, and
+our planners use it. Adding time to the search state makes waiting an
+action, so a robot can plan around cells and edges that others have reserved.
+
 Multi-agent pathfinding (MAPF) requires compatible paths on a shared graph;
 conflict conventions and endpoint behavior affect what constitutes a valid
 solution \citep{stern2019}. Cooperative A* (CA*) searches in space and time
@@ -1077,8 +1099,7 @@ richer state and a longer budget, system loads near capacity where saved
 robot-ticks can become completions, and validation on real sensor data.
 
 \section{Contributions and Lessons}
-\textbf{[Draft: each author must confirm or rewrite their own statement
-before submission.]} Module ownership follows the proposal. Adithya Anand
+Module ownership follows the proposal. Adithya Anand
 owned congestion estimation (M1): the segment HMM, filtering, Baum--Welch
 learning and studies E1--E3. Soham Bagayatkar owned learned task
 assignment (M2): tabular Q-learning, DQN, Double DQN and studies E4--E5.
