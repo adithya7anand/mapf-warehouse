@@ -1,0 +1,149 @@
+{
+  "description": "Which v2 learner won checkpoint validation (drop-15). Used to pick the v2 learner evaluated on the warehouse maps in E5b.",
+  "rule": "highest mean over training seeds of the selected checkpoint's validation_mean_reward; ties: higher worst seed, then name",
+  "measure": "validation_mean_reward = mean total reward (sum of r_t = -unfinished tasks over the 700-tick episode) over validation seeds x training loads; higher is better",
+  "validation_seeds": [
+    41000,
+    41001,
+    41002,
+    41003,
+    41004,
+    41005,
+    41006,
+    41007,
+    41008,
+    41009
+  ],
+  "validation_loads": [
+    [
+      "light",
+      0.08
+    ],
+    [
+      "heavy",
+      0.22
+    ]
+  ],
+  "training_seeds": [
+    10000,
+    10001,
+    10002
+  ],
+  "baseline_validation_mean_reward": {
+    "nearest": -2063.75,
+    "risk_aware": -1930.55
+  },
+  "winner": "es_v2",
+  "runner_up": "double_dqn_v2",
+  "margin_over_runner_up": 173.5,
+  "learners": [
+    {
+      "learner": "tabular_v2",
+      "eligible": true,
+      "statuses": {
+        "10000": "complete",
+        "10001": "complete",
+        "10002": "complete"
+      },
+      "selected_validation_mean_reward": {
+        "10000": -2433.2,
+        "10001": -2812.8,
+        "10002": -2308.35
+      },
+      "selected_episode": {
+        "10000": 750,
+        "10001": 300,
+        "10002": 700
+      },
+      "validation_points": [
+        20
+      ],
+      "episodes": 1000,
+      "validation_every": 50,
+      "mean_selected_validation_mean_reward": -2518.116666666667,
+      "worst_selected_validation_mean_reward": -2812.8,
+      "mean_minus_risk_aware": -587.5666666666668
+    },
+    {
+      "learner": "dqn_v2",
+      "eligible": true,
+      "statuses": {
+        "10000": "complete",
+        "10001": "complete",
+        "10002": "complete"
+      },
+      "selected_validation_mean_reward": {
+        "10000": -1877.75,
+        "10001": -1876.0,
+        "10002": -1950.55
+      },
+      "selected_episode": {
+        "10000": 450,
+        "10001": 150,
+        "10002": 450
+      },
+      "validation_points": [
+        20
+      ],
+      "episodes": 1000,
+      "validation_every": 50,
+      "mean_selected_validation_mean_reward": -1901.4333333333334,
+      "worst_selected_validation_mean_reward": -1950.55,
+      "mean_minus_risk_aware": 29.11666666666656
+    },
+    {
+      "learner": "double_dqn_v2",
+      "eligible": true,
+      "statuses": {
+        "10000": "complete",
+        "10001": "complete",
+        "10002": "complete"
+      },
+      "selected_validation_mean_reward": {
+        "10000": -1908.5,
+        "10001": -1882.35,
+        "10002": -1828.9
+      },
+      "selected_episode": {
+        "10000": 600,
+        "10001": 450,
+        "10002": 700
+      },
+      "validation_points": [
+        20
+      ],
+      "episodes": 1000,
+      "validation_every": 50,
+      "mean_selected_validation_mean_reward": -1873.25,
+      "worst_selected_validation_mean_reward": -1908.5,
+      "mean_minus_risk_aware": 57.299999999999955
+    },
+    {
+      "learner": "es_v2",
+      "eligible": true,
+      "statuses": {
+        "10000": "complete",
+        "10001": "complete",
+        "10002": "complete"
+      },
+      "selected_validation_mean_reward": {
+        "10000": -1706.9,
+        "10001": -1699.25,
+        "10002": -1693.1
+      },
+      "selected_episode": {
+        "10000": 150,
+        "10001": 425,
+        "10002": 425
+      },
+      "validation_points": [
+        20
+      ],
+      "episodes": 500,
+      "validation_every": 25,
+      "mean_selected_validation_mean_reward": -1699.75,
+      "worst_selected_validation_mean_reward": -1706.9,
+      "mean_minus_risk_aware": 230.79999999999995
+    }
+  ]
+}
