@@ -31,6 +31,8 @@ def main() -> None:
     parser.add_argument("--plot", action="store_true")
     parser.add_argument("--kind", choices=("primary", "secondary"), default="primary",
                         help="e9 report/grid family")
+    parser.add_argument("--workers", type=int, default=1,
+                        help="m2 train/evaluate: parallel processes (runs or cases)")
     args = parser.parse_args()
     if args.smoke and (args.config or args.purpose == "final"):
         parser.error("--smoke cannot be combined with a custom config or final purpose")
@@ -103,7 +105,8 @@ def _m2(args, parser, purpose: str, output: Path) -> None:
         return config
 
     if args.stage == "train":
-        manifest = run_training(m2_config(), output, purpose=purpose, resume=args.resume)
+        manifest = run_training(m2_config(), output, purpose=purpose, resume=args.resume,
+                                workers=args.workers)
         summarize_m2(output, plots=args.plot)
         print(output)
         if any(run["status"] != "complete" for run in manifest["runs"]):
@@ -119,7 +122,7 @@ def _m2(args, parser, purpose: str, output: Path) -> None:
         cases = [EpisodeConfig(**row) for row in json.loads(args.config.read_text())]
         budget = args.budget_seconds if args.budget_seconds is not None else 5400
         manifest = run_evaluation(cases, output, purpose=purpose, budget_seconds=budget,
-                                  resume=args.resume)
+                                  resume=args.resume, workers=args.workers)
         print(output)
         if any(c["status"] not in ("complete", "horizon_reached") for c in manifest["cases"]):
             raise SystemExit(1)

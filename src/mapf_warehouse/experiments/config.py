@@ -13,10 +13,14 @@ MAPS = ("warehouse-10-20-10-2-1", "warehouse-10-20-10-2-2")
 CONDITIONS = ("no_risk", "hmm_risk", "oracle_planner", "oracle_system",
               "hmm_assignment", "hmm_planner")
 POLICIES = ("nearest", "risk_aware", "tabular", "dqn", "double_dqn",
-            "prior_only", "tabular_v2", "dqn_v2", "double_dqn_v2", "es_v2")
+            "prior_only", "tabular_v2", "dqn_v2", "double_dqn_v2", "es_v2",
+            "busy_robot_wait")
 # Drop-14 learners on the residual greedy prior: semi-MDP TD targets (tabular, DQN,
 # Double DQN) or evolution-strategies policy search.
 V2_LEARNERS = ("tabular_v2", "dqn_v2", "double_dqn_v2", "es_v2")
+# Policies that read the decision extras (busy-robot ETAs, map diameter). The
+# extras use static distances only and change no decision of any other policy.
+RICH_CONTEXT_POLICIES = (*V2_LEARNERS, "busy_robot_wait")
 LEARNED_POLICIES = ("tabular", "dqn", "double_dqn", *V2_LEARNERS)
 PLANNERS = ("whca_star", "ecbs", "ecbs_full_trip")
 

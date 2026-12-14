@@ -35,11 +35,11 @@ import numpy as np
 
 from mapf_warehouse.assignment.baselines import RiskAwareGreedy
 from mapf_warehouse.assignment.semi_mdp import WaitHold, is_decision
-from mapf_warehouse.assignment.state import (
-    AssignmentAction,
-    AssignmentDecisionContext,
-    WaitAction,
-)
+from mapf_warehouse.assignment.state import AssignmentAction, WaitAction
+
+# Moved to the assignment package in drop-15 so the episode runner can evaluate it
+# (policy ``busy_robot_wait``); the rule itself is unchanged.
+from mapf_warehouse.assignment.wait_rule import BusyRobotWaitRule
 from mapf_warehouse.experiments.config import ROOT
 from mapf_warehouse.experiments.m2_config import M2Config
 from mapf_warehouse.experiments.m2_pilot import near_capacity_rate, paired_bootstrap
@@ -53,30 +53,6 @@ RISK_WEIGHTS = (0.0, 2.5, 5.0, 10.0, 20.0)
 LIGHT, HEAVY = 0.08, 0.22
 NOISE = {"seeds": 3, "loads": (LIGHT, HEAVY), "start_tick": 100, "end_tick": 600,
          "every": 12, "horizon": 100, "discount": 0.99, "futures": 6}
-
-
-class BusyRobotWaitRule:
-    """Risk-aware greedy that waits while a busy robot would reach the pickup sooner."""
-
-    def __init__(self, risk_weight: float = 5.0, max_hold: int = 5) -> None:
-        self.greedy = RiskAwareGreedy(risk_weight)
-        self.hold = WaitHold(max_hold)
-
-    def select_action(self, context: AssignmentDecisionContext, *,
-                      explore: bool = False) -> AssignmentAction:
-        del explore
-        if self.hold.active(context):
-            return WaitAction()
-        action = self.greedy.select_action(context)
-        if is_decision(context) and context.extras is None:
-            raise ValueError("the busy-robot rule needs a rich decision context")
-        if is_decision(context) and context.extras.busy_robots:
-            chosen = next(c for c in context.candidates if c.robot_id == action.robot_id)
-            eta = min(robot.pickup_eta for robot in context.extras.busy_robots)
-            if eta < chosen.pickup_path_distance:
-                action = WaitAction()
-        self.hold.update(context, action)
-        return action
 
 
 def policies() -> dict[str, object]:
