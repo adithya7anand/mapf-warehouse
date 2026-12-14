@@ -523,6 +523,8 @@ def e5_difference_rows(report: Path, metric: str = "measurement_backlog_area",
     rows = []
     for row in _read_csv(report / "comparisons.csv"):
         if row["metric"] == metric and row["reference"] == "risk_aware" and row["treatment"] in learners:
+            if row.get("status", "complete") != "complete":
+                raise ValueError(f"incomplete comparison cannot be plotted: {row}")
             low, high = json.loads(row["bootstrap_interval"])
             rows.append({"group": f"{GROUP_LABELS[row['map']]}, λ={float(row['arrival_rate']):g}",
                          "order": (list(GROUP_LABELS).index(row["map"]), float(row["arrival_rate"])),
@@ -604,6 +606,46 @@ def differences_figure(rows: list[dict], destination: Path, name: str, xlabel: s
 E5B_POLICIES = ("es_v2", "dqn_v2", "double_dqn_v2", "tabular_v2", "prior_only", "busy_robot_wait")
 E5B_XLIM = None
 DIAGNOSTIC_POLICIES = ("nearest", "risk_aware", "tabular", "dqn", "double_dqn")
+
+
+def e5b_gate_figure(report: Path, destination: Path) -> Path:
+    """The prespecified winner and hand rule on all nine held-out map/load cells."""
+    gate = _read_csv(report / "gate.csv")
+    winners = {row["policy"] for row in gate}
+    if len(winners) != 1 or len(gate) != 9 or any(r["outcome"] == "incomplete" for r in gate):
+        raise ValueError("E5b figure requires all nine complete confirmatory cells")
+    winner = winners.pop()
+    rows = e5_difference_rows(report, learners=(winner, "busy_robot_wait"))
+    with plt.rc_context(STYLE):
+        fig, axes = plt.subplots(1, 3, figsize=(7.0, 2.25))
+        for panel, (map_name, label) in enumerate(GROUP_LABELS.items()):
+            axis = axes[panel]
+            cells = sorted((r for r in gate if r["map"] == map_name),
+                           key=lambda r: float(r["arrival_rate"]))
+            axis.axvline(0, color="#777777", linewidth=0.7)
+            for index, cell in enumerate(cells):
+                rate = float(cell["arrival_rate"])
+                for offset, policy in ((-0.13, winner), (0.13, "busy_robot_wait")):
+                    row = next(r for r in rows if r["order"] == (panel, rate)
+                               and r["policy"] == policy)
+                    name, color, marker = POLICY_STYLE[policy]
+                    y = index + offset
+                    axis.hlines(y, row["low"], row["high"], color=color, linewidth=1.3)
+                    axis.scatter(row["mean"], y, color=color, marker=marker, s=22,
+                                 label=name if panel == 0 and index == 0 else None, zorder=3)
+                if cell["outcome"] in ("win", "loss"):
+                    axis.text(0.98, index - 0.13, "*", transform=axis.get_yaxis_transform(),
+                              ha="right", va="center", fontsize=10)
+            axis.set_yticks(range(len(cells)), [f"λ={float(r['arrival_rate']):g}" for r in cells])
+            axis.invert_yaxis()
+            axis.set_ylim(2.5, -0.5)
+            axis.set_title(f"{label}, n={cells[0]['n_pairs']} task seeds", fontsize=7.5)
+            axis.tick_params(labelsize=6.5)
+            axis.set_xlabel("Backlog difference (task-ticks)", fontsize=6.5)
+        handles, labels = axes[0].get_legend_handles_labels()
+        fig.legend(handles, labels, loc="upper center", ncol=2, frameon=False, fontsize=7)
+        fig.subplots_adjust(left=0.08, right=0.99, top=0.75, bottom=0.22, wspace=0.5)
+        return _save(fig, destination, "fig_e5b_gate")
 
 
 def diagnostics_figure(directory: Path, destination: Path) -> Path:
@@ -885,7 +927,8 @@ def headroom_figure(directory: Path, destination: Path) -> Path:
 def learning_v1_v2(v1: Path, v2: Path, destination: Path) -> Path:
     """Validation reward minus each run's own risk-aware greedy baseline, for v1 and v2 learners.
 
-    ``v2`` holds one ``train-<learner>`` directory per v2 learner (pilot-v2 now, train-v2 later).
+    ``v2`` holds one ``train-<learner>`` directory per v2 learner.
+    ES pairs count as two simulations so the horizontal budgets are comparable.
     """
     with plt.rc_context(STYLE):
         fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.0), sharey=False)
@@ -903,7 +946,8 @@ def learning_v1_v2(v1: Path, v2: Path, destination: Path) -> Path:
                     by_episode = defaultdict(list)
                     for row in curves:
                         if row["learner"] == learner:
-                            by_episode[float(row["episode"])].append(
+                            simulations = float(row["episode"]) * (2 if learner == "es_v2" else 1)
+                            by_episode[simulations].append(
                                 float(row["validation_mean_reward"]) - baseline)
                             seeds_seen.add(row["training_seed"])
                     if not by_episode:
@@ -921,8 +965,7 @@ def learning_v1_v2(v1: Path, v2: Path, destination: Path) -> Path:
             axis.set_yscale("symlog", linthresh=300)
             axis.set_title(f"{title}: {len(seeds_seen)} training seed"
                            f"{'s' if len(seeds_seen) != 1 else ''}", fontsize=7, pad=13)
-            axis.set_xlabel("Training episodes (ES: antithetic pairs)" if "v2" in title
-                            else "Training episodes", fontsize=7)
+            axis.set_xlabel("Training simulations", fontsize=7)
             axis.tick_params(labelsize=6.5)
             axis.legend(fontsize=5.5, frameon=False, loc="lower center", ncol=4,
                         bbox_to_anchor=(0.5, 0.98), handletextpad=0.3, columnspacing=0.8)
@@ -949,7 +992,7 @@ def main() -> None:
     parser.add_argument("--e9-report", type=Path, default=results / "e9/primary-v1/report")
     parser.add_argument("--e9-secondary", type=Path, default=results / "e9/secondary-v1/report")
     parser.add_argument("--output", type=Path, default=PAPER / "figures")
-    names = ("e1", "e4", "e7", "e9", "maps", "m1", "decision", "snapshots", "e5", "e5b", "pilot",
+    names = ("e1", "e4", "e7", "e9", "maps", "m1", "decision", "snapshots", "e5", "e5b", "gate", "pilot",
              "diagnostics", "whca", "planners", "placement", "headroom", "learning")
     parser.add_argument("--only", choices=names, action="append",
                         help="draw only these figures (default: all)")
@@ -971,6 +1014,7 @@ def main() -> None:
             e5_difference_rows(args.e5b_report, learners=E5B_POLICIES), args.output,
             "fig_e5b_differences", "Backlog area, policy − risk-aware greedy (task-ticks)",
             xlim=E5B_XLIM, width=7.0),
+        "gate": lambda: e5b_gate_figure(args.e5b_report, args.output),
         "pilot": lambda: differences_figure(
             pilot_difference_rows(args.pilot_summary), args.output, "fig_pilot_differences",
             "Total reward, policy − risk-aware greedy", xlim=(-1300, 1300)),

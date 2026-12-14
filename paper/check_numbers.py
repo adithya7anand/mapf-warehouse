@@ -928,7 +928,7 @@ def check_summary_text(paper: Paper) -> None:
     paper.claim("hypothesis H4", f"HMM risk cut blocked entries by {span(blocked, 0, percent=True)}"
                 f"\\% and delays by {span(delays, 0, percent=True)}\\% at the heavy load")
     paper.constant("hypothesis H1", "falls below the prior at noise $\\ge0.5$")
-    paper.constant("limitations fleets", "Task-serving fleets have four robots in E4, E5 and E9 and "
+    paper.constant("limitations fleets", "Task-serving fleets have four robots in E4, E5, E5b and E9 and "
                    "at most eight in the routing studies")
     paper.constant("limitations units", "(five seeds in E1 and E5, 10--20 instances in E6 and E7, "
                    "ten seeds per map in E9 and two in its focused cases)")
@@ -1324,11 +1324,12 @@ def v2_settings() -> dict:
 def hyper_rows() -> list[list[str]]:
     from mapf_warehouse.assignment.es_v2 import PARAMETER_NAMES, WAIT_PARAMETERS
     s = v2_settings()
-    es, dqn, tab, prior, pilots = s["es"], s["dqn"], s["tabular"], s["prior"], s["pilots"]
+    es, dqn, tab, prior = s["es"], s["dqn"], s["tabular"], s["prior"]
+    training = {name: load(CONFIGS / f"m2_train_v2_{name}.json") for name in V2_NAMES}
     (start, end), = {(p["learners"][0]["hyperparameters"]["epsilon_start"],
                       p["learners"][0]["hyperparameters"]["epsilon_end"])
-                     for name, p in pilots.items() if name != "es_v2"}
-    decay = max(1, pilots["dqn_v2"]["episodes"] // 2)
+                     for name, p in training.items() if name != "es_v2"}
+    decay = max(1, training["dqn_v2"]["episodes"] // 2)
     schedule = (f"$\\varepsilon$ from {r(start, 1)} to {r(end, 2)} over {decay} episodes (defaults "
                 f"{r(tab['epsilon_start'], 1)} to {r(tab['epsilon_end'], 2)})")
     kappa = prior["prior_scale"] * es["reward_scale"]
@@ -1656,10 +1657,241 @@ def check_figures(paper: Paper) -> None:
                    for key in ("transition", "emission", "initial")])
 
 
+E5B = RESULTS / "m2/e5b-v1"
+E5B_LABELS = (("nearest", "Nearest"), ("risk_aware", "Risk-aware greedy"),
+              ("prior_only", "Prior only"), ("busy_robot_wait", "Busy-robot Wait"),
+              ("tabular", "Tabular v1"), ("dqn", "DQN v1"),
+              ("double_dqn", "Double DQN v1"), ("tabular_v2", "Tabular v2"),
+              ("dqn_v2", "DQN v2"), ("double_dqn_v2", "Double DQN v2"),
+              ("es_v2", "ES v2"))
+
+
+def e5b_mean(metric: str, map_name: str, rate: float, policy: str) -> float:
+    row = one((row for row in rows(E5B / "report/summary.csv") if row["metric"] == metric
+               and row["map"] == map_name and float(row["arrival_rate"]) == rate
+               and row["policy"] == policy), f"E5b summary {metric} {map_name} {rate} {policy}")
+    if row["status"] != "complete":
+        raise ValueError(f"E5b summary is incomplete: {row}")
+    return float(row["mean"])
+
+
+def e5b_pair(metric: str, map_name: str, rate: float, policy: str,
+             reference: str = "risk_aware") -> dict:
+    row = one((row for row in rows(E5B / "report/comparisons.csv") if row["metric"] == metric
+               and row["map"] == map_name and float(row["arrival_rate"]) == rate
+               and row["treatment"] == policy and row["reference"] == reference),
+              f"E5b contrast {metric} {map_name} {rate} {policy} vs {reference}")
+    if row["status"] != "complete":
+        raise ValueError(f"E5b contrast is incomplete: {row}")
+    return row
+
+
+def e5b_diagnostic(map_name: str, rate: float, policy: str) -> dict:
+    return one((row for row in rows(E5B / "report/decision_diagnostics_summary.csv")
+                if row["map_name"] == map_name and float(row["arrival_rate"]) == rate
+                and row["policy"] == policy), f"E5b diagnostics {map_name} {rate} {policy}")
+
+
+def e5b_table_rows() -> dict[str, list[list[str]]]:
+    """Rebuild the final E5b paper tables from archived report rows."""
+    gate, small, diagnostics, risk = [], [], [], []
+    maps = dict(MAP_LABELS)
+    for row in rows(E5B / "report/gate.csv"):
+        hand = e5b_pair("measurement_backlog_area", row["map"], float(row["arrival_rate"]),
+                        row["policy"], "busy_robot_wait")
+        gate.append([maps[row["map"]], f"{float(row['arrival_rate']):g}", row["n_pairs"],
+                     (f"${signed(row['mean_difference'], 1)}$ "
+                      f"$[{r(row['ci_low'])}, {r(row['ci_high'])}]$"),
+                     f"{row['wins']}/{row['losses']}/{row['ties']}",
+                     "$<0.001$" if float(row["holm_p"]) < 0.001 else r(row["holm_p"], 3),
+                     row["outcome"], f"${signed(hand['mean_difference'], 1)}$ "
+                     + interval(hand, math=True)])
+    rates = sorted({float(row["arrival_rate"]) for row in rows(E5B / "report/gate.csv")
+                    if row["map"] == "small"})
+    for policy, label in E5B_LABELS:
+        small.append([label, *(f"{comma(e5b_mean('measurement_backlog_area', 'small', rate, policy))}"
+                               f" / {r(100 * e5b_mean('throughput_per_tick', 'small', rate, policy), 2)}"
+                               for rate in rates)])
+    labels = dict(E5B_LABELS)
+    for rate in rates:
+        for policy in ("risk_aware", "busy_robot_wait", *V2_NAMES):
+            row = e5b_diagnostic("small", rate, policy)
+            diagnostics.append([f"{rate:g}", labels[policy],
+                                r(row["mean_real_choices_per_episode"]),
+                                r(row["mean_voluntary_waits_per_episode"]),
+                                pct(row["voluntary_wait_rate"]),
+                                pct(row["mean_ticks_no_idle_fraction"]),
+                                pct(row["learned_decided_rate"])
+                                if policy in V2_NAMES else "--"])
+    selection = load(RESULTS / "m2/capacity-pilot-v2/selection.json")
+    conditions = (("no_risk", "None"), ("hmm_risk", "HMM, both"),
+                  ("hmm_assignment", "HMM, assignment"), ("hmm_planner", "HMM, routing"),
+                  ("oracle_system", "Oracle, both"))
+    winner = load(RESULTS / "m2/train-v2/validation_winner.json")["winner"]
+    for map_name in (MAP1, MAP2):
+        rate = selection[map_name]["near_capacity_arrival_rate"]
+        for policy in ("risk_aware", winner):
+            for condition, condition_label in conditions:
+                if policy != "risk_aware" and condition in ("hmm_assignment", "hmm_planner"):
+                    continue
+                name = policy + ("@" + condition if condition != "hmm_risk" else "")
+                risk.append([maps[map_name], labels[policy], condition_label,
+                             comma(e5b_mean("measurement_backlog_area", map_name, rate, name)),
+                             r(100 * e5b_mean("throughput_per_tick", map_name, rate, name), 2)])
+    return {"tab:e5b-gate": gate, "tab:e5b-small": small,
+            "tab:e5b-diagnostics": diagnostics, "tab:e5b-risk": risk}
+
+
+def check_e5b_protocol(paper: Paper) -> None:
+    configs = {name: load(CONFIGS / f"m2_train_v2_{name}.json") for name in V2_NAMES}
+    td, es = configs["dqn_v2"], configs["es_v2"]
+    paper.fact("final training budgets match", all(
+        c["training_seeds"] == [10000, 10001, 10002]
+        and c["episodes"] * (2 if name == "es_v2" else 1) == 1000
+        and c["episodes"] // c["validation_every"] == 20 for name, c in configs.items()))
+    paper.constant("final training seeds", f"Final training uses seeds {seed_span(td['training_seeds'])}")
+    paper.constant("final training budget", f"Each TD learner trains for {comma(td['episodes'], 0)} "
+                   f"episodes and ES for {es['episodes']} antithetic pairs, giving each run "
+                   f"{comma(td['episodes'], 0)} training simulations")
+    paper.constant("final checkpoint schedule", f"TD validation occurs every {td['validation_every']} "
+                   f"episodes and ES validation every {es['validation_every']} pairs: each run offers "
+                   f"{td['episodes'] // td['validation_every']} checkpoints")
+    from mapf_warehouse.experiments.m2_e5b import WAREHOUSE_SEEDS, e5b_loads, e5b_seeds
+    loads = e5b_loads()
+    paper.constant("final evaluation grid", f"The small map uses all {len(e5b_seeds())} evaluation "
+                   "seeds at loads " + ", ".join(f"{rate:g}" for _, rate in loads['small'][:2])
+                   + f" and {loads['small'][2][1]:g}; each proposal map uses the first {WAREHOUSE_SEEDS} "
+                   "at " + ", ".join(f"{rate:g}" for _, rate in loads[MAP1][:2])
+                   + f" and {loads[MAP1][2][1]:g}.")
+    paper.fact("proposal map loads agree", loads[MAP1] == loads[MAP2])
+    training = RESULTS / "m2/train-v2"
+    selected = load(training / "validation_winner.json")
+    labels = {"tabular_v2": "Tabular v2", "dqn_v2": "DQN v2",
+              "double_dqn_v2": "Double DQN v2", "es_v2": "ES v2"}
+    expected = []
+    for row in selected["learners"]:
+        expected.append([labels[row["learner"]],
+                         *(str(row["selected_episode"][str(seed)]) for seed in td["training_seeds"]),
+                         r(row["mean_selected_validation_mean_reward"]),
+                         signed(row["mean_minus_risk_aware"], 1)])
+        manifest = load(training / f"train-{row['learner']}/manifest.json")
+        paper.fact(f"final {row['learner']} runs complete on committed source",
+                   manifest["provenance"]["source_dirty"] is False
+                   and len(manifest["runs"]) == 3
+                   and all(run["status"] == "complete" for run in manifest["runs"]))
+    paper.table("tab:final-checkpoints", expected, kind="training")
+
+
+def check_e5b_results(paper: Paper) -> None:
+    manifest = load(E5B / "manifest.json")
+    report = load(E5B / "report/gate.json")
+    cases = manifest["cases"]
+    counts = Counter(case["status"] for case in cases)
+    paper.fact("E5b clean simulation and report sources",
+               manifest["provenance"]["source_dirty"] is False
+               and report["report_provenance"]["source_dirty"] is False)
+    paper.fact("E5b every measured horizon completed",
+               sum(counts[s] for s in ("complete", "horizon_reached")) == len(cases)
+               and report["failures"]["evaluation_cases"] == 0
+               and report["failures"]["training_runs"] == 0
+               and report["failures"]["recorder_mismatches"] == 0)
+    runs = [run for name in V2_NAMES for run in
+            load(RESULTS / f"m2/train-v2/train-{name}/manifest.json")["runs"]]
+    paper.claim("E5b training completion", f"All {len(runs)} final training runs completed")
+    paper.claim("E5b evaluation completion", f"All {comma(len(cases), 0)} held-out cases completed "
+                f"the measurement window; {comma(counts['horizon_reached'], 0)} retained "
+                "unfinished tasks at the horizon")
+    missing = rows(E5B / "report/missing_groups.csv")
+    paper.fact("E5b missing metrics are only conditional service times",
+               {row["metric"] for row in missing} == {"mean_service_time_completed"}
+               and report["failures"]["missing_seed_groups_gate_metric"] == 0)
+    paper.claim("E5b undefined service groups", "Completed-task service time was undefined for "
+                f"{len(missing)} policy--seed groups")
+    paper.fact("E5b gate result", report["validation_winner"] == "es_v2"
+               and (report["wins"], report["ties"], report["losses"], report["incomplete"])
+               == (2, 7, 0, 0) and not report["most_cases"])
+    paper.fact("E5b planned evaluation denominators", len(cases) == 2870 and all(
+        row["n_pairs"] == (30 if row["map"] == "small" else 10) for row in report["cells"]))
+    paper.claim("E5b gate counts", "ES wins two of the nine prespecified cells, "
+                "with seven ties and no losses")
+    paper.constant("E5b setup", "30 small; 10/warehouse (2,870)")
+    paper.constant("E5b setup policies", "4 controls; 3 v1, 4 v2 learners")
+    training_seconds = sum(load(RESULTS / f"m2/train-v2/train-{name}/manifest.json")["spent_seconds"]
+                           for name in V2_NAMES)
+    evaluation_seconds = sum(a.get("wall_seconds", 0) for c in cases for a in c["attempts"])
+    paper.claim("E5b compute", f"Final v2 training used {r(training_seconds / 3600)} summed "
+                f"runner-hours and E5b evaluation used {r(evaluation_seconds / 3600)}")
+    paper.fact("E5b wins only small near/heavy",
+               {(row["map"], row["arrival_rate"]) for row in report["cells"]
+                if row["outcome"] == "win"} == {("small", 0.2), ("small", 0.22)})
+    near = e5b_pair("measurement_backlog_area", "small", 0.2, "es_v2")
+    heavy = e5b_pair("measurement_backlog_area", "small", 0.22, "es_v2")
+    percentages = [-float(row["mean_difference"]) /
+                   e5b_mean("measurement_backlog_area", "small", rate, "risk_aware")
+                   for rate, row in ((0.2, near), (0.22, heavy))]
+    paper.claim("E5b ES backlog gains", "backlog falls by "
+                f"{r(-float(near['mean_difference']))} task-ticks at load 0.2 and "
+                f"{r(-float(heavy['mean_difference']))} at load 0.22, relative to risk-aware "
+                f"greedy, or {pct(percentages[0])}\\% and {pct(percentages[1])}\\%")
+    hand_near = e5b_pair("measurement_backlog_area", "small", 0.2, "es_v2", "busy_robot_wait")
+    hand_heavy = e5b_pair("measurement_backlog_area", "small", 0.22, "es_v2", "busy_robot_wait")
+    paper.claim("E5b ES versus hand rule", "ES minus the hand rule is "
+                f"${r(hand_near['mean_difference'])}$ task-ticks at load 0.2 (95\\% CI "
+                f"{interval(hand_near, math=True)}) and ${r(hand_heavy['mean_difference'])}$ "
+                f"at load 0.22 ({interval(hand_heavy, math=True)})")
+    paper.claim("E5b hand-rule sign tests", "the corresponding sign tests are "
+                f"$p={r(hand_near['sign_test_p'], 3)}$ and $p={r(hand_heavy['sign_test_p'], 3)}$")
+    episodes = rows(E5B / "episodes.csv")
+    control = [row for row in episodes if row["policy"] == "prior_only"]
+    refs = {(row["map_name"], row["arrival_rate"], row["seed"]): row for row in episodes
+            if row["policy"] == "risk_aware" and row["condition"] == "hmm_risk"}
+    paper.fact("E5b prior-only identity", all(all(
+        row[metric] == refs[(row['map_name'], row['arrival_rate'], row['seed'])][metric]
+        for metric in ("total_reward", "measurement_backlog_area", "throughput_per_tick",
+                       "mean_service_time_completed")) for row in control))
+    paper.claim("E5b prior-only count", f"all {len(control)} matched control episodes")
+    paper.fact("E5b small ES throughput intervals include zero", all(
+        (bounds := json.loads(e5b_pair("throughput_per_tick", "small", rate,
+                                      "es_v2")["bootstrap_interval"]))[0] <= 0 <= bounds[1]
+        for rate in (0.08, 0.2, 0.22)))
+    paper.fact("E5b DQN revisions lack consistent backlog gains", all(
+        (bounds := json.loads(e5b_pair("measurement_backlog_area", "small", rate,
+                                      policy)["bootstrap_interval"]))[0] <= 0 <= bounds[1]
+        for policy in ("dqn_v2", "double_dqn_v2") for rate in (0.08, 0.2, 0.22)))
+    paper.fact("E5b tabular v2 backlog is higher", all(
+        e5b_mean("measurement_backlog_area", "small", rate, "tabular_v2")
+        > e5b_mean("measurement_backlog_area", "small", rate, "risk_aware")
+        for rate in (0.08, 0.2, 0.22)))
+    es, tabular = (e5b_diagnostic("small", 0.22, policy) for policy in ("es_v2", "tabular_v2"))
+    paper.claim("E5b heavy waits", "At heavy load, ES waits on "
+                f"{pct(es['voluntary_wait_rate'])}\\% of assignable ticks, while tabular v2 waits "
+                f"on {pct(tabular['voluntary_wait_rate'])}\\%")
+    for map_name in (MAP1, MAP2):
+        for policy in ("risk_aware", "es_v2"):
+            hmm, none, oracle = (e5b_mean("measurement_backlog_area", map_name, 0.01, name)
+                                 for name in (policy, policy + "@no_risk", policy + "@oracle_system"))
+            paper.fact(f"E5b risk means {map_name} {policy}", hmm < none and oracle >= hmm)
+    for label, expected in e5b_table_rows().items():
+        paper.table(label, expected, kind="e5b")
+    paper.constant("E5b gate caption", "CIs are unadjusted 95\\% paired percentile bootstrap intervals")
+    paper.constant("E5b small table denominator", "the same 30 held-out task seeds")
+    paper.constant("E5b throughput scale", "throughput (tasks per 100 ticks)")
+    paper.constant("E5b risk load", "near capacity ($\\lambda=0.01$)")
+    paper.constant("E5b risk throughput scale", "throughput is tasks per 100 ticks")
+    paper.constant("E5b gate figure denominator", "Points average 30 task seeds on the small map")
+    paper.constant("E5b gate figure intervals", "Bars are unadjusted 95\\% paired bootstrap intervals")
+    paper.constant("E5b diagnostic denominator", "over 30 task seeds")
+    paper.constant("E5b diagnostic horizon", "Counts are per 700-tick episode")
+    paper.constant("E5b appendix denominator", "Points average 30 small-map task seeds")
+    paper.constant("E5b appendix intervals", "95\\% bootstrap intervals; these comparisons are descriptive")
+    paper.constant("E5b limitations denominator", "E5b adds 30 task seeds on the small map")
+
+
 def run_checks(path: Path = PAPER / "main.tex") -> tuple[list[str], Counter]:
     paper = Paper(path)
     for check in (check_setup, check_m1, check_m2, check_m3, check_e9, check_summary_text,
-                  check_methods, check_demo, check_v2, check_figures):
+                  check_methods, check_demo, check_v2, check_figures, check_e5b_protocol,
+                  check_e5b_results):
         try:
             check(paper)
         except (LookupError, KeyError, ValueError) as error:  # missing source rows

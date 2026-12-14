@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fresh-clone reproduction check for the submission (Drop 10).
+# Fresh-clone reproduction check for the submission, including the E5b extension.
 #
 # Clones a committed revision into a new temporary directory and runs, in order:
 #   uv sync --frozen; pytest; ruff; every experiment's --smoke run (outputs
@@ -10,7 +10,7 @@
 #
 # Usage:
 #   scripts/fresh_clone_check.sh [--source PATH_OR_URL] [--ref REF]
-#                                [--tex-bin DIR] [--keep]
+#                                [--tex-bin DIR] [--final-paper] [--keep]
 # Defaults: --source is this repository, --ref is its current HEAD commit.
 # Nothing here writes to the source repository.
 set -uo pipefail
@@ -20,16 +20,22 @@ SOURCE="$ROOT"
 REF=""
 TEX_BIN=""
 KEEP=0
+PAPER_MODE=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --source) SOURCE="$2"; shift 2 ;;
     --ref) REF="$2"; shift 2 ;;
     --tex-bin) TEX_BIN="$(cd "$2" && pwd)"; shift 2 ;;
+    --final-paper) PAPER_MODE=(--final); shift ;;
     --keep) KEEP=1; shift ;;
     -h|--help) sed -n 2,16p "$0"; exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
 done
+if [ "${#PAPER_MODE[@]}" -gt 0 ] && [ -z "$TEX_BIN" ]; then
+  echo "--final-paper requires --tex-bin" >&2
+  exit 2
+fi
 if [ -z "$REF" ] && [ "$SOURCE" = "$ROOT" ]; then
   REF="$(git -C "$ROOT" rev-parse HEAD)"
 fi
@@ -102,6 +108,10 @@ step "report: M1 held-out" uv run --frozen python -c \
 step "report: M2 training and E5" uv run --frozen python -m mapf_warehouse.experiments m2 \
   --stage report --training-output results/paper/m2/train-v1 \
   --evaluation-output results/paper/m2/e5-v1
+if [ -f "$REPO/results/paper/m2/e5b-v1/report/gate.json" ]; then
+  step "audit: E5b raw evidence" uv run --frozen python scripts/audit_e5b.py
+  step "report: E5b archive" uv run --frozen python scripts/check_e5b_reproduction.py
+fi
 step "report: M3 held-out" uv run --frozen python -m mapf_warehouse.experiments m3 \
   --stage report --output results/paper/m3/heldout-v1
 step "report: E9 primary" uv run --frozen python -m mapf_warehouse.experiments e9 \
@@ -114,7 +124,7 @@ if [ -f "$REPO/paper/check_numbers.py" ]; then
   step "paper number check" uv run --frozen python paper/check_numbers.py
 fi
 if [ -n "$TEX_BIN" ]; then
-  step "paper build" python3 paper/build.py --tex-bin "$TEX_BIN"
+  step "paper build" python3 paper/build.py "${PAPER_MODE[@]}" --tex-bin "$TEX_BIN"
   if [ -f "$REPO/paper/build/main.pdf" ]; then
     echo "paper PDF sha256: $(shasum -a 256 "$REPO/paper/build/main.pdf" | cut -c1-64)"
   fi

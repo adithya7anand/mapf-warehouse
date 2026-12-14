@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -15,7 +16,12 @@ ROOT = PAPER.parent
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tex-bin", type=Path, help="directory containing pdflatex and bibtex")
+    parser.add_argument("--final", action="store_true",
+                        help="label the build final; refuses pending results or draft markers")
     args = parser.parse_args()
+    source = re.sub(r"(?<!\\)%.*", "", (PAPER / "main.tex").read_text())
+    if args.final and (r"\pending{" in source or "[Draft" in source):
+        parser.error("final build requires resolved pending results and confirmed author statements")
     env = os.environ.copy()
     if args.tex_bin:
         env["PATH"] = str(args.tex_bin.resolve()) + os.pathsep + env.get("PATH", "")
@@ -81,7 +87,7 @@ def main() -> None:
         "inputs_sha256": {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
                           for p in inputs},
         "pdf_sha256": hashlib.sha256((build / "main.pdf").read_bytes()).hexdigest(),
-        "status": "full_draft_not_final_submission",
+        "status": "final_submission" if args.final else "full_draft_not_final_submission",
     }
     (build / "build_manifest.json").write_text(json.dumps(metadata, indent=2) + "\n")
     print(build / "main.pdf")

@@ -1,9 +1,10 @@
-# Submission completion plan: 10 drops
+# Submission completion plan
 
 **Deliverable:** AAAI-format paper with a link to this repository, due **Tuesday, 15 December 2026, midnight**. No extensions.
 **Repository:** <https://github.com/adithya7anand/mapf-warehouse> (public)
 **Starting point:** tag `baseline-pre-drops` (commit `210ac70`)
-**Working branch:** `submission-drops`. Merge into `main` at three checkpoints: after Drops 3, 7 and 10.
+**Integration branch:** `submission-drops`; paper review in `codex/paper-drops`.
+The final release is `v1.0-submission` after author confirmation.
 
 **Drop 1 planning supplement (2026-11-21):** repository hygiene is already
 committed at `3a1da4e` / `drop-01`. The scope/evidence planning supplement is committed at `9d17b56`. See the
@@ -15,57 +16,40 @@ sweeps are targets, not an obligation to exceed the bounded compute budget.
 
 ## Progress
 
-### Current checklist — December 1, 2026
+### Current checklist — December 14, 2026
 
-The bounded programming and research scope is complete. All three modules,
-the shared simulator and E1–E9 are implemented and evaluated. Negative results,
-sparse sensing, high-risk-weight cycling and capped searches are reported
-limitations, not unfinished features. Coupled HMMs, real robots/sensors and
-larger experiments remain future work.
+The original E1–E9 studies and the revised assignment study E5b are complete.
+All 12 final v2 training runs and all 2,870 held-out evaluation windows
+completed. ES wins two of nine prespecified backlog comparisons, with seven
+cells showing no detected difference and no significant losses; this does
+not meet the five-win “most cases” target. Negative results are completed
+research, not missing features.
 
-Fresh checks on this checkout passed: 413 tests, repository-wide Ruff, all
-eight CLI smoke runs, the paper number check and the 12-page PDF build.
-The installed `mapf-warehouse` command now delegates to the real experiment
-CLI instead of printing the scaffold greeting. A new
-`examples/run_presentation_demo.py` runs the shared simulator and exports its
-trace, PNG and self-contained HTML replay. Its default 60-tick scenario gives
-16 generated / 12 completed / 4 unfinished tasks and zero committed collisions.
-Repeated state/event traces match, and its execution counters agree with the
-official episode runner. The snapshot was visually checked. Browser automation
-could not open local HTML under its URL policy; actual browser playback and
-projector rehearsal remain the team's final demo checks.
+The paper incorporates the final results, the hand-rule comparison,
+near-capacity risk conditions, decision diagnostics, final learning curves,
+and the independent methods/readability review. Every numerical claim and
+table is checked against committed evidence. The independent E5b audit
+verified 952 hashes and recomputed all 484 complete comparisons; the archive
+reproduces all 12 report tables/JSON files without ignored case journals.
 
-Remaining work, in presentation order:
+Current release checks are recorded in [Drop 18](handoff/drop-18_codex.md).
+The original presentation, demo and viva material remains available as
+historical preparation; it is not an outstanding December paper experiment.
 
-1. **Demo rehearsal:** run the [integrated demo](presentation_demo.md) on the
-   presenting laptop, practice the explanation and keep its offline replay and
-   trace available. A short teaching run demonstrates the mechanism; E1–E9
-   remain the performance evidence.
-2. **Understanding:** each person studies their module and the shared loop,
-   then uses the [viva guide](viva/README.md) for a team mock Q&A.
-3. **Oral presentation:** adapt the poster material into a shareable oral deck,
-   export it locally, assign speakers and rehearse. The professor's stated
-   slot is 10 minutes plus 10 minutes of Q&A; the requested detailed rehearsal
-   version is 15 minutes (about five each). The [speaking plan](presentation_plan.md)
-   includes both cuts. Observe the other teams on Thursday, December 3, and
-   present on Monday, December 7 (dates supplied by the user).
-4. **Paper sign-off:** each author confirms their actual contribution; then
-   remove the draft marker, finalize the date/release reference and build
-   status, and proofread the final PDF.
-5. **Release and submission:** include the local preparation changes, reconcile
-   branches, create the final tag, publish the reviewed revision and verify
-   it from a fresh clone; submit the PDF and code link on Canvas by December
-   15, midnight. The exact release still awaits the author statements and
-   the approval recorded below.
+Remaining human actions:
 
-Git state checked locally on November 30: `main` and `submission-drops` both
-point to `7d4a94e`; cached `origin/main` has the later README acknowledgement
-commit `c03d12a`. The local README preserves that acknowledgement alongside
-the viva/preparation additions. No fresh remote query was made and no
-`v1.0-submission` tag exists. Consequently the older statements below that
-nothing was merged or pushed describe those earlier milestones, not current
-repository state. The existing viva guide and these final adjustments still
-need a reviewed commit; no commit, merge, tag or push is performed by this audit.
+1. Each author confirms or corrects their own contribution statement. The
+   paper retains its draft marker until then; `paper/build.py --final` enforces
+   this requirement. Adithya has been asked for the team's confirmation.
+2. After confirmation, produce the final-labelled PDF, merge the reviewed
+   revision to `main` and publish `v1.0-submission` without moving an existing
+   tag. The user's instruction to finish and review the remaining work covers
+   the necessary integration; the outstanding issue is factual author sign-off.
+3. Adithya submits the PDF and code link on Canvas by December 15, 23:59.
+   No Canvas submission has been made by this audit.
+
+The older milestone entries and approval history below describe their dates.
+They do not imply that the final revision is still at the November state.
 
 ### Milestone history
 
@@ -83,8 +67,12 @@ need a reviewed commit; no commit, merge, tag or push is performed by this audit
 | 10 | Reproducibility check, polish and release | Adithya | Dec 13–14 | release checks complete Nov 25: fresh clone, number check, README map, 413 tests; author statements, tag/merge/push and Canvas submission remain |
 | 11 | Poster session deck | all | Nov 25 | 12-slide 4:3 deck in `poster/`; every number traced to the paper; printing and the session remain |
 | 14 | M2 RL fix and measured diagnosis | Claude (M2 owner: Soham) | Dec 12–13 | v2 learners on a residual risk-aware greedy prior: semi-MDP tabular/DQN/Double DQN and an evolution-strategies (ES) residual over the Wait weights; prior-only control equals greedy (tests; 30/30 pilot ties); fresh post-hoc seed splits; greedy capacity pilot (near-capacity 0.2 small map, 0.01 both warehouse maps); diagnostics replay 330/330 frozen E5 cases; headroom and target-noise diagnostic; validation pilot on seeds 41010–41019, ES minus risk-aware greedy: +9.0 at 0.08, +382.0 (95% CI +163.1 to +654.0) at 0.2, +494.9 (CI −100.1 to +1225.9) at 0.22; TD v2 learners not reliably better, tabular v2 far worse; 447 tests; v1 learners and results unchanged |
+| 15 | Final v2 training and E5b | Claude/Codex | Dec 13–14 | complete: source `cc4fd47`, checkpoint/grid `69e6353`, reviewed reporting/recovery `cf510cc`, all 2,870 cases and audited reports `c624297`; see [handoff](handoff/drop-15_codex.md) |
+| 16 | Paper methods and shared loop | Codex | Dec 12–13 | complete, `ecb704b`; [handoff](handoff/drop-16_codex.md) |
+| 17 | Method reconciliation, figures and tables | Claude | Dec 13 | complete, `f76063b`; [handoff](handoff/drop-17_claude.md) |
+| 18 | Integrated results, review and reproducibility | Claude/Codex | Dec 14 | results and review complete; release checks and author sign-off tracked in [handoff](handoff/drop-18_codex.md) |
 
-Dec 15 is kept free as a buffer. Drops 4, 5 and 6 touch separate modules, so the three of you can run them in parallel once Drop 3 lands; that moves Drop 7 earlier.
+December 15 is reserved for author sign-off and final submission. The experiment plan below is retained as the original milestone specification.
 
 ## Git conventions
 

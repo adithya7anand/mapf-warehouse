@@ -1,16 +1,13 @@
 # Drop 18 — review, E5b results and final paper handoff
 
-- Agent: Claude. Adithya started drop 18 with "DO DROP 18", then chose to run
-  drop 15 in its own session alongside it.
-- Branch: `codex/paper-drops`, in the worktree `tmp/codex-paper-drops`.
-- Merge commit: E5B_MERGE ("Merge drop-15 from submission-drops"). Adithya
-  approved this merge ("Yes, merge then") once drop 15 had committed.
-- Drop commit: `drop-18: …`. Find its hash with
-  `git log -1 --format=%H -- docs/handoff/drop-18_claude.md`; the note cannot
-  contain its own hash.
-- Scope: `paper/`, `docs/completion_plan.md` and this note. No experiment,
-  training run or edit in `src/`, `tests/`, `configs/` or `results/`; those
-  came from drop 15.
+- This preserves Claude's methods/citation review. Codex committed that
+  existing review as `6c909ab` and completed the remaining results and release
+  checks after Adithya instructed it to finish and review all remaining work.
+- Branch: `codex/paper-drops`, worktree `tmp/codex-paper-drops`.
+- The audited E5b evidence was integrated in `00d083c` from `codex/final-runs`.
+- Claude's review below covered paper methods, citations and readability.
+  Final evaluation, numerical audit, paper integration and release status are
+  recorded separately in [Codex's completion handoff](drop-18_codex.md).
 
 ## Review of drops 16 and 17
 
@@ -77,14 +74,20 @@ to the drop-15 session, which implemented it as written.
 
 ## E5b
 
-E5B_RESULTS
+All 2,870 evaluation windows completed. The selected ES learner wins two
+of nine primary cells (small-map near-capacity and heavy load), with seven
+ties and no losses. The five-win target is not met. Full results are in the
+[Drop 15 handoff](drop-15_codex.md) and final paper.
 
 ## Checks and build
 
-CHECKS
+The original review was preserved in `6c909ab`. The completed paper build,
+number check, independent data audit and fresh-clone checks are recorded in
+[Codex's completion handoff](drop-18_codex.md).
 
 ## For the team
 
 - The Contributions section keeps its "[Draft…]" marker until each author
-  confirms their statement. AUTHORS
-- Push, tag and the merge to `main` wait for Adithya's approval.
+  confirms their statement. Confirmation remains pending.
+- The final-labelled PDF and submission tag await factual author confirmation.
+  The user has authorized finishing and reviewing the remaining work.

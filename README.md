@@ -19,7 +19,7 @@ assignment and routing.
 | Module | Responsibility | Main interfaces | Proposal owner |
 |---|---|---|---|
 | 1 — Probabilistic estimation | HMM filtering and Baum–Welch learning; missing reports; segment-level beliefs projected to cell risk | `RiskMap.risk(position)`, `RiskMap.update(position, report)`, learned model JSON | Adithya Anand |
-| 2 — Task assignment | FIFO task queue, valid actions, greedy/tabular/DQN/Double-DQN policies, backlog reward | `TaskAssignmentEnvironment.decision_context()`, `.valid_actions()`, `.step(action)` | Soham Bagayatkar |
+| 2 — Task assignment | FIFO task queue, greedy/tabular/DQN/Double-DQN policies, revised learners on a greedy prior, ES for Wait decisions, backlog reward | `TaskAssignmentEnvironment.decision_context()`, `.valid_actions()`, `.step(action)` | Soham Bagayatkar |
 | 3 — Routing | A*, prioritized CA*, WHCA*, ECBS/CBS, risk-aware path costs and rolling execution | `plan_whca_window(...)`, `plan_rolling_window_with_risk_map(...)` | Minseong Kim |
 
 The current shared execution path is exercised by
@@ -32,20 +32,31 @@ state-visibility contracts.
 
 ## Paper and final results
 
-The course report is [`paper/main.tex`](paper/main.tex) (AAAI-27 format, 12
-pages). It reports nine held-out studies: M1 estimation (E1–E3), M2 assignment
-(E4–E5), M3 routing (E6–E8) and the integrated system (E9). None of the four
-proposal hypotheses holds as stated, and the paper explains each failure:
+The course report is [`paper/main.tex`](paper/main.tex) (AAAI-27 format).
+Its results and review are complete; the author-contribution draft marker
+remains until all authors confirm their statements.
+The original studies cover M1 estimation (E1–E3), M2 assignment (E4–E5),
+M3 routing (E6–E8) and the integrated system (E9). None of the four original
+proposal hypotheses holds as stated:
 
-- Known-parameter HMM filtering is robust and best calibrated, but Baum–Welch
+- Known-parameter HMM filtering has the lowest mean log loss and Brier score, but Baum–Welch
   learning from noisy unlabeled reports fails, and sparse sensing keeps
   map-wide estimates near the prior.
-- DQN and Double DQN do not beat greedy assignment under heavy load.
+- The original DQN and Double DQN do not beat greedy assignment under heavy load.
 - Planner choice changes computation more than path cost. A risk weight of
   0.3 cuts executed path cost by 6–8%; large weights make finite windows
   postpone risky crossings without limit (a proved arrival bound explains why).
 - In the full system, the HMM risk map cuts blocked entries by 14–28% and
   delays by 7–11% under heavy load but does not raise throughput detectably.
+
+The revised E5b study completes 12 training runs and 2,870 evaluation cases.
+The validation-selected ES policy learns when to wait while retaining greedy's
+robot choice. It reduces small-map backlog by 16.5% near capacity and 15.1% at
+heavy load. The prespecified Holm-adjusted gate gives **2 wins, 7 ties and no
+losses** across nine map/load cells, below the five-win “most cases” target.
+A tie means no detected difference. Gains over the informed hand rule remain
+descriptive; no warehouse cell passes the gate. See the
+[E5b methods and reproduction record](docs/m2_e5b_experiments.md).
 
 Every figure is redrawn from frozen CSVs, and every number in the paper is
 checked against its source file:
@@ -59,20 +70,8 @@ python3 paper/build.py --tex-bin /path/to/texlive/bin/<platform>
 The build needs PDFLaTeX and BibTeX from TeX Live (see
 [`paper/README.md`](paper/README.md)); it writes `paper/build/main.pdf`.
 
-| Paper item | Content | Source data | Command |
-|---|---|---|---|
-| Figure 1 | Information flow | TikZ in `paper/main.tex` | `python3 paper/build.py` |
-| Figure 2 | E1 estimator accuracy | `results/paper/m1/drop04-heldout/means.csv` | `uv run python paper/figures.py --only e1` |
-| Figure 3 | E4 learning curves | `results/paper/m2/train-v1/report/learning_curves.csv` | `uv run python paper/figures.py --only e4` |
-| Figure 4 | E7 high-`beta` failure | `results/paper/m3/heldout-v1/report/e7_static.csv` | `uv run python paper/figures.py --only e7` |
-| Figure 5 | E9 paired differences | `results/paper/e9/primary-v1/report/paired.csv` | `uv run python paper/figures.py --only e9` |
-| Table 1 | Study setup | `configs/experiments/*.json` and study manifests | `uv run python paper/check_numbers.py` |
-| Table 2 | E1 estimators | `results/paper/m1/drop04-heldout/means.csv` | M1 report below |
-| Table 3 | E5 assignment, heavy load | `results/paper/m2/e5-v1/report/summary.csv` | M2 report below |
-| Table 4 | E6 planner scaling | `results/paper/m3/heldout-v1/report/e6_summary.csv` | M3 report below |
-| Table 5 | E8 against CBS | `results/paper/m3/heldout-v1/report/e8_suboptimality.csv` | M3 report below |
-| Table 6 | E9 system, higher load | `results/paper/e9/primary-v1/report/summary.csv` | E9 report below |
-| Table 7 | Hypothesis outcomes | Tables 2–6 and the quoted results | `uv run python paper/check_numbers.py` |
+The [complete figure and table index](paper/README.md#figure-and-table-sources)
+maps every numbered item to its source data and generator/checker.
 
 The report commands rebuild each source file from the archived manifests and
 CSVs without running simulations:
@@ -82,6 +81,10 @@ CSVs without running simulations:
 uv run python -c 'from pathlib import Path; from mapf_warehouse.experiments.m1_report import summarize_m1; summarize_m1(Path("results/paper/m1/drop04-heldout"), plots=True)'
 # M2 (E4-E5)
 uv run python -m mapf_warehouse.experiments m2 --stage report --training-output results/paper/m2/train-v1 --evaluation-output results/paper/m2/e5-v1
+# Revised M2 (E5b) and independent evidence checks
+uv run python -m mapf_warehouse.experiments.m2_e5b --report
+uv run python scripts/audit_e5b.py
+uv run python scripts/check_e5b_reproduction.py
 # M3 (E6-E8)
 uv run python -m mapf_warehouse.experiments m3 --stage report --output results/paper/m3/heldout-v1
 # E9 primary and focused studies
@@ -91,6 +94,7 @@ uv run python -m mapf_warehouse.experiments e9 --stage report --kind secondary -
 
 The commands that ran each study from scratch, with seeds and budgets, are in
 the methods records: [M1](docs/m1_experiments.md), [M2](docs/m2_experiments.md),
+[revised assignment E5b](docs/m2_e5b_experiments.md),
 [M3](docs/m3_experiments.md) and [E9](docs/system_experiments.md). The drop
 acceptance records in [`docs/`](docs/completion_plan.md) give every outcome,
 failure and runtime.
@@ -169,7 +173,7 @@ bullets record each completed stage.
   and [acceptance record](docs/drop07_acceptance.md). Under heavy load the HMM
   risk map cut blocked entries by 14–28% and delays by 7–11% but did not raise
   throughput detectably; the oracle did not dominate the estimate.
-- **Drops 8–9 paper:** a full 12-page AAAI-27 draft in [`paper/`](paper/README.md)
+- **Drops 8–9 paper:** originally produced a 12-page AAAI-27 draft in [`paper/`](paper/README.md)
   with methods, all study results, a discussion, limitations and conclusion.
   Contribution statements await each author's confirmation; see the
   [Drop 9 record](docs/drop09_acceptance.md).
@@ -180,6 +184,11 @@ bullets record each completed stage.
 - **Drop 11 poster:** a 12-slide deck for the class poster session, printed as
   a grid of 3 rows and 4 columns. Every number on it comes from the paper. See
   [`poster/`](poster/README.md).
+
+- **Drops 14–18 revision:** revised learners, measured diagnostics and pilots,
+  the full E5b evaluation, expanded methods and figures, and an audited paper.
+  [Drop 15](docs/handoff/drop-15_codex.md) and
+  [Drop 18](docs/handoff/drop-18_codex.md) record the final evidence and checks.
 
 ## Viva preparation
 

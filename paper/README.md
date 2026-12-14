@@ -5,37 +5,29 @@ unchanged official style files in `vendor/` (download source and hashes in
 `vendor/provenance.json`), paper-sized figures in `figures/`, and build, figure and number-check scripts.
 The Drop 1 [outline](outline.md) records the original content plan.
 
-- [Completion plan](../docs/completion_plan.md): Drop 8 supplied the template,
-  bibliography, build command and methods; Drop 9 adds the experiments,
-  discussion, conclusion and contributions; Drop 10 verifies the release.
+- [Completion plan](../docs/completion_plan.md): the current release checklist
+  and the history of the original studies and final revision.
 - [Proposal](../docs/proposal.pdf) and [course requirements](../Project_description):
   the sources for the report's scope and deliverables.
 - [Public code repository](https://github.com/adithya7anand/mapf-warehouse):
   the paper links to it; Drop 10 adds the final release identifier.
 
-## Drop-16 methods revision
+## Paper revision
 
-The current draft separates **One Loop, Three Modules**, **Background**,
+The paper separates **One Loop, Three Modules**, **Background**,
 **Related Work**, and **The Shared Risk Map**, then explains each module with
 method cards and pseudocode. Interface, notation, comparison and illustrative
 demo tables support the narrative. The original Baum–Welch and ECBS algorithm
 boxes now appear in the appendix, after the references.
 
-The frozen E1–E9 result tables and author contribution statements are preserved.
-Red `\pending{}` markers identify the revised learner design, its missing
-validation/results, and the unresolved cause of the tabular-Q difference.
-This remains a review draft, not a submission-ready claim about revised RL.
-See [the drop-16 handoff](../docs/handoff/drop-16_codex.md) for verification,
-source pointers and the work reserved for drops 17–18.
-
-## Drop-17 figures and tables
-
-Drop 17 merged drop 14 (the v2 learners, diagnostics and pilots) into this
-branch, aligned the v2 method cards with the committed code, and added the
-figures and tables listed below. Pilot results stay in Appendix C as design
-evidence. Red `\pending{}` markers still hold every E5b result. See
-[the drop-17 handoff](../docs/handoff/drop-17_claude.md) for the checks behind
-each new number and for the work left to drop 18.
+The original E1–E9 results remain frozen. The revised assignment study, E5b,
+uses fresh evaluation seeds, a separately selected learner, and its own
+prespecified decision rule. Pilot results stay in Appendix C as design
+evidence. The final v2 learning curves use all three training seeds, with
+equal simulation and checkpoint budgets across learners.
+See the [drop-16](../docs/handoff/drop-16_codex.md),
+[drop-17](../docs/handoff/drop-17_claude.md) and
+[drop-18](../docs/handoff/drop-18_claude.md) handoffs for the revision history.
 
 Use Python 3.11 or newer in the project environment. To run the number check
 from an isolated worktree with an existing environment, set `PYTHONPATH=src`
@@ -55,6 +47,9 @@ uv run python paper/figures.py
 uv run python paper/check_numbers.py
 # Compile with PDFLaTeX and BibTeX; writes paper/build/main.pdf (ignored by Git).
 python3 paper/build.py --tex-bin /path/to/texlive/bin/<platform>
+# After every author confirms the contribution statement and all placeholders
+# have been resolved, require a submission build:
+python3 paper/build.py --final --tex-bin /path/to/texlive/bin/<platform>
 ```
 
 `build.py` checks the vendor style hashes, runs PDFLaTeX/BibTeX/PDFLaTeX/PDFLaTeX
@@ -63,56 +58,96 @@ fixed `SOURCE_DATE_EPOCH`, and fails on overfull boxes, undefined references
 or BibTeX warnings. The same sources give a byte-identical PDF. It writes `build/build_manifest.json` with the
 source commit, a dirty-tree flag, the TeX version and the SHA-256 of every
 repository file that PDFLaTeX read, including each figure. Tectonic is not
-supported. The Drop 8 build used TinyTeX 2026.11 (TeX Live 2026) unpacked under
+supported. `--final` refuses unresolved result placeholders and the author
+contribution draft marker. The Drop 8 build used TinyTeX 2026.11 (TeX Live 2026) unpacked under
 the ignored `tmp/` directory; any TeX Live 2026 PDFLaTeX should work.
 
-## Figure sources
+## Figure and table sources
 
-Data paths are relative to `results/paper/` unless they start with `configs/`.
-"Demo replay" means
-`docs/explainer/assets/demo-trace.js` rerun with the committed simulator; each
-replayed frame must match the stored trace first.
+Data paths below are relative to `results/paper/` unless they begin with
+`configs/` or `docs/`. Figure options append to `uv run python paper/figures.py`.
+Build means `python3 paper/build.py`; number check means
+`uv run python paper/check_numbers.py`. The LaTeX labels remain stable if
+pagination changes. Demo replays must match the archived trace before plotting.
 
-| Paper item | Source data | Generator |
+| Figure | Content | Source | Generator |
+|---|---|---|---|
+| 1 (`fig:system`) | Shared loop | Simulator design; TikZ in `main.tex` | Build |
+| 2 (`fig:maps`) | Study maps and segments | Study configs, MovingAI maps, segment mappings | `--only maps` |
+| 3 (`fig:m1-loop`) | Risk and filtering illustration | Verified demo replay; `docs/explainer/assets/demo-trace.js` | `--only m1` |
+| 4 (`fig:m2-decision`) | Assignment illustration | Demo trace, frame 3 decision using frame 2 risk | `--only decision` |
+| 5 (`fig:whca`) | Reservation/conflict schematic | Diagram definition in `figures.py` | `--only whca` |
+| 6 (`fig:e1`) | Estimator accuracy and calibration | `m1/drop04-heldout/means.csv` | `--only e1` |
+| 7 (`fig:e4`) | Original learning curves | `m2/train-v1/report/learning_curves.csv` and manifest | `--only e4` |
+| 8 (`fig:e5-diff`) | Original E5 backlog contrasts | `m2/e5-v1/report/comparisons.csv` | `--only e5` |
+| 9 (`fig:rl-diagnostics`) | Original E5 decisions | `m2/diagnostics-v1/summary.csv` | `--only diagnostics` |
+| 10 (`fig:e5b-gate`) | E5b selected learner and hand rule | `m2/e5b-v1/report/{gate,comparisons}.csv` | `--only gate` |
+| 11 (`fig:m3-planners`) | Planning time and risk weights | `m3/heldout-v1/report/{e6_summary,e7_sweeps,live}.csv` | `--only planners` |
+| 12 (`fig:e7`) | Static finite-window failures | `m3/heldout-v1/report/e7_static.csv` | `--only e7` |
+| 13 (`fig:e9`) | Integrated paired differences | `e9/primary-v1/report/paired.csv` | `--only e9` |
+| 14 (`fig:e9-placement`) | Focused risk-placement results | `e9/secondary-v1/report/summary.csv` | `--only placement` |
+| 15 (`fig:snapshots`) | Run snapshots | Verified demo replay | `--only snapshots` |
+| 16 (`fig:headroom`) | Validation headroom and target noise | `m2/headroom-v1/{summary,target_noise_summary}.csv` | `--only headroom` |
+| 17 (`fig:learning-v1-v2`) | Final learning curves | `m2/train-v1` and `m2/train-v2/train-*` curves/manifests | `--only learning` |
+| 18 (`fig:pilot`) | Validation pilot differences | `m2/pilot-v2/evaluation/pilot_summary.csv` | `--only pilot` |
+| 19 (`fig:hmm-model`) | Congestion-model schematic | `configs/experiments/e9_system.json`; TikZ | Build; number check |
+| 20 (`fig:cbs-tree`) | CBS split schematic | Diagram definition in `main.tex` | Build |
+| 21 (`fig:network`) | Revised scorer schematic | Learner architecture; TikZ in `main.tex` | Build; number check |
+| 22 (`fig:e5b-all`) | All revised E5b policies | `m2/e5b-v1/report/comparisons.csv` | `--only e5b` |
+
+| Table | Content | Source / checker |
 |---|---|---|
-| Figure 1 (shared loop) | the simulator design | TikZ in `main.tex` |
-| Figure 2 (maps) | the study small map; the MovingAI maps and segment files | `figures.py --only maps` |
-| Figure 3 (M1 at one tick, filter at one cell) | demo replay | `--only m1` |
-| Figure 4 (demo assignment decision) | demo trace | `--only decision` |
-| Figure 5 (WHCA* conflicts and reservations) | no data: a schematic | `--only whca` |
-| Figure 6 (E1 accuracy and calibration) | `m1/drop04-heldout/means.csv` | `--only e1` |
-| Figure 7 (E4 learning curves) | `m2/train-v1/report/learning_curves.csv`, `m2/train-v1/manifest.json` | `--only e4` |
-| Figure 8 (E5 learned minus greedy) | `m2/e5-v1/report/comparisons.csv` | `--only e5` |
-| Figure 9 (real choices and waits) | `m2/diagnostics-v1/summary.csv` | `--only diagnostics` |
-| Figure 10 (planning time, risk weight) | `m3/heldout-v1/report/{e6_summary,e7_sweeps,live}.csv` | `--only planners` |
-| Figure 11 (E7 static failure) | `m3/heldout-v1/report/e7_static.csv` | `--only e7` |
-| Figure 12 (E9 paired differences) | `e9/primary-v1/report/paired.csv` | `--only e9` |
-| Figure 13 (E9 risk placement) | `e9/secondary-v1/report/summary.csv` | `--only placement` |
-| Figure 14 (run snapshots) | demo replay | `--only snapshots` |
-| Figure 15 (headroom) | `m2/headroom-v1/{summary,target_noise_summary}.csv` | `--only headroom` |
-| Figure 16 (learning curves, v1 and v2) | `m2/train-v1` and `m2/pilot-v2/train-*` curves and manifests | `--only learning` |
-| Figure 17 (validation pilot) | `m2/pilot-v2/evaluation/pilot_summary.csv` | `--only pilot` |
-| Figure 18 (congestion model) | `configs/experiments/e9_system.json` | TikZ in `main.tex` |
-| Figures 19–20 (CBS split, v2 scorer) | no data: schematics | TikZ in `main.tex` |
+| 1 (`tab:interfaces`) | Module interfaces | Implemented interfaces; `main.tex` |
+| 2 (`tab:comparisons`) | Methods, baselines and references | Study design; `main.tex` |
+| 3 (`tab:maps`) | Maps and loads | Map files, study configs, capacity selection |
+| 4 (`tab:notation`) | Notation | Mathematical definitions in `main.tex` |
+| 5 (`tab:demo-filter`) | Illustrative filtering | Demo trace; `check_demo()` |
+| 6 (`tab:demo-assignment`) | Illustrative assignment | Demo trace; `check_demo()` |
+| 7 (`tab:setup`) | Study design and original compute | Study configs and manifests; `check_setup()` |
+| 8 (`tab:metrics`) | Metric definitions | Shared harness; `main.tex` |
+| 9 (`tab:guarantees`) | Algorithm guarantees | Implemented algorithms and cited results; `main.tex` |
+| 10 (`tab:e1`) | Estimation results | `m1/drop04-heldout/means.csv`; `check_m1()` |
+| 11 (`tab:e2`) | Selected Baum–Welch fits | `m1/drop04-heldout/{fits.csv,selected_models.json}`; `e2_rows()` |
+| 12 (`tab:e5`) | Original assignment results | `m2/e5-v1/report/summary.csv`; `check_m2()` |
+| 13 (`tab:rl-diagnostics`) | Original decision diagnostics | `m2/diagnostics-v1/summary.csv`; `diagnostics_rows()` |
+| 14 (`tab:e5b-gate`) | E5b confirmatory gate and hand-rule contrasts | `m2/e5b-v1/report/{gate,comparisons}.csv`; `e5b_table_rows()` |
+| 15 (`tab:e5b-small`) | All small-map E5b policies | `m2/e5b-v1/report/summary.csv`; `e5b_table_rows()` |
+| 16 (`tab:e5b-risk`) | Near-capacity risk conditions | `m2/e5b-v1/report/summary.csv`; `e5b_table_rows()` |
+| 17 (`tab:e6`) | Planner scaling | `m3/heldout-v1/report/e6_summary.csv`; `check_m3()` |
+| 18 (`tab:e8`) | CBS reference comparisons | `m3/heldout-v1/report/e8_suboptimality.csv`; `check_m3()` |
+| 19 (`tab:e9`) | Integrated heavy-load results | `e9/primary-v1/report/summary.csv`; `check_e9()` |
+| 20 (`tab:hypotheses`) | Original hypothesis outcomes | Original E1–E9 evidence; `check_summary_text()` |
+| 21 (`tab:pilot`) | Validation pilot | `m2/pilot-v2/evaluation/pilot_summary.csv`; `pilot_rows()` |
+| 22 (`tab:hyper`) | Final learner hyperparameters | Learner defaults and `configs/experiments/m2_train_v2_*.json`; `hyper_rows()` |
+| 23 (`tab:final-checkpoints`) | Final selected checkpoints | `m2/train-v2/validation_winner.json`; `check_e5b_protocol()` |
+| 24 (`tab:seeds`) | Seed splits | Protocol and study configs; `seed_rows()` |
+| 25 (`tab:e5b-diagnostics`) | Revised decision diagnostics | `m2/e5b-v1/report/decision_diagnostics_summary.csv`; `e5b_table_rows()` |
 
-Drop 18 switches `--m2-v2` to `m2/train-v2` and Figure 8 to the E5b report.
-`check_numbers.py` checks the Figure 18 labels against the configuration.
+Tables are typeset in `main.tex`. The number checker rebuilds numeric tables
+cell by cell from their source records and checks every quoted result, setting
+and sample size. Definitions and schematic diagrams are reviewed against the
+implementation; they are not empirical observations. Original and revised
+studies have separate tables and figures.
 
-Tables are typed from the same report CSVs. `check_numbers.py` rebuilds each
-results table cell by cell, recomputes every number quoted in the text from its
-source file (rounding half up), checks design values against the committed
-configurations, and fails if any number from the abstract through the appendix is not covered
-by one of these checks (mathematical definitions and algorithm internals retain
-the existing exclusions). The five frozen results tables and the two demo
-illustrations are counted separately; the drop-17 maps, RL-diagnostics, pilot,
-settings and seed-split tables are each rebuilt row by row and counted under their
-own kind. The demo tables read
-`docs/explainer/assets/demo-trace.js`; their checker verifies the frame clock,
-rounded risk projection, candidate costs, completion frame and the prior
-risk snapshot along the actual static pickup paths. They are illustrations
-from one validation run, not additional study evidence. The test suite runs it, so a paper edit that breaks a number
-fails the tests. `../scripts/fresh_clone_check.sh` repeats all of this, plus the
-report rebuilds and the build, on a fresh clone.
+## Archive audit and clean-checkout reproduction
+
+```bash
+uv run python scripts/audit_e5b.py
+uv run python scripts/check_e5b_reproduction.py
+scripts/fresh_clone_check.sh --tex-bin /path/to/texlive/bin/<platform>
+```
+
+The independent E5b audit verifies source/input hashes against recorded Git
+objects, checkpoint selection, matched scenario hashes, per-seed averaging,
+bootstrap intervals, sign tests, Holm adjustment, failure accounting and
+decision-recorder consistency. The report reproduction uses only committed
+manifests and CSVs, without ignored case journals. The fresh-clone check also
+runs the full tests, Ruff, all eight CLI smokes, the original study report
+rebuilds, all paper figures, the number check and PDF build.
+
+Add `--final-paper` to the fresh-clone command only after author confirmation;
+it passes the build’s `--final` guard. A successful draft build does not imply
+that the author statements have been approved or that Canvas submission occurred.
 
 ## Writing rules
 
