@@ -11,6 +11,7 @@ import platform
 import subprocess
 import sys
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
+from concurrent.futures.process import BrokenProcessPool
 from datetime import UTC, datetime
 from math import isfinite
 from pathlib import Path
@@ -128,14 +129,20 @@ def _run_parallel(manifest: dict, output: Path, *, budget_seconds: float, root: 
     a margin) still fits in the budget after every running case's allowance, so
     the summed case seconds never exceed the budget and no running episode is
     cut for budget reasons. Cases that cannot fit are marked ``not_run_budget``.
+
+    A worker that dies (or any failure outside the episode, which
+    :func:`_execute_case` records itself) leaves its case ``interrupted``, as a
+    vanished sequential batch does: no further case starts, the running ones
+    finish, and the batch stops with an error; a resume reruns those cases.
     """
     queue = [case for case in manifest["cases"]
              if case["status"] in ("pending", "interrupted", "not_run_budget")]
     spent = sum(a.get("wall_seconds", 0) for c in manifest["cases"] for a in c["attempts"])
     running: dict = {}
+    failure: BaseException | None = None
     with ProcessPoolExecutor(max_workers=workers) as pool:
-        while queue or running:
-            while queue and len(running) < workers:
+        while running or (queue and failure is None):
+            while failure is None and queue and len(running) < workers:
                 case = queue[0]
                 need = case["config"]["episode_timeout_seconds"] + PARALLEL_RESERVE_MARGIN_SECONDS
                 if spent + sum(r[2] for r in running.values()) + need > budget_seconds:
@@ -148,8 +155,16 @@ def _run_parallel(manifest: dict, output: Path, *, budget_seconds: float, root: 
                 queue.pop(0)
                 attempt_dir, attempt = _new_attempt(case, output)
                 atomic_json(output / "manifest.json", manifest)
-                future = pool.submit(_execute_case, case["config"], str(attempt_dir), None,
-                                     str(root), decisions)
+                try:
+                    future = pool.submit(_execute_case, case["config"], str(attempt_dir), None,
+                                         str(root), decisions)
+                except BrokenProcessPool as exc:  # a worker has already died
+                    failure = exc
+                    case["status"] = "interrupted"
+                    attempt.update(status="interrupted", wall_seconds=0.0,
+                                   error=f"{type(exc).__name__}: {exc}")
+                    atomic_json(output / "manifest.json", manifest)
+                    break
                 running[future] = (case, attempt, need, perf_counter())
             if not running:
                 break
@@ -158,15 +173,19 @@ def _run_parallel(manifest: dict, output: Path, *, budget_seconds: float, root: 
                 case, attempt, _need, submitted = running.pop(future)
                 try:
                     status, seconds = future.result()
-                except Exception as exc:  # the worker process itself failed
+                except Exception as exc:  # the worker died, or failed outside the episode
                     logging.getLogger(__name__).exception("Worker for case %s failed", case["id"])
-                    status, seconds = "error", perf_counter() - submitted
+                    failure = failure or exc
+                    status, seconds = "interrupted", perf_counter() - submitted
                     attempt["error"] = f"{type(exc).__name__}: {exc}"
                 case["status"] = status
                 attempt.update(status=status, wall_seconds=seconds)
                 spent += seconds
                 atomic_json(output / "manifest.json", manifest)
                 print(f"{case['id']}: {status} ({seconds:.2f}s)", flush=True)
+    if failure is not None:
+        raise RuntimeError("a batch worker failed; resume the batch to rerun its interrupted "
+                           "cases") from failure
 
 
 def run_batch(configs: list[EpisodeConfig], output: Path, *, purpose: str = "pilot",

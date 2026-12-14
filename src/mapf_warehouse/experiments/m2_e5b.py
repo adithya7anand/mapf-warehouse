@@ -293,10 +293,18 @@ def write_cases(destination: Path = CASES, *, root: Path = ROOT,
 
 
 def run_e5b(config_path: Path, output: Path = OUTPUT, *, purpose: str = "pilot",
-            budget_seconds: float = 60_000, workers: int = 1, resume: bool = False) -> dict:
+            budget_seconds: float = 60_000, workers: int = 1, resume: bool = False,
+            root: Path = ROOT) -> dict:
     cases = [EpisodeConfig(**row) for row in json.loads(config_path.read_text())]
+    if purpose == "final":
+        # The batch runner's final gate also admits E5's evaluation seeds; E5b runs on the
+        # fresh post-hoc evaluation seeds only.
+        stale = sorted({case.seed for case in cases} - set(e5b_seeds(root)))
+        if stale:
+            raise ValueError(f"final E5b cases must use the post-hoc evaluation seeds; "
+                             f"found {stale[:5]}")
     return run_batch(cases, output, purpose=purpose, budget_seconds=budget_seconds,
-                     resume=resume, workers=workers, decisions=True)
+                     resume=resume, workers=workers, decisions=True, root=root)
 
 
 # ---------------------------------------------------------------- statistics
@@ -344,11 +352,18 @@ def _parse(value: str):
     return value
 
 
+# Identifier and label columns stay text: a 16-hex case id can look like a number
+# ("0123456789012345" would lose its leading zero, "1234e56789012345" would read as inf).
+TEXT_COLUMNS = frozenset({"case_id", "id", "kind", "map_name", "policy", "policy_checkpoint",
+                          "condition", "status", "error"})
+
+
 def _read_csv(path: Path) -> list[dict]:
     if not path.exists() or not path.stat().st_size:
         return []
     with path.open(newline="") as stream:
-        return [{key: _parse(value) for key, value in row.items()} for row in csv.DictReader(stream)]
+        return [{key: (value or None) if key in TEXT_COLUMNS else _parse(value)
+                 for key, value in row.items()} for row in csv.DictReader(stream)]
 
 
 def _owners(trainings: list[dict]) -> dict[str, dict]:
@@ -612,8 +627,13 @@ def decision_summary(rows: list[dict]) -> list[dict]:
 
 
 def diagnostics_summary(rows: list[dict]) -> list[dict]:
-    """drop-14's diagnostics summary (every map, label and load) for the E5b episodes."""
-    usable = [r for r in rows if r.get("ticks") is not None]
+    """drop-14's diagnostics summary (every map, label and load) for the E5b episodes.
+
+    Complete episodes only, as :func:`m2_diagnostics.summarize` counts them: a timed-out
+    episode's counters cover only part of the horizon.
+    """
+    usable = [r for r in rows if r.get("ticks") is not None
+              and r["status"] in ("complete", "horizon_reached")]
     summary = summarize_decisions([{**r, "seed": r["seed"]} for r in usable])
     learned = {r["policy"] for r in usable if r["base_policy"] in ("tabular_v2",)}
     for row in summary:
@@ -659,9 +679,34 @@ def failure_table(evaluation_output: Path, trainings: list[dict]) -> tuple[list[
     return rows, counts
 
 
+def check_report_inputs(manifest: dict, winner: str,
+                        loads: dict[str, tuple[tuple[str, float], ...]]) -> None:
+    """The winner file and the load selection must describe the evaluated case list.
+
+    A regenerated ``validation_winner.json`` or ``selection.json`` would otherwise
+    turn gate cells into silent ``incomplete`` rows.
+    """
+    configs = [case["config"] for case in manifest["cases"]]
+    cells = {(c["map_name"], c["arrival_rate"]) for c in configs}
+    planned = {(map_name, rate) for map_name, triple in loads.items() for _name, rate in triple}
+    if cells != planned:
+        raise ValueError(f"the load selection {sorted(planned)} differs from the evaluated "
+                         f"cells {sorted(cells)}")
+    evaluated = {c["policy"] for c in configs
+                 if c["map_name"] != "small" and c["policy_checkpoint"]}
+    if evaluated != {winner}:
+        raise ValueError(f"validation_winner.json names {winner}, but the warehouse cases "
+                         f"evaluate {sorted(evaluated)}")
+
+
 def report(evaluation_output: Path = OUTPUT, *, root: Path = ROOT, plots: bool = True) -> dict:
+    manifest = json.loads((evaluation_output / "manifest.json").read_text())
+    chosen = json.loads(WINNER.read_text())
+    winner = chosen["winner"]
+    loads = e5b_loads()
+    check_report_inputs(manifest, winner, loads)
     v1 = load_training(V1_TRAINING, V1_CONFIG)[1]
-    v2 = [manifest for _config, manifest in v2_trainings(root).values()]
+    v2 = [training for _config, training in v2_trainings(root).values()]
     trainings = [v1, *v2]
     destination = evaluation_output / "report"
     destination.mkdir(parents=True, exist_ok=True)
@@ -671,9 +716,6 @@ def report(evaluation_output: Path = OUTPUT, *, root: Path = ROOT, plots: bool =
     atomic_json(destination / "comparisons.json", tables["comparisons"])
     failures, counts = failure_table(evaluation_output, trainings)
     write_csv(destination / "failures.csv", failures)
-    loads = e5b_loads()
-    chosen = json.loads(WINNER.read_text())
-    winner = chosen["winner"]
     cells = confirmatory_gate(tables["comparisons"], winner, loads)
     write_csv(destination / "gate.csv", cells)
     statistics = descriptive_statistics(tables["comparisons"], loads, winner, counts)
@@ -685,12 +727,18 @@ def report(evaluation_output: Path = OUTPUT, *, root: Path = ROOT, plots: bool =
     gate.update({
         "failures": {"evaluation_cases": sum(r["kind"] == "evaluation_case" for r in failures),
                      "training_runs": sum(r["kind"] == "training_run" for r in failures),
-                     "missing_seed_groups": len(tables["missing_groups"]),
+                     # One seed group can miss several metrics: count each group once.
+                     "missing_seed_groups": len({
+                         (r["map"], r["arrival_rate"], r["policy"], r["evaluation_seed"])
+                         for r in tables["missing_groups"]}),
+                     "missing_seed_groups_gate_metric": sum(
+                         r["metric"] == GATE_METRIC for r in tables["missing_groups"]),
                      "recorder_mismatches": sum(
                          not r["replay_matches"] for r in rows
                          if r["status"] in ("complete", "horizon_reached"))},
-        "cases": len(json.loads((evaluation_output / "manifest.json").read_text())["cases"]),
-        "validation_winner_file": str(WINNER.relative_to(ROOT)),
+        "cases": len(manifest["cases"]),
+        "validation_winner_file": str(WINNER.relative_to(ROOT)) if WINNER.is_relative_to(ROOT)
+        else str(WINNER),
         "validation_winner_rule": chosen["rule"],
         "report_provenance": provenance([], root),
     })
