@@ -131,7 +131,7 @@ def decision_diagnostics(cases: list[EpisodeConfig], root: Path = ROOT, *,
 
 def run_evaluation(cases: list[EpisodeConfig], output: Path, *, purpose: str = "pilot",
                    budget_seconds: float = 5400, resume: bool = False,
-                   root: Path = ROOT) -> dict:
+                   root: Path = ROOT, workers: int = 1) -> dict:
     output = output.resolve()
     if resume and (output / "manifest.json").exists():
         old = json.loads((output / "manifest.json").read_text())
@@ -144,7 +144,7 @@ def run_evaluation(cases: list[EpisodeConfig], output: Path, *, purpose: str = "
     existing = json.loads(diagnostic_path.read_text()) if resume and diagnostic_path.exists() else []
     diagnostic_spent = sum(r["wall_seconds"] for r in existing)
     manifest = run_batch(cases, output, purpose=purpose, budget_seconds=max(1e-9, budget_seconds - diagnostic_spent),
-                         resume=resume, root=root)
+                         resume=resume, root=root, workers=workers)
     rows = decision_diagnostics(
         cases, root, budget_seconds=max(0, budget_seconds - manifest["runner_seconds"]),
         output=diagnostic_path, existing=existing,

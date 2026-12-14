@@ -32,10 +32,20 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 from time import perf_counter
 
-from mapf_warehouse.assignment.baselines import NearestRobotGreedy, RiskAwareGreedy
-from mapf_warehouse.assignment.q_learning import TabularQLearning
-from mapf_warehouse.assignment.state import AssignAction, WaitAction
 from mapf_warehouse.experiments.config import ROOT, EpisodeConfig
+
+# The counters live in ``decisions`` (drop-15) so that live E5b episodes record
+# exactly what these replays record; the names stay importable from here.
+from mapf_warehouse.experiments.decisions import (  # noqa: F401
+    COUNTERS,
+    DEFINITIONS,
+    DecisionRecorder,
+)
+from mapf_warehouse.experiments.decisions import action_token as _token  # noqa: F401
+from mapf_warehouse.experiments.decisions import policy_scores as _scores  # noqa: F401
+from mapf_warehouse.experiments.decisions import (  # noqa: F401
+    tabular_category as _tabular_category,
+)
 from mapf_warehouse.experiments.runner import build_environment, build_policy
 from mapf_warehouse.experiments.storage import (
     atomic_json,
@@ -44,74 +54,6 @@ from mapf_warehouse.experiments.storage import (
     write_csv,
 )
 from mapf_warehouse.simulation.deadlines import DeadlineExceeded, deadline
-
-DEFINITIONS = {
-    "ticks": "simulated ticks replayed (700 for every E5 case)",
-    "ticks_no_idle_robot": "ticks whose decision found no idle robot (busy fleet)",
-    "ticks_empty_queue": "ticks with no queued task (Wait is the only action, nothing to do)",
-    "forced_waits": "ticks with a queued task but no idle candidate robot (Wait is forced)",
-    "assignable_decisions": "ticks with a queued task and at least one candidate robot",
-    "real_choices": "assignable decisions with two or more candidate robots",
-    "voluntary_waits": "assignable decisions where the policy chose Wait",
-    "agree_nearest": "assignable decisions where the policy chose nearest greedy's action",
-    "agree_risk_aware": "assignable decisions where the policy chose risk-aware greedy's action",
-    "q_gap_rel": "real choices: (best - second-best candidate score) / |best score|; "
-                 "learned policies only; reported as the episode median and mean",
-    "tabular_learned_comparison": "tabular real choices whose chosen action and at least one "
-                                  "other valid action have learned table entries",
-    "tabular_chose_unvisited": "tabular real choices where an unvisited action (default value) won",
-    "tabular_all_unvisited": "tabular real choices with no learned entry (first-action tie-break)",
-    "tabular_full_coverage": "tabular real choices where every valid action has a learned entry",
-    "tabular_any_coverage": "tabular real choices where any valid action has a learned entry "
-                            "(the weak definition behind E5's saved table_coverage)",
-    "extra_pickup_distance": "sum over assignments of chosen pickup distance minus the nearest "
-                             "candidate's distance (cells)",
-    "assignments_extra_ge4": "assignments whose robot was 4 or more cells farther than the nearest",
-    "busy_sooner": "assignable decisions where some busy robot's static ETA to the pickup "
-                   "(cells left on its task + cells from its delivery to the pickup) is "
-                   "below risk-aware greedy's chosen pickup distance",
-    "utilisation_measurement": "busy robot-ticks / (fleet size x measured ticks), ticks 101-700",
-}
-
-COUNTERS = (
-    "ticks", "ticks_no_idle_robot", "ticks_empty_queue", "forced_waits",
-    "assignable_decisions", "real_choices", "voluntary_waits", "voluntary_waits_real_choice",
-    "assignments", "agree_nearest", "agree_risk_aware", "agree_nearest_real_choice",
-    "agree_risk_aware_real_choice", "extra_pickup_distance", "assignments_extra_gt0",
-    "assignments_extra_ge4", "busy_sooner", "busy_sooner_real_choice",
-    "tabular_learned_comparison", "tabular_chose_unvisited", "tabular_all_unvisited",
-    "tabular_only_chosen_visited", "tabular_full_coverage", "tabular_any_coverage",
-    "learned_decided", "q_gap_decisions",
-)
-
-
-def _token(action) -> str:
-    return "wait" if isinstance(action, WaitAction) else f"assign:{action.robot_id}"
-
-
-def _scores(policy, context) -> dict[str, float] | None:
-    """Policy scores per valid action, or ``None`` for rules without scores."""
-    if isinstance(policy, TabularQLearning):
-        return {_token(a): policy._value(context, a) for a in context.valid_actions}
-    if hasattr(policy, "action_values"):
-        return {str(k): float(v) for k, v in policy.action_values(context).items()}
-    return None
-
-
-def _tabular_category(policy: TabularQLearning, context, action) -> dict[str, int]:
-    state = policy._state_key(context)
-    visited = {_token(a): (state, policy._action_key(context, a)) in policy.q_values
-               for a in context.valid_actions}
-    chosen = visited[_token(action)]
-    others = sum(v for k, v in visited.items() if k != _token(action))
-    return {
-        "tabular_any_coverage": int(any(visited.values())),
-        "tabular_full_coverage": int(all(visited.values())),
-        "tabular_all_unvisited": int(not any(visited.values())),
-        "tabular_chose_unvisited": int(not chosen and any(visited.values())),
-        "tabular_learned_comparison": int(chosen and others > 0),
-        "tabular_only_chosen_visited": int(chosen and others == 0),
-    }
 
 
 def diagnose_case(config: EpisodeConfig, root: Path = ROOT, *,
@@ -123,12 +65,7 @@ def diagnose_case(config: EpisodeConfig, root: Path = ROOT, *,
     case identity is unchanged.
     """
     started = perf_counter()
-    counts = dict.fromkeys(COUNTERS, 0)
-    gaps: list[float] = []
-    total_reward = 0.0
-    completed = 0
-    busy_robot_ticks = 0
-    measured_ticks = 0
+    recorder = None
     status, error = "horizon_reached", None
     try:
         limit = config.episode_timeout_seconds if episode_timeout is None else episode_timeout
@@ -136,91 +73,28 @@ def diagnose_case(config: EpisodeConfig, root: Path = ROOT, *,
             environment, _simulation, _ = build_environment(config, root)
             environment.rich_context = True
             policy = build_policy(config, root)
-            nearest = NearestRobotGreedy()
-            risk_aware = RiskAwareGreedy(config.policy_risk_weight)
-            fleet = len(environment.robot_starts)
+            recorder = DecisionRecorder(config, policy, len(environment.robot_starts))
             end = config.arrival_horizon + config.drain_steps
             for _ in range(min(end, config.max_steps)):
                 context = environment.decision_context()
                 action = policy.select_action(context, explore=False)
-                observation = context.observation
-                counts["ticks"] += 1
-                if not any(robot.idle for robot in observation.robots):
-                    counts["ticks_no_idle_robot"] += 1
-                candidates = context.candidates
-                if not observation.pending_tasks:
-                    counts["ticks_empty_queue"] += 1
-                elif not candidates:
-                    counts["forced_waits"] += 1
-                else:
-                    real = len(candidates) >= 2
-                    counts["assignable_decisions"] += 1
-                    counts["real_choices"] += real
-                    nearest_action = nearest.select_action(context)
-                    risk_action = risk_aware.select_action(context)
-                    counts["agree_nearest"] += action == nearest_action
-                    counts["agree_risk_aware"] += action == risk_action
-                    if real:
-                        counts["agree_nearest_real_choice"] += action == nearest_action
-                        counts["agree_risk_aware_real_choice"] += action == risk_action
-                    distances = {c.robot_id: c.pickup_path_distance for c in candidates}
-                    nearest_distance = min(distances.values())
-                    if isinstance(action, WaitAction):
-                        counts["voluntary_waits"] += 1
-                        counts["voluntary_waits_real_choice"] += real
-                    else:
-                        extra = distances[action.robot_id] - nearest_distance
-                        counts["assignments"] += 1
-                        counts["extra_pickup_distance"] += extra
-                        counts["assignments_extra_gt0"] += extra > 0
-                        counts["assignments_extra_ge4"] += extra >= 4
-                    if isinstance(risk_action, AssignAction) and context.extras is not None:
-                        greedy_distance = distances[risk_action.robot_id]
-                        sooner = any(b.pickup_eta < greedy_distance
-                                     for b in context.extras.busy_robots)
-                        counts["busy_sooner"] += sooner
-                        counts["busy_sooner_real_choice"] += sooner and real
-                    if real:
-                        scores = _scores(policy, context)
-                        if scores is not None:
-                            ranked = sorted((scores[_token(AssignAction(c.robot_id))]
-                                             for c in candidates), reverse=True)
-                            if abs(ranked[0]) > 1e-12:
-                                gaps.append((ranked[0] - ranked[1]) / abs(ranked[0]))
-                                counts["q_gap_decisions"] += 1
-                        if isinstance(policy, TabularQLearning):
-                            for key, value in _tabular_category(policy, context, action).items():
-                                counts[key] += value
-                        elif hasattr(policy, "decided_by_learning"):
-                            counts["learned_decided"] += bool(policy.decided_by_learning(context))
+                recorder.observe(context, action)
                 transition = environment.step(action)
-                total_reward += transition.reward
-                completed += len(transition.info["completed_task_ids"])
-                tick = transition.observation.tick
-                if config.warmup_steps < tick <= config.arrival_horizon:
-                    measured_ticks += 1
-                    busy_robot_ticks += sum(not r.idle for r in transition.observation.robots)
+                recorder.after_step(transition)
                 if transition.done:
                     status = "complete"
                     break
     except DeadlineExceeded as exc:
         status, error = exc.kind, str(exc)
+    if recorder is None:
+        recorder = DecisionRecorder(config, None, config.fleet_size)
     row = {
         "case_id": fingerprint(config.to_dict())[:16], "status": status, "error": error,
         "map_name": config.map_name, "arrival_rate": config.arrival_rate,
         "policy": config.policy, "policy_checkpoint": config.policy_checkpoint,
         "training_seed": _training_seed(config.policy_checkpoint),
         "seed": config.seed, "condition": config.condition,
-        **counts,
-        "total_reward": total_reward, "tasks_completed": completed,
-        "ticks_no_idle_fraction": counts["ticks_no_idle_robot"] / counts["ticks"]
-        if counts["ticks"] else None,
-        "utilisation_measurement": busy_robot_ticks / (fleet * measured_ticks)
-        if measured_ticks else None,
-        "mean_extra_pickup_distance": counts["extra_pickup_distance"] / counts["assignments"]
-        if counts["assignments"] else None,
-        "q_gap_rel_median": statistics.median(gaps) if gaps else None,
-        "q_gap_rel_mean": statistics.fmean(gaps) if gaps else None,
+        **recorder.row(),
         "wall_seconds": perf_counter() - started,
     }
     return row

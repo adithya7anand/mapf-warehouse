@@ -10,6 +10,7 @@ from time import perf_counter
 import numpy as np
 
 from mapf_warehouse.assignment import (
+    BusyRobotWaitRule,
     DoubleDQNAgent,
     DQNAgent,
     NearestRobotGreedy,
@@ -23,7 +24,13 @@ from mapf_warehouse.assignment import (
 )
 from mapf_warehouse.benchmarks.aisle_segments import validate_aisle_segments
 from mapf_warehouse.benchmarks.movingai import load_map, load_scenarios
-from mapf_warehouse.experiments.config import ROOT, V2_LEARNERS, EpisodeConfig
+from mapf_warehouse.experiments.config import (
+    RICH_CONTEXT_POLICIES,
+    ROOT,
+    V2_LEARNERS,
+    EpisodeConfig,
+)
+from mapf_warehouse.experiments.decisions import DecisionRecorder
 from mapf_warehouse.models import Warehouse
 from mapf_warehouse.probabilistic.io import load_hmm_model
 from mapf_warehouse.probabilistic.metrics import multiclass_log_loss
@@ -94,7 +101,7 @@ def build_environment(config: EpisodeConfig, root: Path = ROOT):
         planning_risk_wait_penalty=config.risk_wait_penalty,
         congestion_delay_probability=config.delay_probability,
         stall_threshold=config.stall_threshold, simulation=simulation,
-        rich_context=config.policy in V2_LEARNERS,
+        rich_context=config.policy in RICH_CONTEXT_POLICIES,
     )
     representatives = {}
     for row in range(warehouse.rows):
@@ -112,6 +119,8 @@ def build_policy(config: EpisodeConfig, root: Path = ROOT):
         return RiskAwareGreedy(config.policy_risk_weight)
     if config.policy == "prior_only":
         return PriorOnlyPolicy(config.policy_risk_weight)
+    if config.policy == "busy_robot_wait":
+        return BusyRobotWaitRule(config.policy_risk_weight)
     if config.policy in V2_LEARNERS:
         if config.policy == "tabular_v2":
             payload = json.loads((root / config.policy_checkpoint).read_text())
@@ -201,24 +210,38 @@ def summarize_episode(config: EpisodeConfig, ticks: list[dict], tasks: list[dict
 
 
 def run_episode(config: EpisodeConfig, *, root: Path = ROOT,
-                on_tick: Callable[[dict], None] | None = None) -> dict:
+                on_tick: Callable[[dict], None] | None = None,
+                decisions: bool = False) -> dict:
     """Evaluate a frozen policy; no learning, replay or exploration occurs here.
 
     Returns metrics and per-tick/task records. Wall-clock limits interrupt Python
     search on macOS/Linux; timeouts keep only fully observed transitions.
+
+    ``decisions`` also counts every decision (:class:`DecisionRecorder`) and
+    returns the counts under ``"decisions"``. It turns on the rich decision
+    context for every policy: the extras read static distances only and change
+    no decision (drop-14 replayed all 330 frozen E5 cases exactly with them on).
     """
     started = perf_counter()
     ticks, task_rows = [], {}
     status, error = "horizon_reached", None
+    recorder = None
     try:
         with deadline(config.episode_timeout_seconds, "episode_timeout"):
             environment, simulation, representatives = build_environment(config, root)
             policy = build_policy(config, root)
+            if decisions:
+                environment.rich_context = True
+                recorder = DecisionRecorder(config, policy, len(environment.robot_starts))
             end = config.arrival_horizon + config.drain_steps
             for _ in range(min(end, config.max_steps)):
                 context = environment.decision_context()
                 action = policy.select_action(context, explore=False)
+                if recorder is not None:
+                    recorder.observe(context, action)
                 transition = environment.step(action)
+                if recorder is not None:
+                    recorder.after_step(transition)
                 tick, info = transition.observation.tick, transition.info
                 arrivals = []
                 for task in transition.observation.pending_tasks:
@@ -277,8 +300,13 @@ def run_episode(config: EpisodeConfig, *, root: Path = ROOT,
         "arrival_trace_sha256": _hash([t["arrival_sha256"] for t in ticks]),
         "hidden_trace_sha256": _hash([t["hidden_state_sha256"] for t in ticks]),
     })
-    return {
+    result = {
         "config": config.to_dict(), "streams": config.streams(),
         "metrics": metrics,
         "ticks": ticks, "tasks": tasks,
     }
+    if decisions:
+        if recorder is None:
+            recorder = DecisionRecorder(config, None, config.fleet_size)
+        result["decisions"] = recorder.row()
+    return result

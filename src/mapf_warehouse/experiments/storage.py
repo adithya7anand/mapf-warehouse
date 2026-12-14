@@ -10,6 +10,7 @@ import os
 import platform
 import subprocess
 import sys
+from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 from datetime import UTC, datetime
 from math import isfinite
 from pathlib import Path
@@ -67,16 +68,126 @@ def provenance(configs: list[EpisodeConfig], root: Path) -> dict:
     }
 
 
+# Parallel batches reserve each running case's episode allowance plus this margin
+# (result files are written after the episode's own deadline).
+PARALLEL_RESERVE_MARGIN_SECONDS = 30.0
+
+
+def _execute_case(config_data: dict, attempt_dir: str, limit: float | None, root: str,
+                  decisions: bool = False) -> tuple[str, float]:
+    """Run one case into its attempt directory; return (status, wall seconds).
+
+    Module-level so a process pool can run it. ``limit`` is the remaining batch
+    budget (a ``budget_timeout`` deadline); ``None`` leaves only the episode's own
+    deadline (parallel batches reserve that allowance up front instead).
+    """
+    directory = Path(attempt_dir)
+    started = perf_counter()
+    try:
+        with (directory / "events.jsonl").open("w", buffering=1) as journal:
+            def record(tick):
+                journal.write(json.dumps(tick, allow_nan=False) + "\n")
+            if limit is None:
+                result = run_episode(EpisodeConfig(**config_data), root=Path(root),
+                                     on_tick=record, decisions=decisions)
+            else:
+                # As before drop-15, the configuration is built inside the budget
+                # deadline: an exhausted budget then stops the case at once.
+                with deadline(limit, "budget_timeout"):
+                    result = run_episode(EpisodeConfig(**config_data), root=Path(root),
+                                         on_tick=record, decisions=decisions)
+    except Exception as exc:
+        if not isinstance(exc, DeadlineExceeded):
+            logging.getLogger(__name__).exception("Episode %s failed", directory.parent.name)
+        # Unexpected errors remain visible. The CLI exits unsuccessfully.
+        result = {"config": config_data, "metrics": {
+            "status": exc.kind if isinstance(exc, DeadlineExceeded) else "error",
+            "error": f"{type(exc).__name__}: {exc}",
+            "measurement_complete": False,
+        }, "tasks": [], "ticks": []}
+    atomic_json(directory / "result.json", result)
+    write_csv(directory / "tasks.csv", result["tasks"])
+    write_csv(directory / "ticks.csv", result["ticks"])
+    return result["metrics"]["status"], perf_counter() - started
+
+
+def _new_attempt(case: dict, output: Path) -> tuple[Path, dict]:
+    attempt_dir = output / "cases" / case["id"] / f"attempt-{len(case['attempts']) + 1:03d}"
+    attempt_dir.mkdir(parents=True)
+    attempt = {"directory": str(attempt_dir.relative_to(output)), "status": "running"}
+    case["attempts"].append(attempt)
+    case["status"] = "running"
+    return attempt_dir, attempt
+
+
+def _run_parallel(manifest: dict, output: Path, *, budget_seconds: float, root: Path,
+                  workers: int, decisions: bool) -> None:
+    """Run the runnable cases on ``workers`` processes; only this process writes the manifest.
+
+    A case starts only when its episode allowance (``episode_timeout_seconds`` plus
+    a margin) still fits in the budget after every running case's allowance, so
+    the summed case seconds never exceed the budget and no running episode is
+    cut for budget reasons. Cases that cannot fit are marked ``not_run_budget``.
+    """
+    queue = [case for case in manifest["cases"]
+             if case["status"] in ("pending", "interrupted", "not_run_budget")]
+    spent = sum(a.get("wall_seconds", 0) for c in manifest["cases"] for a in c["attempts"])
+    running: dict = {}
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        while queue or running:
+            while queue and len(running) < workers:
+                case = queue[0]
+                need = case["config"]["episode_timeout_seconds"] + PARALLEL_RESERVE_MARGIN_SECONDS
+                if spent + sum(r[2] for r in running.values()) + need > budget_seconds:
+                    if running:
+                        break
+                    queue.pop(0)
+                    case["status"] = "not_run_budget"
+                    atomic_json(output / "manifest.json", manifest)
+                    continue
+                queue.pop(0)
+                attempt_dir, attempt = _new_attempt(case, output)
+                atomic_json(output / "manifest.json", manifest)
+                future = pool.submit(_execute_case, case["config"], str(attempt_dir), None,
+                                     str(root), decisions)
+                running[future] = (case, attempt, need, perf_counter())
+            if not running:
+                break
+            finished, _ = wait(running, return_when=FIRST_COMPLETED)
+            for future in finished:
+                case, attempt, _need, submitted = running.pop(future)
+                try:
+                    status, seconds = future.result()
+                except Exception as exc:  # the worker process itself failed
+                    logging.getLogger(__name__).exception("Worker for case %s failed", case["id"])
+                    status, seconds = "error", perf_counter() - submitted
+                    attempt["error"] = f"{type(exc).__name__}: {exc}"
+                case["status"] = status
+                attempt.update(status=status, wall_seconds=seconds)
+                spent += seconds
+                atomic_json(output / "manifest.json", manifest)
+                print(f"{case['id']}: {status} ({seconds:.2f}s)", flush=True)
+
+
 def run_batch(configs: list[EpisodeConfig], output: Path, *, purpose: str = "pilot",
-              budget_seconds: float = 3600, resume: bool = False, root: Path = ROOT) -> dict:
+              budget_seconds: float = 3600, resume: bool = False, root: Path = ROOT,
+              workers: int = 1, decisions: bool = False) -> dict:
     """Resume only interrupted/unstarted cases; terminal failures are retained.
 
     Budget is a total across attempts, including previous invocations. An
     explicit larger cap can resume not_run_budget entries. A kernel lock
     prevents concurrent writers and is released automatically on process exit.
+
+    ``workers`` > 1 runs cases on a process pool (see :func:`_run_parallel` for
+    its budget rule); each case is the same deterministic episode either way.
+    ``decisions`` records every decision of every case (``run_episode``'s
+    :class:`~mapf_warehouse.experiments.decisions.DecisionRecorder`) and writes
+    them, one row per case, to ``decisions.csv`` next to ``episodes.csv``.
     """
     if purpose not in ("smoke", "pilot", "final") or not isfinite(budget_seconds) or budget_seconds <= 0:
         raise ValueError("invalid purpose or budget")
+    if isinstance(workers, bool) or not isinstance(workers, int) or workers < 1:
+        raise ValueError("workers must be a positive integer")
     if not configs or len({fingerprint(c.to_dict()) for c in configs}) != len(configs):
         raise ValueError("configs must be nonempty and unique")
     source = provenance(configs, root)
@@ -121,6 +232,8 @@ def run_batch(configs: list[EpisodeConfig], output: Path, *, purpose: str = "pil
             manifest = json.loads((output / "manifest.json").read_text())
             if manifest["config_hash"] != config_hash or manifest["purpose"] != purpose:
                 raise ValueError("resume config/purpose differs from recorded batch")
+            if manifest.get("decisions", False) != decisions:
+                raise ValueError("resume decision recording differs from recorded batch")
             for field in ("source_sha256", "input_sha256", "python", "packages"):
                 if manifest["provenance"][field] != source[field]:
                     raise ValueError(f"resume {field} differs; start a new batch")
@@ -129,12 +242,15 @@ def run_batch(configs: list[EpisodeConfig], output: Path, *, purpose: str = "pil
                 "schema_version": 1, "purpose": purpose,
                 "created_utc": datetime.now(UTC).isoformat(),
                 "config_hash": config_hash, "provenance": source,
+                **({"decisions": True} if decisions else {}),
                 "cases": [{"id": fingerprint(c.to_dict())[:16], "config": c.to_dict(),
                            "streams": c.streams(), "status": "pending", "attempts": []}
                           for c in configs],
             }
             atomic_json(output / "config.json", config_data)
         manifest["budget_seconds"] = budget_seconds
+        if workers > 1:
+            manifest["workers"] = workers
         for case in manifest["cases"]:
             # A process that disappeared has no trustworthy end time. Charge
             # its full episode allowance, preserving its journal and attempt.
@@ -153,7 +269,10 @@ def run_batch(configs: list[EpisodeConfig], output: Path, *, purpose: str = "pil
                                    wall_seconds=case["config"]["episode_timeout_seconds"])
                     case["status"] = "interrupted"
         atomic_json(output / "manifest.json", manifest)
-        for case in manifest["cases"]:
+        if workers > 1:
+            _run_parallel(manifest, output, budget_seconds=budget_seconds, root=root,
+                          workers=workers, decisions=decisions)
+        for case in manifest["cases"] if workers == 1 else ():
             if case["status"] not in ("pending", "interrupted", "not_run_budget"):
                 continue
             spent = sum(a.get("wall_seconds", 0) for c in manifest["cases"] for a in c["attempts"])
@@ -162,44 +281,32 @@ def run_batch(configs: list[EpisodeConfig], output: Path, *, purpose: str = "pil
                 case["status"] = "not_run_budget"
                 atomic_json(output / "manifest.json", manifest)
                 continue
-            attempt_dir = output / "cases" / case["id"] / f"attempt-{len(case['attempts']) + 1:03d}"
-            attempt_dir.mkdir(parents=True)
-            attempt = {"directory": str(attempt_dir.relative_to(output)), "status": "running"}
-            case["attempts"].append(attempt)
-            case["status"] = "running"
+            attempt_dir, attempt = _new_attempt(case, output)
             atomic_json(output / "manifest.json", manifest)
-            started = perf_counter()
-            try:
-                with (attempt_dir / "events.jsonl").open("w", buffering=1) as journal:
-                    def record(tick):
-                        journal.write(json.dumps(tick, allow_nan=False) + "\n")
-                    with deadline(remaining, "budget_timeout"):
-                        result = run_episode(EpisodeConfig(**case["config"]), root=root, on_tick=record)
-            except Exception as exc:
-                if not isinstance(exc, DeadlineExceeded):
-                    logging.getLogger(__name__).exception("Episode %s failed", case["id"])
-                # Unexpected errors remain visible. The CLI exits unsuccessfully.
-                result = {"config": case["config"], "metrics": {
-                    "status": exc.kind if isinstance(exc, DeadlineExceeded) else "error",
-                    "error": f"{type(exc).__name__}: {exc}",
-                    "measurement_complete": False,
-                }, "tasks": [], "ticks": []}
-            atomic_json(attempt_dir / "result.json", result)
-            write_csv(attempt_dir / "tasks.csv", result["tasks"])
-            write_csv(attempt_dir / "ticks.csv", result["ticks"])
-            case["status"] = result["metrics"]["status"]
-            attempt.update(status=case["status"], wall_seconds=perf_counter() - started)
+            case["status"], seconds = _execute_case(case["config"], str(attempt_dir), remaining,
+                                                    str(root), decisions)
+            attempt.update(status=case["status"], wall_seconds=seconds)
             atomic_json(output / "manifest.json", manifest)
             print(f"{case['id']}: {case['status']} ({attempt['wall_seconds']:.2f}s)", flush=True)
-        rows = []
+        rows, decision_rows = [], []
         for case in manifest["cases"]:
-            metrics = {}
+            metrics, counts = {}, {}
             if case["attempts"]:
                 result_file = output / case["attempts"][-1]["directory"] / "result.json"
                 if result_file.exists():
-                    metrics = json.loads(result_file.read_text())["metrics"]
+                    saved = json.loads(result_file.read_text())
+                    metrics, counts = saved["metrics"], saved.get("decisions", {})
             rows.append({"case_id": case["id"], **case["config"], **metrics, "status": case["status"]})
+            if decisions:
+                config = case["config"]
+                decision_rows.append({
+                    "case_id": case["id"], "status": case["status"],
+                    **{key: config[key] for key in ("map_name", "arrival_rate", "seed", "policy",
+                                                    "policy_checkpoint", "condition")},
+                    **counts})
         write_csv(output / "episodes.csv", rows)
+        if decisions:
+            write_csv(output / "decisions.csv", decision_rows)
         manifest["runner_seconds"] = sum(a.get("wall_seconds", 0)
                                          for c in manifest["cases"] for a in c["attempts"])
         atomic_json(output / "manifest.json", manifest)

@@ -12,6 +12,7 @@ import json
 import logging
 import os
 import subprocess
+from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 from datetime import UTC, datetime
 from pathlib import Path
 from time import perf_counter
@@ -32,6 +33,9 @@ from mapf_warehouse.simulation.deadlines import DeadlineExceeded, deadline
 
 TERMINAL = ("complete", "training_timeout", "episode_timeout", "planning_timeout",
             "budget_timeout", "not_run_budget", "error")
+RUN_KEYS = ("selected_checkpoint", "final_checkpoint", "selected_episode",
+            "selected_validation_mean_reward", "final_validation_mean_reward",
+            "hidden_size", "episodes_completed")
 
 
 def make_learner(spec: dict, seed: int, config: M2Config):
@@ -294,11 +298,90 @@ def _check_final(config: M2Config, source: dict, root: Path) -> None:
         raise ValueError("final M2 configuration must exactly match a committed JSON file")
 
 
+def _start_attempt(run: dict, output: Path, manifest: dict) -> Path:
+    attempt = output / "runs" / run["id"] / f"attempt-{len(run['attempts']) + 1:03d}"
+    run["status"] = "running"
+    run["attempts"].append({"directory": str(attempt.relative_to(output)),
+                            "started_utc": datetime.now(UTC).isoformat()})
+    atomic_json(output / "manifest.json", manifest)
+    return attempt
+
+
+def _finish_attempt(config: M2Config, run: dict, attempt: Path, result: dict, limit: float,
+                    manifest: dict, output: Path) -> None:
+    if result["status"] == "training_timeout" and limit < config.run_timeout_seconds:
+        result["status"] = "budget_timeout"
+        atomic_json(attempt / "result.json", result)
+    run["status"] = result["status"]
+    run["attempts"][-1].update({"finished_utc": datetime.now(UTC).isoformat(),
+                                "status": result["status"]})
+    for key in RUN_KEYS:
+        run[key] = result[key]
+    manifest["spent_seconds"] += result["runtime_seconds"]
+    atomic_json(output / "manifest.json", manifest)
+
+
+def _train_parallel(config: M2Config, manifest: dict, output: Path, specs: dict, root: Path,
+                    workers: int) -> None:
+    """Train runnable runs on ``workers`` processes; only this process writes the manifest.
+
+    Each running run reserves its time allowance. A run starts with the full
+    ``run_timeout_seconds`` while that fits in the budget after the reserved
+    allowances; it starts with less only when no other run is in flight (as
+    the sequential loop would give it), so the budget is never overcommitted.
+    """
+    queue = [run for run in manifest["runs"] if run["status"] not in TERMINAL]
+    running: dict = {}
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        while queue or running:
+            while queue and len(running) < workers:
+                run = queue[0]
+                reserved = sum(limit for _run, _attempt, limit, _started in running.values())
+                remaining = config.budget_seconds - manifest["spent_seconds"] - reserved
+                if running and remaining < config.run_timeout_seconds:
+                    break
+                queue.pop(0)
+                if remaining <= 0:
+                    run["status"] = "not_run_budget"
+                    atomic_json(output / "manifest.json", manifest)
+                    continue
+                limit = min(config.run_timeout_seconds, remaining)
+                attempt = _start_attempt(run, output, manifest)
+                future = pool.submit(train_run, config, specs[run["learner"]],
+                                     run["training_seed"], attempt, limit, root)
+                running[future] = (run, attempt, limit, perf_counter())
+            if not running:
+                break
+            finished, _ = wait(running, return_when=FIRST_COMPLETED)
+            for future in finished:
+                run, attempt, limit, started = running.pop(future)
+                try:
+                    result = future.result()
+                except Exception as exc:  # the worker process itself failed
+                    logging.getLogger(__name__).exception("M2 training worker %s failed",
+                                                          run["id"])
+                    result = {"status": "error", "error": f"{type(exc).__name__}: {exc}",
+                              "runtime_seconds": perf_counter() - started,
+                              **dict.fromkeys(RUN_KEYS)}
+                    if attempt.exists():
+                        atomic_json(attempt / "result.json", result)
+                _finish_attempt(config, run, attempt, result, limit, manifest, output)
+                print(f"{run['id']}: {run['status']} ({result['runtime_seconds']:.1f}s)",
+                      flush=True)
+
+
 def run_training(config: M2Config, output: Path, *, purpose: str = "pilot", resume: bool = False,
-                 root: Path = ROOT) -> dict:
-    """Train every learner/seed pair under one budget; resumable after interruption."""
+                 root: Path = ROOT, workers: int = 1) -> dict:
+    """Train every learner/seed pair under one budget; resumable after interruption.
+
+    ``workers`` > 1 trains the learner/seed runs on a process pool (see
+    :func:`_train_parallel`); every run is the same deterministic computation
+    either way (its own learner seed, episode seeds and validation seeds).
+    """
     if purpose not in ("smoke", "pilot", "final"):
         raise ValueError("invalid M2 purpose")
+    if isinstance(workers, bool) or not isinstance(workers, int) or workers < 1:
+        raise ValueError("workers must be a positive integer")
     source = provenance([config], root)
     if purpose == "final":
         _check_final(config, source, root)
@@ -350,6 +433,8 @@ def run_training(config: M2Config, output: Path, *, purpose: str = "pilot", resu
             atomic_json(output / "config.json", config.to_dict())
         atomic_json(output / "manifest.json", manifest)
         specs = {spec["name"]: spec for spec in config.learners}
+        if workers > 1:
+            manifest["workers"] = workers
         for run in manifest["runs"]:
             if run["status"] == "running":
                 # Interrupted attempt: recover a written result, otherwise charge the
@@ -368,7 +453,7 @@ def run_training(config: M2Config, output: Path, *, purpose: str = "pilot", resu
                     run["attempts"][-1]["status"] = "interrupted"
                     manifest["spent_seconds"] += config.run_timeout_seconds
                 atomic_json(output / "manifest.json", manifest)
-            if run["status"] in TERMINAL:
+            if workers > 1 or run["status"] in TERMINAL:
                 continue
             remaining = config.budget_seconds - manifest["spent_seconds"]
             if remaining <= 0:
@@ -376,25 +461,12 @@ def run_training(config: M2Config, output: Path, *, purpose: str = "pilot", resu
                 atomic_json(output / "manifest.json", manifest)
                 continue
             limit = min(config.run_timeout_seconds, remaining)
-            attempt = output / "runs" / run["id"] / f"attempt-{len(run['attempts']) + 1:03d}"
-            run["status"] = "running"
-            run["attempts"].append({"directory": str(attempt.relative_to(output)),
-                                    "started_utc": datetime.now(UTC).isoformat()})
-            atomic_json(output / "manifest.json", manifest)
+            attempt = _start_attempt(run, output, manifest)
             result = train_run(config, specs[run["learner"]], run["training_seed"], attempt,
                                limit, root)
-            if result["status"] == "training_timeout" and limit < config.run_timeout_seconds:
-                result["status"] = "budget_timeout"
-                atomic_json(attempt / "result.json", result)
-            run["status"] = result["status"]
-            run["attempts"][-1].update({"finished_utc": datetime.now(UTC).isoformat(),
-                                        "status": result["status"]})
-            for key in ("selected_checkpoint", "final_checkpoint", "selected_episode",
-                        "selected_validation_mean_reward", "final_validation_mean_reward",
-                        "hidden_size", "episodes_completed"):
-                run[key] = result[key]
-            manifest["spent_seconds"] += result["runtime_seconds"]
-            atomic_json(output / "manifest.json", manifest)
+            _finish_attempt(config, run, attempt, result, limit, manifest, output)
+        if workers > 1:
+            _train_parallel(config, manifest, output, specs, root, workers)
         write_csv(output / "runs.csv", [{k: v for k, v in r.items() if k != "attempts"}
                                         for r in manifest["runs"]])
         return manifest

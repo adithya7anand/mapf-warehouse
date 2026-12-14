@@ -26,6 +26,7 @@ from mapf_warehouse.assignment.state import (
     CandidateFeatures,
     WaitAction,
 )
+from mapf_warehouse.assignment.wait_rule import BusyRobotWaitRule
 
 __all__ = [
     "AssignAction",
@@ -34,6 +35,7 @@ __all__ = [
     "AssignmentObservation",
     "AssignmentPolicy",
     "AssignmentStep",
+    "BusyRobotWaitRule",
     "CandidateFeatures",
     "DQNAgent",
     "DoubleDQNAgent",
