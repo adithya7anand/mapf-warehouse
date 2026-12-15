@@ -50,8 +50,24 @@ documentation, and the paper/reproduction workflow.
 - The paper number check passes: **116 claims, 195 facts** plus its table,
   experiment-design and other checks. A `paper/build.py --final` build passes
   with no unresolved references, overfull boxes or missing-character warnings.
-- The final fresh-clone reproduction and PDF visual inspection are recorded
-  below after verifying the committed revision.
+- All **22 fresh-clone checks pass** for commit
+  `501ff9c8f63476500db28da2a4c338cd4783a030`, including the 493 tests, Ruff,
+  all eight CLI smokes, report regeneration, the 952-hash/484-comparison E5b
+  audit, archive reproduction, paper figures, number checks and final PDF.
+  Regenerated committed files are identical apart from permitted creation
+  timestamps in report PDFs. Command:
+
+  ```bash
+  scripts/fresh_clone_check.sh --final-paper --tex-bin /path/to/texlive/bin --keep
+  ```
+
+- Rendered and visually inspected **all 32 pages** of the final PDF: no clipped
+  text, overlapping content, missing figures or unresolved references found.
+  Final PDF SHA-256:
+  `6f8423dd42545d902bfb8ba33f11bc65c71448c72d462416304a7474d21c9d5c`.
+
+The follow-up verification-record commit changes this handoff only; the
+tested code and paper source remain the revision above.
 
 No frozen configuration, checkpoint, result or numerical conclusion was
 changed. Source provenance continues to identify the historical run commits;
