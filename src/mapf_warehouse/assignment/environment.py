@@ -125,10 +125,10 @@ class TaskAssignmentEnvironment:
             raise ValueError("planning_timeout_seconds must be finite and positive")
         if ecbs_max_high_level_nodes is not None and ecbs_max_high_level_nodes < 1:
             raise ValueError("ecbs_max_high_level_nodes must be positive when set")
-        if planning_risk_weight < 0:
-            raise ValueError("planning_risk_weight must be non-negative")
-        if planning_risk_wait_penalty < 0:
-            raise ValueError("planning_risk_wait_penalty must be non-negative")
+        if not isfinite(planning_risk_weight) or planning_risk_weight < 0:
+            raise ValueError("planning_risk_weight must be finite and non-negative")
+        if not isfinite(planning_risk_wait_penalty) or planning_risk_wait_penalty < 0:
+            raise ValueError("planning_risk_wait_penalty must be finite and non-negative")
         if not 0.0 <= congestion_delay_probability <= 1.0:
             raise ValueError("congestion_delay_probability must be between 0 and 1")
         if not robot_starts:

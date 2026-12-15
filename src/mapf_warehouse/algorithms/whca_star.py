@@ -3,6 +3,7 @@
 import heapq
 from collections.abc import Callable
 from dataclasses import dataclass
+from math import isfinite
 from typing import Literal
 
 from mapf_warehouse.algorithms.cbs import cbs
@@ -53,10 +54,10 @@ def plan_whca_window(
         raise ValueError("priority_start cannot be negative.")
     if planner not in {"whca_star", "ecbs", "ecbs_full_trip"}:
         raise ValueError("planner must be 'whca_star', 'ecbs', or 'ecbs_full_trip'.")
-    if risk_weight < 0:
-        raise ValueError("risk_weight must be non-negative.")
-    if risk_wait_penalty < 0:
-        raise ValueError("risk_wait_penalty must be non-negative.")
+    if not isfinite(risk_weight) or risk_weight < 0:
+        raise ValueError("risk_weight must be finite and non-negative.")
+    if not isfinite(risk_wait_penalty) or risk_wait_penalty < 0:
+        raise ValueError("risk_wait_penalty must be finite and non-negative.")
     if risk_weight > 0 and risk_at is None:
         raise ValueError("risk_at is required when risk_weight is positive.")
     if not agents:

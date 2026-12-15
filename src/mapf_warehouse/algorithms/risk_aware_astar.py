@@ -2,6 +2,7 @@
 
 import heapq
 from collections.abc import Callable
+from math import isfinite
 
 from mapf_warehouse.algorithms.astar import manhattan_distance
 from mapf_warehouse.models import Position, Warehouse
@@ -24,8 +25,8 @@ def risk_aware_astar(
         raise ValueError(f"Invalid start position: {start}")
     if not warehouse.is_valid(goal):
         raise ValueError(f"Invalid goal position: {goal}")
-    if risk_weight < 0:
-        raise ValueError("risk_weight must be non-negative")
+    if not isfinite(risk_weight) or risk_weight < 0:
+        raise ValueError("risk_weight must be finite and non-negative")
 
     start_risk = risk_at(start)
     if not 0.0 <= start_risk <= 1.0:

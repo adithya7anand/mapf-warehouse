@@ -145,9 +145,10 @@ manifests and CSVs, without ignored case journals. The fresh-clone check also
 runs the full tests, Ruff, all eight CLI smokes, the original study report
 rebuilds, all paper figures, the number check and PDF build.
 
-Add `--final-paper` to the fresh-clone command only after author confirmation;
-it passes the build’s `--final` guard. A successful draft build does not imply
-that the author statements have been approved or that Canvas submission occurred.
+Author confirmation is recorded in the December 15
+[Drop 19 handoff](../docs/handoff/drop-19_claude.md). Use `--final-paper` for
+the confirmed submission build; it passes the build’s `--final` guard.
+A successful build does not imply that Canvas submission occurred.
 
 ## Writing rules
 
@@ -160,4 +161,4 @@ that the author statements have been approved or that Canvas submission occurred
    hypothesis outcome is not a completion criterion.
 5. Every numerical claim needs an artifact and a denominator. Every
    contribution statement needs confirmation from its named author; the
-   draft marks those statements in bold until then.
+   draft must mark those statements in bold until then.

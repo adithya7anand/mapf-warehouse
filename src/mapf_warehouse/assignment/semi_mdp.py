@@ -191,15 +191,20 @@ def monte_carlo_returns(
     truncated episode has no observed tail, so decisions closer to the cut than
     ``3 / (1 - gamma)`` ticks (the tail would carry over 5% of the weight) are
     left out rather than given a return that ignores the rest of the task.
+    With gamma=1 the missing tail never decays, so no truncated return is used.
     """
+    if not 0 <= discount <= 1:
+        raise ValueError("discount must be in [0, 1]")
     if not episode:
+        return []
+    if not episode[-1].terminal and discount == 1:
         return []
     remaining = [0] * len(episode)
     ticks = 0
     for index in range(len(episode) - 1, -1, -1):
         ticks += episode[index].ticks
         remaining[index] = ticks
-    cutoff = 0 if episode[-1].terminal or discount >= 1.0 else 3.0 / (1.0 - discount)
+    cutoff = 0 if episode[-1].terminal else 3.0 / (1.0 - discount)
     returns, value = [], 0.0
     for index in range(len(episode) - 1, -1, -1):
         value = episode[index].reward + episode[index].discount * value

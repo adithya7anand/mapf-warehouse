@@ -33,8 +33,9 @@ state-visibility contracts.
 ## Paper and final results
 
 The course report is [`paper/main.tex`](paper/main.tex) (AAAI-27 format).
-Its results and review are complete; the author-contribution draft marker
-remains until all authors confirm their statements.
+Its results and review are complete. The December 15 author confirmation is
+recorded in the [Drop 19 handoff](docs/handoff/drop-19_claude.md); the paper
+includes the confirmed contributions and joint ES/E5b work.
 The original studies cover M1 estimation (E1–E3), M2 assignment (E4–E5),
 M3 routing (E6–E8) and the integrated system (E9). None of the four original
 proposal hypotheses holds as stated:
@@ -175,7 +176,7 @@ bullets record each completed stage.
   throughput detectably; the oracle did not dominate the estimate.
 - **Drops 8–9 paper:** originally produced a 12-page AAAI-27 draft in [`paper/`](paper/README.md)
   with methods, all study results, a discussion, limitations and conclusion.
-  Contribution statements await each author's confirmation; see the
+  Contribution statements were confirmed on December 15; see the
   [Drop 9 record](docs/drop09_acceptance.md).
 - **Drop 10 release check:** a fresh clone passes `uv sync --frozen`, the
   tests, every smoke run and byte-identical report and figure rebuilds; an
@@ -225,7 +226,7 @@ uv sync --offline
 uv run --offline --no-sync pytest -q -p no:cacheprovider
 ```
 
-The full test suite passes (474 tests) and `ruff check .` reports no
+The full test suite passes (493 tests) and `ruff check .` reports no
 findings across the repository.
 
 ## Data and saved artifacts

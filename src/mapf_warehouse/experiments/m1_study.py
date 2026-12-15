@@ -29,6 +29,7 @@ from mapf_warehouse.experiments.storage import (
     atomic_json,
     fingerprint,
     provenance,
+    require_resume_results,
     write_csv,
 )
 from mapf_warehouse.probabilistic.baum_welch import fit_baum_welch
@@ -230,6 +231,7 @@ def run_study(config: M1Config, output: Path, *, purpose="pilot", resume=False, 
             for key in ("source_sha256", "input_sha256", "python", "packages"):
                 if manifest["provenance"][key] != source[key]:
                     raise ValueError(f"resume {key} mismatch")
+            require_resume_results(manifest["jobs"], output)
         else:
             manifest = {"schema_version": 1, "purpose": purpose, "config": config.to_dict(),
                         "created_utc": datetime.now(UTC).isoformat(), "provenance": source,

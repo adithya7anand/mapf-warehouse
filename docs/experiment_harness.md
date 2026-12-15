@@ -126,12 +126,17 @@ Each directory contains:
 
 Resume requires the same config, source and input hashes, Python and package
 versions. Completed failures/timeouts are retained. A result written just
-before an interruption is recovered; an attempt without a result is kept and
-rerun separately. Its unknown cost is conservatively charged as one episode
+before an interruption is recovered; an interrupted attempt without a result
+is kept and rerun separately. Its unknown cost is conservatively charged as one episode
 allowance. A kernel lock prevents concurrent writers. The budget applies
 across resumed invocations; an explicitly larger total can release cases marked
 `not_run_budget`. A failure midway through a transition never becomes a
 completed tick in the recorded metrics.
+
+Terminal cases must retain their local result files to resume. If an archive
+has removed those files, resume stops before rewriting its manifest or compact
+tables. Use report-only regeneration for archived studies, or a new output
+directory to rerun them. This guard also applies to M1 and M3 studies.
 
 Wall deadlines use nested POSIX timers in the main thread. They interrupt
 Python routing search and preserve the earlier of episode/batch/routing

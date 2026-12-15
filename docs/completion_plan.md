@@ -16,7 +16,7 @@ sweeps are targets, not an obligation to exceed the bounded compute budget.
 
 ## Progress
 
-### Current checklist — December 14, 2026
+### Current checklist — December 15, 2026
 
 The original E1–E9 studies and the revised assignment study E5b are complete.
 All 12 final v2 training runs and all 2,870 held-out evaluation windows
@@ -32,20 +32,22 @@ table is checked against committed evidence. The independent E5b audit
 verified 952 hashes and recomputed all 484 complete comparisons; the archive
 reproduces all 12 report tables/JSON files without ignored case journals.
 
-Current release checks are recorded in [Drop 18](handoff/drop-18_codex.md).
+Current project review and release checks are recorded in
+[Drop 20](handoff/drop-20_codex.md), following
+[Drop 18](handoff/drop-18_codex.md) and [Drop 19](handoff/drop-19_claude.md).
 The original presentation, demo and viva material remains available as
 historical preparation; it is not an outstanding December paper experiment.
 
 Remaining human actions:
 
-1. Each author confirms or corrects their own contribution statement. The
-   paper retains its draft marker until then; `paper/build.py --final` enforces
-   this requirement. Adithya has been asked for the team's confirmation.
-2. After confirmation, produce the final-labelled PDF. Merging the reviewed
-   revision into `submission-drops` and `main`, tagging `v1.0-submission` and
-   pushing each need Adithya's explicit OK at that step; never move an
-   existing tag.
-3. Adithya submits the PDF and code link on Canvas by December 15, 23:59.
+The [Drop 19 handoff](handoff/drop-19_claude.md) records all three authors'
+confirmation on December 15. The stale draft marker is removed, and the
+joint-work sentence includes ES and E5b. `paper/build.py --final` continues
+to reject any reintroduced draft or pending-result markers.
+
+1. Publish the reviewed revision, merge to `main` and tag `v1.0-submission`
+   when Adithya authorizes the release; never move an existing tag.
+2. Adithya submits the PDF and code link on Canvas by December 15, 23:59.
    No Canvas submission has been made by this audit.
 
 The older milestone entries and approval history below describe their dates.
@@ -72,6 +74,7 @@ They do not imply that the final revision is still at the November state.
 | 17 | Method reconciliation, figures and tables | Claude | Dec 13 | complete, `f76063b`; [handoff](handoff/drop-17_claude.md) |
 | 18 | Integrated results, review and reproducibility | Claude/Codex | Dec 14 | results and review complete; release checks and author sign-off tracked in [handoff](handoff/drop-18_codex.md) |
 | 19 | Final project review | Claude | Dec 15 | complete: five independent reviews found no error that changes a result; paper wording, tables, captions, number checks and docs fixed; [handoff](handoff/drop-19_claude.md) |
+| 20 | Whole-project boundary and archive review | Codex | Dec 15 | archive-resume protection, HMM error handling, finite planner costs, checkpoint validation and undiscounted warm-start fix; 493 tests pass; confirmed contribution text reconciled; [handoff](handoff/drop-20_codex.md) |
 
 December 15 is reserved for author sign-off and final submission. The experiment plan below is retained as the original milestone specification.
 

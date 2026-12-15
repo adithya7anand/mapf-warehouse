@@ -133,13 +133,6 @@ def run_evaluation(cases: list[EpisodeConfig], output: Path, *, purpose: str = "
                    budget_seconds: float = 5400, resume: bool = False,
                    root: Path = ROOT, workers: int = 1) -> dict:
     output = output.resolve()
-    if resume and (output / "manifest.json").exists():
-        old = json.loads((output / "manifest.json").read_text())
-        for case in old["cases"]:
-            if (case["status"] not in ("pending", "running", "interrupted", "not_run_budget")
-                    and case["attempts"]
-                    and not (output / case["attempts"][-1]["directory"] / "result.json").exists()):
-                raise ValueError("resume needs local case logs; use report on an archived run or a fresh output directory")
     diagnostic_path = output / "decision_diagnostics.json"
     existing = json.loads(diagnostic_path.read_text()) if resume and diagnostic_path.exists() else []
     diagnostic_spent = sum(r["wall_seconds"] for r in existing)

@@ -205,10 +205,15 @@ class DuelingScorer:
         return {name: value.copy() for name, value in self.params.items()}
 
     def load_state(self, state: Mapping[str, np.ndarray]) -> None:
+        checked = {}
         for name in _PARAMETERS:
             value = np.asarray(state[name], dtype=float)
             if value.shape != self.params[name].shape:
                 raise ValueError(f"checkpoint shape mismatch for {name}")
+            if not np.isfinite(value).all():
+                raise ValueError(f"checkpoint values must be finite for {name}")
+            checked[name] = value
+        for name, value in checked.items():
             self.params[name][...] = value
 
 

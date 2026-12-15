@@ -20,6 +20,7 @@ from mapf_warehouse.assignment import (
     WaitAction,
 )
 from mapf_warehouse.assignment.dqn_v2 import DuelingScorer
+from mapf_warehouse.assignment.es_v2 import PARAMETER_NAMES
 from mapf_warehouse.assignment.features import (
     ACTION_FEATURES,
     STATE_FEATURES,
@@ -459,6 +460,13 @@ def test_monte_carlo_returns_skip_the_unobserved_tail_of_truncated_episodes():
     assert monte_carlo_returns(near_cut, 0.9) == []  # 5 ticks < 3 / 0.1 = 30
 
 
+def test_undiscounted_warm_start_uses_only_terminal_episode_returns():
+    truncated = [SemiMDPTransition(0, -5.0, 1.0, 100, None, False, True)]
+    assert monte_carlo_returns(truncated, 1.0) == []
+    terminal = [SemiMDPTransition(0, -5.0, 1.0, 100, None, True, False)]
+    assert monte_carlo_returns(terminal, 1.0) == [(terminal[0], -5.0)]
+
+
 def test_v2_evaluation_environment_gets_rich_context():
     config = EpisodeConfig(map_name="small", policy="prior_only", seed=CHECK_SEEDS[0],
                            risk_model_path=RISK_MODEL)
@@ -685,3 +693,24 @@ def test_diagnostics_replay_counts_are_consistent_with_the_runner():
         if policy == "nearest":
             assert row["extra_pickup_distance"] == 0
         assert 0.0 <= row["utilisation_measurement"] <= 1.0
+
+
+@pytest.mark.parametrize("bad_theta", [
+    np.full(len(PARAMETER_NAMES), np.nan),
+    np.full(len(PARAMETER_NAMES), np.inf),
+    np.zeros((len(PARAMETER_NAMES), 1)),
+    np.zeros(len(PARAMETER_NAMES) - 1),
+])
+def test_es_rejects_corrupt_parameters_without_changing_policy(tmp_path, bad_theta):
+    agent = ResidualEvolutionStrategy(seed=7)
+    agent.theta[:] = np.arange(len(PARAMETER_NAMES)) / 100
+    checkpoint = tmp_path / "es.npz"
+    agent.save(checkpoint)
+    with np.load(checkpoint, allow_pickle=False) as saved:
+        payload = dict(saved)
+    payload["theta"] = bad_theta
+    np.savez_compressed(checkpoint, **payload)
+    before = agent.theta.copy()
+    with pytest.raises(ValueError, match="checkpoint theta"):
+        agent.load(checkpoint)
+    np.testing.assert_array_equal(agent.theta, before)

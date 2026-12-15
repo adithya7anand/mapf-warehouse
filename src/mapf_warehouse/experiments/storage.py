@@ -45,6 +45,25 @@ def write_csv(path: Path, rows: list[dict]) -> None:
                              else v for k, v in row.items()})
 
 
+def require_resume_results(cases: list[dict], output: Path) -> None:
+    """Reject archived terminal attempts before a runner rewrites compact evidence.
+
+    Interrupted/unstarted attempts can be retried without a result. Terminal
+    attempts cannot: their result is needed to reconstruct the exported tables.
+    Supports the shared batch and the M1/M3 study attempt layouts.
+    """
+    for case in cases:
+        if case["status"] in ("pending", "running", "interrupted", "not_run_budget"):
+            continue
+        attempt = case["attempts"][-1] if case["attempts"] else None
+        if attempt is not None:
+            path = (output / attempt["result"] if "result" in attempt
+                    else output / attempt["directory"] / "result.json")
+        if attempt is None or not path.is_file():
+            raise ValueError(f"resume needs local case logs (missing result for {case['id']}); "
+                             "use report on an archived run or a fresh output directory")
+
+
 def provenance(configs: list[EpisodeConfig], root: Path) -> dict:
     source = sorted((root / "src").rglob("*.py")) + sorted((root / "tests").rglob("*.py"))
     source += sorted((root / "configs").rglob("*.json"))
@@ -256,6 +275,7 @@ def run_batch(configs: list[EpisodeConfig], output: Path, *, purpose: str = "pil
             for field in ("source_sha256", "input_sha256", "python", "packages"):
                 if manifest["provenance"][field] != source[field]:
                     raise ValueError(f"resume {field} differs; start a new batch")
+            require_resume_results(manifest["cases"], output)
         else:
             manifest = {
                 "schema_version": 1, "purpose": purpose,

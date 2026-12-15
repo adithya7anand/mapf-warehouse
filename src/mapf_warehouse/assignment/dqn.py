@@ -196,12 +196,17 @@ class _AdamMLP:
         }
 
     def load_state(self, state: dict[str, Array]) -> None:
+        checked = []
         for name, parameter in zip(
             ("w1", "b1", "w2", "b2"), self._params, strict=True
         ):
-            value = np.asarray(state[name])
+            value = np.asarray(state[name], dtype=float)
             if value.shape != parameter.shape:
                 raise ValueError(f"checkpoint shape mismatch for {name}")
+            if not np.isfinite(value).all():
+                raise ValueError(f"checkpoint values must be finite for {name}")
+            checked.append(value)
+        for parameter, value in zip(self._params, checked, strict=True):
             parameter[...] = value
 
     def _apply_adam(self, gradients: list[Array], learning_rate: float) -> None:

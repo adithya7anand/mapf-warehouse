@@ -32,6 +32,7 @@ from mapf_warehouse.experiments.storage import (
     atomic_json,
     fingerprint,
     provenance,
+    require_resume_results,
     write_csv,
 )
 from mapf_warehouse.models import Agent
@@ -270,6 +271,7 @@ def run_study(config: M3Config, output: Path, *, purpose: str = "pilot", resume:
             for key in ("source_sha256", "input_sha256", "python", "packages"):
                 if manifest["provenance"][key] != source[key]:
                     raise ValueError(f"resume {key} mismatch; start a new study")
+            require_resume_results(manifest["jobs"], output)
         else:
             manifest = {"schema_version": 1, "purpose": purpose, "config": config.to_dict(),
                         "created_utc": datetime.now(UTC).isoformat(), "provenance": source,

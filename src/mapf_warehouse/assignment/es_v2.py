@@ -312,9 +312,14 @@ class ResidualEvolutionStrategy:
                         "max_hold", "candidate_count"):
                 if settings[key] != self.hyperparameters()[key]:
                     raise ValueError(f"checkpoint {key} does not match this agent")
-            self.theta = np.asarray(payload["theta"], dtype=float).copy()
-            self.episodes_trained = int(payload["episodes_trained"])
-            self.generations = int(payload["generations"])
+            theta = np.asarray(payload["theta"], dtype=float)
+            if theta.shape != (len(PARAMETER_NAMES),) or not np.isfinite(theta).all():
+                raise ValueError("checkpoint theta must be a finite vector matching parameter_names")
+            episodes_trained = int(payload["episodes_trained"])
+            generations = int(payload["generations"])
+            self.theta = theta.copy()
+            self.episodes_trained = episodes_trained
+            self.generations = generations
 
     @classmethod
     def from_checkpoint(cls, path: str | Path, *,
