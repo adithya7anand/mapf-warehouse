@@ -176,10 +176,33 @@ every change in this commit apart from later edits to this handoff file:
 all 22 steps passed again, including byte-identical regeneration of every
 figure and the paper build.
 
+## Merge of Minseong's PR #2 (December 14)
+
+Minseong merged PR #2 into `origin/main` at 17:49 (`61cb9d9`, merged as
+`3bf91e8`). It edited the older paper on `main`: the date line, the
+Contributions draft marker, and new MDP/Bellman and A* background text. This
+branch now merges `origin/main`:
+
+- **Date line.** His "Final report, December 2026" already matched ours.
+- **Background.** Our revised Background already defines MDPs and A*, and
+  cites Hart, Nilsson and Raphael (1968). The merge adds his Bellman
+  optimality equation, inline, and defines the next state s′. His other A*
+  points are already in the paper: f = g + h and admissible and consistent
+  heuristics (Background); BFS distances as the planners' heuristic (M3
+  section); and waiting in space-time search (CA* card, Figure 5).
+- **Bibliography.** His `hart1968` entry duplicated ours and was dropped.
+- **Draft marker.** Kept. PR #2 had no reviews or comments, so it shows only
+  Minseong's view; the marker comes out when Adithya confirms that each
+  author accepts their statement.
+- **Layout.** Figure 5's source now sits just before the M3 heading, so every
+  figure, table and algorithm keeps its page; the build has no overfull
+  boxes.
+
 ## For the team
 
 - The Contributions section keeps its "[Draft…]" marker until each author
-  confirms their statement. Confirmation remains pending. After the marker
+  confirms their statement. Confirmation remains pending; Minseong removed
+  the marker on `main` in PR #2, without review. After the marker
   and any statement changes, rebuild and look at pages 24–26 again: the left
   column of page 25 has a gap above "Lessons by module".
 - The final-labelled PDF and submission tag await factual author confirmation.

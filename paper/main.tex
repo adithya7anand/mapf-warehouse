@@ -260,17 +260,20 @@ the baselines, the main metric and the study.
 \section{Background}\label{sec:background}
 \paragraph{Markov decision processes and Q-learning.}
 A Markov decision process (MDP) describes states, legal actions, transition
-probabilities and rewards. A policy chooses actions to maximize expected
-discounted return. Its action value is
+probabilities to next states $s'$, and rewards. A policy chooses actions to maximize expected
+return discounted by a factor $\gamma$ below one. Its action value is
 \begin{equation}
 Q(s,a)=\mathbb E\!\left[\sum_{j=0}^{\infty}\gamma^j r_{t+j}
 \mid s_t=s,a_t=a\right].
 \end{equation}
-Q-learning uses sampled rewards and the best next action value to approach
-the Bellman optimality equation \citep{watkins1989,watkins1992}. In a partially
-observable MDP (POMDP), observations replace direct state access; a belief
-can summarize the relevant history \citep{kaelbling1998}. Our assignment
-features compress that history and need not be Markov.
+Optimal action values satisfy the Bellman optimality equation
+$Q^*(s,a)=\mathbb E[r+\gamma\max_{a'}Q^*(s',a')\mid s,a]$, and acting
+greedily with respect to $Q^*$ is optimal. Q-learning approaches
+$Q^*$ from sampled rewards and the best next action value, without a model
+of the transition probabilities \citep{watkins1989,watkins1992}. In a
+partially observable MDP (POMDP), observations replace direct state access;
+a belief can summarize the relevant history \citep{kaelbling1998}. Our
+assignment features compress that history and need not be Markov.
 
 \paragraph{Deep Q-networks, semi-MDPs and evolution strategies.}
 A deep Q-network (DQN) replaces the Q-table with a neural network. It learns
@@ -1138,6 +1141,20 @@ Wait, demonstration pretraining inspired by Deep Q-learning from Demonstrations
 (DQfD; \citealp{hester2018}), prioritized replay, warehouse or mixed-map
 training, and density or conflict features.
 
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_whca_window.pdf}
+\caption{Schematic of the conflicts that cooperative planners forbid and of
+the reservation table of windowed hierarchical cooperative A* (WHCA*); no
+data. (a) Vertex conflict: two robots enter one cell on the same tick.
+(b) Swap conflict: two neighbors exchange cells along one edge on the same
+tick. (c) Robot A, planned first, reserves its (cell, tick) pairs inside the
+window; robot B, planned second, must avoid them. Ignoring the reservations
+would create the swap marked X, so B waits in a bay until A has passed.
+Only the first move is committed before replanning.}
+\label{fig:whca}
+\end{figure*}
+
 \section{M3 Routing}\label{sec:routing}
 M3 plans collision-free moves for every robot. We compare reservation-based
 planners (CA* and WHCA*) with conflict-based search (windowed ECBS), and use
@@ -1158,20 +1175,6 @@ of $h\leq w$ moves is retained, with early replanning after goal changes or
 observed execution deviations. Main integrated settings are $w=8,h=1$.
 Figure~\ref{fig:whca} illustrates the two conflict types and the
 reservation table.
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/fig_whca_window.pdf}
-\caption{Schematic of the conflicts that cooperative planners forbid and of
-the reservation table of windowed hierarchical cooperative A* (WHCA*); no
-data. (a) Vertex conflict: two robots enter one cell on the same tick.
-(b) Swap conflict: two neighbors exchange cells along one edge on the same
-tick. (c) Robot A, planned first, reserves its (cell, tick) pairs inside the
-window; robot B, planned second, must avoid them. Ignoring the reservations
-would create the swap marked X, so B waits in a bay until A has passed.
-Only the first move is committed before replanning.}
-\label{fig:whca}
-\end{figure*}
 
 \paragraph{Finite-window conflict search.}
 For windowed ECBS, let $x_{i,0:w}$ be robot $i$'s planned positions and $g_i$
