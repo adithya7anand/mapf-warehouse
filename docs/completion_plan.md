@@ -41,10 +41,10 @@ Remaining human actions:
 1. Each author confirms or corrects their own contribution statement. The
    paper retains its draft marker until then; `paper/build.py --final` enforces
    this requirement. Adithya has been asked for the team's confirmation.
-2. After confirmation, produce the final-labelled PDF, merge the reviewed
-   revision to `main` and publish `v1.0-submission` without moving an existing
-   tag. The user's instruction to finish and review the remaining work covers
-   the necessary integration; the outstanding issue is factual author sign-off.
+2. After confirmation, produce the final-labelled PDF. Merging the reviewed
+   revision into `submission-drops` and `main`, tagging `v1.0-submission` and
+   pushing each need Adithya's explicit OK at that step; never move an
+   existing tag.
 3. Adithya submits the PDF and code link on Canvas by December 15, 23:59.
    No Canvas submission has been made by this audit.
 

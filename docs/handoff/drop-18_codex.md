@@ -36,8 +36,8 @@ all 12 report CSV/JSON files reproduce from the committed archive.
 The PDF builds cleanly at 32 pages, with 22 figures and 25 tables. All pages
 were rendered and visually inspected; the new results tables were also
 checked at reading scale. No overflow, unresolved references or missing
-glyphs remain. The clean-checkout release check is the remaining technical
-verification; its observed result will be recorded before handoff.
+glyphs remain. The clean-checkout release check and Claude's independent
+final review are recorded in [Claude's handoff](drop-18_claude.md).
 
 ## Author confirmation and submission
 

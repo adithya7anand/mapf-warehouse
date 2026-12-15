@@ -32,7 +32,7 @@ congestion changes out of sight. We built a modular simulator that combines
 hidden Markov model (HMM) filtering and Baum--Welch learning for aisle
 congestion, tabular Q-learning, deep Q-networks (DQN) and Double DQN for task assignment,
 and cooperative A* (CA*), windowed hierarchical cooperative A* (WHCA*) and
-a bounded-suboptimal conflict-based search variant (ECBS) for routing, with
+bounded-suboptimal enhanced conflict-based search (ECBS) for routing, with
 conflict-based search (CBS) references. Evaluation uses held-out seeds on a small map and two MovingAI warehouses,
 retaining failures and unfinished work. Known-parameter filtering was robust and
 had the best log loss and Brier score, but Baum--Welch learning from noisy unlabeled reports failed,
@@ -40,14 +40,16 @@ and sparse sensing kept map-wide estimates near the prior. The original DQN
 learners did not beat greedy assignment. A revised evolution-strategies (ES)
 policy learned when to wait on top of greedy and reduced small-map backlog
 at near-capacity and heavy loads. It won only two of nine prespecified cells,
-so the broader target of beating greedy in most cases was not met. Planner choice changed
+so the broader target of beating greedy in most cases was not met, and a
+non-learned Wait rule achieved much of the same reduction. Planner choice changed
 computation more than path cost. A small risk weight cut executed path cost by
-6--8\%, while large weights let finite windows postpone risky crossings
-without limit; an arrival bound for one robot explains this failure.
+6--8\%, while large weights made finite windows postpone risky crossings,
+indefinitely in static replays; a one-robot arrival bound states when this
+cannot happen.
 In the integrated system, estimated risk cut blocked entry attempts by
 14--28\% and delays by 7--11\% under heavy load but did not raise
 throughput detectably, and a current-state oracle did not dominate the
-estimate. We report each failure with the evidence that explains it.
+estimate. We report each failure with the evidence we have about its cause.
 \end{abstract}
 
 \section{Introduction}
@@ -81,13 +83,15 @@ under a bounded compute budget. The repository includes the simulator,
 checkpoints, configurations and saved aggregate evidence.\footnote{Code:
 \url{https://github.com/adithya7anand/mapf-warehouse}.}
 
-Most findings do not support the proposal's hypotheses as stated. Filtering
+None of the proposal's four hypotheses is supported as stated. Filtering
 helps when reports carry
 information, but its learned parameters fail under noise, and sparse sensing
 limits what any estimator can know. The original neural assignment reduces its early tendency to wait but retains voluntary
-waiting and does not beat greedy rules in the frozen study. Planner choice changes computation, not path cost, and
-the failure of risk-aware rolling windows at large risk weights follows from
-the window objective itself (Proposition~1). In the integrated system,
+waiting and does not beat greedy rules in the frozen study, whose archived
+results are never rerun. Planner choice changes computation, not path cost, and
+the failure of risk-aware rolling windows at large risk weights comes from
+the window objective itself, as single-robot replays show; Proposition~1
+states when it cannot occur. In the integrated system,
 estimated risk changes how robots lose time but not how much work they
 finish, and a current-state oracle is not an upper bound.
 
@@ -96,7 +100,7 @@ A revised assignment study uses fresh seeds to test four learners on a
 greedy prior. Its selected ES policy learns only when to wait: it improves
 backlog on the small map at demanding loads, but does not establish an
 advantage across most map/load cells or on the warehouses. A simple
-busy-robot Wait rule accounts for much of the available improvement.
+busy-robot Wait rule achieves much of the same improvement.
 
 The modules are linked by a shared risk map and by robot goals. M1 supplies
 beliefs; a separate projection turns them into cell risk $\rho$ for M2 and
@@ -259,7 +263,7 @@ A Markov decision process (MDP) describes states, legal actions, transition
 probabilities and rewards. A policy chooses actions to maximize expected
 discounted return. Its action value is
 \begin{equation}
-Q^\mu(s,a)=\mathbb E_\mu\!\left[\sum_{j=0}^{\infty}\gamma^j r_{t+j}
+Q(s,a)=\mathbb E\!\left[\sum_{j=0}^{\infty}\gamma^j r_{t+j}
 \mid s_t=s,a_t=a\right].
 \end{equation}
 Q-learning uses sampled rewards and the best next action value to approach
@@ -315,13 +319,13 @@ work. A bound for a planned fixed-goal path does not bound that service cost.
 \section{Related Work}\label{sec:related}
 \paragraph{Estimation alternatives.}
 Particle filters approximate beliefs with samples and support nonlinear,
-non-Gaussian models; Kalman filtering is natural for linear Gaussian dynamics
-\citep{gordon1993}. Our categorical state space is small enough for exact
+non-Gaussian models \citep{gordon1993}; Kalman filtering is natural for
+linear Gaussian dynamics. Our categorical state space is small enough for exact
 summation, so sampling adds approximation without a computational need and
 a Gaussian state model does not match the simulator. A joint POMDP controller
 could value information-gathering actions \citep{kaelbling1998}; our modular
 controller estimates congestion but does not plan sensing actions. Coupled
-HMMs or learned traffic dynamics could model dependence between aisles. They
+HMMs \citep{brand1997} or learned traffic dynamics could model dependence between aisles. They
 are outside this study's independent synthetic chains and available data.
 
 \paragraph{Assignment alternatives.}
@@ -446,7 +450,9 @@ Map 2 & $84\times170$ & 9,776 & 1,402 & 0.005/0.05 & 0.01\\
 \end{tabular}
 \caption{Maps and loads. Loads are task arrivals per tick: E5's light and
 heavy loads, and the near-capacity load that the capacity pilot chose. E5b
-runs all three loads on each map. A design table: no comparison applies.}
+runs all three loads on each map. E5's heavy load is close to the
+near-capacity load on the small map but far above the measured throughput
+on the proposal maps. A design table: no comparison applies.}
 \label{tab:maps}
 \end{table}
 
@@ -901,8 +907,8 @@ imitation warm start. Invalid actions are excluded from both choice and target.
 \textbf{Guarantee and cost.} There is no general convergence or policy-quality
 guarantee here. Inference costs $O(cP)$ and a minibatch update $O(B_r cP)$,
 with replay storage in addition to network weights.
-\textbf{Choice, limit and finding.} Feature sharing enables map transfer,
-but the frozen checkpoints did not beat greedy assignment under heavy load.
+\textbf{Choice, limit and finding.} Feature sharing lets one network run on
+every map, but the frozen checkpoints did not beat greedy assignment under heavy load.
 
 \paragraph{Double DQN.}
 \textbf{Source and idea.} Separate next-action selection from evaluation to
@@ -982,7 +988,7 @@ becoming free or a change in the candidate set.
 
 \paragraph{Map-relative visible features.}
 The v2 features read only the decision context. Distances are divided by the
-map diameter, so a feature keeps its meaning on every map. There are 13
+map diameter, so a feature has the same scale on every map. There are 13
 state features: the queue and backlog sizes, the idle and busy fractions,
 mean risk, the head task's age and trip length, the candidate fraction, the
 smallest pickup distance and greedy cost, and three summaries of busy robots.
@@ -1002,6 +1008,18 @@ with no residual and no learning. \textbf{Procedure.} Score each valid action
 by $\kappa g$ and apply the tie order above. \textbf{Guarantee and use.} It
 selects exactly what risk-aware greedy selects, so a v2 learner's difference
 from greedy comes from its residual alone.
+
+\paragraph{Busy-robot Wait rule.}
+\textbf{Source and idea.} A non-learned control for E5b, taken from the
+headroom diagnostic (Appendix~\ref{app:pilot}): can a fixed rule capture
+what the learners gain by waiting? \textbf{Procedure.} Take risk-aware
+greedy's robot $i^*$ for the head task. If some busy robot's arrival time,
+defined above, is strictly below $d_{i^*}$, choose Wait; otherwise assign
+$i^*$. A Wait is held like the v2 learners' Waits, until the next event or
+the hold limit. \textbf{Guarantee and cost.} No optimality guarantee; one
+arrival estimate per busy robot. \textbf{Choice and limit.} It has nothing
+to train and never changes greedy's robot choice, so it measures the value
+of simple waiting; its arrival estimates ignore congestion and other robots.
 
 \paragraph{Tabular Q-learning v2.}
 \textbf{Source and idea.} Q-learning \citep{watkins1992} on a residual table,
@@ -1053,18 +1071,18 @@ therefore keeps greedy's robot choice and learns only \emph{when to wait}.
 one scenario twice, with $\theta+\sigma z$ and
 $\theta-\sigma z$. Both runs share their task and congestion random
 numbers (common random numbers, the fixed-scenario idea of PEGASUS;
-\citealp{ng2000}), so their return difference $d$ reflects the direction
+\citealp{ng2000}), so their return difference $D$ reflects the direction
 rather than the workload. After 8 pairs, $\theta$ moves by the learning rate
 times the mean of $u_iz_i$, with sign-rank utilities
-$u_i=\mathrm{sign}(d_i)\,\mathrm{rank}(|d_i|)/8$ (Algorithm~\ref{alg:es}).
+$u_i=\mathrm{sign}(D_i)\,\mathrm{rank}(|D_i|)/8$ (Algorithm~\ref{alg:es}).
 Ranks keep one extreme pair from dominating an update. We use
 $\sigma=0.25$ and learning rate 0.25. One ES training episode is one pair,
 that is, two simulations. \textbf{Guarantee and cost.} The sign-rank update is
 a search heuristic; we claim neither an unbiased return-gradient estimate
 nor convergence for this variant. Scoring
 costs $O(c)$ dot products. \textbf{Choice and limit.} The headroom
-diagnostic placed the available gain in waiting for a busy robot that will
-reach the pickup sooner, and one-step targets for that Wait are mostly noise
+diagnostic found gains from waiting for a busy robot that will reach the
+pickup sooner, and one-step targets for that Wait are mostly noise
 (Appendix~\ref{app:pilot}). Whole-episode returns credit a policy that waits
 consistently. ES cannot improve on greedy's robot choice.
 \textbf{Finding.} Validation pilot in Appendix~\ref{app:pilot}; held-out
@@ -1100,9 +1118,9 @@ results come from E5b.
  \STATE Draw $z_e\sim\mathcal N(0,I)$ on the searched weights.
  \STATE Fix the scenario (seed and load) of pair $e$.
  \STATE $F^{\pm}\leftarrow$ return of $\theta\pm\sigma z_e$ on that scenario, with shared random numbers.
- \STATE Store $z_e$ and $d_e\leftarrow F^+-F^-$.
+ \STATE Store $z_e$ and $D_e\leftarrow F^+-F^-$.
  \IF{$n$ pairs are stored}
-  \STATE $u_i\leftarrow\mathrm{sign}(d_i)\,\mathrm{rank}(|d_i|)/n$ for each stored pair.
+  \STATE $u_i\leftarrow\mathrm{sign}(D_i)\,\mathrm{rank}(|D_i|)/n$ for each stored pair.
   \STATE $\theta\leftarrow\theta+\eta\sum_i u_iz_i/n$; empty the store.
  \ENDIF
  \STATE At validation checkpoints, evaluate $\theta$ without perturbation.
@@ -1113,7 +1131,8 @@ results come from E5b.
 
 A rollout-based learner was also tried and dropped, because it never beat
 greedy on validation seeds; it is not part of the code or results.
-Section~\ref{sec:e5b} reports the held-out v2 results and prior-only control.
+The revised-assignment results in Section~\ref{sec:e5b} report the held-out
+v2 learners and the prior-only control.
 Future alternatives, not reported experiments, include masking voluntary
 Wait, demonstration pretraining inspired by Deep Q-learning from Demonstrations
 (DQfD; \citealp{hester2018}), prioritized replay, warehouse or mixed-map
@@ -1189,7 +1208,7 @@ stationary moves and records a planning failure; it does not silently swap
 ECBS for WHCA*. Wall-time exceptions receive their own episode status.
 Finite windows can repeatedly defer an expensive crossing because future
 risk is absent from the terminal heuristic; Proposition~1 in the experiments
-makes this precise for one robot. Completion must therefore be reported
+gives a one-robot condition under which it cannot happen. Completion must therefore be reported
 alongside conditional path costs. A finite
 no-progress streak is a stall indicator, distinct from an infeasibility proof
 or a repeated-state cycle in a deterministic controller.
@@ -1442,8 +1461,9 @@ Section~\ref{sec:loop} and the algorithm cards give the details.}
 
 \section{Experimental Method}\label{sec:method}
 We ran one bounded study for each module and one integrated study
-(Table~\ref{tab:setup}). Each study tests one proposal hypothesis, H1 to H4
-(Table~\ref{tab:hypotheses}), against simple baselines. Testing each module
+(Table~\ref{tab:setup}). Each study tests one proposal hypothesis, H1 to H4,
+the proposal's predictions for RQ1 to RQ4 (Table~\ref{tab:hypotheses}),
+against simple baselines. Testing each module
 with its own baselines attributes an effect to that module; E9 then tests
 the whole loop. Several original studies used only five seeds per cell to
 fit their compute budget, so their tests are descriptive. The proposal maps are the MovingAI warehouses
@@ -1467,8 +1487,10 @@ what our variant keeps.
 \caption{E1 held-out accuracy (top; higher is better) and expected
 calibration error (ECE, bottom; lower is better) of the four estimators
 against the probability that a report is missing, for five emission-noise levels (mean
-of five seeds). At noise 1 the reports carry no state information. The
-last-observation and stationary curves coincide at noise 0.5 and above.
+of five seeds). Each emission row is blended toward the uniform
+distribution over reports, with the noise level as the uniform weight.
+At noise 1 the reports carry no state information. The
+last-observation and stationary accuracy curves coincide at noise 0.5 and above.
 All four estimators score the same logs.}
 \label{fig:e1}
 \end{figure*}
@@ -1486,15 +1508,20 @@ measurement window. Service times condition on completed tasks, so we always
 report them with backlog.
 
 \paragraph{Revised assignment protocol (E5b).}
-The v2 learners use fresh seeds that no earlier study touched
+Validation, pilots and evaluation of the v2 learners use fresh seeds that
+no earlier study touched; only the training seeds are reused
 (Table~\ref{tab:seeds}). A greedy-only capacity pilot on seeds 42000--42004
-measured each map's saturation throughput: 0.257 tasks/tick on the small map
-and 0.014 on both proposal maps. The near-capacity load is the largest grid
-rate whose offered utilization, the load divided by the saturation
-throughput, is at most 0.85. It is 0.2 on the small map and 0.01 on both
-proposal maps, so the old heavy proposal-map load of 0.05 lies far past
-saturation. E9 also used that load, so its throughput results describe an
-overloaded system. A validation pilot then trained each v2 learner on seed 10000
+ran risk-aware greedy over a grid of arrival rates (0.12--0.28 tasks/tick on the small map, 0.008--0.024 on the proposal maps)
+and took the highest mean throughput on each grid as the map's capacity
+estimate: 0.257 tasks/tick on the small map and 0.014 on both proposal maps.
+These are the highest throughputs the grids reached, not proven maxima:
+at load 0.05, E5 and E5b measured somewhat higher proposal-map throughput.
+The near-capacity load is the largest grid rate whose offered utilization,
+the load divided by the capacity estimate, is at most 0.85. It is 0.2 on
+the small map and 0.01 on both proposal maps. The old heavy
+proposal-map load of 0.05 far exceeds the throughput measured at that
+load, so unfinished tasks accumulate. E9 also used that load, so its
+throughput results describe an overloaded system. A validation pilot then trained each v2 learner on seed 10000
 for 800 simulations (800 TD episodes, or 400 ES pairs), selected the best of
 16 checkpoints on seeds 41000--41009, and scored it once on seeds
 41010--41019, which no selection used (Appendix~\ref{app:pilot}). The pilot
@@ -1507,9 +1534,12 @@ and the sign-test $p$, Holm-adjusted across the nine cells, is below 0.05.
 It is a loss when the difference is positive under the same test, and a
 tie otherwise; here ``tie'' means no detected difference, not demonstrated
 equivalence. Beating greedy ``in most cases'' means winning at least five
-cells. Every other comparison is descriptive.
+cells. Holm's adjustment multiplies the smallest of the nine sign-test
+p-values by nine, the next smallest by eight, and so on, and keeps the
+running maximum; it holds the chance of any false win among the nine cells
+at the test level. Every other comparison is descriptive.
 
-Final training uses seeds 10000--10002. Each TD learner trains for 1,000
+Final training uses seeds 10000--10002 and alternates loads 0.08 and 0.22 on the small map; validation uses both loads. Each TD learner trains for 1,000
 episodes and ES for 500 antithetic pairs, giving each run 1,000 training
 simulations. TD validation occurs every 50 episodes and ES validation every
 25 pairs: each run offers 20 checkpoints on the same validation seeds and
@@ -1530,7 +1560,8 @@ checkpoints fixed. Final v2 training used 3.6 summed runner-hours and E5b
 evaluation used 9.7; these are additional to the original study budget and
 exclude the earlier design pilots. Parallel workers overlap these times,
 so the sums are not elapsed wall time.
-Section~\ref{sec:e5b} reports the result of this fixed protocol.
+The revised-assignment results in Section~\ref{sec:e5b} report the outcome
+of this fixed protocol.
 
 \section{Results}
 \subsection{Estimation: Filtering Helps When Reports Carry Information}
@@ -1574,9 +1605,11 @@ the EM restart with the best validation likelihood; hidden labels are used
 only for scoring. With noise-free emissions and 75\% missing reports, both
 filters are the most accurate: 58.4\% (known parameters) and 58.2\%
 (learned), against 55.3\% for the last observation and 46.2\% for the
-stationary prior. Their larger advantage is calibration. Holding the last
-report gives a top-label ECE of 0.199, whereas the filter lets an old report
-decay toward the prior. The learned-minus-stationary accuracy gain is 12.0
+stationary prior. Their larger advantage over the last observation is
+calibration: holding the last report gives a top-label ECE of 0.199,
+whereas the filter lets an old report decay toward the prior. The constant
+stationary prior has the lowest ECE, as a forecast matching the state
+frequencies does almost by construction, but also the lowest accuracy. The learned-minus-stationary accuracy gain is 12.0
 points (95\% CI [11.2, 13.2]) and is positive for all five seeds
 ($p=0.0625$).
 
@@ -1797,7 +1830,8 @@ better.}
 All 12 final training runs completed. Validation selected ES for warehouse
 transfer before evaluation. All 2,870 held-out cases completed the
 measurement window; 2,437 retained unfinished tasks at the horizon. There
-were no failed or timed-out cases and no decision-recorder mismatches.
+were no failed or timed-out cases, and every decision log's total reward and
+completed-task count matched its episode record.
 Completed-task service time was undefined for 32 policy--seed groups because
 at least one member completed no task; these groups receive no service-time
 inference. Every backlog comparison retains all planned seeds.
@@ -1808,7 +1842,11 @@ not meet the target of winning at least five cells. On the small map,
 backlog falls by 393.7 task-ticks at load 0.2 and 501.3 at load 0.22,
 relative to risk-aware greedy, or 16.5\% and 15.1\%. Both pass the
 Holm-adjusted sign test. The light-load difference is near zero, and none
-of the warehouse cells passes the test. These are gains from learning
+of the warehouse cells passes the test. The warehouse cells have little
+power: each has ten seeds, and seeds with exactly equal backlog area drop
+out of the sign test. In three of the six warehouse cells, at most four
+seeds differed, so even an unadjusted test could not reach $p<0.05$.
+These are gains from learning
 \emph{when to wait} on top of greedy's robot choice; they do not establish
 general superiority of RL or successful warehouse transfer.
 
@@ -1847,14 +1885,15 @@ maps; zero marks no difference.}
 \label{fig:e5b-gate}
 \end{figure*}
 
-The hand rule captures much of the same headroom. ES minus the hand rule
+The hand rule (Busy-robot Wait) achieves much of the same improvement. ES
+minus the hand rule
 is $-57.7$ task-ticks at load 0.2 (95\% CI $[-116.8, -0.2]$) and $-163.0$
 at load 0.22 ($[-293.1, -34.4]$). These unadjusted intervals suggest a mean
 gain, but the corresponding sign tests are $p=0.200$ and $p=0.099$;
 they do not detect consistent seed-level superiority. No confirmatory
 claim was specified for this comparison. The evidence supports learned
 waiting over the original greedy rule on the small map, with a more
-limited case for learning over a simple informed Wait rule.
+limited case for learning over the simple hand rule.
 
 Table~\ref{tab:e5b-small} includes every frozen v1 and final v2 learner on
 the fresh small-map seeds. The DQN revisions approach greedy but do not
@@ -1864,7 +1903,10 @@ control episodes, separating the fixed prior from the learned residual.
 Throughput changes much less than backlog: every small-map ES--greedy
 throughput interval includes zero. Thus the clearest benefit is less
 unfinished work accumulated during the measurement window, not a
-confirmed increase in completed-task throughput.
+confirmed increase in completed-task throughput. Nearest greedy had
+slightly lower mean backlog than risk-aware greedy at all three small-map
+loads; the prespecified reference is risk-aware greedy, the v2 learners'
+prior. ES's mean backlog is also below nearest greedy's at loads 0.2 and 0.22, a descriptive comparison.
 
 \begin{table*}[t]
 \centering\small
@@ -2070,8 +2112,8 @@ exists; its goal-reaching plan cost then falls by at least one per step,
 so it too eventually reaches and holds the goal. $\square$
 
 The condition is sufficient, not necessary, and covers neither other
-robots nor risk that changes between calls. It predicts the historical
-failure. On the fixed risk snapshots of the ten historical two-robot
+robots nor risk that changes between calls. Its condition separates the
+historical outcomes. On the fixed risk snapshots of the ten historical two-robot
 instances, $\rho_{\max}-\rho_{\min}\approx0.96$, so the condition holds for
 $\beta\le1$ and fails for $\beta\in\{2,5\}$ (Figure~\ref{fig:e7}). All 80
 window runs inside the condition finished; 76 of the 80 outside it entered
@@ -2220,10 +2262,11 @@ configuration. With two seeds these comparisons are descriptive. Windowed
 ECBS matched WHCA*'s mean throughput and its backlog area within 0.3\%
 while planning 42--45\% faster per tick. DQN, averaged over its three
 checkpoints, completed 28--29\% fewer tasks than risk-aware greedy on both
-maps, consistent with E5. Risk placement mattered: with HMM risk only in
+maps, consistent with E5. In these focused cases, risk placement mattered:
+with HMM risk only in
 assignment, blocked entry attempts were 28--42\% higher than with risk in
 both modules, and with risk only in routing they were within 2--6\%.
-In these focused cases, risk supplied to routing accounted for most of the
+Risk supplied to routing accounted for most of the
 reduction in blocked entries. Routing-only
 risk equals nearest greedy by construction, because risk-aware greedy with
 zero assignment risk ranks robots by distance alone, and the two variants'
@@ -2299,7 +2342,7 @@ excessive waiting, but did not beat it. The revised study changes the answer
 on the small map: ES learns when to wait while preserving risk-aware
 greedy's robot choice, and reduces backlog at near-capacity and heavy
 loads. It wins only two of nine prespecified cells, so it does not beat
-greedy ``in most cases.'' The informed hand rule achieves much of the same
+greedy ``in most cases.'' The hand rule achieves much of the same
 improvement; ES's additional mean gains over that rule are descriptive.
 The TD revisions do not show the same consistent benefit, and tabular v2
 remains worse. The result favors a narrow learned scheduling correction,
@@ -2310,15 +2353,16 @@ alone would miss the unfinished-work differences.
 Planner choice changed computation, not path cost: without risk the three
 planners' costs were nearly equal, and windowed ECBS planned fastest.
 Small-weight risk costs used local estimates well:
-they avoided blocked cells and reduced executed cost by 6--8\%. Large
-weights exposed a structural flaw of finite windows, which
-Proposition~1 explains and full-trip planning avoids. Dense corridors
+they made fewer blocked entry attempts and reduced executed cost by 6--8\%.
+Large weights exposed a structural flaw of finite windows, whose objective
+ignores risk beyond the window: single-robot replays confirm it,
+Proposition~1 states when it cannot act, and full-trip planning avoids it. Dense corridors
 produced controller cycles even without risk, which aggregate cost ratios
 hide but small exact references expose.
 
 \paragraph{RQ4: What does risk information change in the full loop?}
-In the full loop, risk information helped where it
-acted locally, as in E6: robots made fewer blocked entries and suffered
+In the full loop, risk information helped mainly in local
+measures, as in E6: robots made fewer blocked entries and suffered
 fewer delays. E9 did not detect a throughput gain at its heavy load, which was far
 beyond capacity. E5b also tested the warehouses near capacity: HMM risk
 lowered mean backlog relative to no risk, but the selected learner did
@@ -2359,11 +2403,12 @@ beat greedy. The revised ES residual provides a narrower positive result:
 learning when to wait reduces small-map backlog at near-capacity and heavy
 loads while retaining greedy's robot choice. Its two wins across nine
 prespecified cells fall short of the ``most cases'' target, and its
-advantage over an informed hand rule remains descriptive.
+advantage over the hand rule remains descriptive.
 
 Planner choice changes computation more than path cost. A small risk
 weight reduces executed cost under live congestion; large weights fail
-for a reason we can state and prove for one robot. In the integrated
+because the window objective ignores risk beyond the window, and we prove a
+one-robot condition under which this cannot happen. In the integrated
 system, the risk map reduces blocked entries and delays without a detected
 throughput gain under heavy overload. Near-capacity warehouse evaluation
 still does not establish transfer of the learned Wait policy. The useful
@@ -2415,10 +2460,10 @@ are robots. Titles give completed and open tasks at each frame.}
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_headroom.pdf}
-\caption{Where the headroom is (small map, validation seeds, $n=10$ per
-point). (a) A Wait rule and other risk weights $\alpha$, each minus
-risk-aware greedy with $\alpha=5$, in total reward; higher is better; bars
-are 95\% paired bootstrap intervals. (b) Target noise for single decisions:
+\caption{Where the headroom is (small map, validation seeds). (a) A Wait
+rule and other risk weights $\alpha$, each minus risk-aware greedy with
+$\alpha=5$, in total reward ($n=10$ seeds per point); higher is better;
+bars are 95\% paired bootstrap intervals. (b) Target noise for single decisions:
 the mean discounted 100-tick return relative to greedy's action (dot), with
 bars one standard deviation across resampled futures on each side; $n$
 counts decisions.}
@@ -2487,10 +2532,10 @@ comparison applies.}
 \toprule
 Learner & Seed 10000 & Seed 10001 & Seed 10002 & Mean validation reward & Minus greedy\\
 \midrule
-Tabular v2 & 750 & 300 & 700 & -2518.1 & -587.6\\
-DQN v2 & 450 & 150 & 450 & -1901.4 & +29.1\\
-Double DQN v2 & 600 & 450 & 700 & -1873.3 & +57.3\\
-ES v2 & 150 & 425 & 425 & -1699.8 & +230.8\\
+Tabular v2 & 750 & 300 & 700 & $-2{,}518.1$ & $-587.6$\\
+DQN v2 & 450 & 150 & 450 & $-1{,}901.4$ & $+29.1$\\
+Double DQN v2 & 600 & 450 & 700 & $-1{,}873.3$ & $+57.3$\\
+ES v2 & 150 & 425 & 425 & $-1{,}699.8$ & $+230.8$\\
 \bottomrule
 \end{tabular}
 \caption{Final checkpoint selection. Seed columns give the selected training
@@ -2505,15 +2550,15 @@ These selection scores are not held-out performance estimates.}
 \label{app:hmm}
 \paragraph{Parameter learning.}
 We pool independent report sequences and fit $\pi,A,B$ using scaled
-forward--backward recursions. Let $\gamma^{(n)}_t(i)$ and
+forward--backward recursions. Let $\psi^{(n)}_t(i)$ and
 $\xi^{(n)}_t(i,j)$ denote state and consecutive-state posteriors for sequence
 $n$. With positive pseudocount $\nu$, transition and emission updates are
 row normalizations of
 \begin{align}
 \widehat A_{ij}&\propto\nu+\sum_n\sum_{t<T_n}\xi^{(n)}_t(i,j),\\
-\widehat B_{iy}&\propto\nu+\sum_n\sum_{t:Y^{(n)}_t=y}\gamma^{(n)}_t(i).
+\widehat B_{iy}&\propto\nu+\sum_n\sum_{t:Y^{(n)}_t=y}\psi^{(n)}_t(i).
 \end{align}
-Similarly, $\widehat\pi_i\propto\nu+\sum_n\gamma^{(n)}_1(i)$.
+Similarly, $\widehat\pi_i\propto\nu+\sum_n\psi^{(n)}_1(i)$.
 Missing reports have unit emission likelihood and contribute no emission
 count, but their time positions remain in transition inference. The offline
 sequence likelihood starts with $\pi_i B_{iY_1}$. Online, the simulator draws
@@ -2596,7 +2641,8 @@ greedy by 320.0 (95\% CI [136.8, 535.8]) at load 0.2 and by 435.3
 ([253.5, 630.8]) at load 0.22, in total reward
 (Figure~\ref{fig:headroom}a). Changing greedy's risk weight $\alpha$ helped
 at no load: no interval lay above zero. This points to \emph{when to wait},
-not which robot to send, as the place to learn.
+rather than a different risk weighting of greedy's robot choice, as the
+place to learn.
 
 \paragraph{Target noise.}
 For single decisions at load 0.22, we compared the discounted 100-tick
@@ -2636,7 +2682,7 @@ Design evidence only.}
 \section{Settings, Seeds and Diagrams}
 \label{app:settings}
 This appendix collects reference material. Table~\ref{tab:hyper} lists the
-settings of the v2 learners in the validation pilot, and
+settings of the v2 learners in final training, and
 Table~\ref{tab:seeds} lists every seed split. Figure~\ref{fig:snapshots}
 shows snapshots of the demo replay. Figures~\ref{fig:hmm-model},
 \ref{fig:cbs-tree} and~\ref{fig:network} draw the congestion model, one CBS
@@ -2656,7 +2702,7 @@ Validation (v2) & 41000--41009 & Headroom pilot; v2 checkpoint selection\\
 Pilot check & 41010--41019 & Validation pilot; never for selection\\
 Capacity pilot & 42000--42004 & Greedy-only choice of load\\
 Evaluation (v2) & 43000--43029 & E5b, held out\\
-E9 extension & 44000--44009 & Optional E9 rerun, held out\\
+E9 extension & 44000--44009 & Reserved for an optional E9 rerun; not used\\
 \bottomrule
 \end{tabular}
 \caption{Seed splits of the assignment studies. All splits are disjoint;
@@ -2747,10 +2793,11 @@ Table~\ref{tab:hyper}.}
 \section{Additional E5b Comparisons and Diagnostics}
 \label{app:e5b}
 The confirmatory result is the selected ES learner against risk-aware
-greedy (Table~\ref{tab:e5b-gate}). The following plot retains all revised
-learners and both additional controls, and the table records their
-small-map behavior. The complete archive also includes all v1 contrasts,
-conditional service-time results and each risk-placement comparison.
+greedy (Table~\ref{tab:e5b-gate}). Figure~\ref{fig:e5b-all} retains all
+revised learners and both additional controls, and
+Table~\ref{tab:e5b-diagnostics} records their small-map behavior. The
+complete archive also includes all v1 contrasts, conditional service-time
+results and each risk-placement comparison.
 
 \begin{figure*}[t]
 \centering

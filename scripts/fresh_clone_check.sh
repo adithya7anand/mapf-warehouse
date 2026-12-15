@@ -124,7 +124,8 @@ if [ -f "$REPO/paper/check_numbers.py" ]; then
   step "paper number check" uv run --frozen python paper/check_numbers.py
 fi
 if [ -n "$TEX_BIN" ]; then
-  step "paper build" python3 paper/build.py "${PAPER_MODE[@]}" --tex-bin "$TEX_BIN"
+  # ${A[@]+"${A[@]}"}: an empty array under set -u fails in macOS bash 3.2.
+  step "paper build" python3 paper/build.py ${PAPER_MODE[@]+"${PAPER_MODE[@]}"} --tex-bin "$TEX_BIN"
   if [ -f "$REPO/paper/build/main.pdf" ]; then
     echo "paper PDF sha256: $(shasum -a 256 "$REPO/paper/build/main.pdf" | cut -c1-64)"
   fi

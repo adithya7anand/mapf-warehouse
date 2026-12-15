@@ -362,9 +362,9 @@ def check_m1(paper: Paper) -> None:
                            for key, label in labels.items() for row in [m1_mean("E1", key)]])
     paper.constant("E1 table caption", "E1 with no added emission noise and 75\\% missing reports "
                    "(mean of five held-out seeds).")
-    paper.constant("E1 figure caption", "for five emission-noise levels (mean of five seeds). "
-                   "At noise 1 the reports carry no state information. The last-observation and "
-                   "stationary curves coincide at noise 0.5 and above.")
+    paper.constant("E1 figure caption", "for five emission-noise levels (mean of five seeds).")
+    paper.constant("E1 figure noise", "At noise 1 the reports carry no state information. The "
+                   "last-observation and stationary accuracy curves coincide at noise 0.5 and above.")
     grid = {(row["estimator"], row["noise"], row["missing"]): float(row["accuracy"])
             for row in rows(M1 / "means.csv") if row["study"] == "E1"}
     noises = sorted({noise for _, noise, _ in grid}, key=float)
@@ -377,6 +377,10 @@ def check_m1(paper: Paper) -> None:
                 f"{pct(learned['accuracy'])}\\% (learned), against {pct(last['accuracy'])}\\% for "
                 f"the last observation and {pct(prior['accuracy'])}\\% for the stationary prior")
     paper.claim("E1 ECE", f"top-label ECE of {r(last['ece'], 3)}")
+    scored = (known, learned, last, prior)
+    paper.fact("E1 stationary prior has the lowest ECE and the lowest accuracy",
+               float(prior["ece"]) == min(float(row["ece"]) for row in scored)
+               and float(prior["accuracy"]) == min(float(row["accuracy"]) for row in scored))
     gain = one((row for row in rows(M1 / "paired_comparisons.csv") if row["study"] == "E1"
                 and row["noise"] == "0.0" and row["missing"] == "0.75"
                 and row["estimator"] == "learned_hmm" and row["reference"] == "stationary"
@@ -1122,7 +1126,7 @@ def check_v2(paper: Paper) -> None:
     paper.constant("v2 ES Wait weights", f"searches only the {len(WAIT_PARAMETERS)} weights that act "
                    "on Wait")
     paper.constant("v2 ES population", f"After {es['population']} pairs")
-    paper.constant("v2 ES utilities", f"\\mathrm{{rank}}(|d_i|)/{es['population']}$")
+    paper.constant("v2 ES utilities", f"\\mathrm{{rank}}(|D_i|)/{es['population']}$")
     paper.constant("v2 ES steps", f"$\\sigma={r(es['sigma'], 2)}$ and learning rate "
                    f"{r(es['learning_rate'], 2)}")
 
@@ -1146,6 +1150,30 @@ def check_v2(paper: Paper) -> None:
                 f"map and {r(map1['near_capacity_arrival_rate'], 2)} on both proposal maps")
     heavy = dict(load(CONFIGS / "m2_study.json")["transfer_loads"])["heavy"]
     paper.constant("v2 old heavy load", f"proposal-map load of {r(heavy, 2)}")
+    # The capacity estimate is the best throughput on the pilot grid, not a proven maximum.
+    paper.fact("v2 proposal-map grids agree", map1["grid"] == map2["grid"])
+    paper.fact("v2 capacity estimate is the best grid throughput", all(
+        s["saturation_throughput_per_tick"] == max(
+            float(row["mean_throughput_per_tick"])
+            for row in rows(RESULTS / "m2/capacity-pilot-v2/summary.csv")
+            if row["map_name"] == name and row["policy"] == s["policy"])
+        for name, s in selection.items()))
+    paper.claim("v2 capacity grids", "over a grid of arrival rates "
+                f"({min(small['grid']):g}--{max(small['grid']):g} tasks/tick on the small map, "
+                f"{min(map1['grid']):g}--{max(map1['grid']):g} on the proposal maps)")
+    heavy_episodes = [row for path in (E5 / "episodes.csv", RESULTS / "m2/e5b-v1/episodes.csv")
+                      for row in rows(path) if row["map_name"] in (MAP1, MAP2)
+                      and float(row["arrival_rate"]) == heavy and row["policy"] == "risk_aware"
+                      and row["condition"] == "hmm_risk"]
+    heavy_means = [e5("throughput_per_tick", name, f"{heavy:g}", "risk_aware") for name in (MAP1, MAP2)]
+    heavy_means += [e5b_mean("throughput_per_tick", name, heavy, "risk_aware") for name in (MAP1, MAP2)]
+    paper.fact("v2 heavy-load throughput exceeds the capacity estimate",
+               min(heavy_means) > map1["saturation_throughput_per_tick"])
+    paper.claim("v2 capacity estimate", f"at load {r(heavy, 2)}, E5 and E5b measured somewhat "
+                "higher proposal-map throughput")
+    paper.fact("v2 old heavy load overloads the fleet", len(heavy_episodes) == 30 and all(
+        float(row["throughput_per_tick"]) < heavy / 2 and int(row["tasks_remaining"]) > 0
+        for row in heavy_episodes))
     pilots = {name: load(CONFIGS / f"m2_pilot_v2_{name}.json")
               for name in ("tabular_v2", "dqn_v2", "double_dqn_v2", "es_v2")}
     td = [pilots[name] for name in ("tabular_v2", "dqn_v2", "double_dqn_v2")]
@@ -1367,7 +1395,8 @@ def seed_rows() -> list[list[str]]:
         ["Pilot check", seed_span(v2["validation_check"]), "Validation pilot; never for selection"],
         ["Capacity pilot", seed_span(v2["capacity_pilot"]), "Greedy-only choice of load"],
         ["Evaluation (v2)", seed_span(v2["evaluation"]), "E5b, held out"],
-        ["E9 extension", seed_span(v2["evaluation_e9_extension"]), "Optional E9 rerun, held out"],
+        ["E9 extension", seed_span(v2["evaluation_e9_extension"]),
+         "Reserved for an optional E9 rerun; not used"],
     ]
 
 
@@ -1750,6 +1779,14 @@ def check_e5b_protocol(paper: Paper) -> None:
         and c["episodes"] * (2 if name == "es_v2" else 1) == 1000
         and c["episodes"] // c["validation_every"] == 20 for name, c in configs.items()))
     paper.constant("final training seeds", f"Final training uses seeds {seed_span(td['training_seeds'])}")
+    train_loads = [rate for _, rate in td["loads"]]
+    paper.fact("final training loads agree", all(
+        [rate for _, rate in c["loads"]] == train_loads for c in configs.values()))
+    validation_loads = load(RESULTS / "m2/train-v2/validation_winner.json")["validation_loads"]
+    paper.fact("final validation uses the training loads",
+               [rate for _, rate in validation_loads] == train_loads)
+    paper.claim("final training loads", f"alternates loads {train_loads[0]:g} and "
+                f"{train_loads[1]:g} on the small map; validation uses both loads")
     paper.constant("final training budget", f"Each TD learner trains for {comma(td['episodes'], 0)} "
                    f"episodes and ES for {es['episodes']} antithetic pairs, giving each run "
                    f"{comma(td['episodes'], 0)} training simulations")
@@ -1772,8 +1809,8 @@ def check_e5b_protocol(paper: Paper) -> None:
     for row in selected["learners"]:
         expected.append([labels[row["learner"]],
                          *(str(row["selected_episode"][str(seed)]) for seed in td["training_seeds"]),
-                         r(row["mean_selected_validation_mean_reward"]),
-                         signed(row["mean_minus_risk_aware"], 1)])
+                         f"${grouped(row['mean_selected_validation_mean_reward'])}$",
+                         f"${grouped(row['mean_minus_risk_aware'], sign=True)}$"])
         manifest = load(training / f"train-{row['learner']}/manifest.json")
         paper.fact(f"final {row['learner']} runs complete on committed source",
                    manifest["provenance"]["source_dirty"] is False
@@ -1814,6 +1851,21 @@ def check_e5b_results(paper: Paper) -> None:
         row["n_pairs"] == (30 if row["map"] == "small" else 10) for row in report["cells"]))
     paper.claim("E5b gate counts", "ES wins two of the nine prespecified cells, "
                 "with seven ties and no losses")
+    # Power: tied seeds drop out of the sign test; with n untied seeds the smallest
+    # two-sided p is 2 / 2**n, so n <= 5 cannot reach 0.05 even without adjustment.
+    words = dict(enumerate(["zero", "one", "two", "three", "four", "five", "six",
+                            "seven", "eight", "nine", "ten"]))
+    warehouse = [row for row in report["cells"] if row["map"] != "small"]
+    seeds = {row["n_pairs"] for row in warehouse}
+    untied = [row["wins"] + row["losses"] for row in warehouse]
+    starved = [n for n in untied if 2 / 2 ** n >= 0.05]
+    paper.fact("E5b warehouse sign tests match their untied seeds", all(
+        row["sign_test_p"] >= 2 / 2 ** (row["wins"] + row["losses"]) for row in warehouse))
+    paper.claim("E5b warehouse seeds", f"each has {words[seeds.pop()]} seeds" if len(seeds) == 1
+                else "warehouse cells differ in seed count")
+    paper.claim("E5b warehouse power", f"In {words[len(starved)]} of the {words[len(warehouse)]} "
+                f"warehouse cells, at most {words[max(starved)]} seeds differed, so even an "
+                "unadjusted test could not reach $p<0.05$")
     paper.constant("E5b setup", "30 small; 10/warehouse (2,870)")
     paper.constant("E5b setup policies", "4 controls; 3 v1, 4 v2 learners")
     training_seconds = sum(load(RESULTS / f"m2/train-v2/train-{name}/manifest.json")["spent_seconds"]
@@ -1850,6 +1902,15 @@ def check_e5b_results(paper: Paper) -> None:
         for metric in ("total_reward", "measurement_backlog_area", "throughput_per_tick",
                        "mean_service_time_completed")) for row in control))
     paper.claim("E5b prior-only count", f"all {len(control)} matched control episodes")
+    small_rates = (0.08, 0.2, 0.22)
+    paper.fact("E5b nearest greedy below risk-aware greedy on the small map", all(
+        e5b_mean("measurement_backlog_area", "small", rate, "nearest")
+        < e5b_mean("measurement_backlog_area", "small", rate, "risk_aware") for rate in small_rates))
+    below = [rate for rate in small_rates
+             if e5b_mean("measurement_backlog_area", "small", rate, "es_v2")
+             < e5b_mean("measurement_backlog_area", "small", rate, "nearest")]
+    paper.claim("E5b ES versus nearest", "ES's mean backlog is also below nearest greedy's at "
+                "loads " + " and ".join(f"{rate:g}" for rate in below) + ", a descriptive comparison")
     paper.fact("E5b small ES throughput intervals include zero", all(
         (bounds := json.loads(e5b_pair("throughput_per_tick", "small", rate,
                                       "es_v2")["bootstrap_interval"]))[0] <= 0 <= bounds[1]

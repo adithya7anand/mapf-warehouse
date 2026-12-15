@@ -569,13 +569,15 @@ def differences_figure(rows: list[dict], destination: Path, name: str, xlabel: s
                 row = match[0]
                 y = index + (k - (len(policies) - 1) / 2) * step
                 center, low, high = row["mean"], row["low"], row["high"]
+                # Off-axis values print with a true minus sign and a thousands separator.
+                value = f"{center:+,.0f}".replace("-", "\u2212")
                 if xlim is not None and center < xlim[0]:
-                    axis.annotate(f"{label}: {center:+.0f}", (xlim[0], y), xytext=(2, 0),
+                    axis.annotate(f"{label}: {value}", (xlim[0], y), xytext=(2, 0),
                                   textcoords="offset points", fontsize=5.5, color=color,
                                   va="center")
                     continue
                 if xlim is not None and center > xlim[1]:
-                    axis.annotate(f"{label}: {center:+.0f}", (xlim[1], y), xytext=(-2, 0),
+                    axis.annotate(f"{label}: {value}", (xlim[1], y), xytext=(-2, 0),
                                   textcoords="offset points", fontsize=5.5, color=color,
                                   va="center", ha="right")
                     continue
@@ -750,8 +752,7 @@ def whca_schematic(destination: Path) -> Path:
         axis.annotate("", (window + .45, -2.1), (1.45, -2.1),
                       arrowprops={"arrowstyle": "<->", "linewidth": 0.8, "color": "#333333"},
                       annotation_clip=False)
-        axis.text(5, -2.45, "window $w=8$; replan after each committed move", ha="center",
-                  fontsize=6)
+        axis.text(5, -2.45, "window $w=8$; replan after each move", ha="center", fontsize=6)
         axis.set_xlim(-.6, window + .6)
         axis.set_ylim(5.6, -2.8)
         axis.set_xticks(range(window + 1))
@@ -764,7 +765,8 @@ def whca_schematic(destination: Path) -> Path:
         axis.set_title("(c) Space-time reservation table", fontsize=7)
         axis.legend(fontsize=5.5, loc="upper left", bbox_to_anchor=(1.0, 0.95), frameon=False,
                     handlelength=1.6)
-        fig.subplots_adjust(left=0.01, right=0.84, top=0.86, bottom=0.17, wspace=0.12)
+        # wspace leaves room for panel (c)'s row labels beside panel (b).
+        fig.subplots_adjust(left=0.01, right=0.84, top=0.86, bottom=0.17, wspace=0.3)
         return _save(fig, destination, "fig_whca_window")
 
 
@@ -816,11 +818,13 @@ def planners_figure(m3_report: Path, destination: Path) -> Path:
             for level, row in rows:
                 capped = int(row["planned"]) - int(row["complete"])
                 if capped:
+                    # ECBS's note sits above its line; WHCA*'s below its own line, clear of ECBS's.
+                    offset, align = ((-62, 3), "left") if planner == "ecbs" else ((6, -30), "right")
                     axes[1].annotate(f"{capped} of {row['planned']} capped",
                                      (level, 100 * _finished_change(m3_report.parent, planner,
                                                                     level)),
-                                     xytext=(-62, 3 if planner == "ecbs" else -11),
-                                     textcoords="offset points", fontsize=5.5, color=color)
+                                     xytext=offset, textcoords="offset points", fontsize=5.5,
+                                     color=color, ha=align)
         axes[1].axvspan(1, 5.4, color="#c0392b", alpha=0.07, linewidth=0)
         axes[1].text(5.3, 6, "Proposition 1 gives no guarantee\n"
                      "when $\\beta\\geq1$ and risk spans $[0,1]$",
@@ -898,7 +902,7 @@ def headroom_figure(directory: Path, destination: Path) -> Path:
         axes[0].set_yticks(range(len(loads)), [f"λ={rate:g}" for rate in loads])
         axes[0].invert_yaxis()
         axes[0].set_xlabel("Total reward minus risk-aware greedy ($\\alpha=5$)", fontsize=7)
-        axes[0].set_title("(a) Hand rules, validation seeds", fontsize=7, pad=22)
+        axes[0].set_title("(a) Hand rules, validation seeds", fontsize=7, pad=30)
         axes[0].legend(fontsize=5.5, frameon=False, loc="lower center", ncol=3,
                        bbox_to_anchor=(0.5, 1.0), handletextpad=0.2, columnspacing=0.6)
         axes[0].tick_params(labelsize=6.5)
