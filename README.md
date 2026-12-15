@@ -225,7 +225,7 @@ uv sync --offline
 uv run --offline --no-sync pytest -q -p no:cacheprovider
 ```
 
-The full test suite passes (413 tests) and `ruff check .` reports no
+The full test suite passes (474 tests) and `ruff check .` reports no
 findings across the repository.
 
 ## Data and saved artifacts

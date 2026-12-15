@@ -32,18 +32,19 @@ Without `--output`, the CLI creates a unique UTC run directory under
 validation seed 9000, small maps and six measurement steps. Non-smoke defaults
 are **pilots**, not final research results.
 
-The future final system command is:
+The final E9 runs used the `e9` subcommand, not `system`; the full commands
+and their outputs are in [system_experiments.md](system_experiments.md). The
+primary run was:
 
 ```bash
-uv run python -m mapf_warehouse.experiments system \
-  --config configs/experiments/e9_system.json --purpose final \
-  --output results/paper/system/e9-v1 --budget-seconds 7200 --plot
+uv run python -m mapf_warehouse.experiments e9 --purpose final \
+  --config configs/experiments/e9_system.json \
+  --output results/paper/e9/primary-v1 --budget-seconds 6300 --plot
 ```
 
-This command deliberately refuses uncommitted source/config/input changes,
-non-evaluation seeds, or a batch that does not exactly match a committed JSON
-configuration. It must wait for local commit approval and the model/config
-review in the later module drops. It has **not** been run for Drop 3.
+Every `--purpose final` command refuses uncommitted source/config/input
+changes, non-evaluation seeds, or a batch that does not exactly match a
+committed JSON configuration.
 
 ## Configuration and policy boundary
 

@@ -284,6 +284,8 @@ def check_setup(paper: Paper) -> None:
                            len(m1c["missing_probabilities"])) == (5, 5, 4) and e1_cells == 20)
     fits = rows(M1 / "fits.csv")
     paper.fact("E2 fits and restarts", len(fits) == 55 and len(m1c["restart_seeds"]) == 5)
+    settings = Counter((row["study"], row["noise"], row["length"], row["segments"]) for row in fits)
+    paper.fact("E2: 5 restarts per setting", set(settings.values()) == {len(m1c["restart_seeds"])})
     sensing = len(m1c["fleets"]) * len(m1c["report_radii"])
     paper.fact("E3 sensing settings", sensing == 9 and m1c["fleets"] == [4, 8, 16]
                and m1c["report_radii"] == [0, 1, 2])
@@ -297,10 +299,31 @@ def check_setup(paper: Paper) -> None:
     paper.fact("E7 static instances", len({(row["map_name"], row["scenario"])
                                            for row in rows(M3 / "static.csv")}) == 10)
     paper.fact("E8 instances", load(M3 / "report/report.json")["e8_check"]["instances"] == 500)
+
+    def seed_range(values) -> str:
+        seeds = sorted({int(value) for value in values})
+        if seeds != list(range(seeds[0], seeds[-1] + 1)):
+            raise ValueError(f"seeds are not one contiguous range: {seeds}")
+        return f"{seeds[0]}--{seeds[-1]}"
+    paper.fact("M1 scores E1 and E3 on the evaluation seeds",
+               {(row["study"], int(row["seed"])) for row in rows(M1 / "scores.csv")}
+               == {(study, seed) for study in ("E1", "E3") for seed in m1c["evaluation_seeds"]})
+    paper.claim("M1 seeds", "M1 fits Baum--Welch on training seeds "
+                f"{seed_range(m1c['training_seeds'])}, selects models on seed "
+                f"{m1c['selection_seed']}, restarts EM from seeds {seed_range(m1c['restart_seeds'])} "
+                f"and scores E1 and E3 on seeds {seed_range(m1c['evaluation_seeds'])}")
+    pilot_seeds = [row["seed"] for name in ("pilot-v1", "pilot-v2") for kind in ("live", "small")
+                   for row in rows(RESULTS / f"m3/{name}/{kind}.csv")]
+    e6_seeds = {row["seed"] for row in live if row["study"] == "E6"}
+    paper.fact("E6 and E8 use the same seeds",
+               e6_seeds == {row["seed"] for row in rows(M3 / "small.csv")})
+    paper.claim("M3 seeds", f"M3 ran its pilots on seeds {seed_range(pilot_seeds)}, E6 and E8 on "
+                f"seeds {seed_range(e6_seeds)} and the live E7 sweeps on seeds "
+                f"{seed_range(row['seed'] for row in live if row['study'] == 'E7')}")
     paper.fact("E9 grids", len(e9p) == 120 and len(e9s) == 36)
     table_rows = [
         "5 seeds $\\times$ 5 noise $\\times$ 4 missing levels",
-        "55 fits $\\times$ 5 restarts", "Logs of 50/200 steps; 2/8/24 segments",
+        "55 fits, 5 restarts per setting", "Logs of 50/200 steps; 2/8/24 segments",
         "5 seeds $\\times$ 2 maps $\\times$ 9 sensing settings",
         "Patrols of 4/8/16 robots; radius 0/1/2", "3 training seeds $\\times$ 3 learners",
         "$6\\times6$ map; 1,000 episodes of 700 ticks",
@@ -436,6 +459,19 @@ def check_m1(paper: Paper) -> None:
                 f"and {r(mean[200, 24], 3)}")
     paper.claim("E2 short logs", f"With 50-step logs, more segments did not help uniformly "
                 f"({r(mean[50, 2], 3)}, {r(mean[50, 8], 3)} and {r(mean[50, 24], 3)})")
+    cell = [row for row in fits
+            if row["study"] == "E2" and (row["length"], row["segments"]) == ("200", "24")]
+    unordered = [row for row in fits
+                 if row["study"] == "E2" and row["emission_order_valid"] != "True"]
+    paper.fact("E2: the one unordered fit is a converged 200-step, 24-segment fit with the "
+               "worst validation likelihood of its cell",
+               len(unordered) == 1 and unordered[0] in cell and unordered[0]["converged"] == "True"
+               and float(unordered[0]["validation_log_likelihood"])
+               == min(float(row["validation_log_likelihood"]) for row in cell))
+    paper.claim("E2 unordered fit", "the last mean leaves out the one fit whose states could not "
+                "be ordered, which converged to a poor optimum (mean error "
+                f"{r(unordered[0]['permutation_invariant_mean_rmse'], 3)} under the best "
+                "relabeling)")
     scores = [row for row in rows(M1 / "scores.csv") if row["study"] == "E3"]
     eligibility, accuracy = defaultdict(list), defaultdict(list)
     for row in scores:
@@ -804,8 +840,8 @@ def check_e9(paper: Paper) -> None:
                 f"only {span(completions, 1)} were completed, so the backlog grew by about 20 tasks")
     light_completions = [mean("measurement_completions", m, 0.005, c) for m in maps for c in conditions]
     light_arrivals = {r(mean("measurement_arrivals", m, 0.005, c)) for m in maps for c in conditions}
-    paper.claim("E9 light load", f"At the lower load, {span(light_completions, 1)} of "
-                f"{light_arrivals.pop()} arrivals were completed")
+    paper.claim("E9 light load", f"At the lower load, {light_arrivals.pop()} tasks arrived and "
+                f"{span(light_completions, 1)} were completed per window")
     thr = [pair("throughput_per_tick", m) for m in maps]
     paper.claim("E9 throughput", "the differences were "
                 f"${signed(float(thr[0]['mean_difference']) * 100, 2)}$ "
@@ -832,16 +868,19 @@ def check_e9(paper: Paper) -> None:
     for metric in ("measurement_backlog_area", "mean_service_time_completed"):
         paper.fact(f"Map 1 {metric} not distinguishable",
                    float(pair(metric, MAP1)["sign_test_p"]) > 0.05)
-    light = {(m, metric): pair(metric, m, 0.005) for m in maps
-             for metric in ("measurement_blocked_move_attempts", "measurement_movement_delays")}
+    light_metrics = ("measurement_blocked_move_attempts", "measurement_movement_delays",
+                     "measurement_backlog_area")
+    light = {(m, metric): pair(metric, m, 0.005) for m in maps for metric in light_metrics}
     paper.fact("light load: only Map 2 changed", all(
-        float(light[MAP1, metric]["sign_test_p"]) > 0.05 for metric in
-        ("measurement_blocked_move_attempts", "measurement_movement_delays")))
+        float(light[MAP1, metric]["sign_test_p"]) > 0.05
+        and float(light[MAP2, metric]["sign_test_p"]) < 0.05 for metric in light_metrics))
     paper.claim("E9 light changes", f"blocked attempts fell by "
                 f"{pct(-relative(light[MAP2, 'measurement_blocked_move_attempts']), 0)}\\% "
-                f"($p={p_value(light[MAP2, 'measurement_blocked_move_attempts'], 2)}$) and delays by "
+                f"($p={p_value(light[MAP2, 'measurement_blocked_move_attempts'], 2)}$), delays by "
                 f"{pct(-relative(light[MAP2, 'measurement_movement_delays']), 0)}\\% "
-                f"($p={p_value(light[MAP2, 'measurement_movement_delays'], 3)}$)")
+                f"($p={p_value(light[MAP2, 'measurement_movement_delays'], 3)}$) and the backlog "
+                f"area by {pct(-relative(light[MAP2, 'measurement_backlog_area']))}\\% "
+                f"($p={p_value(light[MAP2, 'measurement_backlog_area'], 2)}$)")
     planning = [pair("mean_planning_seconds_per_step", m) for m in maps]
     paper.claim("E9 planning cost", f"Risk-aware planning cost "
                 f"{span([float(row['mean_difference']) * 1000 for row in planning], 1)}~ms more per "
@@ -861,7 +900,8 @@ def check_e9(paper: Paper) -> None:
                    for c in conditions]
     changes = [abs(float(row["mean_difference"])) for row in rows(E9P / "report/paired.csv")
                if row["metric"] == "eligibility_rate"]
-    paper.claim("E9 coverage", f"Task-driven sensing observed only {span(eligibility, 2, percent=True)}"
+    paper.claim("E9 coverage", "Task-driven sensing made a segment eligible for a report in only "
+                f"{span(eligibility, 2, percent=True)}"
                 f"\\% of segment-ticks in every condition")
     paper.claim("E9 coverage change", f"changed it by at most {pct(max(changes), 2)} percentage points")
     paper.fact("coverage under one percent", max(eligibility) < 0.01)
@@ -1118,9 +1158,10 @@ def check_v2(paper: Paper) -> None:
                and tabular_v2._risk_bin(0.31, 1.0) == 1)
     paper.constant("v2 risk bin", "$R_i/(d_i+1)$")
     paper.constant("v2 tabular rate", f"learning rate {r(tab['learning_rate'], 2)}")
-    paper.constant("v2 coverage", f"at least {tab['min_visits']} updates")
+    paper.constant("v2 coverage", f"at least {tab['min_visits']} visits, warm-start visits included")
     paper.constant("v2 hidden", f"one hidden layer of {dqn['hidden_size']} rectified linear units")
-    paper.constant("v2 warm start", f"{dqn['value_warmup_episodes']} episodes act with the prior")
+    paper.constant("v2 warm start", f"{dqn['value_warmup_episodes']} episodes act "
+                   "$\\varepsilon$-greedily on the prior")
     paper.fact("v2 tabular warm start", tab["value_warmup_episodes"] == dqn["value_warmup_episodes"])
     paper.constant("v2 ES weights", f"{len(PARAMETER_NAMES)} weights")
     paper.constant("v2 ES Wait weights", f"searches only the {len(WAIT_PARAMETERS)} weights that act "
@@ -1366,13 +1407,14 @@ def hyper_rows() -> list[list[str]]:
               f"{r(es['reward_scale'], 2)}; a Wait is held for at most {es['max_hold']} ticks")
     tabular = (f"Learning rate {r(tab['learning_rate'], 2)}; discount {r(tab['discount'], 2)}; "
                f"{tab['value_warmup_episodes']} prior episodes first; a context counts as fully "
-               f"covered once every valid action has {tab['min_visits']} updates; {schedule}")
+               f"covered once every valid action has {tab['min_visits']} visits, warm-start "
+               f"visits included; {schedule}")
     neural = (f"{dqn['hidden_size']} hidden units per stream; Adam with learning rate "
               f"{dqn['learning_rate']:g}; discount {r(dqn['discount'], 2)}; replay "
               f"{comma(dqn['replay_capacity'], 0)}; batch {dqn['batch_size']}; updates start at "
               f"{max(dqn['batch_size'], dqn['learning_starts'])} stored transitions; target copy "
               f"every {dqn['target_update_frequency']} updates; Huber "
-              f"$\\delta={r(dqn['huber_delta'], 0)}$; gradient clip {r(dqn['gradient_clip_norm'], 0)};"
+              f"threshold {r(dqn['huber_delta'], 0)}; gradient clip {r(dqn['gradient_clip_norm'], 0)};"
               f" advantage penalty {r(dqn['advantage_l2'], 0)}; {dqn['value_warmup_episodes']} prior "
               f"episodes, then {comma(dqn['value_warmup_steps'], 0)} value-fitting steps; {schedule}")
     search = (f"{len(PARAMETER_NAMES)} linear weights, of which the {len(WAIT_PARAMETERS)} Wait "

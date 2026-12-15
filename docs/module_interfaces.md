@@ -79,9 +79,11 @@ by the experiment harness. The CLI adds provenance, incremental output and resum
 and reports only segments in or adjacent to robot positions. `missing_probability`
 applies to eligible reports; ineligible segments are not counted as missing
 sensor readings. The execution layer may call `hidden_state_at` for movement
-effects and for explicitly labeled oracle planner comparisons. Do not pass
-these labels into policy observations, candidate features, exploration, or
-replay.
+effects and for the explicitly labeled oracle conditions: `oracle_planner`
+passes the true state to the planner cost only, and `oracle_system` (the E9
+oracle) also passes it to the assignment policy's risk features. Outside
+these conditions, do not pass these labels into policy observations,
+candidate features, exploration, or replay.
 
 The regression tests for these contracts are in `tests/test_task_assignment.py`,
 `tests/test_drop2_routing.py`, `tests/test_stall_metrics.py`, and the integration

@@ -1,6 +1,10 @@
 # Pure WHCA* Ablation and Failure Analysis
 
-This report is generated from actual runs in `ablation_results.csv`.
+This report was generated from runs in
+`results/whca_ablation_full/ablation_results.csv`. That folder and its
+figures were not kept in the repository, so the figures below are missing
+and the report cannot be regenerated from committed files. The paper does
+not use it.
 Scope: full configured run — saved stress scenarios, 100 random aisle instances, all eight configurations, and windows 5, 10, 20, and 30.
 Successful-run medians use only successful instances; `success_n` gives the sample size for those medians. Success intervals are 95% Wilson CIs.
 
@@ -109,25 +113,25 @@ Successful-run medians use only successful instances; `success_n` gives the samp
 
 ### no-progress watchdog
 
-![Failure configuration](../results/whca_ablation_full/failure_stress_007_no_goal_entry_ordering.png)
+_Figure not kept in the repository._
 
 The planner committed windows without improving total true distance until the progress watchdog stopped the run. Inspect the parked robots and remaining route to identify whether yielding or a different priority order could unlock progress.
 
 ### exhausted escalation ladder
 
-![Failure configuration](../results/whca_ablation_full/failure_stress_027_no_random_priority_orders.png)
+_Figure not kept in the repository._
 
 The planner could not construct a valid window even after trying the configured escalation levels. This indicates a local ordering, reservation, or geometry bottleneck, not a proof of global infeasibility.
 
 ### (a) Goal-entry dependency / stress_007
 
-![Failure configuration](../results/whca_ablation_full/failure_stress_007_no_goal_entry_ordering.png)
+_Figure not kept in the repository._
 
 With goal-entry ordering disabled, stress_007 reproduces the dead-end dependency: R2's goal (0, 11) is only reachable through R10's goal (1, 11). R10 parking first seals the route, so the ordering mechanism makes R2 finish before R10 parks.
 
 ### (b) Robot boxed in by parked robots
 
-![Failure configuration](../results/whca_ablation_full/failure_handmade_boxed_no_partial_yielding.png)
+_Figure not kept in the repository._
 
 This hand-made case tests whether yielding every parked robot at once is worse than selecting a subset. The figure marks parked robots, the uncompleted robot, and goals.
 

@@ -82,7 +82,7 @@ pagination changes. Demo replays must match the archived trace before plotting.
 | 8 (`fig:e5-diff`) | Original E5 backlog contrasts | `m2/e5-v1/report/comparisons.csv` | `--only e5` |
 | 9 (`fig:rl-diagnostics`) | Original E5 decisions | `m2/diagnostics-v1/summary.csv` | `--only diagnostics` |
 | 10 (`fig:e5b-gate`) | E5b selected learner and hand rule | `m2/e5b-v1/report/{gate,comparisons}.csv` | `--only gate` |
-| 11 (`fig:m3-planners`) | Planning time and risk weights | `m3/heldout-v1/report/{e6_summary,e7_sweeps,live}.csv` | `--only planners` |
+| 11 (`fig:m3-planners`) | Planning time and risk weights | `m3/heldout-v1/report/{e6_summary,e7_sweeps}.csv`, `m3/heldout-v1/live.csv` | `--only planners` |
 | 12 (`fig:e7`) | Static finite-window failures | `m3/heldout-v1/report/e7_static.csv` | `--only e7` |
 | 13 (`fig:e9`) | Integrated paired differences | `e9/primary-v1/report/paired.csv` | `--only e9` |
 | 14 (`fig:e9-placement`) | Focused risk-placement results | `e9/secondary-v1/report/summary.csv` | `--only placement` |

@@ -105,13 +105,18 @@ From a clean checkout with `uv sync --frozen`, these commands need no new
 simulation or ignored case journals:
 
 ```bash
-uv run python -m mapf_warehouse.experiments.m2_e5b --report
 uv run python scripts/audit_e5b.py
 uv run python scripts/check_e5b_reproduction.py
 uv run python paper/figures.py --only e5b
 uv run python paper/figures.py --only gate
 uv run python paper/check_numbers.py
 ```
+
+`check_e5b_reproduction.py` rebuilds the report in a temporary folder and
+compares it with the committed files. `uv run python -m
+mapf_warehouse.experiments.m2_e5b --report` rebuilds it in place instead and
+rewrites the report provenance in `gate.json`, so run it only after the check,
+and use `git diff` to see what changed.
 
 `audit_e5b.py` independently recomputes checkpoint selection, seed-level
 means, every paired interval and sign test, the Holm gate and archive hashes.

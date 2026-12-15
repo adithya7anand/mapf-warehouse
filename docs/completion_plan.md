@@ -71,6 +71,7 @@ They do not imply that the final revision is still at the November state.
 | 16 | Paper methods and shared loop | Codex | Dec 12–13 | complete, `ecb704b`; [handoff](handoff/drop-16_codex.md) |
 | 17 | Method reconciliation, figures and tables | Claude | Dec 13 | complete, `f76063b`; [handoff](handoff/drop-17_claude.md) |
 | 18 | Integrated results, review and reproducibility | Claude/Codex | Dec 14 | results and review complete; release checks and author sign-off tracked in [handoff](handoff/drop-18_codex.md) |
+| 19 | Final project review | Claude | Dec 15 | complete: five independent reviews found no error that changes a result; paper wording, tables, captions, number checks and docs fixed; [handoff](handoff/drop-19_claude.md) |
 
 December 15 is reserved for author sign-off and final submission. The experiment plan below is retained as the original milestone specification.
 
