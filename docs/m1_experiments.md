@@ -33,6 +33,11 @@ common protocol. Pilot runs use validation seeds **9000–9004**; final runs use
 Model selection uses validation seed 9000 with a separate observation stream.
 Hidden validation labels never participate in fitting or selection.
 
+Each fit stops after `fit_timeout_seconds` (120 s), and a timed-out fit is
+never selected. The slowest committed fit took 46 s on the machine that
+produced the frozen results, so on a much slower machine some fits may time
+out, which changes the convergence counts and possibly the selected models.
+
 The original [80-iteration configuration](../configs/experiments/m1_pilot80.json)
 is retained. The [reviewed study configuration](../configs/experiments/m1_study.json)
 uses one bounded refinement to 300 iterations, with the same data, seeds and

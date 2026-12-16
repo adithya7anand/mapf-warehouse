@@ -1,9 +1,10 @@
-# Submission completion plan: 10 drops
+# Submission completion plan
 
 **Deliverable:** AAAI-format paper with a link to this repository, due **Tuesday, 15 December 2026, midnight**. No extensions.
 **Repository:** <https://github.com/adithya7anand/mapf-warehouse> (public)
 **Starting point:** tag `baseline-pre-drops` (commit `210ac70`)
-**Working branch:** `submission-drops`. Merge into `main` at three checkpoints: after Drops 3, 7 and 10.
+**Integration branch:** `submission-drops`; paper review in `codex/paper-drops`.
+The final release is `v1.0-submission` after author confirmation.
 
 **Drop 1 planning supplement (2026-11-21):** repository hygiene is already
 committed at `3a1da4e` / `drop-01`. The scope/evidence planning supplement is committed at `9d17b56`. See the
@@ -14,6 +15,45 @@ The budget document governs core versus optional experiment sizes below; broad
 sweeps are targets, not an obligation to exceed the bounded compute budget.
 
 ## Progress
+
+### Current checklist — December 15, 2026
+
+The original E1–E9 studies and the revised assignment study E5b are complete.
+All 12 final v2 training runs and all 2,870 held-out evaluation windows
+completed. ES wins two of nine prespecified backlog comparisons, with seven
+cells showing no detected difference and no significant losses; this does
+not meet the five-win “most cases” target. Negative results are completed
+research, not missing features.
+
+The paper incorporates the final results, the hand-rule comparison,
+near-capacity risk conditions, decision diagnostics, final learning curves,
+and the independent methods/readability review. Every numerical claim and
+table is checked against committed evidence. The independent E5b audit
+verified 952 hashes and recomputed all 484 complete comparisons; the archive
+reproduces all 12 report tables/JSON files without ignored case journals.
+
+Current project review and release checks are recorded in
+[Drop 20](handoff/drop-20_codex.md), following
+[Drop 18](handoff/drop-18_codex.md) and [Drop 19](handoff/drop-19_claude.md).
+The original presentation, demo and viva material remains available as
+historical preparation; it is not an outstanding December paper experiment.
+
+Remaining human actions:
+
+The [Drop 19 handoff](handoff/drop-19_claude.md) records all three authors'
+confirmation on December 15. The stale draft marker is removed, and the
+joint-work sentence includes ES and E5b. `paper/build.py --final` continues
+to reject any reintroduced draft or pending-result markers.
+
+1. Publish the reviewed revision, merge to `main` and tag `v1.0-submission`
+   when Adithya authorizes the release; never move an existing tag.
+2. Adithya submits the PDF and code link on Canvas by December 15, 23:59.
+   No Canvas submission has been made by this audit.
+
+The older milestone entries and approval history below describe their dates.
+They do not imply that the final revision is still at the November state.
+
+### Milestone history
 
 | Drop | Theme | Owner | Target | Status |
 |---|---|---|---|---|
@@ -28,8 +68,15 @@ sweeps are targets, not an obligation to exceed the bounded compute budget.
 | 9 | Paper: experiments, results and conclusion | all | Dec 10–12 | full draft Nov 25: 12 pages, all study results, 5 figures, 7 tables; clean build; 408 tests; author statements await confirmation |
 | 10 | Reproducibility check, polish and release | Adithya | Dec 13–14 | release checks complete Nov 25: fresh clone, number check, README map, 413 tests; author statements, tag/merge/push and Canvas submission remain |
 | 11 | Poster session deck | all | Nov 25 | 12-slide 4:3 deck in `poster/`; every number traced to the paper; printing and the session remain |
+| 14 | M2 RL fix and measured diagnosis | Claude (M2 owner: Soham) | Dec 12–13 | v2 learners on a residual risk-aware greedy prior: semi-MDP tabular/DQN/Double DQN and an evolution-strategies (ES) residual over the Wait weights; prior-only control equals greedy (tests; 30/30 pilot ties); fresh post-hoc seed splits; greedy capacity pilot (near-capacity 0.2 small map, 0.01 both warehouse maps); diagnostics replay 330/330 frozen E5 cases; headroom and target-noise diagnostic; validation pilot on seeds 41010–41019, ES minus risk-aware greedy: +9.0 at 0.08, +382.0 (95% CI +163.1 to +654.0) at 0.2, +494.9 (CI −100.1 to +1225.9) at 0.22; TD v2 learners not reliably better, tabular v2 far worse; 447 tests; v1 learners and results unchanged |
+| 15 | Final v2 training and E5b | Claude/Codex | Dec 13–14 | complete: source `cc4fd47`, checkpoint/grid `69e6353`, reviewed reporting/recovery `cf510cc`, all 2,870 cases and audited reports `c624297`; see [handoff](handoff/drop-15_codex.md) |
+| 16 | Paper methods and shared loop | Codex | Dec 12–13 | complete, `ecb704b`; [handoff](handoff/drop-16_codex.md) |
+| 17 | Method reconciliation, figures and tables | Claude | Dec 13 | complete, `f76063b`; [handoff](handoff/drop-17_claude.md) |
+| 18 | Integrated results, review and reproducibility | Claude/Codex | Dec 14 | results and review complete; release checks and author sign-off tracked in [handoff](handoff/drop-18_codex.md) |
+| 19 | Final project review | Claude | Dec 15 | complete: five independent reviews found no error that changes a result; paper wording, tables, captions, number checks and docs fixed; [handoff](handoff/drop-19_claude.md) |
+| 20 | Whole-project boundary and archive review | Codex | Dec 15 | archive-resume protection, HMM error handling, finite planner costs, checkpoint validation and undiscounted warm-start fix; 493 tests pass; confirmed contribution text reconciled; [handoff](handoff/drop-20_codex.md) |
 
-Dec 15 is kept free as a buffer. Drops 4, 5 and 6 touch separate modules, so the three of you can run them in parallel once Drop 3 lands; that moves Drop 7 earlier.
+December 15 is reserved for author sign-off and final submission. The experiment plan below is retained as the original milestone specification.
 
 ## Git conventions
 

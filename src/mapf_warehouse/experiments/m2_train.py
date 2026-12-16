@@ -12,6 +12,8 @@ import json
 import logging
 import os
 import subprocess
+from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
+from concurrent.futures.process import BrokenProcessPool
 from datetime import UTC, datetime
 from pathlib import Path
 from time import perf_counter
@@ -19,21 +21,43 @@ from time import perf_counter
 from mapf_warehouse.assignment.baselines import NearestRobotGreedy, RiskAwareGreedy
 from mapf_warehouse.assignment.double_dqn import DoubleDQNAgent
 from mapf_warehouse.assignment.dqn import DQNAgent
+from mapf_warehouse.assignment.dqn_v2 import ResidualDQNAgent
+from mapf_warehouse.assignment.es_v2 import ResidualEvolutionStrategy
 from mapf_warehouse.assignment.q_learning import TabularQLearning
+from mapf_warehouse.assignment.q_learning_v2 import ResidualTabularQ
 from mapf_warehouse.assignment.state import AssignAction, WaitAction
 from mapf_warehouse.experiments.config import ROOT
-from mapf_warehouse.experiments.m2_config import M2Config
+from mapf_warehouse.experiments.m2_config import V2_ALGORITHMS, M2Config
 from mapf_warehouse.experiments.runner import build_environment
 from mapf_warehouse.experiments.storage import atomic_json, provenance, write_csv
 from mapf_warehouse.simulation.deadlines import DeadlineExceeded, deadline
 
 TERMINAL = ("complete", "training_timeout", "episode_timeout", "planning_timeout",
             "budget_timeout", "not_run_budget", "error")
+RUN_KEYS = ("selected_checkpoint", "final_checkpoint", "selected_episode",
+            "selected_validation_mean_reward", "final_validation_mean_reward",
+            "hidden_size", "episodes_completed")
 
 
 def make_learner(spec: dict, seed: int, config: M2Config):
-    """Construct a learner; epsilon decays over half the training steps unless set."""
+    """Construct a learner; epsilon decays over half the training steps unless set.
+
+    v2 learners count exploration in episodes (they act only at decision ticks)
+    and use the configured candidate count and greedy risk weight for their prior.
+    """
     hyperparameters = dict(spec["hyperparameters"])
+    if spec["algorithm"] in V2_ALGORITHMS:
+        hyperparameters["risk_weight"] = config.policy_risk_weight
+        if spec["algorithm"] == "es_v2":
+            # Parameter-space exploration only: no epsilon schedule.
+            return ResidualEvolutionStrategy(seed=seed, candidate_count=config.candidate_count,
+                                             **hyperparameters)
+        hyperparameters.setdefault("epsilon_decay_episodes", max(1, config.episodes // 2))
+        if spec["algorithm"] == "tabular_v2":
+            return ResidualTabularQ(seed=seed, **hyperparameters)
+        return ResidualDQNAgent(seed=seed, candidate_count=config.candidate_count,
+                                double_dqn=spec["algorithm"] == "double_dqn_v2",
+                                **hyperparameters)
     decay_steps = max(1, config.episodes * config.horizon // 2)
     if spec["algorithm"] == "tabular":
         if "epsilon_decay" not in hyperparameters:
@@ -56,13 +80,13 @@ def portable_path(path: Path, root: Path) -> str:
 
 
 def checkpoint_suffix(algorithm: str) -> str:
-    return ".json" if algorithm == "tabular" else ".npz"
+    return ".json" if algorithm in ("tabular", "tabular_v2") else ".npz"
 
 
 def save_checkpoint(learner, path: Path) -> None:
     """Atomic write, so an interrupted run never leaves a truncated checkpoint."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    if isinstance(learner, TabularQLearning):
+    if hasattr(learner, "checkpoint_payload"):
         # Compact JSON: Q-tables reach millions of characters when indented.
         temporary = path.with_name(path.name + ".tmp")
         temporary.write_text(json.dumps(learner.checkpoint_payload(), separators=(",", ":"),
@@ -115,15 +139,23 @@ def rollout(policy, environment, seed: int, steps: int, *, reference=None) -> di
 
 
 class Validator:
-    """Greedy rollouts on every validation seed under every configured load."""
+    """Greedy rollouts on every validation seed under every configured load.
+
+    Environments carry the v2 decision extras when any configured learner is a
+    v2 learner; the extras use static distances only and change no decision of
+    the other policies.
+    """
 
     def __init__(self, config: M2Config, root: Path = ROOT):
         self.config = config
+        rich = any(spec["algorithm"] in V2_ALGORITHMS for spec in config.learners)
         self.environments = {
             name: build_environment(config.episode_config("small", rate, config.validation_seeds[0]),
                                     root)[0]
             for name, rate in config.loads
         }
+        for environment in self.environments.values():
+            environment.rich_context = rich
 
     def score(self, policy) -> tuple[float, list[dict]]:
         rows = []
@@ -168,6 +200,8 @@ def train_run(config: M2Config, spec: dict, training_seed: int, directory: Path,
                 name: build_environment(config.episode_config("small", rate, first_seed), root)[0]
                 for name, rate in config.loads
             }
+            for environment in environments.values():
+                environment.rich_context = spec["algorithm"] in V2_ALGORITHMS
             validator = Validator(config, root)
             for episode in range(config.episodes):
                 load, _rate = config.training_load(episode)
@@ -228,7 +262,10 @@ def train_run(config: M2Config, spec: dict, training_seed: int, directory: Path,
         "selected_checkpoint": portable_path(best["path"], root)
         if best["path"] is not None and best["path"].exists() else None,
         "final_checkpoint": portable_path(final_path, root) if final_path.exists() else None,
-        "hidden_size": spec["hyperparameters"].get("hidden_size", 32),
+        # Network width as built (v2 networks default to 64; tabular rows keep 32).
+        "hidden_size": spec["hyperparameters"].get(
+            "hidden_size", 64 if spec["algorithm"] in ("dqn_v2", "double_dqn_v2")
+            else 32),
         "runtime_seconds": perf_counter() - started,
     }
     atomic_json(directory / "result.json", result)
@@ -248,9 +285,12 @@ def _check_final(config: M2Config, source: dict, root: Path) -> None:
             raise ValueError("final M2 inputs must be committed inside the repository")
     protocol = json.loads((root / "configs/experiments/protocol.json").read_text())
     splits = protocol["seed_splits"]
+    post_hoc = protocol.get("post_hoc_seed_splits", {})
     for field, split in (("training_seeds", "training"), ("validation_seeds", "validation"),
                          ("evaluation_seeds", "evaluation")):
-        if not set(getattr(config, field)) <= set(splits[split]):
+        # Drop-14 adds fresh post-hoc splits; a run may draw from either family.
+        allowed = set(splits[split]) | set(post_hoc.get(split, []))
+        if not set(getattr(config, field)) <= allowed:
             raise ValueError(f"M2 {field} must come from the protocol {split} split")
     paths = subprocess.check_output(["git", "ls-files", "configs/experiments"], cwd=root,
                                     text=True).splitlines()
@@ -259,11 +299,112 @@ def _check_final(config: M2Config, source: dict, root: Path) -> None:
         raise ValueError("final M2 configuration must exactly match a committed JSON file")
 
 
+def _start_attempt(run: dict, output: Path, manifest: dict) -> Path:
+    attempt = output / "runs" / run["id"] / f"attempt-{len(run['attempts']) + 1:03d}"
+    run["status"] = "running"
+    run["attempts"].append({"directory": str(attempt.relative_to(output)),
+                            "started_utc": datetime.now(UTC).isoformat()})
+    atomic_json(output / "manifest.json", manifest)
+    return attempt
+
+
+def _finish_attempt(config: M2Config, run: dict, attempt: Path, result: dict, limit: float,
+                    manifest: dict, output: Path) -> None:
+    if result["status"] == "training_timeout" and limit < config.run_timeout_seconds:
+        result["status"] = "budget_timeout"
+        atomic_json(attempt / "result.json", result)
+    run["status"] = result["status"]
+    run["attempts"][-1].update({"finished_utc": datetime.now(UTC).isoformat(),
+                                "status": result["status"]})
+    for key in RUN_KEYS:
+        run[key] = result[key]
+    manifest["spent_seconds"] += result["runtime_seconds"]
+    atomic_json(output / "manifest.json", manifest)
+
+
+def _interrupt_attempt(run: dict, exc: BaseException, seconds: float, manifest: dict,
+                       output: Path) -> None:
+    """A training worker died: as for an interrupted sequential run, resume retries the run."""
+    run["status"] = "interrupted"
+    run["attempts"][-1].update({"finished_utc": datetime.now(UTC).isoformat(),
+                                "status": "interrupted", "error": f"{type(exc).__name__}: {exc}"})
+    manifest["spent_seconds"] += seconds
+    atomic_json(output / "manifest.json", manifest)
+
+
+def _train_parallel(config: M2Config, manifest: dict, output: Path, specs: dict, root: Path,
+                    workers: int) -> None:
+    """Train runnable runs on ``workers`` processes; only this process writes the manifest.
+
+    Each running run reserves its time allowance. A run starts with the full
+    ``run_timeout_seconds`` while that fits in the budget after the reserved
+    allowances; it starts with less only when no other run is in flight (as
+    the sequential loop would give it), so the budget is never overcommitted.
+
+    ``train_run`` records its own failures. A worker that dies leaves its run
+    ``interrupted``: no further run starts, the running ones finish, and
+    training stops with an error; a resume retries the interrupted runs.
+    """
+    queue = [run for run in manifest["runs"] if run["status"] not in TERMINAL]
+    running: dict = {}
+    failure: BaseException | None = None
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        while running or (queue and failure is None):
+            while failure is None and queue and len(running) < workers:
+                run = queue[0]
+                reserved = sum(limit for _run, _attempt, limit, _started in running.values())
+                remaining = config.budget_seconds - manifest["spent_seconds"] - reserved
+                if running and remaining < config.run_timeout_seconds:
+                    break
+                queue.pop(0)
+                if remaining <= 0:
+                    run["status"] = "not_run_budget"
+                    atomic_json(output / "manifest.json", manifest)
+                    continue
+                limit = min(config.run_timeout_seconds, remaining)
+                attempt = _start_attempt(run, output, manifest)
+                try:
+                    future = pool.submit(train_run, config, specs[run["learner"]],
+                                         run["training_seed"], attempt, limit, root)
+                except BrokenProcessPool as exc:  # a worker has already died
+                    failure = exc
+                    _interrupt_attempt(run, exc, 0.0, manifest, output)
+                    break
+                running[future] = (run, attempt, limit, perf_counter())
+            if not running:
+                break
+            finished, _ = wait(running, return_when=FIRST_COMPLETED)
+            for future in finished:
+                run, attempt, limit, started = running.pop(future)
+                try:
+                    result = future.result()
+                except Exception as exc:  # the worker process died
+                    logging.getLogger(__name__).exception("M2 training worker %s failed",
+                                                          run["id"])
+                    failure = failure or exc
+                    _interrupt_attempt(run, exc, perf_counter() - started, manifest, output)
+                    print(f"{run['id']}: interrupted", flush=True)
+                    continue
+                _finish_attempt(config, run, attempt, result, limit, manifest, output)
+                print(f"{run['id']}: {run['status']} ({result['runtime_seconds']:.1f}s)",
+                      flush=True)
+    if failure is not None:
+        raise RuntimeError("an M2 training worker failed; resume to retry its interrupted "
+                           "runs") from failure
+
+
 def run_training(config: M2Config, output: Path, *, purpose: str = "pilot", resume: bool = False,
-                 root: Path = ROOT) -> dict:
-    """Train every learner/seed pair under one budget; resumable after interruption."""
+                 root: Path = ROOT, workers: int = 1) -> dict:
+    """Train every learner/seed pair under one budget; resumable after interruption.
+
+    ``workers`` > 1 trains the learner/seed runs on a process pool (see
+    :func:`_train_parallel`); every run is the same deterministic computation
+    either way (its own learner seed, episode seeds and validation seeds).
+    """
     if purpose not in ("smoke", "pilot", "final"):
         raise ValueError("invalid M2 purpose")
+    if isinstance(workers, bool) or not isinstance(workers, int) or workers < 1:
+        raise ValueError("workers must be a positive integer")
     source = provenance([config], root)
     if purpose == "final":
         _check_final(config, source, root)
@@ -315,6 +456,8 @@ def run_training(config: M2Config, output: Path, *, purpose: str = "pilot", resu
             atomic_json(output / "config.json", config.to_dict())
         atomic_json(output / "manifest.json", manifest)
         specs = {spec["name"]: spec for spec in config.learners}
+        if workers > 1:
+            manifest["workers"] = workers
         for run in manifest["runs"]:
             if run["status"] == "running":
                 # Interrupted attempt: recover a written result, otherwise charge the
@@ -333,7 +476,7 @@ def run_training(config: M2Config, output: Path, *, purpose: str = "pilot", resu
                     run["attempts"][-1]["status"] = "interrupted"
                     manifest["spent_seconds"] += config.run_timeout_seconds
                 atomic_json(output / "manifest.json", manifest)
-            if run["status"] in TERMINAL:
+            if workers > 1 or run["status"] in TERMINAL:
                 continue
             remaining = config.budget_seconds - manifest["spent_seconds"]
             if remaining <= 0:
@@ -341,25 +484,12 @@ def run_training(config: M2Config, output: Path, *, purpose: str = "pilot", resu
                 atomic_json(output / "manifest.json", manifest)
                 continue
             limit = min(config.run_timeout_seconds, remaining)
-            attempt = output / "runs" / run["id"] / f"attempt-{len(run['attempts']) + 1:03d}"
-            run["status"] = "running"
-            run["attempts"].append({"directory": str(attempt.relative_to(output)),
-                                    "started_utc": datetime.now(UTC).isoformat()})
-            atomic_json(output / "manifest.json", manifest)
+            attempt = _start_attempt(run, output, manifest)
             result = train_run(config, specs[run["learner"]], run["training_seed"], attempt,
                                limit, root)
-            if result["status"] == "training_timeout" and limit < config.run_timeout_seconds:
-                result["status"] = "budget_timeout"
-                atomic_json(attempt / "result.json", result)
-            run["status"] = result["status"]
-            run["attempts"][-1].update({"finished_utc": datetime.now(UTC).isoformat(),
-                                        "status": result["status"]})
-            for key in ("selected_checkpoint", "final_checkpoint", "selected_episode",
-                        "selected_validation_mean_reward", "final_validation_mean_reward",
-                        "hidden_size", "episodes_completed"):
-                run[key] = result[key]
-            manifest["spent_seconds"] += result["runtime_seconds"]
-            atomic_json(output / "manifest.json", manifest)
+            _finish_attempt(config, run, attempt, result, limit, manifest, output)
+        if workers > 1:
+            _train_parallel(config, manifest, output, specs, root, workers)
         write_csv(output / "runs.csv", [{k: v for k, v in r.items() if k != "attempts"}
                                         for r in manifest["runs"]])
         return manifest

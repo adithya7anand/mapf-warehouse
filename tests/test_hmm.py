@@ -44,8 +44,26 @@ def test_sequence_with_missing_reports_stays_valid():
         assert_distribution(estimator.update(report))
 
 def test_unknown_observation_is_rejected():
+    estimator = HMMFilter(default_hmm_model())
+    previous = estimator.belief
     with pytest.raises(ValueError, match="Unknown observation"):
-        HMMFilter(default_hmm_model()).update("UNKNOWN")
+        estimator.update("UNKNOWN")
+    assert estimator.belief == previous
+
+
+def test_impossible_observation_does_not_advance_belief():
+    estimator = HMMFilter(HMMModel(emission=((1, 0, 0),) * 3))
+    previous = estimator.belief
+    with pytest.raises(ValueError, match="positive total"):
+        estimator.update("STUCK")
+    assert estimator.belief == previous
+
+
+@pytest.mark.parametrize("belief", [(float("nan"), 1, 0), (float("inf"), 1, 0),
+                                    (1e308, 1e308, 0)])
+def test_nonfinite_belief_or_normalizer_is_rejected(belief):
+    with pytest.raises(ValueError, match="finite"):
+        HMMFilter(default_hmm_model(), belief)
 
 def test_invalid_probability_row_is_rejected():
     with pytest.raises(ValueError, match="sum to 1.0"):

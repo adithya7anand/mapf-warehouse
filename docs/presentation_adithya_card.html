@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M1 Podium Card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow+Semi+Condensed:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Ubuntu+Mono:wght@400;700&display=swap">
+<style>
+/* VOICE   work: a speaker's card for Adithya's 3:20 talk and the M1 questions after it; exact, quick to scan at a lectern
+   IDEA    a lectern card drawn like the project's architecture sheet: M1 purple band, floor-tape yellow markers for slides and times
+   PICTURE front: the five slides on a strip at true time scale, then the filter loop with its worked numbers; back: the questions
+   COLOUR  white paper on a desk ground, ink #14171b, M1 purple #9c36b5, tape yellow #ffc61a, free/congested/blocked state colours
+   TYPE    Barlow Condensed 700 titles, Barlow Semi Condensed text, Ubuntu Mono numbers (the architecture sheet's set)
+   LAYOUT  two US Letter sheets for print; above 860px the sheets sit on the desk; below, each sheet reflows into one column */
+:root{color-scheme:light dark;--desk:light-dark(#d9d6cf,#25272b);--paper:#fff;--ink:#14171b;--ink2:#4d545e;--line:#d3cfc5;--m1:#9c36b5;--m1d:#7a2290;--m1t:#f5ebf8;--tape:#ffc61a;--free:#00b894;--cong:#f2a600;--block:#ec4647}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--desk);color:var(--ink);font:400 13px/1.36 "Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;overflow-x:clip}
+.sheet{background:var(--paper);color:var(--ink);width:8.5in;height:11in;margin:24px auto;padding:.4in .44in;box-shadow:0 2px 12px rgba(0,0,0,.2);display:flex;flex-direction:column;gap:11px;overflow:hidden}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;margin:0}
+h1{font-size:32px}
+h2{font-size:19px;color:var(--m1d)}
+h3{font-size:15px}
+p{margin:0}
+.mono,.n{font-family:"Ubuntu Mono",ui-monospace,monospace}
+.n{white-space:nowrap}
+b{font-weight:700}
+.band{background:var(--m1);color:#fff;border-radius:6px;padding:10px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
+.band p{color:#f6e9fa;margin-top:4px}
+.clock{text-align:right;line-height:1}
+.clock .big{font:700 40px "Ubuntu Mono",monospace}
+.clock small{display:block;font-size:13px;color:#f6e9fa;margin-top:3px}
+.tape{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;background:var(--tape);color:#15181c;font:700 14px "Ubuntu Mono",monospace;border-radius:3px}
+.strip{display:flex;gap:3px;align-items:stretch}
+.seg{border:1.5px solid var(--m1);border-radius:5px;padding:4px 6px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;background:var(--m1t)}
+.seg .t{flex-basis:100%;order:2}
+.seg .t{font-weight:600;line-height:1.15}
+.seg .n{color:var(--ink2)}
+.seg.next{flex:0 0 auto;border-style:dashed;background:#fff;justify-content:center;font-weight:700;color:var(--m1d)}
+.cues{display:grid;grid-template-columns:9.4em minmax(0,1fr) 10.2em;border-top:2px solid var(--ink);font-size:14px}
+.cues>div{padding:5px 10px 5px 0;border-bottom:1px solid var(--line)}
+.cues .hd{font-weight:700;font-size:13px;color:var(--ink2);padding-block:4px}
+.cues .sl{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}
+.cues .sl b{flex-basis:100%;line-height:1.15}
+.cues .must{color:var(--m1d);font-weight:600}
+.handoff{border:2px solid var(--m1);border-radius:6px;padding:8px 12px;font-size:16px;line-height:1.3}
+.handoff b{color:var(--m1d)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;flex:1}
+.col{display:flex;flex-direction:column;gap:9px}
+svg text{font-family:"Barlow Semi Condensed","Arial Narrow",sans-serif}
+.loop{width:100%;height:auto;display:block}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:2px 6px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--ink2)}
+td{font-family:"Ubuntu Mono",monospace}
+.mats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.cap{color:var(--ink2);font-size:13px}
+ol.steps{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:3px}
+.bar{display:flex;height:22px;border-radius:4px;overflow:hidden;font:700 13px "Ubuntu Mono",monospace;color:#fff}
+.bar span{display:grid;place-items:center;white-space:nowrap}
+.fade{display:flex;align-items:flex-end;gap:3px;height:58px;border-bottom:1.5px solid var(--ink)}
+.fade i{flex:1;background:var(--block);border-radius:2px 2px 0 0;position:relative}
+.fade i:nth-child(n+2){background:color-mix(in srgb,var(--block) 62%,#fff)}
+.fade-l{display:flex;justify-content:space-between;color:var(--ink2);font-size:13px}
+ul.tips{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:2px}
+.qa{columns:2;column-gap:20px;flex:1}
+.q{break-inside:avoid;margin-bottom:8px;padding-left:9px;border-left:3px solid var(--m1)}
+.q.trap{border-left-color:var(--block)}
+.q h3{font-size:14.5px;margin-bottom:1px}
+.rule{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;font-size:13px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 14px;border-top:2px solid var(--ink);padding-top:7px}
+.nums div{line-height:1.3}
+.nums b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:14px}
+.foot{color:var(--ink2);font-size:13px;border-top:1px solid var(--line);padding-top:5px}
+@media screen and (max-width:860px){
+.sheet{width:auto;height:auto;margin:10px;padding:16px;overflow:visible}
+.cols,.mats,.rule{grid-template-columns:minmax(0,1fr)}
+.qa{columns:1}
+.nums{grid-template-columns:minmax(0,1fr)}
+.cues{grid-template-columns:minmax(0,1fr)}
+.cues .hd{display:none}
+.cues>div{border-bottom:0;padding:2px 0}
+.cues .sl{padding-top:9px;border-top:1px solid var(--line);flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px}
+.band{grid-template-columns:minmax(0,1fr)}
+.clock{text-align:left}
+}
+@media screen and (max-width:600px){
+.seg .t{display:none}
+h1{font-size:28px}
+}
+@page{size:letter;margin:0}
+@media print{
+body{background:#fff}
+.sheet{margin:0;box-shadow:none;break-after:page}
+.sheet:last-child{break-after:auto}
+}
+</style>
+</head>
+<body>
+
+<section class="sheet" aria-label="Front: the talk">
+  <header class="band">
+    <div>
+      <h1>Adithya · M1 congestion estimation</h1>
+      <p>Podium card · CS 5100 presentation, Monday 7 December 2026 · slides 1–5 of the 10-minute script · in Q&amp;A you answer M1 and data questions first</p>
+    </div>
+    <div class="clock"><span class="big">3:20</span><small>hand off by</small></div>
+  </header>
+
+  <div class="strip" aria-label="Slide timeline at true time scale">
+    <div class="seg" style="flex:25"><span class="tape">1</span><span class="t">Opening</span><span class="n">0:00</span></div>
+    <div class="seg" style="flex:35"><span class="tape">2</span><span class="t">Three decisions</span><span class="n">0:25</span></div>
+    <div class="seg" style="flex:45"><span class="tape">3</span><span class="t">Predict and correct</span><span class="n">1:00</span></div>
+    <div class="seg" style="flex:45"><span class="tape">4</span><span class="t">Filtering vs learning</span><span class="n">1:45</span></div>
+    <div class="seg" style="flex:50"><span class="tape">5</span><span class="t">M1 evidence</span><span class="n">2:30</span></div>
+    <div class="seg next">Soham<br><span class="n">3:20</span></div>
+  </div>
+
+  <div class="cues" role="table" aria-label="Slide cues">
+    <div class="hd" role="columnheader">Slide</div><div class="hd" role="columnheader">Say, in this order</div><div class="hd" role="columnheader">Must say</div>
+    <div class="sl"><span class="tape">1</span><span class="n">0:00–0:25</span><b>Opening</b></div>
+    <div>Three names and the title. Two problems: a blocked aisle, a shared narrow passage. Ask: do estimation, learning and coordination beat simple rules?</div>
+    <div class="must">Names and project title</div>
+    <div class="sl"><span class="tape">2</span><span class="n">0:25–1:00</span><b>Three decisions</b></div>
+    <div>Me: congestion. Soham: next task. Min: routing and full results. Tasks have a pickup and a delivery. MovingAI layouts. Robots decide where sensing happens.</div>
+    <div class="must">“synthetic” · “not physical robots”</div>
+    <div class="sl"><span class="tape">3</span><span class="n">1:00–1:45</span><b>Predict and correct</b></div>
+    <div>Hidden state F, C or B; the controller does not see it. Noisy reports, many missing. A: how states change. B: how likely each report is. Predict, correct, normalize.</div>
+    <div class="must">“Missing does not mean free.”</div>
+    <div class="sl"><span class="tape">4</span><span class="n">1:45–2:30</span><b>Filtering vs learning</b></div>
+    <div>Risk = 1 − P(free), not expected delay. Baum–Welch learns A and B from unlabeled reports. Tracking and learning are two questions. The system uses an earlier dense-trained model.</div>
+    <div class="must">“For example” 60/30/10 → risk 0.40</div>
+    <div class="sl"><span class="tape">5</span><span class="n">2:30–3:20</span><b>M1 evidence</b></div>
+    <div>75% of reports missing, no added noise. [Better calibrated than the last report.] Higher noise: learned filter below the prior. Converged is not correct. Coverage limits all.</div>
+    <div class="must"><span class="n">58.4 · 58.2 · 46.2%</span></div>
+  </div>
+
+  <div class="handoff"><b>At 3:20 say:</b> “Soham will now explain how we use the estimate to choose which robot receives the next task.”</div>
+
+  <div class="cols">
+    <div class="col">
+      <h2>The filter in one picture</h2>
+      <svg class="loop" viewBox="0 0 340 128" role="img" aria-label="Belief b t goes through predict, then correct, to belief b t plus 1; a missing report skips correct">
+        <defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#14171b"/></marker></defs>
+        <path d="M117 48 C117 20 300 20 315 47" fill="none" stroke="#9c36b5" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#ar)"/>
+        <text x="216" y="16" text-anchor="middle" font-size="12" fill="#7a2290">no report: skip correct</text>
+        <circle cx="22" cy="70" r="20" fill="#f5ebf8" stroke="#9c36b5" stroke-width="1.6"/>
+        <text x="22" y="74" text-anchor="middle" font-size="13" font-weight="700">bₜ</text>
+        <path d="M43 70H68" stroke="#14171b" stroke-width="1.6" marker-end="url(#ar)"/>
+        <rect x="70" y="48" width="94" height="44" rx="5" fill="#fff" stroke="#14171b" stroke-width="1.6"/>
+        <text x="117" y="66" text-anchor="middle" font-size="13" font-weight="700">Predict</text>
+        <text x="117" y="83" text-anchor="middle" font-size="12" font-family="Ubuntu Mono,monospace">b̄ = bₜ·A</text>
+        <path d="M164 70H186" stroke="#14171b" stroke-width="1.6" marker-end="url(#ar)"/>
+        <rect x="188" y="48" width="104" height="44" rx="5" fill="#fff" stroke="#14171b" stroke-width="1.6"/>
+        <text x="240" y="66" text-anchor="middle" font-size="13" font-weight="700">Correct</text>
+        <text x="240" y="83" text-anchor="middle" font-size="12" font-family="Ubuntu Mono,monospace">× B[·,y], normalize</text>
+        <path d="M292 70H300" stroke="#14171b" stroke-width="1.6" marker-end="url(#ar)"/>
+        <circle cx="319" cy="70" r="18" fill="#f5ebf8" stroke="#9c36b5" stroke-width="1.6"/>
+        <text x="319" y="74" text-anchor="middle" font-size="12" font-weight="700">bₜ₊₁</text>
+        <text x="170" y="118" text-anchor="middle" font-size="13">risk ρ = P(C) + P(B) = 1 − P(F), for every cell of the segment</text>
+      </svg>
+      <div class="mats">
+        <div>
+          <table aria-label="Transition matrix A"><thead><tr><th>A</th><th>→F</th><th>→C</th><th>→B</th></tr></thead>
+          <tbody><tr><td>F</td><td>.80</td><td>.17</td><td>.03</td></tr><tr><td>C</td><td>.20</td><td>.65</td><td>.15</td></tr><tr><td>B</td><td>.10</td><td>.25</td><td>.65</td></tr></tbody></table>
+        </div>
+        <div>
+          <table aria-label="Emission matrix B"><thead><tr><th>B</th><th>clear</th><th>busy</th><th>stuck</th></tr></thead>
+          <tbody><tr><td>F</td><td>.85</td><td>.12</td><td>.03</td></tr><tr><td>C</td><td>.15</td><td>.70</td><td>.15</td></tr><tr><td>B</td><td>.05</td><td>.15</td><td>.80</td></tr></tbody></table>
+        </div>
+      </div>
+      <p class="cap">The simulator's default model (<span class="mono">HMMModel</span>), start π = (0.70, 0.20, 0.10). Use it for board examples only; the system studies use a learned model.</p>
+      <h3>Talk reminders</h3>
+      <ul class="tips">
+        <li>Pause one beat after each number.</li>
+        <li>Say “for example” before 60/30/10: it is not a result.</li>
+        <li>At 3:20, say the handoff line, even if a point is left.</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h2>Board example: one BUSY report</h2>
+      <ol class="steps">
+        <li>Start from π = <span class="n">(0.70, 0.20, 0.10)</span>.</li>
+        <li>Predict: πA = <span class="n">(0.610, 0.274, 0.116)</span>.</li>
+        <li>Report BUSY. Its likelihoods B[·,busy] = <span class="n">(0.12, 0.70, 0.15)</span>.</li>
+        <li>Multiply: <span class="n">(0.0732, 0.1918, 0.0174)</span>. Sum = <span class="n">0.2824</span>.</li>
+        <li>Divide by the sum: <span class="n">(0.259, 0.679, 0.062)</span>.</li>
+      </ol>
+      <div class="bar" role="img" aria-label="Posterior: free 26 percent, congested 68 percent, blocked 6 percent">
+        <span style="width:25.9%;background:var(--free)">F .26</span><span style="width:67.9%;background:var(--cong);color:#15181c">C .68</span><span style="width:6.2%;background:var(--block)"></span>
+      </div>
+      <p>Risk = 1 − 0.259 = <b class="n">0.741</b>. The B slice (0.062) is the thin red end.</p>
+      <h2>Why not hold the last report?</h2>
+      <p>After one STUCK report and then silence, the filter lets the risk fade toward the long-run value. Holding the report keeps it high forever.</p>
+      <div class="fade" role="img" aria-label="Risk after one STUCK report, then no reports: 0.88, 0.79, 0.72, 0.67, 0.63, 0.60, 0.58, 0.57, 0.56, 0.56, 0.55">
+        <i style="height:88%"></i><i style="height:79%"></i><i style="height:72%"></i><i style="height:67%"></i><i style="height:63%"></i><i style="height:60%"></i><i style="height:58%"></i><i style="height:57%"></i><i style="height:56%"></i><i style="height:56%"></i><i style="height:55%"></i>
+      </div>
+      <div class="fade-l"><span>tick 0: <span class="n">0.88</span></span><span>tick 3: <span class="n">0.67</span></span><span>tick 10: <span class="n">0.55</span></span></div>
+      <p class="cap">Long-run risk 0.548 = 1 − stationary P(free) 0.452. All numbers are exact outputs of <span class="mono">HMMFilter.update()</span>, checked on 6 Dec 2026.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sheet" aria-label="Back: questions and answers">
+  <header class="band">
+    <div>
+      <h1>Q&amp;A · M1 and data questions</h1>
+      <p>Answer in two sentences with one number, then stop. Assignment and DQN go to Soham. Routing, windows, β and the oracle go to Min.</p>
+    </div>
+    <div class="clock"><span class="big">2</span><small>sentences, then stop</small></div>
+  </header>
+
+  <div class="rule">
+    <p><b>If you do not know:</b> “I can explain the design. I need to check the exact detail in <span class="mono">filter.py</span> or <span class="mono">baum_welch.py</span>.”</p>
+    <p><b>If it is not tested:</b> “That is a plausible extension. Our experiments do not establish it.”</p>
+  </div>
+
+  <div class="qa">
+    <div class="q"><h3>What data is real?</h3><p>Only the two MovingAI warehouse layouts. Congestion, reports and tasks are synthetic. We used no real sensors or robots.</p></div>
+    <div class="q"><h3>Who sends a report?</h3><p>The nearest robot in the segment or one cell from it. At most one report per segment per tick, and 10% of reports drop.</p></div>
+    <div class="q"><h3>What happens when a report is missing?</h3><p>We predict with A and skip the correction. Missing does not mean free; an old report fades toward the prior.</p></div>
+    <div class="q"><h3>Why three states?</h3><p>They match execution: entry into a free cell succeeds, into a congested cell it is delayed with probability 0.2, into a blocked cell it fails.</p></div>
+    <div class="q"><h3>Why is accuracy only 58%?</h3><p>Three states, 75% of reports missing, and the state keeps changing. The prior gets 46.2%. With every report, the learned filter gets 78.25%.</p></div>
+    <div class="q"><h3>Why not keep the last report?</h3><p>It is close in accuracy (55.3%) but overconfident: ECE 0.199 against 0.029. The filter knows how fast old news expires.</p></div>
+    <div class="q trap"><h3>“The prior has a lower ECE (0.014) than your filter.”</h3><p>True: the prior is calibrated but uninformative, because it predicts base rates. Log loss and Brier score check calibration and sharpness together, and the filter is best on both (0.877 and 0.524 against 1.042 and 0.631).</p></div>
+    <div class="q"><h3>Baum–Welch converged. Why is the model wrong?</h3><p>Convergence means the likelihood stopped rising, not that the parameters are true. At noise 0.5 it converged in 106 iterations, but transition RMSE was 0.260, against 0.019 at zero noise.</p></div>
+    <div class="q"><h3>Why does the learned filter fall below the prior?</h3><p>With true parameters, the filter knows the reports are noisy and trusts them less. A wrong emission matrix trusts noise as signal, so it is confidently wrong: 22.2% against 46.2% at the worst setting.</p></div>
+    <div class="q"><h3>How do you name the learned states?</h3><p>By emission preference: the state that says “clear” most is free, “stuck” most is blocked. A valid order does not prove identifiability. True parameters are used only afterwards, to measure error.</p></div>
+    <div class="q"><h3>How did you choose the learned model?</h3><p>Five random restarts, all kept, including fits that did not converge. We keep the highest likelihood on separate validation reports. Pseudocounts keep every probability above zero.</p></div>
+    <div class="q"><h3>Why does the full system use an older model?</h3><p>Task-driven robots observe only 0.62–0.83% of segment-ticks. That is too little to learn from, so E9 uses an earlier model trained on denser logs, and the paper says so.</p></div>
+    <div class="q"><h3>Why an HMM, not a Kalman or particle filter?</h3><p>The state is discrete with three values, so exact filtering costs 9 + 3 multiply-adds per segment per tick. A Kalman filter assumes continuous Gaussian states; particles only approximate what we compute exactly.</p></div>
+    <div class="q"><h3>Why treat segments as independent?</h3><p>It keeps the model small, with one shared set of parameters. Congestion that spreads between aisles is not modelled; coupled HMMs are future work.</p></div>
+    <div class="q"><h3>Why risk = P(not free), not expected delay?</h3><p>It is one number that assignment and routing can both use. The limit: congested and blocked get the same weight, but have different effects.</p></div>
+    <div class="q"><h3>Did the HMM help the full system?</h3><p>It cut blocked entries by 14–28% and delays by 7–11% at heavy load, and got 83–93% of the oracle's cut in blocked entries. Throughput did not rise detectably: 30.1 tasks arrived, 9.2–10.2 were done.</p></div>
+    <div class="q"><h3>What did you do, and how did you use AI?</h3><p>Say your actual work in your own words; the paper's draft statement, still to confirm, lists the segment HMM, filtering, Baum–Welch and E1–E3. The README says the team used Claude and ChatGPT/Codex as assistants and is responsible for the work.</p></div>
+  </div>
+
+  <div class="nums" aria-label="Numbers to remember">
+    <div><b>E1 accuracy, 75% missing, no noise</b><span class="n">58.4</span> known · <span class="n">58.2</span> learned · <span class="n">55.3</span> last report · <span class="n">46.2</span> prior (%). Learned − prior <span class="n">+12.0</span> points, 5 of 5 seeds.</div>
+    <div><b>E2 recovery, RMSE of A / B / π</b><span class="n">0.019 / 0.023 / 0.087</span> at noise 0; <span class="n">0.260 / 0.163 / 0.328</span> at noise 0.5. 36 of 55 fits converged in 300 iterations.</div>
+    <div><b>E3 and E9 coverage</b>A report is possible in <span class="n">0.28–6.4%</span> of segment-ticks (E3); about 90% of those arrive. E9 sensing: <span class="n">0.62–0.83%</span>.</div>
+  </div>
+  <p class="foot">Sources: paper/main.tex, Table 2 and the E1–E3 and E9 text. Board example and matrices: src/mapf_warehouse/probabilistic/hmm.py and filter.py. Made 6 Dec 2026.</p>
+</section>
+
+</body>
+</html>

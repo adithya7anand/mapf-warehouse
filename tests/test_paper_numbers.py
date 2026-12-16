@@ -43,3 +43,15 @@ def test_an_unchecked_number_fails(tmp_path):
 def test_rounding_is_half_up():
     assert numbers.r(2.25, 1) == "2.3" and numbers.pct(0.58405, 2) == "58.41"
     assert numbers.comma(8834.05) == "8,834.1" and numbers.signed(0.1, 2) == "+0.10"
+
+
+def test_changed_e5b_gate_cell_fails(tmp_path):
+    failures = _check_modified(tmp_path, "$-393.7$ $[-541.3, -255.7]$",
+                               "$-394.7$ $[-541.3, -255.7]$")
+    assert any(f.startswith("table tab:e5b-gate") for f in failures)
+
+
+def test_changed_e5b_claim_fails(tmp_path):
+    failures = _check_modified(tmp_path, "backlog falls by 393.7 task-ticks",
+                               "backlog falls by 394.7 task-ticks")
+    assert any(f.startswith("claim E5b ES backlog gains") for f in failures)

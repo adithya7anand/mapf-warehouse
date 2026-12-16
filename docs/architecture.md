@@ -14,7 +14,8 @@ flowchart LR
     M2 -->|candidate action / task target| M3[Module 3 rolling planner]
     M3 -->|committed movement| SIM
     SIM -->|completion, delay, blockage, conflicts| M2
-    H -. evaluation/oracle cost only .-> M3
+    H -. oracle risk, oracle conditions only .-> M3
+    H -. oracle risk, oracle_system only .-> M2
 ```
 
 ## Modules
@@ -38,8 +39,10 @@ flowchart LR
 `SimulationEnvironment` owns hidden state and sensor generation. `AssignmentObservation`
 and `AssignmentDecisionContext` contain task/robot features and risk estimates,
 not hidden congestion labels. The execution layer may read true state to block
-or delay movement. The oracle experiment condition may pass true state to the
-planner cost callback, but never to assignment policy input or replay.
+or delay movement. Two oracle experiment conditions pass the true state as risk:
+`oracle_planner` to the planner cost callback only, and `oracle_system`
+(the E9 oracle) to both the planner and the assignment policy's risk input.
+No other condition passes true state to assignment policy input or replay.
 
 The working implementation and public contracts are detailed in
 [`module_interfaces.md`](module_interfaces.md). Current evidence and limits
